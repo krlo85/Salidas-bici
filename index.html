@@ -119,9 +119,8 @@ body.dmin #nFields>div:nth-child(n+3),body.dmin #nDots{display:none}body.dmin #n
  .navtop .l2{font-size:26px}.navtop svg{height:52px}.turn .num{font-size:22px}.navbot .b button{min-height:48px;font-size:14px}
  .cpk .num{font-size:30px}#cpSvg{height:120px}}
 .climbs li button{position:relative}.cchev{margin-left:auto;font-style:normal;color:var(--mute);padding-left:8px}
-.cdet{padding:8px 0 14px;border-bottom:1px solid var(--line)}.cdk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cdk div{background:#0f1215;border:1px solid var(--line);border-radius:12px;padding:6px 8px}.cdk small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}.cdk b{font-size:22px;line-height:1.1}
-.cdtip{font-size:13px;color:var(--mute);margin:8px 0 4px;min-height:20px}.cdtip b{color:var(--ink)}.cdfig{position:relative;height:190px;touch-action:none}.cdfig svg{position:absolute;inset:0;width:100%;height:100%}
-.cdsegs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cdsegs span{font-size:12px;color:var(--mute);background:#0f1215;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:3px 8px}.cdsegs b{color:var(--ink);margin-right:5px}
+.climbs li button.sel{background:#ff7a1a14;box-shadow:inset 3px 0 0 var(--pri-bg)}.climbs li button.sel .cchev{color:var(--pri)}
+.mph #mpBack{width:auto;padding:0 12px;font-size:13px;white-space:nowrap}.mph #mpBack[hidden]{display:none}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -195,7 +194,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="cmode" role="group" aria-label="Colorear ruta">
     <button data-c="normal" aria-pressed="true">Ruta</button><button data-c="pend" aria-pressed="false">Pendiente</button><button data-c="surf" aria-pressed="false">Superficie</button><button data-c="wind" aria-pressed="false">Viento</button>
   </div>
-  <div class="mprof" id="mProf" hidden><div class="mph"><span id="mpTip"></span><button id="mpX" aria-label="Ocultar el perfil del mapa">▾</button></div><div class="fig3" id="mpFig"><svg id="mpSvg"></svg></div></div>
+  <div class="mprof" id="mProf" hidden><div class="mph"><span id="mpTip"></span><button id="mpBack" hidden aria-label="Volver al perfil de la ruta completa">← Ruta</button><button id="mpX" aria-label="Ocultar el perfil del mapa">▾</button></div><div class="fig3" id="mpFig"><svg id="mpSvg"></svg></div></div>
   <button class="mpshow" id="mpShow" hidden>▴ Perfil</button>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
@@ -957,6 +956,7 @@ function profColors(){const n=samples.length,c=[];for(let i=1;i<n;i++)c.push(GC(
   const minN=Math.max(1,Math.round(150/((samples[n-1].d/(n-1))||30)));let i=0;
   while(i<c.length){let j=i;while(j+1<c.length&&c[j+1]===c[i])j++;if(j-i+1<minN&&i>0){for(let k=i;k<=j;k++)c[k]=c[i-1]}i=j+1}return c}
 function drawProfileIn(P){
+  if(P.map){const c=climbSel();if(c){P.geo=null;P.fig.onpointermove=null;if(P.fig.clientWidth>=60)drawClimbIn(c,P.svg,P.fig,P.tip);return}P.fig.onpointermove=null;P.fig.onpointerleave=null}
   const ok=samples.length>1&&samples.every(p=>p.e!=null);
   if(P.empty)P.empty.style.display=ok?'none':'grid';
   const W=P.fig.clientWidth,H=P.fig.clientHeight;
@@ -988,12 +988,14 @@ PROFS.forEach(P=>{
   P.fig.addEventListener('pointerleave',()=>{const g=P.svg.querySelector('.cur');if(g)g.style.display='none';hov.remove();if(P.map)P.tip.innerHTML=mapProfIdle()})});
 /* abierto por defecto en pantallas grandes; en el teléfono parte plegado (la ficha de abajo ya muestra el perfil) */
 const mpOpen=()=>{let v=null;try{v=localStorage.getItem('salidas-bici-perfil-mapa')}catch(e){}return v==null?innerWidth>900:v==='1'};
-const mapProfIdle=()=>{const S=stats();return S.D?`<b>${fmtKm(S.D)}</b> · ↑ <b>${Math.round(S.up)} m</b> · ↓ ${Math.round(S.dn)} m${innerWidth>600?' · desliza sobre el perfil':''}`:''};
+const mapProfIdle=()=>{const c=climbSel();if(c)return innerWidth<600?`<b>${climbOpen+1} · ${fmtKm(c.len)} al ${nf(c.avg,1)} %</b> · +${Math.round(c.gain)} m`:`<b>${climbOpen+1} · ${esc(cName(c))}</b> · ${fmtKm(c.len)} al <b>${nf(c.avg,1)} %</b> · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · cima ${Math.round(c.top)} m · ~${fmtDur(secAt(c.e)-secAt(c.s))}`;const S=stats();return S.D?`<b>${fmtKm(S.D)}</b> · ↑ <b>${Math.round(S.up)} m</b> · ↓ ${Math.round(S.dn)} m${innerWidth>600?' · desliza sobre el perfil':''}`:''};
 function mapProfUpd(){
-  const ok=samples.length>1&&samples.every(p=>p.e!=null)&&!nav&&(curTab==='plan'||curTab==='mine'),open=mpOpen();
+  const ok=samples.length>1&&samples.every(p=>p.e!=null)&&!nav&&(curTab==='plan'||curTab==='mine'),open=mpOpen()||!!climbSel();
+  $('#mpBack').hidden=!climbSel();
   $('#mProf').hidden=!ok||!open;$('#mpShow').hidden=!ok||open;document.body.classList.toggle('mprof-on',ok&&open);
   if(ok&&open){$('#mpTip').innerHTML=mapProfIdle();drawProfileIn(PROFS[1])}}
-$('#mpX').onclick=()=>{try{localStorage.setItem('salidas-bici-perfil-mapa','0')}catch(e){}mapProfUpd()};
+$('#mpBack').onclick=()=>{climbOpen=-1;renderClimbs();mapProfUpd();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})};
+$('#mpX').onclick=()=>{climbOpen=-1;renderClimbs();try{localStorage.setItem('salidas-bici-perfil-mapa','0')}catch(e){}mapProfUpd()};
 $('#mpShow').onclick=()=>{try{localStorage.setItem('salidas-bici-perfil-mapa','1')}catch(e){}mapProfUpd()};
 L.DomEvent.disableClickPropagation($('#mProf'));L.DomEvent.disableScrollPropagation($('#mProf'));L.DomEvent.disableClickPropagation($('#mpShow'));
 
@@ -1250,26 +1252,19 @@ const gradeAvg=(d,w)=>(eAtD(d+w)-eAtD(d-w))/(2*w)*100;
 function renderClimbs(){
   const ul=$('#climbs');
   if(!climbs.length){ul.innerHTML=`<li class="none">${samples.length>1&&samples.every(p=>p.e!=null)?'Esta ruta no tiene subidas importantes.':'Aparecen cuando calculas una ruta.'}</li>`;return}
-  ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${c.col?esc(c.col.name)+' · ':''}${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · ~${fmtDur(secAt(c.e)-secAt(c.s))}</small></span><i class="cchev" aria-hidden="true">${i===climbOpen?'▴':'▾'}</i></button></li>${i===climbOpen?climbDetailHtml(c,i):''}`).join('');
-  if(climbOpen>=0&&climbs[climbOpen])requestAnimationFrame(()=>drawClimbDetail(climbs[climbOpen]));
+  ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${c.col?esc(c.col.name)+' · ':''}${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · ~${fmtDur(secAt(c.e)-secAt(c.s))}</small></span><i class="cchev" aria-hidden="true">${i===climbOpen?'◉':'›'}</i></button></li>`).join('');
+  [...ul.querySelectorAll('button[data-c]')].forEach(b=>{const on=+b.dataset.c===climbOpen;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
 }
 $('#climbs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const i=+b.dataset.c,c=climbs[i];
-  climbOpen=climbOpen===i?-1:i;renderClimbs();b.setAttribute('aria-expanded',String(climbOpen===i));
+  climbOpen=climbOpen===i?-1:i;renderClimbs();mapProfUpd();
   const pts=samples.filter(p=>p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);if(pts.length>1)map.fitBounds(L.latLngBounds(pts),{padding:[40,40]});
-  if(innerWidth<=900&&climbOpen<0)scrollTo({top:0,behavior:'smooth'})});
-/* ---- detalle de una subida: al tocarla en la lista se despliega su perfil en tramos de 500 m ---- */
+  if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})});
+/* ---- detalle de una subida: al tocarla en la lista, la franja del perfil sobre el mapa muestra solo esa subida en tramos coloreados ---- */
 let climbOpen=-1;
 /* tramos de 500 m; en subidas de más de 6 km, de 1 km para que se lean */
 const detSeg=c=>c.len>6000?1000:500;
-function climbDetailHtml(c,i){
-  const segs=climbSegs(c,detSeg(c)),t=secAt(c.e)-secAt(c.s);
-  return `<li class="cdet" data-i="${i}"><div class="cdk"><div><small>Largo</small><b class="num">${fmtKm(c.len)}</b></div><div><small>Desnivel</small><b class="num">+${Math.round(c.gain)} m</b></div><div><small>Promedio</small><b class="num">${nf(c.avg,1)} %</b></div>
-    <div><small>Máxima</small><b class="num">${Math.round(c.max)} %</b></div><div><small>Cima</small><b class="num">${Math.round(c.top)} m</b></div><div><small>Tiempo aprox.</small><b class="num">${fmtDur(t)}</b></div></div>
-    <p class="cdtip" id="cdTip">Km ${nf(c.s/1000,1)} a ${nf(c.e/1000,1)} de la ruta · desliza sobre el perfil para verlo en el mapa</p>
-    <div class="cdfig" id="cdFig"><svg id="cdSvg"></svg></div>
-    <div class="cdsegs">${segs.map((q,j)=>`<span style="--c:${GC(q.g)}"><b>${q.g} %</b>${nf((q.a-c.s)/1000,1)}–${nf((q.b-c.s)/1000,1)} km</span>`).join('')}</div></li>`}
-function drawClimbDetail(c){
-  const s=$('#cdSvg'),f=$('#cdFig');if(!s||!f)return;const W=f.clientWidth,H=f.clientHeight;if(W<60)return;
+function drawClimbIn(c,s,f,tip){
+  if(!s||!f)return;const W=f.clientWidth,H=f.clientHeight;if(W<60)return;
   const segs=climbSegs(c,detSeg(c)),L0=40,R0=8,T0=22,B0=20,lo=Math.floor((eAtD(c.s)-10)/10)*10,hi=Math.ceil((c.top+15)/10)*10;
   const x=d=>L0+(W-L0-R0)*(d-c.s)/(c.e-c.s),y=e=>T0+(H-T0-B0)*(1-(e-lo)/Math.max(1,hi-lo));let o='';
   for(let i=0;i<=2;i++){const v=lo+(hi-lo)*i/2,yy=y(v);o+=`<line x1="${L0}" x2="${W-R0}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L0-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v)}</text>`}
@@ -1281,9 +1276,10 @@ function drawClimbDetail(c){
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
   f.onpointermove=e=>{const r=f.getBoundingClientRect(),d=c.s+Math.max(0,Math.min(1,(e.clientX-r.left-L0)/(W-L0-R0)))*(c.e-c.s),el=eAtD(d),g=s.querySelector('.cur');
     g.style.display='';g.querySelector('.cl').setAttribute('x1',x(d));g.querySelector('.cl').setAttribute('x2',x(d));g.querySelector('.cc').setAttribute('cx',x(d));g.querySelector('.cc').setAttribute('cy',y(el));
-    $('#cdTip').innerHTML=`<b>${nf((d-c.s)/1000,2)} km</b> de subida · altura <b>${Math.round(el)} m</b> · pendiente <b>${nf(gradeAvg(d,50),1)} %</b> · faltan <b>${Math.max(0,Math.round(c.top-el))} m</b>`;
+    tip.innerHTML=`<b>${nf((d-c.s)/1000,2)} km</b> de subida · altura <b>${Math.round(el)} m</b> · pendiente <b>${nf(gradeAvg(d,50),1)} %</b> · faltan <b>${Math.max(0,Math.round(c.top-el))} m</b>`;
     const p=trackAt(d);hov.setLatLng(p).addTo(map)};
-  f.onpointerleave=()=>{const g=s.querySelector('.cur');if(g)g.style.display='none';hov.remove()}}
+  f.onpointerleave=()=>{const g=s.querySelector('.cur');if(g)g.style.display='none';hov.remove();tip.innerHTML=mapProfIdle()}}
+const climbSel=()=>climbOpen>=0&&climbs[climbOpen]?climbs[climbOpen]:null;
 
 
 /* ---------- navegación ---------- */
