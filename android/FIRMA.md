@@ -42,6 +42,8 @@ Para copiar el base64 al portapapeles en PowerShell:
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("release.keystore")) | Set-Clipboard
 ```
 
+Ojo: si ejecutas el comando con el botón *Run* de una app, el portapapeles puede quedar con el texto del comando en vez del resultado. Lo más seguro es abrir cada valor en el Bloc de notas (Win + R → `notepad ruta\del\archivo.txt`), copiarlo con Ctrl+A y Ctrl+C, y pegarlo en GitHub. Si una contraseña queda mal, el workflow avisa cuál es y cuántos caracteres tiene, sin mostrarla.
+
 Sin estos secretos, el workflow **App Android** falla a propósito y no publica nada.
 
 ## 3. Primera instalación con la clave nueva
