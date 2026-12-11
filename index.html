@@ -355,10 +355,10 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="card" id="secSal"><h3 id="planT">Guardar ruta</h3>
     <label for="fName">Nombre</label><input id="fName" placeholder="Ej.: Vuelta al cerro">
     <textarea id="fNotes" hidden></textarea><input id="fDate" type="date" hidden><input id="fTime" type="time" value="08:00" hidden>
-    <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Guardar</button><button id="bNew">Nueva</button></div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Guardar y programar</button><button id="bNew">Nueva</button></div>
     <button id="bShare" style="width:100%;margin-top:8px">Compartir · GPX · grupo en vivo</button>
     <button id="bOff" style="width:100%;margin-top:8px">⤓ Guardar mapa para usar sin señal</button>
-    <p class="note">Queda en <b>Salidas › Planificadas</b>. Ahí le pones fecha con <b>📅 Programar</b> y ves si el clima conviene.</p>
+    <p class="note">Al guardar eliges el día y la hora y ves si el clima conviene. Queda en <b>Salidas › Planificadas</b>.</p>
   </div>
   <div class="card"><h3>Viento y clima en la ruta</h3>
     <p class="note" id="wxWhen" style="margin:0 0 10px"></p>
@@ -949,7 +949,9 @@ $('#bSave').onclick=()=>{
     seg:seg.length===track.length-1?idx.slice(0,-1).map(i=>seg[i]):[],
     samples:samples.map(p=>({d:Math.round(p.d),lat:+p.lat.toFixed(5),lng:+p.lng.toFixed(5),e:p.e==null?null:Math.round(p.e*10)/10})),km:s.D/1000,up:s.up};
   const i=all.findIndex(x=>x.id===r.id);if(i>=0)all[i]=r;else all.push(r);
-  if(store(all)){editId=r.id;$('#planT').textContent='Editando: '+r.name;renderRides();toast(r.date?'Guardada en Salidas › Planificadas':'Guardada. Ponle fecha en Salidas › Planificadas')}
+  if(store(all)){editId=r.id;$('#planT').textContent='Editando: '+r.name;renderRides();saveDraft();
+    /* guardar y programar en un solo paso: se abre el mismo diálogo de Salidas › Programar */
+    if(r.done)toast('Guardada');else openProg(r.id,true)}
 };
 $('#bNew').onclick=()=>{editId=null;shWhen=null;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fTime').value='08:00';wxWhenTx();weather();$('#planT').textContent='Guardar ruta';$('#fName').value='';$('#fNotes').value='';hist=[];run++;wps=[];track=[];seg=[];samples=[];imported=false;drawMarkers();paint();saveDraft()};
 function openRide(id){
@@ -2079,15 +2081,16 @@ function wxWhenTx(){const el=$('#wxWhen');if(!el)return;const d=$('#fDate').valu
   const r=editId&&load().find(x=>x.id===editId),prog=r&&r.date;
   el.innerHTML=d?`Para el <b>${dia[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} a las ${esc($('#fTime').value||'08:00')}</b> · ${prog?'fecha programada':'mañana, mientras no la programes'}.`:''}
 let progId=null;
-function openProg(id){const r=load().find(x=>x.id===id);if(!r)return;progId=id;
-  $('#pgT').textContent=r.date?'Cambiar fecha':'Programar salida';$('#pgS').textContent=r.name+' · '+nf(+r.km||0,1)+' km · ↑'+Math.round(r.up||0)+' m';
+let progFromSave=false;
+function openProg(id,fromSave){const r=load().find(x=>x.id===id);if(!r)return;progId=id;progFromSave=!!fromSave;
+  $('#pgT').textContent=fromSave?'Guardada · ¿cuándo sales?':r.date?'Cambiar fecha':'Programar salida';$('#pgCancel').textContent=fromSave?'Sin fecha por ahora':'Cancelar';$('#pgS').textContent=r.name+' · '+nf(+r.km||0,1)+' km · ↑'+Math.round(r.up||0)+' m';
   $('#pgD').value=r.date||ymd(new Date(Date.now()+864e5));$('#pgH').value=r.time||'08:00';$('#pgN').value=r.notes||'';$('#pgName').value=r.name||'';$('#pgV').value=r.spd||SPORTS[SPORTS[r.sport]?r.sport:'ruta'].v;$('#pgClear').hidden=!r.date;$('#mProg').hidden=false;$('#pgWx').innerHTML='';progWx()}
 function progSave(clear){const all=load(),r=all.find(x=>x.id===progId);if(!r)return;
   if(clear){r.date='';r.time=''}else{if(!$('#pgD').value)return toast('Elige un día');r.date=$('#pgD').value;r.time=$('#pgH').value||'08:00'}
   r.notes=$('#pgN').value.trim();r.name=$('#pgName').value.trim()||r.name;const v=+$('#pgV').value;if(v>=5&&v<=50)r.spd=v;
   if(store(all)){$('#mProg').hidden=true;if(editId===r.id){$('#fDate').value=r.date||ymd(new Date(Date.now()+864e5));$('#fTime').value=r.time||'08:00';wxWhenTx();$('#fNotes').value=r.notes;$('#fName').value=r.name;$('#planT').textContent='Editando: '+r.name;if(r.spd){$('#fSpd').value=r.spd;paint()}weather();sunInfo()}
     renderRides();if(clear)toast('Fecha quitada');else{const d=parseYmd(r.date),dia=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];toast(`Programada: ${dia[d.getDay()]} ${d.getDate()} a las ${r.time}`)}}}
-$('#pgOk').onclick=()=>progSave(false);$('#pgClear').onclick=()=>progSave(true);$('#pgCancel').onclick=()=>{$('#mProg').hidden=true};
+$('#pgOk').onclick=()=>progSave(false);$('#pgClear').onclick=()=>progSave(true);$('#pgCancel').onclick=()=>{$('#mProg').hidden=true;if(progFromSave)toast('Guardada sin fecha en Salidas › Planificadas')};
 $('#mProg').addEventListener('click',e=>{if(e.target.id==='mProg')$('#mProg').hidden=true});
 /* clima para la fecha que estás programando */
 let pgFc=null,pgFcKey='',pgWxT=0;
