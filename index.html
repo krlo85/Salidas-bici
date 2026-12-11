@@ -124,6 +124,10 @@ body.dmin #nFields>div:nth-child(n+3),body.dmin #nDots{display:none}body.dmin #n
 .chl{transform:translate(-50%,-150%);white-space:nowrap;background:#22d3ee;color:#0b0d10;font:800 12px/1 Figtree,sans-serif;padding:5px 8px;border-radius:999px;border:2px solid #0b0d10;box-shadow:0 2px 8px #0008}.chl.e{background:#0b0d10;color:#22d3ee;border-color:#22d3ee}
 .nnorth{display:none;position:absolute;z-index:702;right:12px;top:12px;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:#0d0f13f0;border:1px solid #2a303a;box-shadow:0 4px 14px #0007}body.nav .nnorth{display:grid;place-items:center}.nnorth svg{width:34px;height:34px;transition:transform .5s}.nnorth.on{border-color:var(--pri-bg);box-shadow:0 0 0 2px #ff7a1a55,0 4px 14px #0007}
 #map{transition:transform .6s ease-out}body.rot .leaflet-control-attribution{display:none}body.rot .mapcol::after{content:"© OpenStreetMap";position:absolute;right:6px;bottom:2px;z-index:650;font-size:11px;color:#8e97a6;background:#0b0d10b3;padding:1px 6px;border-radius:4px}
+/* tipo de salida compacto: una fila de chips */
+.card.cpt{padding:10px 12px}#sports{display:flex;gap:6px}#sports button{flex:1 1 0;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;justify-content:center;align-content:center;column-gap:7px;row-gap:1px;min-height:50px;padding:2px 8px;border-radius:16px;font-size:14px;line-height:1.1}
+#sports svg{grid-row:1/3;align-self:center;width:24px;height:16px}#sports button b{font-weight:800;text-align:left}#sports button small{grid-column:2;font-size:12px;text-align:left;white-space:nowrap}
+@media(max-width:600px){#sports svg{display:none}#sports button{grid-template-columns:auto;text-align:center}#sports button b,#sports button small{grid-column:1;text-align:center}}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -314,9 +318,9 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <p class="note">Las posiciones viajan cifradas por un servidor público gratuito; solo quien tiene el link del grupo puede verlas. Se comparten mientras la app está abierta.</p></div>
   <div class="rsum" id="rSum" hidden><button class="rsl" id="rsGo" aria-label="Ver perfil y subidas"><b class="num" id="rsT">–</b><span id="rsM"></span></button><button class="pri" id="rsSave">Guardar</button></div>
   <div class="subnav" role="group" aria-label="Partes de la planificación"><button data-go="secRuta" aria-pressed="true">Ruta</button><button data-go="secRes" aria-pressed="false">Perfil y subidas</button><button data-go="secSal" aria-pressed="false">Guardar y viento</button></div>
-  <div class="card" id="secRuta">
-    <h3>Tipo de salida</h3>
-    <div class="sports" id="sports"></div>
+  <div class="card cpt" id="secRuta">
+    <div class="sports" id="sports" role="group" aria-label="Tipo de salida"></div>
+    <p class="note" id="spNote" style="margin:6px 2px 0"></p>
     <label class="lsw" id="lowRow"><span>Evitar tráfico<small>Prefiere calles tranquilas y ciclovías; la ruta puede alargarse un poco</small></span><input type="checkbox" id="lowTr"></label>
   </div>
   <div class="card">
@@ -693,14 +697,17 @@ const fmtKm=m=>m<1000?Math.round(m)+' m':nf(m/1000,m<10000?2:1)+' km';
 const fmtH=h=>h<1?Math.max(1,Math.round(h*60))+' min':Math.floor(h)+' h '+pad(Math.round(h%1*60))+' min';
 
 /* ---------- tipo de bici ---------- */
+/* velocidad en plano de cada tipo: la tuya (aprendida de tus salidas grabadas de ese tipo) o la de referencia */
+const spSpeed=k=>{const m=paceOn?paceFor(k):null;return m?{v:Math.round(m.v[3]*3.6),own:true}:{v:SPORTS[k].v,own:false}};
 function renderSports(){if(typeof lowRowUpd==='function')lowRowUpd();
-  $('#sports').innerHTML=Object.entries(SPORTS).map(([k,s])=>`<button data-s="${k}" aria-pressed="${k===sport}">${BIKE}${s.n}<small>${s.v} km/h</small></button>`).join('');
-}
+  const S=Object.keys(SPORTS).map(k=>[k,spSpeed(k)]);
+  $('#sports').innerHTML=S.map(([k,x])=>`<button data-s="${k}" aria-pressed="${k===sport}" aria-label="${SPORTS[k].n}, ${x.v} kilómetros por hora en plano${x.own?' según tus salidas':''}">${BIKE}<b>${SPORTS[k].n}</b><small>${x.v} km/h${x.own?' ●':''}</small></button>`).join('');
+  $('#spNote').textContent=S.some(([,x])=>x.own)?'● Velocidad en plano según tus salidas grabadas; el tipo cambia los caminos que elige la ruta.':'Velocidad de referencia en plano: cuando grabes salidas, se usa la tuya. El tipo cambia los caminos que elige la ruta.'}
 let lowTr=false;try{lowTr=localStorage.getItem('salidas-bici-trafico')==='1'}catch(e){}
 $('#lowTr').checked=lowTr;
 $('#lowTr').onchange=e=>{lowTr=e.target.checked;try{localStorage.setItem('salidas-bici-trafico',lowTr?'1':'0')}catch(x){}if(!imported&&wps.length>1){recompute();toast(lowTr?'Recalculando por calles con menos tráfico…':'Recalculando la ruta más directa…')}};
 const lowRowUpd=()=>{$('#lowRow').hidden=sport!=='ruta'};
-$('#sports').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.s===sport)return;sport=b.dataset.s;$('#fSpd').value=SPORTS[sport].v;renderSports();if(!imported)recompute();else paint()});
+$('#sports').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.s===sport)return;sport=b.dataset.s;$('#fSpd').value=spSpeed(sport).v;buildPace();renderPace();renderSports();if(!imported)recompute();else paint()});
 
 /* ---------- paradas ---------- */
 function drawMarkers(){
@@ -2421,15 +2428,18 @@ renderProfile();
 const MK='salidas-bici-ritmo';let paceOn=true;try{paceOn=localStorage.getItem(MK)!=='0'}catch(e){}
 const GB=[-99,-6,-3,-1,1,3,5,7,9,12,99],GBL=['Bajada fuerte (< −6 %)','Bajada (−6 a −3 %)','Bajada suave','Plano (±1 %)','Subida 1–3 %','Subida 3–5 %','Subida 5–7 %','Subida 7–9 %','Subida 9–12 %','Subida > 12 %'];
 let paceModel=null;
-function buildPace(){
+/* ritmo aprendido por tipo de salida (k) o de todas tus salidas ('*'); se guarda en memoria hasta que grabes otra */
+let paceCache={};
+function buildPace(){paceCache={};paceModel=paceFor(sport)||paceFor('*');secKey='';if(typeof renderSports==='function'&&$('#sports').children.length)renderSports()}
+function paceFor(k){if(k in paceCache)return paceCache[k];
   const rides=load().filter(r=>r.act&&r.act.pts&&r.act.pts.length>30&&r.act.pts.filter(p=>p[2]!=null).length>r.act.pts.length*.6);
-  const bs=rides.filter(r=>(r.sport||'ruta')===sport),use=bs.length>=2?bs:rides,bins=GB.slice(0,-1).map(()=>[]);let km=0;
+  const use=k==='*'?rides:rides.filter(r=>(SPORTS[r.sport]?r.sport:'ruta')===k),bins=GB.slice(0,-1).map(()=>[]);let km=0;
   for(const r of use){const P=r.act.pts;let i0=0,dist=0,mov=0;
     for(let i=1;i<P.length;i++){const ds=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);
       if(dt>15){i0=i;dist=0;mov=0;continue}if(dt>0&&ds/dt>=0.8&&ds/dt<25){dist+=ds;mov+=dt}
       if(dist>=150){const e0=P[i0][2],e1=P[i][2];if(e0!=null&&e1!=null&&mov>=5){const g=(e1-e0)/dist*100,b=GB.findIndex((x,j)=>g>=x&&g<GB[j+1]);if(b>=0)bins[b].push(dist/mov);km+=dist/1000}i0=i;dist=0;mov=0}}}
   const med=a=>{if(a.length<4)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
-  const v=bins.map(med);paceModel=km>=40&&v[3]!=null?{v,km:Math.round(km),n:use.length}:null;secKey='';
+  const v=bins.map(med);return paceCache[k]=km>=40&&v[3]!=null?{v,km:Math.round(km),n:use.length}:null;
 }
 function paceV(g){
   const flat=Math.max(5,+$('#fSpd').value||SPORTS[sport].v)/3.6,cl=SPORTS[sport].cl;
@@ -2456,7 +2466,7 @@ function renderPace(){
   if(!paceModel){el.innerHTML='<p class="note" style="margin:0">Aún no hay suficientes salidas grabadas (se necesitan unos 40 km con GPS). Mientras tanto se usa la velocidad media de la ruta.</p>';return}
   el.innerHTML=`<p class="note" style="margin:0 0 6px">Aprendido de ${paceModel.n} ${paceModel.n===1?'salida':'salidas'} (${paceModel.km} km analizados).</p><table class="tb zt"><thead><tr><th>Terreno</th><th>Tu velocidad</th></tr></thead><tbody>${GBL.map((l,i)=>`<tr><td>${l}</td><td>${paceModel.v[i]!=null?nf(paceModel.v[i]*3.6,1)+' km/h':'<span style="color:var(--mute)">sin datos</span>'}</td></tr>`).join('')}</tbody></table>`;
 }
-$('#paceOn').onchange=e=>{paceOn=e.target.checked;try{localStorage.setItem(MK,paceOn?'1':'0')}catch(x){}secKey='';wxKey='';paint()};
+$('#paceOn').onchange=e=>{paceOn=e.target.checked;try{localStorage.setItem(MK,paceOn?'1':'0')}catch(x){}secKey='';renderSports();wxKey='';paint()};
 function paceNote(){const el=$('#paceNote');if(!el)return;el.textContent=!stats().D?'':paceModel&&paceOn?`Duración según tu ritmo real (aprendido de ${paceModel.n} ${paceModel.n===1?'salida':'salidas'}).`:'Duración estimada con la velocidad media. Graba salidas y la app aprenderá tu ritmo real.'}
 
 /* ================= metas y logros ================= */
