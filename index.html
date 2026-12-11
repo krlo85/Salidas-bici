@@ -100,6 +100,7 @@ body.nav .cpro:not([hidden]){display:block}body.nav.cpro-on .navtop{display:none
 .cph b{display:block;font-size:15px;color:var(--pri);text-transform:uppercase;letter-spacing:.6px}.cph span{display:block;font-size:14px;color:#c3c9d3}
 .cpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.cpk div{background:#15181d;border-radius:12px;padding:6px 4px;text-align:center}.cpk small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:#aab3c0}.cpk .num{font-size:clamp(28px,8.5vw,40px);line-height:1.05}.cpk .num small{display:inline;font-size:14px;text-transform:none}
 #cpSvg{display:block;width:100%;height:150px;border-radius:10px;background:#ffffff0d}#cPro p{margin:8px 0 0;font-size:16px;color:#c3c9d3}
+#lowRow[hidden]{display:none}#lowRow{margin-top:6px}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -289,6 +290,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="card" id="secRuta">
     <h3>Tipo de salida</h3>
     <div class="sports" id="sports"></div>
+    <label class="lsw" id="lowRow"><span>Evitar tráfico<small>Prefiere calles tranquilas y ciclovías; la ruta puede alargarse un poco</small></span><input type="checkbox" id="lowTr"></label>
   </div>
   <div class="card">
     <h3>Recorrido</h3>
@@ -658,9 +660,13 @@ const fmtKm=m=>m<1000?Math.round(m)+' m':nf(m/1000,m<10000?2:1)+' km';
 const fmtH=h=>h<1?Math.max(1,Math.round(h*60))+' min':Math.floor(h)+' h '+pad(Math.round(h%1*60))+' min';
 
 /* ---------- tipo de bici ---------- */
-function renderSports(){
+function renderSports(){if(typeof lowRowUpd==='function')lowRowUpd();
   $('#sports').innerHTML=Object.entries(SPORTS).map(([k,s])=>`<button data-s="${k}" aria-pressed="${k===sport}">${BIKE}${s.n}<small>${s.v} km/h</small></button>`).join('');
 }
+let lowTr=false;try{lowTr=localStorage.getItem('salidas-bici-trafico')==='1'}catch(e){}
+$('#lowTr').checked=lowTr;
+$('#lowTr').onchange=e=>{lowTr=e.target.checked;try{localStorage.setItem('salidas-bici-trafico',lowTr?'1':'0')}catch(x){}if(!imported&&wps.length>1){recompute();toast(lowTr?'Recalculando por calles con menos tráfico…':'Recalculando la ruta más directa…')}};
+const lowRowUpd=()=>{$('#lowRow').hidden=sport!=='ruta'};
 $('#sports').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.s===sport)return;sport=b.dataset.s;$('#fSpd').value=SPORTS[sport].v;renderSports();if(!imported)recompute();else paint()});
 
 /* ---------- paradas ---------- */
@@ -755,12 +761,14 @@ function parseBrouter(f){
   return {t,s,g,src:'brouter'};
 }
 async function viaBrouter(){
-  const cand=okProf[sport]?[okProf[sport]]:SPORTS[sport].p;
+  /* "Evitar tráfico" (como el ruteo por popularidad de Komoot o el heatmap de Strava, pero gratis): perfiles BRouter de poco tráfico */
+  const low=lowTr&&sport==='ruta',pk=sport+(low?'-low':''),list=low?['fastbike-lowtraffic','safety',...SPORTS[sport].p]:SPORTS[sport].p;
+  const cand=okProf[pk]?[okProf[pk]]:list;
   const ll=wps.map(w=>w.lng.toFixed(6)+','+w.lat.toFixed(6)).join('|');
   for(const p of cand){
     try{const r=await fetch(`https://brouter.de/brouter?lonlats=${ll}&profile=${p}&alternativeidx=0&format=geojson`);
       if(!r.ok)continue;const j=await r.json(),f=j.features&&j.features[0];if(!f)continue;
-      okProf[sport]=p;return parseBrouter(f)}catch(e){}
+      okProf[pk]=p;return parseBrouter(f)}catch(e){}
   }
   return null;
 }
