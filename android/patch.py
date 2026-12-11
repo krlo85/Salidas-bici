@@ -15,7 +15,7 @@ if 'capacitor_background_geolocation_notification_channel_name' not in s:
 open(f'{A}/res/values/strings.xml','w').write(s)
 bg=f'{A}/res/values/ic_launcher_background.xml'
 if os.path.exists(bg):
-    open(bg,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F1C38</color>\n</resources>\n')
+    open(bg,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B0D10</color>\n</resources>\n')
 for d in os.listdir('res'):
     for f in os.listdir(f'res/{d}'):
         os.makedirs(f'{A}/res/{d}',exist_ok=True);shutil.copy(f'res/{d}/{f}',f'{A}/res/{d}/{f}')
