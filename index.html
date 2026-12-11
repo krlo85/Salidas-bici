@@ -1779,7 +1779,7 @@ async function readShared(){
 }
 
 /* ---- grupo en vivo (posiciones cifradas vía MQTT público) ---- */
-const GK='salidas-bici-grupo',BROKER='wss://broker.hivemq.com:8884/mqtt',GCOL=['#e8572a','#1a73e8','#8e44ad','#2f9e5b','#d9a400','#d7263d','#00897b'];
+const GEXP=1800,GK='salidas-bici-grupo',BROKER='wss://broker.hivemq.com:8884/mqtt',GCOL=['#e8572a','#1a73e8','#8e44ad','#2f9e5b','#d9a400','#d7263d','#00897b'];
 let grp=null;const grpLayer=L.layerGroup().addTo(map);
 async function gEnc(o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},grp.ck,new TextEncoder().encode(JSON.stringify(o)))),out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return b64u(out)}
 async function gDec(s){const b=unb64u(s),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},grp.ck,b.slice(12));return JSON.parse(new TextDecoder().decode(pt))}
@@ -1792,7 +1792,7 @@ async function joinGroup(id,k,name,pid,color){
   grp={id,k,name,pid:pid||rnd(6),color:color||GCOL[Math.floor(Math.random()*GCOL.length)],members:{},al:{},last:0,me:null,spd:0,status:'Conectando…'};
   grp.ck=await crypto.subtle.importKey('raw',unb64u(k),'AES-GCM',false,['encrypt','decrypt']);saveGrp();renderGrp();
   try{await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js')}catch(e){grp.status='No se pudo cargar el servicio del grupo';renderGrp();return}
-  const g=grp,c=mqtt.connect(BROKER,{clientId:'bct_'+rnd(8),clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:15000});g.c=c;
+  const g=grp,c=mqtt.connect(BROKER,{protocolVersion:5,clientId:'bct_'+rnd(8),clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:15000});g.c=c;
   c.on('connect',()=>{if(grp!==g)return;c.subscribe(gTopic(id)+'/+');g.status='Conectado';renderGrp();grpPublish(true)});
   c.on('reconnect',()=>{if(grp===g){g.status='Reconectando…';renderGrp()}});
   c.on('offline',()=>{if(grp===g){g.status='Sin conexión';renderGrp()}});
@@ -1815,7 +1815,8 @@ function grpSelf(P,spd){if(!grp)return;grp.me=P;grp.spd=spd||0;grpPublish(false)
 async function grpPublish(force){
   if(!grp||!grp.c||!grp.c.connected)return;const now=Date.now();if(!force&&now-grp.last<10000&&(grp.sent||!grp.me))return;
   grp.last=now;const o={n:grp.name,c:grp.color,t:now,s:Math.round((grp.spd||0)*10)/10};if(grp.me){o.la=+grp.me[0].toFixed(6);o.lo=+grp.me[1].toFixed(6);grp.sent=true}
-  try{grp.c.publish(gTopic(grp.id)+'/'+grp.pid,await gEnc(o),{retain:true,qos:0})}catch(e){}
+  /* MQTT 5: la última posición queda en el servidor como máximo 30 min (antes, indefinidamente si cerrabas la app sin salir del grupo) */
+  try{grp.c.publish(gTopic(grp.id)+'/'+grp.pid,await gEnc(o),{retain:true,qos:0,properties:{messageExpiryInterval:GEXP}})}catch(e){}
 }
 function relOf(m){
   if(m.la==null)return {txt:'sin ubicación aún'};
