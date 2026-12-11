@@ -171,16 +171,12 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 </style>
 <div class="top">
   <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2d5a18"/><circle cx="11" cy="22" r="6" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="25" cy="22" r="6" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M11 22l5-9h7l2 9M16 13l4 9h5" fill="none" stroke="#b5d96b" stroke-width="2.4" stroke-linejoin="round"/></svg>
-  <b>Salidas en bici</b>
-</div>
-<div class="tabs" role="tablist">
-  <button role="tab" data-tab="plan" aria-selected="true">Planificar</button>
-  <button role="tab" data-tab="mine" aria-selected="false">Mis salidas <span id="cnt"></span></button>
-  <button role="tab" data-tab="cols" aria-selected="false">Puertos</button>
+  <div><b id="secT">Planificar</b><small id="secS">Arma tu ruta y prográmala</small></div>
 </div>
 
 <section class="pane" id="tab-plan">
-  <div class="card">
+  <div class="subnav" role="group" aria-label="Partes de la planificación"><button data-go="secRuta" aria-pressed="true">Ruta</button><button data-go="secRes" aria-pressed="false">Perfil y subidas</button><button data-go="secSal" aria-pressed="false">Programar</button></div>
+  <div class="card" id="secRuta">
     <h3>Tipo de salida</h3>
     <div class="sports" id="sports"></div>
   </div>
@@ -214,7 +210,7 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .leg span{width:12px;height:12px;border-radius:3px}.leg b{font-variant-numeric:tabular-nums;white-space:nowrap}.leg em{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
-  <div class="card">
+  <div class="card" id="secRes">
     <div class="big"><span class="num" id="sT">–</span><span class="diff" id="diff" hidden></span></div>
     <div class="mini">
       <div><small>Distancia</small><span class="num" id="sD">0 km</span></div>
@@ -248,25 +244,16 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .wx div{background:var(--bg);border-radius:12px;padding:8px 10px}
 .wx small{display:block;color:var(--mute);font-size:13px}.wx .num{font-size:24px;line-height:1.15}.wx .num small{display:inline;font-size:13px;font-weight:600}
 </style>
-  <div class="card">
+  <div class="card" id="secSal">
     <h3 id="planT">Programar salida</h3>
     <label for="fName">Nombre</label><input id="fName" placeholder="Ej.: Vuelta al cerro">
     <div class="row"><div><label for="fDate">Fecha</label><input id="fDate" type="date"></div><div><label for="fTime">Hora</label><input id="fTime" type="time" value="08:00"></div></div>
     <label for="fSpd">Velocidad media en plano (km/h)</label><input id="fSpd" type="number" min="5" max="50" value="25" inputmode="decimal">
-    <label for="fEat">Recordatorio de comer y beber (al navegar)</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="20">Cada 20 min</option><option value="30" selected>Cada 30 min</option><option value="45">Cada 45 min</option></select>
     <label for="fNotes">Notas</label><textarea id="fNotes" rows="2" placeholder="Con quién, punto de encuentro, qué llevar…"></textarea>
     <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Guardar salida</button><button id="bNew">Nueva</button></div>
     <p class="note">Duración = distancia ÷ velocidad + tiempo extra por la subida. Dificultad estimada según tipo de bici, distancia y desnivel.</p>
   </div>
   <div class="card"><h3>Clima y luz</h3><div id="wx" class="note" style="margin:0">Marca el inicio y elige fecha y hora.</div><p class="note" id="sun"></p></div>
-  <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
-  <div class="card">
-    <h3>Seguridad</h3>
-    <label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
-    <label for="sosTel">Teléfono (con código de país)</label><input id="sosTel" type="tel" placeholder="+56 9 1234 5678" autocomplete="off">
-    <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
-    <p class="note">Abre WhatsApp, SMS o una llamada con tu ubicación lista; tú confirmas el envío. Durante la navegación está el botón SOS.</p>
-  </div>
   <div class="card">
     <h3>GPX</h3>
     <div class="row"><button id="bExp">Enviar / exportar GPX</button><button id="bImp">Importar GPX</button></div>
@@ -287,7 +274,25 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .rides .t{font-weight:800;overflow-wrap:anywhere}.rides .m{font-size:14px;color:var(--mute)}
 .rides .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rides .a button{min-height:38px;padding:0 12px;font-size:14px}
 .strava{background:#fc5200!important;border-color:#fc5200!important;color:#fff!important}.rides .sum{display:block;background:var(--soft);border:0;font-size:14px;line-height:1.7}.rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
-.toast{position:fixed;z-index:2000;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2117;color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
+.bnav{position:fixed;z-index:1200;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0002}
+@media(min-width:901px){.bnav{right:auto;width:420px;border-right:1px solid var(--line)}}
+.bnav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border:0;background:none;min-height:58px;padding:4px 0 2px;font-size:12px;font-weight:600;color:var(--mute);border-radius:12px}
+.bnav .ic{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
+.bnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav button[aria-current]{color:var(--pri)}.bnav button[aria-current] .ic{background:var(--soft)}
+.bnav .go{color:var(--ink)}.bnav .go .ic{width:54px;height:54px;border-radius:50%;margin-top:-26px;background:var(--pri-bg);color:#fff;box-shadow:0 4px 14px #0005;border:4px solid var(--card)}
+.bnav .go svg{width:24px;height:24px;fill:#fff;stroke:#fff}.bnav .go.off .ic{background:#8a948a}
+.bnav b{position:absolute;top:-4px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--route);color:#fff;font-size:11px;line-height:18px;font-weight:800}.bnav b:empty{display:none}
+body.nav .bnav{display:none}
+.side{padding-bottom:96px!important}
+.top div{display:flex;flex-direction:column;line-height:1.15}.top small{color:var(--mute);font-size:13px}
+.subnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:6px 0;margin:-6px 0 0;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:none;min-height:38px;padding:0 14px;font-size:14px;border-radius:999px}
+.subnav button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+@media(max-width:900px){body[data-tab=mine]:not(.nav) .mapcol,body[data-tab=set]:not(.nav) .mapcol{display:none}
+ body[data-tab=mine] .side,body[data-tab=set] .side{margin-top:0;border-radius:0;box-shadow:none}body[data-tab=mine] .side::before,body[data-tab=set] .side::before{display:none}}
+html.native .web-only{display:none}
+.toast{position:fixed;z-index:2000;left:50%;bottom:92px;transform:translateX(-50%);background:#1b2117;color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.on{opacity:1}body.nav .toast{bottom:auto;top:200px}
 </style>
 <section class="pane" id="tab-cols" hidden>
@@ -298,12 +303,35 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 <section class="pane" id="tab-mine" hidden>
   <div class="seg" role="group"><button id="segP" aria-pressed="true">Planificadas</button><button id="segH" aria-pressed="false">Hechas</button></div>
   <ul class="rides" id="rides"></ul>
+</section>
+<section class="pane" id="tab-set" hidden>
+  <div class="card"><h3>Navegación</h3>
+    <label for="fEat">Recordatorio de comer y beber</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="20">Cada 20 min</option><option value="30" selected>Cada 30 min</option><option value="45">Cada 45 min</option></select>
+    <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p></div>
+  <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
+  <div class="card">
+    <h3>Seguridad</h3>
+    <label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
+    <label for="sosTel">Teléfono (con código de país)</label><input id="sosTel" type="tel" placeholder="+56 9 1234 5678" autocomplete="off">
+    <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
+    <p class="note">Abre WhatsApp, SMS o una llamada con tu ubicación lista; tú confirmas el envío. Durante la navegación está el botón SOS.</p>
+  </div>
   <div class="card"><h3>Respaldo</h3><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
     <p class="note">Guarda tus salidas, puertos conquistados y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div>
+  <div class="card web-only"><h3>App Android</h3><p class="note" style="margin-top:0">Instala la versión para Android: GPS con pantalla apagada, voz y Bluetooth nativos.</p>
+    <a class="btn pri" href="https://github.com/krlo85/Salidas-bici/releases/latest/download/SalidasBici.apk">Descargar app Android</a></div>
+  <p class="note" style="text-align:center">Mapas © OpenStreetMap · rutas BRouter · clima Open-Meteo</p>
 </section>
 </aside>
 </div>
+<nav class="bnav" id="bnav" aria-label="Secciones">
+  <button data-tab="plan" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span>Planificar</span></button>
+  <button data-tab="mine"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b id="cnt"></b></span><span>Salidas</span></button>
+  <button class="go" id="bGo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></span><span>Navegar</span></button>
+  <button data-tab="cols"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 19l6.5-11 4 6.5 2-3L21 19z"/><path d="M8 10.5l1.5 1 1.5-1"/></svg></span><span>Puertos</span></button>
+  <button data-tab="set"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6l2.1 2.1M17.7 15.9l2.1 2.1M2.5 12h3M18.5 12h3M4.2 18l2.1-2.1M17.7 8.1L19.8 6"/></svg></span><span>Ajustes</span></button>
+</nav>
 <div class="modal" id="mAct" hidden><div class="box"><h3>¿Guardar la actividad?</h3><p id="mActTxt"></p><div class="row"><button class="pri" id="mSave">Guardar</button><button id="mDiscard">Descartar</button></div></div></div>
 <div class="modal" id="mSos" hidden><div class="box"><h3>Emergencia</h3><p id="sosTxt"></p>
   <a class="btn pri" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sSms">SMS</a><a class="btn" id="sTel">Llamar</a>
@@ -533,6 +561,7 @@ function paint(){
   if(nav&&nav.rerouting&&samples.length){nav.rerouting=false;navReset();updNav()}
 }
 function renderRoute(){
+  {const g=$('#bGo');if(g)g.classList.toggle('off',track.length<2)}
   routeG.clearLayers();if(track.length<2)return;
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:10,opacity:.9}).addTo(routeG);
@@ -655,7 +684,7 @@ function totals(done){
 function renderRides(){
   const all=load(),today=ymd(new Date()),ul=$('#rides');
   const pend=all.filter(r=>!r.done),done=all.filter(r=>r.done);
-  $('#cnt').textContent=pend.length?`(${pend.length})`:'';
+  $('#cnt').textContent=pend.length?pend.length:'';
   const list=showDone?done.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):pend.sort((a,b)=>((a.date||'9')+a.time).localeCompare((b.date||'9')+b.time));
   if(!list.length){ul.innerHTML=`<li class="none">${showDone?'Aún no marcas salidas como hechas.':'No tienes salidas planificadas. Dibuja una ruta, ponle fecha y guárdala.'}</li>`;return}
   const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],dia=['dom','lun','mar','mié','jue','vie','sáb'];
@@ -680,8 +709,14 @@ $('#rides').addEventListener('click',e=>{
 $('#segP').onclick=()=>{showDone=false;$('#segP').setAttribute('aria-pressed',true);$('#segH').setAttribute('aria-pressed',false);renderRides()};
 $('#segH').onclick=()=>{showDone=true;$('#segH').setAttribute('aria-pressed',true);$('#segP').setAttribute('aria-pressed',false);renderRides()};
 let curTab='plan';
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-cols').hidden=t!=='cols';if(t==='cols')renderColTab();if(t==='plan')drawProfile()}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],cols:['Puertos','Tu colección y los puertos de la zona'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set')renderSensors();scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-cols').hidden=t!=='cols';if(t==='cols')renderColTab();if(t==='plan')drawProfile()}
+document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bGo'){if(track.length<2){showTab('plan');toast('Primero arma una ruta: toca el mapa para marcar inicio y destino')}else startNav();return}
+  showTab(b.dataset.tab)});
+$('#tab-plan .subnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tab-plan .subnav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const el=$('#'+b.dataset.go),side=document.querySelector('.side'),sub=$('#tab-plan .subnav');
+  if(innerWidth>900)side.scrollTo({top:el.offsetTop-sub.offsetHeight-8,behavior:'smooth'});else scrollTo({top:el.getBoundingClientRect().top+scrollY-sub.offsetHeight-8,behavior:'smooth'})});
 
 /* ---------- GPX ---------- */
 $('#bExp').onclick=()=>{
