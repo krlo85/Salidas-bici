@@ -121,6 +121,7 @@ body.dmin #nFields>div:nth-child(n+3),body.dmin #nDots{display:none}body.dmin #n
 .climbs li button{position:relative}.cchev{margin-left:auto;font-style:normal;color:var(--mute);padding-left:8px}
 .climbs li button.sel{background:#ff7a1a14;box-shadow:inset 3px 0 0 var(--pri-bg)}.climbs li button.sel .cchev{color:var(--pri)}
 .mph #mpBack{width:auto;padding:0 12px;font-size:13px;white-space:nowrap}.mph #mpBack[hidden]{display:none}
+.chl{transform:translate(-50%,-150%);white-space:nowrap;background:#22d3ee;color:#0b0d10;font:800 12px/1 Figtree,sans-serif;padding:5px 8px;border-radius:999px;border:2px solid #0b0d10;box-shadow:0 2px 8px #0008}.chl.e{background:#0b0d10;color:#22d3ee;border-color:#22d3ee}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -881,9 +882,9 @@ function renderRoute(){
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:10,opacity:.9}).addTo(routeG);
   const cols=segColors();
-  if(!cols){L.polyline(ll,{color:ROUTE,weight:5,opacity:.95}).addTo(routeG);addDragHit();drawArrows();return}
+  if(!cols){L.polyline(ll,{color:ROUTE,weight:5,opacity:.95}).addTo(routeG);addDragHit();drawArrows();if(typeof drawClimbHL==='function')drawClimbHL();return}
   let st=0;for(let k=1;k<=cols.length;k++){if(k===cols.length||cols[k]!==cols[st]){L.polyline(ll.slice(st,k+1),{color:cols[st],weight:5,opacity:.95}).addTo(routeG);st=k}}
-  addDragHit();drawArrows();
+  addDragHit();drawArrows();if(typeof drawClimbHL==='function')drawClimbHL();
 }
 /* flechas con el sentido de circulación, cada ~110 px de pantalla (se rehacen al cambiar el zoom) */
 const arrowG=L.layerGroup().addTo(map);
@@ -994,8 +995,8 @@ function mapProfUpd(){
   $('#mpBack').hidden=!climbSel();
   $('#mProf').hidden=!ok||!open;$('#mpShow').hidden=!ok||open;document.body.classList.toggle('mprof-on',ok&&open);
   if(ok&&open){$('#mpTip').innerHTML=mapProfIdle();drawProfileIn(PROFS[1])}}
-$('#mpBack').onclick=()=>{climbOpen=-1;renderClimbs();mapProfUpd();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})};
-$('#mpX').onclick=()=>{climbOpen=-1;renderClimbs();try{localStorage.setItem('salidas-bici-perfil-mapa','0')}catch(e){}mapProfUpd()};
+$('#mpBack').onclick=()=>{climbOpen=-1;renderClimbs();mapProfUpd();drawClimbHL();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})};
+$('#mpX').onclick=()=>{climbOpen=-1;renderClimbs();drawClimbHL();try{localStorage.setItem('salidas-bici-perfil-mapa','0')}catch(e){}mapProfUpd()};
 $('#mpShow').onclick=()=>{try{localStorage.setItem('salidas-bici-perfil-mapa','1')}catch(e){}mapProfUpd()};
 L.DomEvent.disableClickPropagation($('#mProf'));L.DomEvent.disableScrollPropagation($('#mProf'));L.DomEvent.disableClickPropagation($('#mpShow'));
 
@@ -1264,8 +1265,9 @@ function renderClimbs(){
   [...ul.querySelectorAll('button[data-c]')].forEach(b=>{const on=+b.dataset.c===climbOpen;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
 }
 $('#climbs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const i=+b.dataset.c,c=climbs[i];
-  climbOpen=climbOpen===i?-1:i;renderClimbs();mapProfUpd();
-  const pts=samples.filter(p=>p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);if(pts.length>1)map.fitBounds(L.latLngBounds(pts),{padding:[40,40]});
+  climbOpen=climbOpen===i?-1:i;renderClimbs();mapProfUpd();drawClimbHL();
+  /* encuadra la subida completa en la parte del mapa que no tapa la franja del perfil */
+  const pts=samples.filter(p=>p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);if(pts.length>1)setTimeout(()=>{const mp=$('#mProf'),hb=mp.hidden?0:mp.getBoundingClientRect().height+20;map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[50,70],paddingBottomRight:[50,hb+40]})},60);
   if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})});
 /* ---- detalle de una subida: al tocarla en la lista, la franja del perfil sobre el mapa muestra solo esa subida en tramos coloreados ---- */
 let climbOpen=-1;
@@ -1288,6 +1290,15 @@ function drawClimbIn(c,s,f,tip){
     const p=trackAt(d);hov.setLatLng(p).addTo(map)};
   f.onpointerleave=()=>{const g=s.querySelector('.cur');if(g)g.style.display='none';hov.remove();tip.innerHTML=mapProfIdle()}}
 const climbSel=()=>climbOpen>=0&&climbs[climbOpen]?climbs[climbOpen]:null;
+/* la subida elegida se marca en el mapa en celeste, con su inicio y su cima */
+const climbHL=L.layerGroup().addTo(map);
+function drawClimbHL(){
+  climbHL.clearLayers();const c=climbSel();if(!c||track.length<2||nav)return;
+  const cc=tcum(),pts=[trackAt(c.s)];for(let k=0;k<track.length;k++)if(cc[k]>c.s&&cc[k]<c.e)pts.push([track[k][0],track[k][1]]);pts.push(trackAt(c.e));
+  L.polyline(pts,{color:'#0b0d10',weight:13,opacity:.85,interactive:false}).addTo(climbHL);
+  L.polyline(pts,{color:'#22d3ee',weight:7,opacity:1,interactive:false}).addTo(climbHL);
+  const lab=(p,cls,txt)=>L.marker(p,{interactive:false,keyboard:false,zIndexOffset:800,icon:L.divIcon({className:'',html:`<div class="chl ${cls}">${txt}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(climbHL);
+  lab(pts[0],'s',`▶ Inicio · km ${nf(c.s/1000,1)}`);lab(pts[pts.length-1],'e',`▲ Cima · ${Math.round(c.top)} m`)}
 
 
 /* ---------- navegación ---------- */
@@ -1348,7 +1359,7 @@ function startNav(forceFree){
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
-  audioOn();dayMap(true);wake();updNav();mapProfUpd();
+  audioOn();dayMap(true);wake();updNav();mapProfUpd();drawClimbHL();
 }
 /* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
 let mapBefore=null;
@@ -1358,13 +1369,13 @@ function dayMap_(on){
     const c=track[0]||[map.getCenter().lat,map.getCenter().lng],s=sunTimes(new Date(),c[0],c[1]),n=new Date();day=!s||(n>=s.rise&&n<=s.set);
     if(day&&baseName==='Oscuro'){mapBefore=baseName;setBase('Calles',true)}}
   else if(mapBefore){setBase(mapBefore,true);mapBefore=null}}
-function planLayers(on){[routeG,arrowG,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
+function planLayers(on){[routeG,arrowG,climbHL,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
 function stopNav(){
   if(!nav)return;if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
   const rec=nav.rec,trail=nav.trail,wasFree=nav.free;
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
-  nav=null;dayMap(false);setTimeout(mapProfUpd,100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
+  nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   if(rec&&rec.dist>=200)askSaveAct(rec);
   document.body.classList.remove('nav','saver');needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
 }
