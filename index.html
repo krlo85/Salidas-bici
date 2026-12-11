@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BiciCleteam">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -558,7 +558,7 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 .wkbars i{background:#3a414c}.wkbars i.now{background:linear-gradient(180deg,#ff9a40,#ff5a00)}
 .gbar{background:#0f1215}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1540,7 +1540,9 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.
 const b64u=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
-const scripts={};function loadScript(u){return scripts[u]||(scripts[u]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete scripts[u];ko(new Error('script'))};document.head.append(s)}))}
+/* librerías externas con su huella (SRI): si el CDN entrega otro archivo, no se ejecuta */
+const SRI={'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js':'sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k','https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js':'sha384-lZUG9jmSBWAyKNozVczkWRUdfxVgKyhOKY1Do0G71s6q+DxHIsq+JAHZNGb9nFoO'};
+const scripts={};function loadScript(u){return scripts[u]||(scripts[u]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;if(SRI[u]){s.integrity=SRI[u];s.crossOrigin='anonymous'}s.onload=ok;s.onerror=()=>{delete scripts[u];ko(new Error('script'))};document.head.append(s)}))}
 let tcKey='',tcArr=[];
 function tcum(){const k=track.length+':'+(track[0]||[]).slice(0,2).join()+':'+(track[track.length-1]||[]).slice(0,2).join();if(k!==tcKey){tcKey=k;tcArr=cum(track)}return tcArr}
 function projRange(P,lo,hi,c){const cl=Math.cos(P[0]*Math.PI/180),M=111320;let best={off:1e9,k:0,d:0};
