@@ -13,7 +13,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # El APK se firma con una clave privada guardada en los secretos del repositorio
       # (antes se usaba android/debug.keystore, que era pública). Ver android/FIRMA.md.
       - name: Comprobar la clave de firma
@@ -32,7 +32,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       # La app web va dentro del APK (antes se cargaba desde GitHub Pages y sin señal no abría)
