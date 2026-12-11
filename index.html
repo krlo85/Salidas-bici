@@ -57,14 +57,22 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 body:not([data-tab=plan]) .planonly,body:not([data-tab=plan]) .hint{display:none!important}
 .lbtn{position:absolute;z-index:1100;right:10px;top:10px;width:46px;height:46px;border-radius:14px;padding:0;display:grid;place-items:center;box-shadow:0 2px 8px #0003;border:0}
 .lbtn svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
-.lpick{position:absolute;z-index:1150;right:10px;top:64px;width:min(330px,calc(100% - 20px));background:var(--card);border-radius:20px;box-shadow:0 10px 30px #0005;padding:12px}.lpick[hidden]{display:none}
-.lhead{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}.lhead b{font-size:17px}.lhead button{min-height:36px;width:36px;padding:0;border:0;background:var(--bg)}
-.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lgrid button{display:block;padding:0;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:var(--bg);min-height:0;text-align:left;white-space:normal}
-.lgrid button[aria-pressed=true]{border-color:var(--pri-bg);box-shadow:0 0 0 2px var(--pri-bg)}
-.lgrid img{display:block;width:100%;height:78px;object-fit:cover;background:var(--line)}
-.lgrid span{display:block;padding:6px 9px 8px;font-size:14px;font-weight:800}.lgrid small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
-.lsw{display:flex;align-items:center;gap:10px;margin:12px 2px 2px;font-size:15px;color:var(--ink);cursor:pointer}.lsw input{width:22px;height:22px;min-height:0;accent-color:var(--pri-bg)}
+.lpick{position:absolute;z-index:1150;left:8px;right:8px;bottom:28px;max-width:520px;margin:0 auto;background:var(--card);border-radius:22px;box-shadow:0 -4px 30px #0005;padding:10px 16px 16px;animation:up .22s ease-out}.lpick[hidden]{display:none}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:900px){.lpick{bottom:34px}}
+.lpick::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.lhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.lhead b{font-size:18px;font-weight:800}.lhead button{min-height:34px;width:34px;padding:0;border:0;background:var(--bg);font-size:14px}
+.lgrid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 4px;scrollbar-width:none}.lgrid::-webkit-scrollbar{display:none}
+.lgrid button{flex:0 0 auto;width:76px;scroll-snap-align:start;padding:0;border:0;background:none;min-height:0;text-align:center;white-space:normal;color:var(--ink)}
+.lgrid img{display:block;width:72px;height:72px;margin:0 auto;border-radius:18px;object-fit:cover;background:var(--line);border:3px solid transparent;box-shadow:0 1px 4px #0002}
+.lgrid button[aria-pressed=true] img{border-color:var(--pri-bg)}
+.lgrid span{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.2}.lgrid button[aria-pressed=true] span{color:var(--pri);font-weight:800}
+.lsep{font-size:13px;color:var(--mute);font-weight:700;margin:16px 0 6px}
+.lsw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:15px;color:var(--ink);cursor:pointer}
+.lsw span small{display:block;font-size:12px;color:var(--mute)}
+.lsw input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;min-height:0;padding:0;border-radius:14px;border:0;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.lsw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.lsw input:checked{background:var(--pri-bg)}.lsw input:checked::after{transform:translateX(18px)}
 .col{position:relative;width:20px;height:18px}.col svg{display:block;width:20px;height:18px;fill:#8a6a45;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 1px 2px #0007)}.col.ok svg{fill:#3f7d22}
 .col span{position:absolute;left:22px;top:0;white-space:nowrap;font:800 12px/18px Figtree,sans-serif;color:#2b1d0e;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;display:none}.colnames .col span{display:block}
 .cpop b{display:block;font-size:16px}.cpop small{display:block;color:#5f6d58;margin:2px 0 6px}.cpop button{display:block;width:100%;min-height:38px;margin-top:6px;font-size:14px}
@@ -118,8 +126,8 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
     <button id="bClear" class="planonly">Limpiar</button>
   </div>
   <button class="lbtn" id="bLayers" aria-label="Tipo de mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg></button>
-  <div class="lpick" id="lpick" hidden><div class="lhead"><b>Tipo de mapa</b><button id="lClose" aria-label="Cerrar">✕</button></div><div class="lgrid" id="lgrid"></div>
-    <label class="lsw"><input type="checkbox" id="swCols" checked><span>Mostrar puertos de montaña</span></label></div>
+  <div class="lpick" id="lpick" hidden><div class="lhead"><b>Mapas</b><button id="lClose" aria-label="Cerrar">✕</button></div><div class="lgrid" id="lgrid"></div>
+    <div class="lsep">Capas</div><label class="lsw"><span>Puertos de montaña<small>Portezuelos y pasos con nombre</small></span><input type="checkbox" id="swCols" checked></label></div>
   <div class="cmode" role="group" aria-label="Colorear ruta">
     <button data-c="normal" aria-pressed="true">Ruta</button><button data-c="pend" aria-pressed="false">Pendiente</button><button data-c="surf" aria-pressed="false">Superficie</button>
   </div>
@@ -335,7 +343,7 @@ const colLayer=L.layerGroup();let showCols=true;try{showCols=localStorage.getIte
 const LDESC={'Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
-function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy" src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}<small>${LDESC[n]}</small></span></button>`).join('');$('#swCols').checked=map.hasLayer(colLayer)}
+function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy" src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');$('#swCols').checked=map.hasLayer(colLayer)}
 function setBase(n){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
 $('#bLayers').onclick=e=>{e.stopPropagation();const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
 $('#lClose').onclick=()=>$('#lpick').hidden=true;
@@ -1223,6 +1231,6 @@ try{const d=JSON.parse(localStorage.getItem(LSD));
 }catch(e){}
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.body.classList.contains('nav')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}</script>
 </body>
 </html>
