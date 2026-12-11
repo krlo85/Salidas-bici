@@ -92,10 +92,13 @@ body.nav .navtop,body.nav .navbot{display:block}
 .navbot .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:center}
 .navbot small{display:block;color:var(--mute);font-size:12px}.navbot .num{font-size:clamp(16px,5.2vw,22px)}.navbot .num small{display:inline;font-size:12px}
 .navbot .b{display:grid;grid-template-columns:1fr 1fr .8fr 1.3fr;gap:6px;margin-top:8px}.navbot .b button{min-height:56px;font-size:15px;padding:0 6px}.navbot .b .wide{grid-column:1/-1}.navbot .b [hidden]{display:none}
+/* 2 campos: cifras aún más grandes; 6 campos: 3 columnas */
+.navbot .g.g2 .num{font-size:clamp(48px,15vw,76px)}.navbot .g.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.navbot .g.g6 .num{font-size:clamp(28px,8vw,40px)}
+.pgc{padding:10px 0;border-bottom:1px solid var(--line)}.pgc:last-child{border:0}.pgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.pgs .sel{width:100%;min-height:48px}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
-#pg1,#pg2{cursor:pointer}.navbot .g[hidden]{display:none}
+#nFields{cursor:pointer}.navbot .g[hidden]{display:none}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pri-bg)}
 .modal{position:fixed;inset:0;z-index:3000;background:#0008;display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}
 .modal .box{background:var(--card);border-radius:20px;padding:18px;max-width:380px;width:100%}.modal p{margin:0 0 14px;color:var(--mute)}
@@ -167,11 +170,9 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
     <div class="navbot" id="navBot">
-    <div class="g" id="pg1" role="button" aria-label="Cambiar pantalla de datos"><div><small>Velocidad</small><span class="num" id="nV">–</span></div><div><small>Recorrido</small><span class="num" id="nDone">0</span></div><div><small>Faltan</small><span class="num" id="nLeft">–</span></div><div><small>Pendiente</small><span class="num" id="nG">–</span></div></div>
-    <div class="g" id="pg2" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Tiempo</small><span class="num" id="nT">0:00</span></div><div><small>Promedio</small><span class="num" id="nAvg">–</span></div><div><small>Subida hecha</small><span class="num" id="nUp">0 m</span></div><div><small>Hora</small><span class="num" id="nClock">–</span></div></div>
-    <div class="g" id="pg3" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Pulso <em class="zb" id="nHrZ" hidden></em></small><span class="num" id="nHr">–</span></div><div><small>Cadencia</small><span class="num" id="nCad">–</span></div><div><small>Potencia</small><span class="num" id="nPw">–</span></div><div><small>Pot. 3 s</small><span class="num" id="nPw3">–</span></div></div>
+    <div class="g" id="nFields" role="button" aria-label="Cambiar pantalla de datos"></div>
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
-    <div class="dots" id="nDots"><i class="on"></i><i></i><i></i></div>
+    <div class="dots" id="nDots"></div>
     <div class="b"><button id="nBack" class="pri wide" hidden>↩ Volver a la ruta</button><button id="nCenter">◎ Centrar</button><button id="nMore" aria-expanded="false" aria-controls="nMoreBox">Más ▾</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)">■ Terminar</button></div>
     <div class="nmore" id="nMoreBox" hidden><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
   </div>
@@ -426,6 +427,7 @@ html.native .web-only{display:none}
     <button id="toneTest" style="width:100%;margin:4px 0 8px">Probar los avisos</button>
     <label class="lsw"><span>Mapa claro de día al navegar<small>Se lee mejor a pleno sol; al terminar vuelve tu mapa</small></span><input type="checkbox" id="dayOn" checked></label>
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
+<div class="card"><h3>Pantallas de datos</h3><div id="pgCfg"></div><button id="pgReset" style="width:100%;margin-top:10px">Restablecer pantallas</button><p class="note">Durante la navegación, toca los datos para pasar de una pantalla a otra. Con 2 campos las cifras son más grandes.</p></div>
 <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
   <div class="card">
     <h3>Seguridad</h3>
@@ -1196,7 +1198,7 @@ function navReset(){nav.free=nav.forceFree||track.length<2;
   nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;findTurns();nav.tflags={};nav.nextTurn=null;findDescCurves();nav.cflags={};nav.wflags={};if(nav.rerouting)nav.ghost=null;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
 function startNav(forceFree){
   const free=forceFree===true||track.length<2;
-  nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();$('#pg1').hidden=false;$('#pg2').hidden=true;$('#pg3').hidden=true;document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i===0));
+  nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
@@ -1278,8 +1280,7 @@ function freeGrade(){const P=nav.rec.pts;if(P.length<3||P[P.length-1][2]==null)r
 function updNav(){
   if(!nav)return;
   if(nav.free){const r=nav.rec,g=freeGrade();
-    $('#nV').innerHTML=nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small> km/h</small>`:'–';
-    $('#nDone').textContent=fmtKm(r.dist);$('#nLeft').textContent='–';const gE=$('#nG');gE.textContent=g==null?'–':Math.round(g)+' %';gE.style.color=g!=null&&g>=3?GC(g):'';
+    nav.g=g;
     $('#navTop').classList.remove('climb','off');$('#nBack').hidden=true;
     $('#nL1').textContent='Grabando · sin ruta';$('#nL2').textContent=`${fmtKm(r.dist)} · ${clockDur(r.moving)}`;
     $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · Más → “Volver a la partida” te lleva de vuelta`;
@@ -1288,9 +1289,7 @@ function updNav(){
     
     return}
   const D=nav.cum[nav.cum.length-1],d=nav.d,hasE=samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAvg(d,60):null;
-  $('#nV').innerHTML=nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small> km/h</small>`:'–';
-  $('#nDone').textContent=fmtKm(d);$('#nLeft').textContent=fmtKm(Math.max(0,D-d));
-  const gE=$('#nG');gE.textContent=g==null?'–':Math.round(g)+' %';gE.style.color=g!=null&&g>=3?GC(g):'';
+  nav.g=g;
   const top=$('#navTop'),cur=climbs.find(c=>d>=c.s&&d<c.e),nx=climbs.find(c=>c.s>d);
   let l1,l2,l3,mc=null;top.classList.remove('climb','off');
   $('#nBack').hidden=!(nav.off>=3&&!imported);
@@ -1425,16 +1424,53 @@ function backHome(){
   if(nav.free){nav.forceFree=false;planLayers(true)}
   nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},st]);toast('Calculando el camino de vuelta a la partida…');
 }
-function togglePage(){if(!nav)return;nav.page=nav.page%3+1;[1,2,3].forEach(i=>$('#pg'+i).hidden=nav.page!==i);liveSensors();
-  document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i+1===nav.page))}
-$('#pg1').onclick=togglePage;$('#pg2').onclick=togglePage;$('#pg3').onclick=togglePage;$('#nHome').onclick=backHome;
+function togglePage(){if(!nav)return;const P=navPages();nav.page=nav.page%P.length+1;renderFields()}
+$('#nFields').onclick=togglePage;$('#nHome').onclick=backHome;
+/* ---- pantallas de datos configurables (como Garmin/Wahoo): hasta 3 pantallas de 2, 4 o 6 campos ---- */
+const FIELDS={
+  v:{n:'Velocidad',f:()=>nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small>km/h</small>`:'–'},
+  done:{n:'Recorrido',f:()=>fmtKm(nav.free?nav.rec.dist:nav.d)},
+  left:{n:'Faltan',f:()=>nav.free?'–':fmtKm(Math.max(0,nav.cum[nav.cum.length-1]-nav.d))},
+  g:{n:'Pendiente',f:()=>nav.g==null?'–':Math.round(nav.g)+' %',c:()=>nav.g!=null&&nav.g>=3?GC(nav.g):''},
+  t:{n:'Tiempo',f:()=>clockDur(nav.rec.moving)+(nav.rec.paused&&nav.rec.pts.length?'<small>pausa</small>':'')},
+  avg:{n:'Promedio',f:()=>nav.rec.moving>20?`${Math.round(nav.rec.dist/nav.rec.moving*3.6)}<small>km/h</small>`:'–'},
+  up:{n:'Subida hecha',f:()=>Math.round(nav.rec.up)+' m'},
+  upl:{n:'Subida restante',f:()=>{const u=upCum();if(!u)return '–';const n=samples.length,i=Math.max(0,Math.min(n-1,Math.round(nav.d/samples[n-1].d*(n-1))));return Math.round(u[n-1]-u[i])+' m'}},
+  alt:{n:'Altura',f:()=>{const a=nav.free?nav.alt:(samples.length>1&&samples.every(p=>p.e!=null)?eAtD(nav.d):nav.alt);return a==null?'–':Math.round(a)+' m'}},
+  clock:{n:'Hora',f:()=>{const t=new Date();return pad(t.getHours())+':'+pad(t.getMinutes())}},
+  eta:{n:'Llegada',f:()=>nav.free?'–':etaTxt(nav.d,nav.cum[nav.cum.length-1])},
+  next:{n:'Próx. subida',f:()=>{if(nav.free)return '–';const c=climbs.find(c=>c.s>nav.d);return c?fmtKm(c.s-nav.d):'–'}},
+  hr:{n:'Pulso',f:()=>{const v=sv('hr');if(v==null)return '–';const z=hrZone(v);return v+(z!=null?`<small style="color:${ZC[z]}">Z${z+1}</small>`:'')}},
+  cad:{n:'Cadencia',f:()=>sv('cad')??'–'},
+  pw:{n:'Potencia',f:()=>sv('pw')??'–'},
+  pw3:{n:'Pot. 3 s',f:()=>pw3()??'–'}};
+/* subida acumulada por muestra, con el mismo suavizado y umbral que el plan (stats), para que "Subida restante" calce con la subida total */
+let upCumK='',upCumA=null;
+function upCum(){if(nav&&nav.free||samples.length<2||samples.some(p=>p.e==null))return null;const k=samples.length+':'+samples[samples.length-1].d;if(k===upCumK)return upCumA;upCumK=k;
+  const e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-2),i+3);return a.reduce((x,y)=>x+y.e,0)/a.length}),out=[0];let ref=e[0],up=0;
+  for(let i=1;i<e.length;i++){const d=e[i]-ref;if(d>=GAIN_TH){up+=d;ref=e[i]}else if(-d>=GAIN_TH)ref=e[i];out.push(up)}return upCumA=out}
+const PGK='salidas-bici-pantallas',PG_DEF=[['v','done','left','g'],['t','avg','up','clock'],['hr','cad','pw','pw3']];
+let pgCfg=PG_DEF;try{const v=JSON.parse(localStorage.getItem(PGK));if(Array.isArray(v)&&v.length===3)pgCfg=v.map(p=>Array.isArray(p)?p.filter(k=>FIELDS[k]):[])}catch(e){}
+const navPages=()=>{const P=pgCfg.filter(p=>p.length);return P.length?P:[PG_DEF[0]]};
+function renderFields(){
+  if(!nav)return;const P=navPages();if(nav.page>P.length)nav.page=1;const keys=P[nav.page-1],box=$('#nFields');
+  box.className='g g'+keys.length;
+  box.innerHTML=keys.map(k=>{const F=FIELDS[k];let v='–';try{v=F.f()}catch(e){}const c=F.c?F.c():'';return `<div><small>${F.n}</small><span class="num"${c?` style="color:${c}"`:''}>${v}</span></div>`}).join('');
+  $('#nDots').innerHTML=P.length>1?P.map((_,i)=>`<i${i+1===nav.page?' class="on"':''}></i>`).join(''):''}
+function renderPgCfg(){
+  const opt=sel=>Object.entries(FIELDS).map(([k,F])=>`<option value="${k}"${k===sel?' selected':''}>${F.n}</option>`).join('');
+  $('#pgCfg').innerHTML=pgCfg.map((p,i)=>`<div class="pgc"><div class="row" style="align-items:center"><b style="flex:1 1 auto">Pantalla ${i+1}</b><select class="sel" data-n="${i}" aria-label="Campos de la pantalla ${i+1}" style="flex:0 0 140px"><option value="0"${p.length===0?' selected':''}>Sin usar</option><option value="2"${p.length===2?' selected':''}>2 campos</option><option value="4"${p.length===4?' selected':''}>4 campos</option><option value="6"${p.length===6?' selected':''}>6 campos</option></select></div>
+    <div class="pgs">${p.map((k,j)=>`<select class="sel" data-p="${i}" data-j="${j}" aria-label="Pantalla ${i+1}, campo ${j+1}">${opt(k)}</select>`).join('')}</div></div>`).join('')}
+function savePgCfg(){try{localStorage.setItem(PGK,JSON.stringify(pgCfg))}catch(e){}renderPgCfg();if(nav)renderFields()}
+$('#pgCfg').addEventListener('change',e=>{const s=e.target;
+  if(s.dataset.n!=null){const i=+s.dataset.n,n=+s.value,cur=pgCfg[i],pool=[...cur,...PG_DEF[i],...Object.keys(FIELDS)].filter((k,x,a)=>a.indexOf(k)===x);pgCfg[i]=pool.slice(0,n)}
+  else if(s.dataset.p!=null){pgCfg[+s.dataset.p][+s.dataset.j]=s.value}
+  savePgCfg()});
+$('#pgReset').onclick=()=>{pgCfg=PG_DEF.map(p=>p.slice());savePgCfg();toast('Pantallas restablecidas')};
+renderPgCfg();
 function updData(){
   updExtras();
-  const r=nav.rec;
-  $('#nT').innerHTML=clockDur(r.moving)+(r.paused&&r.pts.length?'<small> pausa</small>':'');
-  $('#nAvg').innerHTML=r.moving>20?`${Math.round(r.dist/r.moving*3.6)}<small> km/h</small>`:'–';
-  $('#nUp').textContent=Math.round(r.up)+' m';
-  const t=new Date();$('#nClock').textContent=pad(t.getHours())+':'+pad(t.getMinutes());
+  renderFields();
   const tu=nav.nextTurn,el=$('#nTurn');
   if(tu&&tu.d-nav.d<=400&&tu.d-nav.d>-5){el.hidden=false;$('#nTA').textContent=tu.ar;$('#nTD').textContent=fmtKm(Math.max(0,tu.d-nav.d));$('#nTT').textContent=tu.txt}else el.hidden=true;
 }
@@ -1547,7 +1583,7 @@ function renderSensors(){
 }
 function liveSensors(){
   Object.keys(BT).forEach(k=>{const el=$('#sv-'+k);if(!el||!sens.dev[k])return;const v=sv(k);el.textContent=(sens.dev[k].name?sens.dev[k].name+' · ':'')+(v==null?'conectado':v+' '+BT[k].u)});
-  if(nav){$('#nHr').textContent=sv('hr')??'–';$('#nCad').textContent=sv('cad')??'–';$('#nPw').textContent=sv('pw')??'–';$('#nPw3').textContent=pw3()??'–';zoneLive()}
+  if(nav)renderFields();
 }
 $('#sensList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(sens.dev[k])disconnectSensor(k);else connectSensor(k)});
 setInterval(()=>{if(Object.keys(sens.dev).length)liveSensors()},2000);
