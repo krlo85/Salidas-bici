@@ -480,9 +480,9 @@ html.native .web-only{display:none}
     <label class="lsw"><span>Mapa claro de día al navegar<small>Se lee mejor a pleno sol; al terminar vuelve tu mapa</small></span><input type="checkbox" id="dayOn" checked></label>
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
 <div class="card"><h3>Pantallas de datos</h3><div id="pgCfg"></div><button id="pgReset" style="width:100%;margin-top:10px">Restablecer pantallas</button><p class="note">Durante la navegación, toca los datos para pasar de una pantalla a otra. Con 2 campos las cifras son más grandes.</p></div>
-<div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
   <p class="grp">Configuración</p>
   <div class="card setlist">
+    <details class="srow" id="rowSens"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span><span class="stx"><b>Sensores Bluetooth</b><small id="ssSens"></small></span></summary><div class="sbody"><div id="sensList"></div><p class="note" id="sensNote"></p></div></details>
     <details class="srow" id="rowSos"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></span><span class="stx"><b>Seguridad</b><small id="ssSos"></small></span></summary><div class="sbody"><label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
     <label for="sosTel">Teléfono (con código de país)</label><input id="sosTel" type="tel" placeholder="+56 9 1234 5678" autocomplete="off">
     <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
@@ -1817,6 +1817,7 @@ function renderSensors(){
   const ok=CAP||!!navigator.bluetooth;
   $('#sensList').innerHTML=Object.entries(BT).map(([k,b])=>{const on=!!sens.dev[k];
     return `<div class="sens"><div><b>${b.n}</b><small id="sv-${k}">${on?(sens.dev[k].name?esc(sens.dev[k].name)+' · ':'')+'conectado':'No conectado'}</small></div><button data-k="${k}" class="${on?'':'pri'}" ${ok?'':'disabled'}>${on?'Desconectar':'Conectar'}</button></div>`}).join('');
+  {const on=Object.keys(sens.dev).map(k=>BT[k].n);const el=$('#ssSens');if(el)el.textContent=on.length?on.join(', ')+(on.length>1?' conectados':' conectado'):(ok?'Ninguno conectado':'No disponible en este navegador')}
   $('#sensNote').textContent=ok?'Conéctalos antes de navegar; quedan conectados mientras la app esté abierta. Se graban con la actividad.':'Este navegador no permite Bluetooth: funciona en Chrome para Android (no en iPhone).';
 }
 function liveSensors(){
