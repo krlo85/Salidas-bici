@@ -64,15 +64,21 @@ jobs:
           if ! echo "$KS" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/release.keystore"; then
             echo "::error title=Clave de firma inválida::ANDROID_KEYSTORE_B64 no es un base64 válido. Vuelve a copiarlo desde ANDROID_KEYSTORE_B64.txt"; exit 1
           fi
-          # antes de compilar, comprueba que las contraseñas abren la clave (sin mostrarlas)
-          for v in KS_PASS KEY_PASS; do
-            p="${!v}"; n=$([ "$v" = KS_PASS ] && echo ANDROID_KEYSTORE_PASSWORD || echo ANDROID_KEY_PASSWORD)
-            if ! keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storetype PKCS12 -storepass "$p" >/dev/null 2>&1; then
-              extra=""; case "$p" in Get-Content*|*Set-Clipboard*) extra=" Parece que se pegó el texto del comando en vez de su resultado.";; esac
-              echo "::error title=Contraseña incorrecta::$n no abre la clave: tiene ${#p} caracteres y debería tener 24.$extra"; bad=1
-            fi
-          done
-          if [ -n "$bad" ]; then rm -f "$RUNNER_TEMP/release.keystore"; exit 1; fi
+          # antes de compilar, comprueba que las contraseñas abren la clave (sin mostrarlas).
+          # HASH: primeros 10 caracteres del SHA-256 de la contraseña correcta, para saber si el secreto coincide con el archivo.
+          HASH=0e96abce6c
+          ok(){ keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storetype PKCS12 -storepass "$1" > "$RUNNER_TEMP/kt.log" 2>&1; }
+          info(){ h=$(printf %s "$1" | sha256sum | cut -c1-10); [ "$h" = "$HASH" ] && echo "coincide con el archivo .txt" || echo "NO coincide con el archivo .txt"; }
+          if ! ok "$KS_PASS"; then
+            err=$(grep -m1 -i "error\|exception" "$RUNNER_TEMP/kt.log" | cut -c1-200)
+            echo "::error title=Contraseña incorrecta::ANDROID_KEYSTORE_PASSWORD no abre la clave: tiene ${#KS_PASS} caracteres (deben ser 24) y $(info "$KS_PASS"). keytool: $err"
+            rm -f "$RUNNER_TEMP/release.keystore"; exit 1
+          fi
+          # en una clave PKCS12 la contraseña de la clave es la misma: si ANDROID_KEY_PASSWORD está mal, se usa la otra
+          if [ "$KEY_PASS" != "$KS_PASS" ]; then
+            echo "::warning title=ANDROID_KEY_PASSWORD distinta::Tiene ${#KEY_PASS} caracteres y $(info "$KEY_PASS"); se usa ANDROID_KEYSTORE_PASSWORD, que sí abre la clave."
+            KEY_PASS="$KS_PASS"
+          fi
           chmod +x gradlew
           set +e
           ./gradlew assembleRelease --no-daemon --stacktrace \
