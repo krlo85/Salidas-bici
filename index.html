@@ -75,7 +75,7 @@ body:not([data-tab=plan]) .planonly,body:not([data-tab=plan]) .hint{display:none
 .lsw input:checked{background:var(--pri-bg)}.lsw input:checked::after{transform:translateX(18px)}
 .col{position:relative;width:20px;height:18px}.col svg{display:block;width:20px;height:18px;fill:#8a6a45;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 1px 2px #0007)}.col.ok svg{fill:#3f7d22}
 .col span{position:absolute;left:22px;top:0;white-space:nowrap;font:800 12px/18px Figtree,sans-serif;color:#2b1d0e;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;display:none}.colnames .col span{display:block}
-.cpop b{display:block;font-size:16px}.cpop small{display:block;color:#5f6d58;margin:2px 0 6px}.cpop button{display:block;width:100%;min-height:38px;margin-top:6px;font-size:14px}
+.cpop b{display:block;font-size:16px}.cpop small{display:block;color:#5f6d58;margin:2px 0 6px}.cpop button{display:block;width:100%;min-height:48px;margin-top:6px;font-size:15px}.addpop .leaflet-popup-content{margin:8px}.addpop .cpop button{margin:0}
 body.nav{overflow:hidden}
 body.nav .side,body.nav .tools,body.nav .cmode,body.nav .hint,body.nav .lbtn,body.nav .lpick,body.nav .leaflet-control-zoom,body.nav .leaflet-control-layers{display:none}
 body.nav .app{display:block;height:100vh}body.nav .mapcol{height:100vh;position:relative}
@@ -659,7 +659,7 @@ function drawMarkers(){
     markers.push(m);
   });
   const h=$('#hint');h.style.display=imported?'none':'';
-  h.textContent=wps.length===0?'Toca el mapa para poner el inicio':wps.length===1?'Ahora toca el destino':'Arrastra la línea de la ruta para pasar por otra calle';
+  h.textContent=wps.length===0?'Toca el mapa para poner el inicio':wps.length===1?'Ahora toca el destino':'Toca el mapa para agregar otro destino · arrastra la línea para cambiar de calle';
   if(wps.length>=2)setTimeout(()=>h.style.display='none',3000);
   renderWps();
 }
@@ -692,7 +692,13 @@ async function pump(){
   setTimeout(()=>{rbusy=false;pump()},1100);
 }
 
-map.on('click',e=>{if(Date.now()<noClickUntil)return;if(!$('#lpick').hidden){$('#lpick').hidden=true;return}if(nav||curTab!=='plan')return;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return}const w={lat:e.latlng.lat,lng:e.latlng.lng,name:''};setWps([...wps,w]);nameWp(w)});
+/* inicio y destino se ponen con un toque; con la ruta ya armada, un toque pregunta antes de agregar (evita paradas por accidente al mover el mapa) y mantener presionado agrega directo */
+const addAt=ll=>{const w={lat:ll.lat,lng:ll.lng,name:''};setWps([...wps,w]);nameWp(w)};
+const canAdd=()=>{if(Date.now()<noClickUntil)return false;if(!$('#lpick').hidden){$('#lpick').hidden=true;return false}if(nav||curTab!=='plan')return false;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return false}return true};
+map.on('click',e=>{if(!canAdd())return;if(wps.length<2)return addAt(e.latlng);
+  const d=document.createElement('div');d.className='cpop';const b=document.createElement('button');b.className='pri';b.textContent='+ Agregar destino aquí';b.onclick=()=>{map.closePopup();addAt(e.latlng)};d.append(b);
+  L.popup({closeButton:false,offset:[0,-2],className:'addpop'}).setLatLng(e.latlng).setContent(d).openOn(map)});
+map.on('contextmenu',e=>{if(canAdd())addAt(e.latlng)});
 $('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');wps=hist.pop();imported=false;drawMarkers();recompute()};
 $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(++run);return}if(wps.length<2)return;setWps(wps.slice().reverse())};
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
