@@ -963,8 +963,8 @@ $('#rides').addEventListener('click',e=>{
   if(b.dataset.x){if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected)b.textContent='Borrar'},3000);return}
     store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
 });
-let curTab='plan';
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],prog:['Progreso','Tu semana, metas y kilómetros'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set')renderSensors();scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-prog').hidden=t!=='prog';if(t==='prog')renderForm();if(t==='plan')drawProfile()}
+let curTab='plan',needFit=false;
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],prog:['Progreso','Tu semana, metas y kilómetros'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set')renderSensors();scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-prog').hidden=t!=='prog';if(t==='prog')renderForm();if(t==='plan')drawProfile()}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
   showTab(b.dataset.tab)});
@@ -1093,7 +1093,7 @@ function stopNav(){
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
   nav=null;if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   if(rec&&rec.dist>=200)askSaveAct(rec);
-  document.body.classList.remove('nav','saver');setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
+  document.body.classList.remove('nav','saver');needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
 }
 function onPos(lat,lng,spd,hdg,sim,alt){
   if(!nav||(nav.sim&&!sim))return;
