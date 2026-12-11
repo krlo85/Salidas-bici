@@ -521,7 +521,9 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 .diff{background:var(--soft);color:var(--pri)}.diff.m{background:#ffb02026;color:#ffc35a}.diff.h{background:#ff3b3b26;color:#ff7a7a}
 .mini div,.wx div,.wroute>div{background:#0f1215;border:1px solid var(--line);border-radius:14px}
 .mini .num{font-size:clamp(20px,6vw,28px)}.wx .num{font-size:clamp(20px,6vw,28px)}
-.mini small,.wx small,.kpis small{text-transform:uppercase;letter-spacing:.6px;font-size:11px;font-weight:700}
+.mini small,.wx small,.kpis small{text-transform:uppercase;letter-spacing:.6px;font-size:12px;font-weight:700}
+/* las unidades no van en mayúsculas: µg/m³ se convertía en ΜG/M³ (mu griega) */
+.mini .num small,.wx .num small,.kpis .num small{text-transform:none;letter-spacing:0}
 .bar{background:#0f1215}
 .climbs li button{border-bottom-color:var(--line)}
 .rides li{background:linear-gradient(180deg,#181b21,#14171c);border-color:var(--line);border-radius:20px}
@@ -1712,13 +1714,13 @@ async function weather(){
     }
     wxRoute=route?{pts,segCol}:null;
     const dir=p0.dir==null?'':['N','NE','E','SE','S','SO','O','NO'][Math.round(p0.dir/45)%8],[pl,pc]=pmCat(p0.pm);
-    let h=`<div class="wx"><div><small>Temperatura</small><span class="num">${r0(p0.T)}°</span></div><div><small>Prob. lluvia</small><span class="num">${p0.R??'–'}%</span></div><div><small>Viento ${dir}</small><span class="num">${r0(p0.W)}<small> km/h</small></span></div>
+    let h=`<div class="wx"><div><small>Temp.</small><span class="num">${r0(p0.T)}°</span></div><div><small>Lluvia</small><span class="num">${p0.R??'–'}%</span></div><div><small>Viento ${dir}</small><span class="num">${r0(p0.W)}<small> km/h</small></span></div>
       <div><small>Aire · PM2,5</small><span class="num" style="color:${pc}">${p0.pm==null?'–':Math.round(p0.pm)}<small> µg/m³</small></span><small style="color:${pc};font-weight:700">${pl}</small></div><div><small>Índice UV</small><span class="num">${p0.uv==null?'–':Math.round(p0.uv)}</span><small>${uvCat(p0.uv)}</small></div><div><small>Luz</small><span class="num" id="wxSun">–</span><small>puesta de sol</small></div></div>
       <p class="note">Al partir, a las ${esc(time)} · Open-Meteo</p>`;
     if(route){
       const A_=pcts(all),R_=pcts(half),Tmax=pts.reduce((m,p)=>(p.T??-99)>(m.T??-99)?p:m),Rmax=pts.reduce((m,p)=>(p.R??0)>(m.R??0)?p:m),pms=pts.filter(p=>p.pm!=null),PMx=pms.length?pms.reduce((m,p)=>p.pm>m.pm?p:m):null,UVx=pts.reduce((m,p)=>(p.uv??0)>(m.uv??0)?p:m);
       h+=`<h4 class="wh">Clima en la ruta</h4><p class="note" style="margin-top:0">Según la hora en que pasarás por cada punto (llegada aprox. ${hmT(pts[pts.length-1].t)}).</p>
-        <div class="wroute">${pts.map(p=>{const[al,ac]=pmCat(p.pm);return `<div><b>km ${nf(p.d/1000,0)}</b><small>${hmT(p.t)}</small><span class="num">${r0(p.T)}°</span><small>lluvia ${p.R??'–'} %</small><small style="color:${REL_COL[p.rel]};font-weight:700">${r0(p.W)} km/h ${p.W==null?'':p.W<8?'suave':REL_TX[p.rel]}</small><small style="color:${ac}">aire ${al.toLowerCase()}</small></div>`}).join('')}</div>
+        <div class="wroute">${pts.map(p=>{const[al,ac]=pmCat(p.pm);return `<div><b>km ${nf(p.d/1000,0)}</b><small>${hmT(p.t)}</small><span class="num">${r0(p.T)}°</span><small>lluvia ${p.R??'–'} %</small><small style="color:${REL_COL[p.rel]};font-weight:700">${r0(p.W)} km/h ${p.W==null?'':p.W<8?'suave':REL_TX[p.rel]}</small><small style="color:${ac}">aire: ${al.toLowerCase()}</small></div>`}).join('')}</div>
         <p class="note"><b>Viento:</b> en contra en ${A_.c} % del recorrido y a favor en ${A_.f} %. <b>A la vuelta</b> (segunda mitad): ${R_.f} % a favor · ${R_.c} % en contra. Toca <b>Viento</b> en el mapa para ver la ruta coloreada.</p>${revTip}
         <p class="note">Máxima ${r0(Tmax.T)}° (km ${nf(Tmax.d/1000,0)}, ${hmT(Tmax.t)}) · lluvia hasta ${Rmax.R??0} %${UVx.uv>=8?` · UV ${Math.round(UVx.uv)} a las ${hmT(UVx.t)}: usa bloqueador`:''}.${PMx?` Aire: peor ${pmCat(PMx.pm)[0].toLowerCase()} (${Math.round(PMx.pm)} µg/m³ en el km ${nf(PMx.d/1000,0)}).`:''}${PMx&&PMx.pm>=80?' <b>Considera otra hora o día.</b>':''}</p>`;
     }else if(p0.W!=null)h+=returnWindTip(p0.dir,p0.W);
