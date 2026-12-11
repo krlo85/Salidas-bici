@@ -2092,6 +2092,11 @@ readShared();
 try{const g=JSON.parse(localStorage.getItem(GK));if(g&&g.id)joinGroup(g.id,g.k,g.name,g.pid,g.color)}catch(e){}
 }
 </script>
+<script>/* busca versión nueva y recarga saltándose la caché */
+(()=>{const V='__APPV__';if(V.startsWith('__'))return;const ck=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.v||j.v===V)return;let k='';try{k=sessionStorage.getItem('bv')}catch(e){}if(k===j.v)return;try{sessionStorage.setItem('bv',j.v)}catch(e){}
+  if(document.body.classList.contains('nav'))return;location.replace(location.pathname+'?v='+j.v+location.hash)}).catch(()=>{});
+ setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ck()})})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.body.classList.contains('nav')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}</script>
 </body>
 </html>

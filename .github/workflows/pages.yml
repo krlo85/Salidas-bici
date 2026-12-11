@@ -19,6 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Marcar versión
+        run: |
+          V=${GITHUB_SHA::8}
+          sed -i "s/__APPV__/$V/" index.html
+          echo "{\"v\":\"$V\"}" > version.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
