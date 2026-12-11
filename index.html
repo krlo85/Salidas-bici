@@ -1230,8 +1230,16 @@ function findClimbsIn(samples){
   const d=samples.map(p=>p.d),e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-2),i+3);return a.reduce((x,y)=>x+y.e,0)/a.length});
   let s=0,p=0;
   const gr=(i,j)=>(e[j]-e[i])/Math.max(1,d[j]-d[i])*100;
+  /* pendiente del kilómetro que sigue a i (dir 1) o que termina en i (dir -1), dentro de [lo,hi] */
+  const g1k=(i,dir,lo,hi)=>{let j=i;if(dir>0){while(j<hi&&d[j]-d[i]<1000)j++;return gr(i,j)}while(j>lo&&d[i]-d[j]<1000)j--;return gr(j,i)};
   const close=(s,p)=>{const p0=p;
-    // recortar el falso plano del inicio y del final: el puerto empieza donde la pendiente pasa del 3 % en 100 m
+    /* si en medio hay 1,5 km o más casi planos (menos de 1,2 % por km), son dos subidas distintas */
+    for(let i=s;i<p;){if(g1k(i,1,s,p)<1.2&&d[p]-d[i]>=1000){let j=i;while(j<p&&d[p]-d[j]>=1000&&g1k(j,1,s,p)<1.2)j++;
+        if(d[j]-d[i]>=1500&&i>s&&j<p){close(s,i);close(j,p);return}i=j+1}else i++}
+    /* recortar la aproximación y el final suaves: el kilómetro del borde debe subir al menos el 40 % de la pendiente media (mín. 2 %) */
+    while(s<p&&d[p]-d[s]>500&&g1k(s,1,s,p)<Math.max(2,.4*gr(s,p)))s++;
+    while(p>s&&d[p]-d[s]>500&&g1k(p,-1,s,p)<Math.max(2,.4*gr(s,p)))p--;
+    /* ajuste fino: el puerto empieza y termina donde la pendiente pasa del 3 % en 100 m */
     while(s<p){let j=s;while(j<p&&d[j]-d[s]<100)j++;if(gr(s,j)>=3)break;s++}
     while(p>s){let j=p;while(j>s&&d[p]-d[j]<100)j--;if(gr(j,p)>=3)break;p--}
     const L=d[p]-d[s],G=e[p]-e[s];if(L<500)return;const g=G/L*100;if(g<3||L*g<1500)return;
