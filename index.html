@@ -135,6 +135,7 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
 .qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:8px;margin:12px 0}.qr svg{width:min(240px,70vw);height:auto}
 .modal .box{max-height:92vh;overflow-y:auto}.sel{min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:16px;color:inherit}
 .navbot .sos{background:#c62828;border-color:#c62828;color:#fff}
+.hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hold::after{content:"";position:absolute;inset:0;background:#fff5;transform:scaleX(0);transform-origin:left;transition:transform .15s}.hold.holding::after{transform:scaleX(1);transition:transform 1.2s linear}
 .sens{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sens small{display:block;color:var(--mute);font-size:13px}.sens button{min-height:40px;font-size:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;margin-top:8px;padding:0 14px;text-align:center}
 .btn.pri{background:#25a244;border-color:#25a244;color:#fff}.btn.red{background:#c62828;border-color:#c62828;color:#fff}.btn[hidden]{display:none}
@@ -169,7 +170,7 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
     <div class="g" id="pg3" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Pulso <em class="zb" id="nHrZ" hidden></em></small><span class="num" id="nHr">–</span></div><div><small>Cadencia</small><span class="num" id="nCad">–</span></div><div><small>Potencia</small><span class="num" id="nPw">–</span></div><div><small>Pot. 3 s</small><span class="num" id="nPw3">–</span></div></div>
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"><i class="on"></i><i></i><i></i></div>
-    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nHome">Al inicio</button><button id="nBack" hidden>Volver a la ruta</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop">Terminar</button></div>
+    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nHome">Al inicio</button><button id="nBack" hidden>Volver a la ruta</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)">■ Terminar</button></div>
   </div>
 </div>
 
@@ -1273,6 +1274,13 @@ function backToRoute(){
 }
 map.on('dragstart',()=>{if(nav)nav.follow=false});
 $('#bNav').onclick=()=>track.length<2?openGo():startNav(false);$('#bFree').onclick=()=>startNav(true);
+/* botón que actúa solo si lo mantienes presionado (evita terminar la navegación por un toque accidental) */
+function holdBtn(b,fn,msg,ms=1200){let t=null;b.classList.add('hold');
+  const end=()=>{clearTimeout(t);t=null;b.classList.remove('holding')};
+  b.addEventListener('pointerdown',e=>{if(e.button>0)return;b.classList.add('holding');t=setTimeout(()=>{end();vib(60);fn()},ms)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(t){end();toast(msg)}}));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',e=>{if(e.detail===0)fn()})}
 function openGo(){
   const has=track.length>1,S=stats(),R=load().filter(r=>r.track&&r.track.length>1&&!r.done).sort((a,b)=>((a.date||'9')+a.time).localeCompare((b.date||'9')+b.time))
     .concat(load().filter(r=>r.track&&r.track.length>1&&r.done).sort((a,b)=>(b.date||'').localeCompare(a.date||'')));
@@ -1283,7 +1291,7 @@ function openGo(){
   $('#mGo').hidden=false;
 }
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
-$('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;$('#nStop').onclick=stopNav;$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
+$('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;holdBtn($('#nStop'),stopNav,'Mantén presionado Terminar para cerrar la navegación');$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
 $('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
 $('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)ttsStop()};
 
