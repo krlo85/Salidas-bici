@@ -225,7 +225,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"></div>
     <div class="b"><button id="nBack" class="pri wide" hidden>↩ Volver a la ruta</button><button id="nCenter">◎ Centrar</button><button id="nMore" aria-expanded="false" aria-controls="nMoreBox">Más ▾</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)">■ Terminar</button></div>
-    <div class="nmore" id="nMoreBox" hidden><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
+    <div class="nmore" id="nMoreBox" hidden><button id="nLive">📡 Sígueme en vivo</button><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
   </div>
 </div>
 
@@ -544,6 +544,8 @@ html.native .web-only{display:none}
   <button id="shClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="fly" id="fly" hidden><div class="flystage" id="flyStage"><div id="flyMap"></div><canvas id="flyCv" aria-label="Vuelo 3D de la ruta"></canvas><p id="flyMsg" hidden></p></div><div class="flybar"><button id="flyPlay" disabled>▶ Reproducir</button><button class="pri" id="flyRec" disabled>● Grabar video</button><button id="flyX" aria-label="Cerrar el vuelo 3D">✕</button></div></div>
 <div class="modal" id="mPhoto" hidden><div class="box"><img id="phImg" class="cardimg" alt="Foto de la ruta"><p class="note" id="phTxt" style="margin:8px 0"></p><div class="row"><button id="phDel">Borrar foto</button><button class="pri" id="phClose">Cerrar</button></div></div></div>
+<div class="modal" id="mLive" hidden><div class="box"><h3>📡 Sígueme en vivo</h3><p class="note" id="lvStat"></p><button class="pri" id="lvOn" style="width:100%">Compartir mi ubicación</button><button class="pri" id="lvShare" style="width:100%" hidden>Enviar el link por WhatsApp</button><button id="lvCopy" style="width:100%;margin-top:8px" hidden>Copiar link</button><button id="lvOff" style="width:100%;margin-top:8px" hidden>Dejar de compartir</button><p class="note" style="margin:8px 0 0">Si tienes un contacto de emergencia en Ajustes, el link se le envía a esa persona. Tu ubicación va cifrada: solo la ve quien tiene el link.</p><button id="lvClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
+<div class="lvcard" id="lvCard" hidden><div id="lvInfo"></div><div class="row" style="margin-top:8px"><button id="lvCenter" hidden>◎ Ver al ciclista</button><button id="lvApp">Abrir BiciCleteam</button></div></div>
 <div class="modal" id="mCard" hidden><div class="box"><h3>Imagen de la ruta</h3><p class="note" id="cardWait">Dibujando el mapa y el perfil…</p><img id="cardImg" class="cardimg" alt="Vista previa de la imagen de la ruta" hidden><button class="pri" id="cardGo" style="width:100%;margin-top:10px" disabled>Compartir imagen</button><p class="note" style="margin:6px 0 0">Va con el link de la ruta como texto, listo para WhatsApp.</p><button id="cardClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="modal" id="mAct" hidden><div class="box"><h3>¿Guardar la actividad?</h3><p id="mActTxt"></p><div class="row"><button class="pri" id="mSave">Guardar</button><button id="mDiscard">Descartar</button></div><button id="mGpx" hidden style="width:100%;margin-top:8px">Descargar GPX de la salida</button></div></div>
 <div class="modal" id="mSos" hidden><div class="box"><h3>Emergencia</h3><p id="sosTxt"></p>
@@ -584,6 +586,11 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 .wp{background:#15181d;color:#fff;border-color:#fff}.wp.s{background:#2fbf6a;border-color:#fff;color:#0b0d10}.wp.f{background:var(--route);border-color:#fff;color:#170a00}
 /* contraste AA (4,5:1): texto oscuro sobre verde y naranja */
 .flybtn{width:100%;margin:10px 0 4px}
+body.viewer .side,body.viewer .bnav,body.viewer .tools,body.viewer .lbtn,body.viewer .mprof,body.viewer .mpshow,body.viewer .hint,body.viewer #rSum{display:none!important}body.viewer .leaflet-overlay-pane path:not(.lvpath),body.viewer .leaflet-marker-pane>:not(.lvmk),body.viewer .leaflet-tooltip-pane,body.viewer .leaflet-popup-pane{display:none}body.viewer .app{display:block;height:100vh}body.viewer .mapcol{height:100vh!important;position:relative}
+.lvcard{position:fixed;z-index:1200;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:#15181df2;border:1px solid #2a303a;border-radius:20px;padding:14px 16px;box-shadow:0 8px 30px #000a}.lvcard[hidden]{display:none}
+#lvInfo b{font-size:19px;display:block}#lvInfo small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.lvw{color:#ffb4a0!important}
+.lvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}.lvg span{font:700 26px "Barlow Condensed",Figtree,sans-serif}.lvg i{display:block;font:600 12px Figtree,sans-serif;font-style:normal;color:var(--mute)}
+.lvme{width:34px;height:34px;border-radius:50%;background:#ff6a00;border:4px solid #fff;box-shadow:0 0 0 6px #ff6a0040,0 3px 10px #000a}
 .phm{width:46px;height:46px;border-radius:12px;border:3px solid #fff;background:#222 center/cover;box-shadow:0 3px 10px #000a}
 .fly{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}.fly[hidden]{display:none}
 .flystage{position:relative;width:720px;height:1280px;flex:none;transform-origin:center center}
@@ -1440,7 +1447,7 @@ function planLayers(on){[routeG,arrowG,climbHL,waterLayer,tripLayer].forEach(l=>
 function stopNav(){
   if(!nav)return;if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
-  const rec=nav.rec,trail=nav.trail,wasFree=nav.free;
+  const rec=nav.rec,trail=nav.trail,wasFree=nav.free;if(live)liveStop(true);
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
   nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   if(rec&&rec.dist>=200)askSaveAct(rec);
@@ -1454,7 +1461,7 @@ function onPos(lat,lng,spd,hdg,sim,alt){
   nav.spd=spd;
   if(hdg!=null&&!isNaN(hdg)&&spd>1)nav.hdg=hdg;else if(nav.last&&hav(nav.last.p,P)>3)nav.hdg=bearing(nav.last.p,P);
   nav.last={p:P,t:now};
-  if(grp)grpSelf(P,spd);
+  if(grp)grpSelf(P,spd);if(live)liveSelf();
   meM.setLatLng(P);const el=meM.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdg}deg)`;rotTo(nav.hdg);
   if(nav.follow&&!saver)followTo(P,sim);
   if(!sim)record(P,spd,now);
@@ -2616,7 +2623,9 @@ $('#shCopy').onclick=async()=>{if(!await shareGo())return;try{await navigator.cl
 $('#shMore').onclick=async()=>{if(!await shareGo())return;
   try{if(CAP)await NP.Share.share({title:'Ruta BiciCleteam',text:share.text});else if(navigator.share)await navigator.share({title:'Ruta BiciCleteam',text:share.text});else{await navigator.clipboard.writeText(share.text);toast('Texto copiado')}}catch(e){}};
 async function readShared(){
-  const h=location.hash.slice(1);if(!h.startsWith('r='))return;
+  const h=location.hash.slice(1);
+  if(h.startsWith('live=')){const [id,k]=h.slice(5).split('.');if(id&&k)openLiveView(id,k);return}
+  if(!h.startsWith('r='))return;
   const ps=new URLSearchParams(h),r=ps.get('r'),g=ps.get('g');
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   try{const o=JSON.parse(await unpackStr(r));
@@ -2704,6 +2713,72 @@ function grpAlerts(){
     if(r.diff<-thr&&!a.b){a.b=1;const t=`${m.n} quedó ${kmV(-r.diff)} atrás`;nav?alertNav(t):toast(t)}else if(r.diff>-thr*.5)a.b=0;
     if(r.diff>thr&&!a.f){a.f=1;const t=`${m.n} va ${kmV(r.diff)} adelante`;nav?say(t):toast(t)}else if(r.diff<thr*.5)a.f=0});
 }
+/* ---- 2 · Sígueme en vivo (como Garmin LiveTrack o Strava Beacon): un link para que alguien vea dónde vas, sin instalar nada ---- */
+const LIVEK='salidas-bici-envivo',LIVE_EXP=4*3600;let live=null,lview=null;
+const lTopic=id=>`bicicleteam/v1/live/${id}`;
+async function liveKey(k){return crypto.subtle.importKey('raw',unb64u(k),'AES-GCM',false,['encrypt','decrypt'])}
+async function lEnc(ck,o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ck,new TextEncoder().encode(JSON.stringify(o)))),out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return b64u(out)}
+async function lDec(ck,s){const b=unb64u(s),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ck,b.slice(12));return JSON.parse(new TextDecoder().decode(pt))}
+async function mqttClient(){await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js');return mqtt.connect(BROKER,{protocolVersion:5,clientId:'bct_'+rnd(8),clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:15000})}
+const liveLink=()=>`${CAP?WEB_URL:location.origin+location.pathname}#live=${live.id}.${live.k}`;
+async function liveStart(){
+  if(live)return true;if(!window.crypto||!crypto.subtle){toast('Este navegador no permite compartir en vivo');return false}
+  let s={};try{s=JSON.parse(localStorage.getItem(LIVEK)||'{}')}catch(e){}
+  /* se reutiliza el mismo link de la salida anterior si es de hoy: así tu contacto no necesita uno nuevo */
+  if(!s.id||Date.now()-(s.at||0)>12*3600e3)s={id:rnd(10),k:b64u(crypto.getRandomValues(new Uint8Array(16))),at:Date.now()};
+  try{localStorage.setItem(LIVEK,JSON.stringify(s))}catch(e){}
+  live={...s,ck:await liveKey(s.k),last:0,c:null};
+  try{live.c=await mqttClient()}catch(e){live=null;toast('No se pudo conectar el servicio en vivo');return false}
+  live.c.on('connect',()=>{liveRoute();liveSend(true)});liveUi();return true}
+async function liveRoute(){if(!live||!live.c||!live.c.connected||track.length<2)return;
+  const o={n:$('#fName').value.trim()||'Salida en bici',r:thinIdx(track.length,400).map(i=>[+track[i][0].toFixed(5),+track[i][1].toFixed(5)])};
+  try{live.c.publish(lTopic(live.id)+'/route',await lEnc(live.ck,o),{retain:true,qos:0,properties:{messageExpiryInterval:LIVE_EXP}})}catch(e){}}
+async function liveSend(force){
+  if(!live||!live.c||!live.c.connected||!nav||!nav.last)return;const now=Date.now();if(!force&&now-live.last<15000)return;live.last=now;
+  const P=nav.last.p,D=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0,o={n:localStorage.getItem('salidas-bici-nombre')||'Ciclista',t:now,la:+P[0].toFixed(6),lo:+P[1].toFixed(6),s:Math.round((nav.spd||0)*10)/10,rd:Math.round(nav.rec?nav.rec.dist:0)};
+  if(!nav.free&&D){o.d=Math.round(nav.d);o.D=Math.round(D);o.eta=etaTxt(nav.d,D);o.off=nav.off>=3?1:0}
+  try{const b=navigator.getBattery&&await navigator.getBattery();if(b)o.b=Math.round(b.level*100)}catch(e){}
+  try{live.c.publish(lTopic(live.id)+'/me',await lEnc(live.ck,o),{retain:true,qos:0,properties:{messageExpiryInterval:LIVE_EXP}})}catch(e){}}
+function liveSelf(){liveSend(false)}
+function liveStop(silent){if(!live)return;const L_=live;live=null;
+  try{L_.c.publish(lTopic(L_.id)+'/me','fin',{retain:true,qos:0,properties:{messageExpiryInterval:3600}});L_.c.publish(lTopic(L_.id)+'/route','',{retain:true,qos:0});setTimeout(()=>L_.c.end(true),600)}catch(e){}
+  liveUi();if(!silent)toast('Dejaste de compartir tu ubicación')}
+function liveUi(){const b=$('#nLive');if(b)b.textContent=live?'📡 En vivo: sí':'📡 Sígueme en vivo';const s=$('#lvStat');if(s)s.textContent=live?'Compartiendo tu ubicación cada 15 s mientras navegas. El link sirve 4 horas después de tu último movimiento.':'Crea un link para que alguien vea en un mapa dónde vas, a qué velocidad y a qué hora llegas. No necesita instalar nada.';
+  $('#lvOn').hidden=!!live;$('#lvShare').hidden=$('#lvCopy').hidden=$('#lvOff').hidden=!live}
+$('#nLive').onclick=()=>{$('#nMoreBox').hidden=true;liveUi();$('#mLive').hidden=false};
+$('#lvOn').onclick=async()=>{if(await liveStart()){liveUi();toast('Listo: comparte el link con quien quieras')}};
+$('#lvOff').onclick=()=>{liveStop(false);$('#mLive').hidden=true};
+$('#lvClose').onclick=()=>$('#mLive').hidden=true;
+$('#lvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(liveLink());toast('Link copiado')}catch(e){toast('No se pudo copiar')}};
+$('#lvShare').onclick=()=>{const tx=`📡 Sígueme en vivo en mi salida en bici: ${liveLink()}`,d=telDigits();
+  if(d)location.href=`https://wa.me/${d}?text=${encodeURIComponent(tx)}`;else if(navigator.share)navigator.share({text:tx}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')};
+
+/* vista de quien sigue: solo mira, no comparte su ubicación */
+const liveLayer=L.layerGroup().addTo(map);
+async function openLiveView(id,k){
+  document.body.classList.add('viewer');lview={id,k,ck:await liveKey(k),me:null,route:null,fit:false};
+  $('#lvCard').hidden=false;$('#lvInfo').innerHTML='<b>Conectando…</b>';setTimeout(()=>map.invalidateSize(),50);
+  let c;try{c=await mqttClient()}catch(e){$('#lvInfo').innerHTML='<b>No se pudo conectar</b><small>Revisa tu conexión y vuelve a abrir el link.</small>';return}
+  lview.c=c;c.on('connect',()=>c.subscribe(lTopic(id)+'/+'));
+  c.on('message',async(topic,payload)=>{const part=topic.split('/').pop(),s=payload.toString();
+    if(part==='me'&&s==='fin'){lview.end=true;lvRender();return}if(!s)return;
+    try{const o=await lDec(lview.ck,s);if(part==='route')lview.route=o;else{lview.me=o;lview.end=false}lvRender()}catch(e){}});
+  setInterval(lvRender,10000);
+  setTimeout(()=>{if(lview&&!lview.me&&!lview.end)$('#lvInfo').innerHTML='<b>Todavía no hay ubicación</b><small>Aparecerá cuando el ciclista empiece a navegar.</small>'},12000)}
+function lvRender(){
+  const v=lview;if(!v)return;liveLayer.clearLayers();
+  if(v.route){L.polyline(v.route.r,{color:'#0b0d10',weight:9,opacity:.6,className:'lvpath',interactive:false}).addTo(liveLayer);L.polyline(v.route.r,{color:'#ff6a00',weight:5,className:'lvpath',interactive:false}).addTo(liveLayer)}
+  const m=v.me;
+  if(m){L.marker([m.la,m.lo],{zIndexOffset:1000,icon:L.divIcon({className:'lvmk',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="lvme"></div>'})}).addTo(liveLayer);
+    if(!v.fit){v.fit=true;v.route?map.fitBounds(L.latLngBounds(v.route.r).extend([m.la,m.lo]),{padding:[40,40]}):map.setView([m.la,m.lo],14)}}
+  else if(v.route&&!v.fit){v.fit=true;map.fitBounds(L.latLngBounds(v.route.r),{padding:[40,40]})}
+  const old=m&&Date.now()-m.t>5*60e3;
+  $('#lvInfo').innerHTML=!m?(v.end?'<b>La salida terminó</b>':$('#lvInfo').innerHTML):
+    `<b>${esc(m.n)}${v.end?' · terminó la salida':old?' · sin señal':' · en vivo'}</b><small>${v.route?esc(v.route.n)+' · ':''}actualizado ${ago(m.t)}</small>
+    <div class="lvg"><span><i>Velocidad</i>${Math.round((m.s||0)*3.6)} km/h</span><span><i>Recorrido</i>${fmtKm(m.rd||0)}</span>${m.D?`<span><i>Faltan</i>${fmtKm(Math.max(0,m.D-m.d))}</span><span><i>Llega aprox.</i>${esc(m.eta||'–')}</span>`:''}${m.b!=null?`<span><i>Batería</i>${m.b} %</span>`:''}</div>${m.off?'<small class="lvw">Va fuera de la ruta planificada</small>':''}`;
+  $('#lvCenter').hidden=!m}
+$('#lvCenter').onclick=()=>{if(lview&&lview.me)map.setView([lview.me.la,lview.me.lo],15)};
+$('#lvApp').onclick=()=>{location.hash='';location.reload()};
 $('#grpLeave').onclick=()=>leaveGroup(false);
 $('#grpGap').onchange=()=>{try{localStorage.setItem('salidas-bici-grupo-dist',$('#grpGap').value)}catch(e){}};
 try{const v=localStorage.getItem('salidas-bici-grupo-dist');if(v)$('#grpGap').value=v}catch(e){}
