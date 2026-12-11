@@ -111,6 +111,8 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .glist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.glist small{display:block;color:var(--mute);font-size:13px}
 .wd{width:16px;height:16px;background:#1a73e8;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 3px #0006}
 .wx{grid-template-columns:repeat(3,minmax(0,1fr))}.wx small{overflow-wrap:anywhere}
+.wh{font-size:16px;margin:14px 0 4px}.wroute{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.wroute>div{flex:0 0 112px;scroll-snap-align:start;background:var(--bg);border-radius:12px;padding:8px 10px;line-height:1.3}.wroute small{display:block;font-size:12px;color:var(--mute)}.wroute .num{display:block;font-size:22px}
+.cmode{max-width:calc(100% - 20px);overflow-x:auto}
 .tip{margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff3e0;color:#7a4300;font-size:14px}.tip.ok{background:#e6f4ea;color:#1d6b35}.tip button{display:block;margin-top:8px;min-height:38px;font-size:14px}
 .shb{position:relative;border-color:#ff7a1a;background:#fff6ef;color:#1b2117}.shb .x{position:absolute;top:8px;right:8px;min-height:32px;width:32px;padding:0;border:0;background:none;color:#1b2117}
 .qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:8px;margin:12px 0}.qr svg{width:min(240px,70vw);height:auto}
@@ -140,7 +142,7 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
   <div class="lpick" id="lpick" hidden><div class="lhead"><b>Mapas</b><button id="lClose" aria-label="Cerrar">✕</button></div><div class="lgrid" id="lgrid"></div>
     <div class="lsep">Capas</div><label class="lsw"><span>Puertos de montaña<small>Portezuelos y pasos con nombre</small></span><input type="checkbox" id="swCols" checked></label></div>
   <div class="cmode" role="group" aria-label="Colorear ruta">
-    <button data-c="normal" aria-pressed="true">Ruta</button><button data-c="pend" aria-pressed="false">Pendiente</button><button data-c="surf" aria-pressed="false">Superficie</button>
+    <button data-c="normal" aria-pressed="true">Ruta</button><button data-c="pend" aria-pressed="false">Pendiente</button><button data-c="surf" aria-pressed="false">Superficie</button><button data-c="wind" aria-pressed="false">Viento</button>
   </div>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
@@ -336,7 +338,7 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
     <button id="bShare" style="width:100%;margin-top:8px">Compartir ruta · grupo en vivo</button>
     <p class="note">Duración = distancia ÷ velocidad + tiempo extra por la subida. Dificultad estimada según tipo de bici, distancia y desnivel.</p>
   </div>
-  <div class="card"><h3>Clima y luz</h3><div id="wx" class="note" style="margin:0">Marca el inicio y elige fecha y hora.</div><p class="note" id="sun"></p></div>
+  <div class="card"><h3>Clima en la ruta</h3><div id="wx" class="note" style="margin:0">Marca el inicio y elige fecha y hora.</div><p class="note" id="sun"></p></div>
   <div class="card"><h3>Mejor hora para salir</h3><button class="pri" id="bBest" style="width:100%">Buscar en los próximos 7 días</button><ul class="climbs" id="bestL" style="margin-top:6px"></ul>
     <p class="note">Combina temperatura, lluvia, viento (sobre todo a la vuelta), calidad del aire, UV y luz del día según la duración de tu ruta.</p></div>
   <div class="card">
@@ -550,7 +552,9 @@ $('#bClear').onclick=()=>{imported=false;setWps([])};
 $('#bLoc').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],15),()=>toast('No se pudo obtener tu ubicación'),{timeout:8000,enableHighAccuracy:true})}catch(e){toast('Ubicación no disponible')}};
 document.querySelector('.cmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cmode=b.dataset.c;
   document.querySelectorAll('.cmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRoute();
-  if(cmode==='surf'&&!seg.length&&track.length>1)toast('Esta ruta no trae datos de superficie')});
+  if(cmode==='surf'&&!seg.length&&track.length>1)toast('Esta ruta no trae datos de superficie');
+  if(cmode==='wind'&&!wxRoute)toast('Elige fecha y hora de la salida para ver el viento en la ruta');
+  if(cmode==='wind'&&wxRoute)toast('Rojo: viento en contra · verde: a favor · gris: lateral o suave')});
 
 /* ---------- ruteo ---------- */
 function classify(tags){
@@ -666,6 +670,7 @@ function renderRoute(){
 function gradeAt(d){const n=samples.length,i=Math.round(d/samples[n-1].d*(n-1)),a=samples[Math.max(0,i-1)],b=samples[Math.min(n-1,i+1)];return (b.e-a.e)/Math.max(1,b.d-a.d)*100}
 function segColors(){
   if(cmode==='surf')return seg.length&&seg.length===track.length-1?seg.map(x=>SURF[x[0]].c):null;
+  if(cmode==='wind')return wxRoute&&wxRoute.segCol.length===track.length-1?wxRoute.segCol:null;
   if(cmode==='pend'){if(samples.length<2||samples.some(p=>p.e==null))return null;const c=cum(track);return c.slice(0,-1).map((d,k)=>GC(gradeAt((d+c[k+1])/2)))}
   return null;
 }
@@ -1425,33 +1430,69 @@ function returnWindTip(dir,spd){
   return t;
 }
 $('#wx').addEventListener('click',e=>{const b=e.target.closest('button[data-act=rev]');if(b){$('#bRev').click();toast('Ruta invertida')}});
+let wxRoute=null;
+const REL_COL={c:'#d7263d',f:'#2f9e5b',l:'#9aa3ab'},REL_TX={c:'en contra',f:'a favor',l:'lateral'};
+function etaFn(){
+  const spd=Math.max(5,+$('#fSpd').value||SPORTS[sport].v),cl=SPORTS[sport].cl,hasE=samples.length>1&&samples.every(p=>p.e!=null);
+  const cu=[0];for(let i=1;i<samples.length;i++)cu.push(cu[i-1]+(hasE?Math.max(0,samples[i].e-samples[i-1].e):0));
+  return d=>{let up=0;if(hasE){const n=samples.length,D=samples[n-1].d||1,i=Math.max(0,Math.min(n-1,Math.round(d/D*(n-1))));up=cu[i]}return d/1000/spd+up/cl}
+}
+const relWind=(from,br,ws)=>{if(ws<8)return 'l';const r=Math.cos((from-br)*Math.PI/180);return r>0.5?'c':r<-0.5?'f':'l'};
+const hmT=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const pcts=o=>{const T=o.c+o.f+o.l||1;return {c:Math.round(o.c/T*100),f:Math.round(o.f/T*100),l:Math.round(o.l/T*100)}};
 async function weather(){
   const box=$('#wx'),date=$('#fDate').value,time=$('#fTime').value||'08:00';
   const st=track[0]||(wps[0]&&[wps[0].lat,wps[0].lng]);
-  if(!st){box.className='note';box.textContent='Marca el inicio y elige fecha y hora.';wxKey='';wxData=null;planFood();return}
+  if(!st){box.className='note';box.textContent='Marca el inicio y elige fecha y hora.';wxKey='';wxData=null;wxRoute=null;return}
   if(!date){box.className='note';box.textContent='Elige una fecha.';return}
-  const k=st[0].toFixed(2)+st[1].toFixed(2)+date+time+track.length;if(k===wxKey)return;wxKey=k;
+  const k=[st[0].toFixed(3),st[1].toFixed(3),date,time,track.length,samples.length,sport,$('#fSpd').value].join('|');if(k===wxKey)return;wxKey=k;
   const days=Math.round((parseYmd(date)-parseYmd(ymd(new Date())))/864e5);
-  box.className='note';wxData=null;
-  if(days<0){box.textContent='Esta fecha ya pasó.';planFood();return}
-  if(days>15){box.textContent='El pronóstico está disponible hasta 16 días antes. Vuelve a mirar más cerca de la fecha.';planFood();return}
-  box.textContent='Cargando pronóstico…';
+  box.className='note';wxData=null;wxRoute=null;
+  if(days<0){box.textContent='Esta fecha ya pasó.';return}
+  if(days>15){box.textContent='El pronóstico está disponible hasta 16 días antes. Vuelve a mirar más cerca de la fecha.';return}
+  box.textContent='Cargando el clima de la ruta…';
   try{
-    const la=st[0].toFixed(3),lo=st[1].toFixed(3);
-    const [j,aq]=await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,uv_index&timezone=auto&start_date=${date}&end_date=${date}`).then(r=>r.json()),
-      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&hourly=pm2_5&timezone=auto&start_date=${date}&end_date=${date}`).then(r=>r.ok?r.json():null).catch(()=>null)]);
-    const h=j.hourly,i=Math.max(0,h.time.findIndex(t=>t.endsWith(time.slice(0,2)+':00')));
-    const pm=aq&&aq.hourly&&aq.hourly.pm2_5?aq.hourly.pm2_5[i]:null,uv=h.uv_index?h.uv_index[i]:null;
-    wxData={T:h.temperature_2m[i],dir:h.wind_direction_10m[i],ws:h.wind_speed_10m[i],uv,pm,rain:h.precipitation_probability[i]};
-    const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(wxData.dir/45)%8],ws=windSplit(wxData.dir),[pl,pc]=pmCat(pm);
-    box.className='';box.innerHTML=`<div class="wx"><div><small>Temperatura</small><span class="num">${Math.round(wxData.T)}°</span></div><div><small>Prob. lluvia</small><span class="num">${wxData.rain??'–'}%</span></div><div><small>Viento ${dir}</small><span class="num">${Math.round(wxData.ws)}<small> km/h</small></span></div>
-      <div><small>Aire · PM2,5</small><span class="num" style="color:${pc}">${pm==null?'–':Math.round(pm)}<small> µg/m³</small></span><small style="color:${pc};font-weight:700">${pl}</small></div><div><small>Índice UV</small><span class="num">${uv==null?'–':Math.round(uv)}</span><small>${uvCat(uv)}</small></div><div><small>Luz</small><span class="num" id="wxSun">–</span><small>puesta de sol</small></div></div>
-      <p class="note">A las ${esc(time.slice(0,2))}:00 en el inicio · Open-Meteo.${pm!=null&&pm>=80?' <b>Aire malo: considera otra hora o día.</b>':''}${uv!=null&&uv>=8?' UV muy alto: usa bloqueador.':''}</p>
-      ${ws?`<p class="note">Con este viento: <b>${ws.h} %</b> de la ruta en contra · ${ws.t} % a favor · ${ws.c} % lateral</p>`:''}${returnWindTip(wxData.dir,wxData.ws)}
-      <p class="note" style="font-size:12px">Aire: referencia de episodios críticos en Chile (PM2,5): 80 alerta · 110 preemergencia · 170 emergencia.</p>`;
-    sunInfo();planFood();
-  }catch(e){box.className='note';box.textContent='No se pudo cargar el pronóstico.';wxKey='';planFood()}
+    const [H,M]=time.split(':').map(Number),dep=parseYmd(date);dep.setHours(H,M,0,0);
+    const route=track.length>1&&samples.length>1,c=route?tcum():[0],D=route?c[c.length-1]:0,eta=etaFn();
+    const n=route?Math.min(13,Math.max(2,Math.ceil(D/Math.max(2500,D/12))+1)):1;
+    const pts=[...Array(n).keys()].map(i=>{const d=n>1?D*i/(n-1):0;return {d,P:route?trackAt(d):st,t:new Date(dep.getTime()+(route?eta(d):0)*36e5),br:route?bearing(trackAt(Math.max(0,d-150)),trackAt(Math.min(D,d+150))):0}});
+    const endDate=ymd(pts[pts.length-1].t),la=pts.map(p=>p.P[0].toFixed(3)).join(','),lo=pts.map(p=>p.P[1].toFixed(3)).join(',');
+    const [fw,aq]=await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,uv_index&timezone=auto&start_date=${date}&end_date=${endDate}`).then(r=>r.json()),
+      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&hourly=pm2_5&timezone=auto&start_date=${date}&end_date=${endDate}`).then(r=>r.ok?r.json():null).catch(()=>null)]);
+    if(k!==wxKey)return;
+    const F=Array.isArray(fw)?fw:[fw],A=aq?(Array.isArray(aq)?aq:[aq]):[];
+    const hk=t=>{const x=new Date(t.getTime()+30*60000);return `${ymd(x)}T${pad(x.getHours())}:00`};
+    const at=(i,t)=>{const h=F[Math.min(i,F.length-1)].hourly,j=Math.max(0,h.time.indexOf(hk(t))),a=A[i]&&A[i].hourly,ja=a?a.time.indexOf(hk(t)):-1;
+      return {T:h.temperature_2m[j],R:h.precipitation_probability[j],W:h.wind_speed_10m[j],dir:h.wind_direction_10m[j],uv:h.uv_index?h.uv_index[j]:null,pm:a&&ja>=0?a.pm2_5[ja]:null}};
+    pts.forEach((p,i)=>{Object.assign(p,at(i,p.t));p.rel=relWind(p.dir,p.br,p.W)});
+    const p0=pts[0];wxData={T:p0.T,dir:p0.dir,ws:p0.W,uv:p0.uv,pm:p0.pm,rain:p0.R};
+    const near=d=>{let b=0;for(let i=1;i<pts.length;i++)if(Math.abs(pts[i].d-d)<Math.abs(pts[b].d-d))b=i;return b};
+    let segCol=[],all={c:0,f:0,l:0},half={c:0,f:0,l:0},rev={c:0,f:0,l:0},revTip='';
+    if(route){
+      for(let q=0;q<track.length-1;q++){const L=c[q+1]-c[q],dm=(c[q]+c[q+1])/2,p=pts[near(dm)],br=bearing(track[q],track[q+1]);
+        const r=L<0.5?'l':relWind(p.dir,br,p.W);segCol.push(REL_COL[r]);all[r]+=L;if(dm>D/2)half[r]+=L;
+        if(isLoop()){const dp=D-dm;if(dp>D/2){const x=at(near(dm),new Date(dep.getTime()+eta(dp)*36e5));rev[relWind(x.dir,(br+180)%360,x.W)]+=L}}}
+      if(isLoop()){const a=pcts(half),b=pcts(rev);
+        if((b.f-b.c)-(a.f-a.c)>15)revTip=`<div class="tip">Si haces el circuito <b>al revés</b>, a la vuelta tendrás ${b.f} % de viento a favor (ahora ${a.f} %). <button data-act="rev">Invertir ruta</button></div>`;
+        else if(a.f>=a.c&&a.f>=20)revTip='<div class="tip ok">Buen sentido: tendrás el viento más a favor a la vuelta, cuando estés más cansado.</div>'}
+    }
+    wxRoute=route?{pts,segCol}:null;
+    const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(p0.dir/45)%8],[pl,pc]=pmCat(p0.pm);
+    let h=`<div class="wx"><div><small>Temperatura</small><span class="num">${Math.round(p0.T)}°</span></div><div><small>Prob. lluvia</small><span class="num">${p0.R??'–'}%</span></div><div><small>Viento ${dir}</small><span class="num">${Math.round(p0.W)}<small> km/h</small></span></div>
+      <div><small>Aire · PM2,5</small><span class="num" style="color:${pc}">${p0.pm==null?'–':Math.round(p0.pm)}<small> µg/m³</small></span><small style="color:${pc};font-weight:700">${pl}</small></div><div><small>Índice UV</small><span class="num">${p0.uv==null?'–':Math.round(p0.uv)}</span><small>${uvCat(p0.uv)}</small></div><div><small>Luz</small><span class="num" id="wxSun">–</span><small>puesta de sol</small></div></div>
+      <p class="note">Al partir, a las ${esc(time)} · Open-Meteo</p>`;
+    if(route){
+      const A_=pcts(all),R_=pcts(half),Tmax=pts.reduce((m,p)=>p.T>m.T?p:m),Rmax=pts.reduce((m,p)=>(p.R??0)>(m.R??0)?p:m),pms=pts.filter(p=>p.pm!=null),PMx=pms.length?pms.reduce((m,p)=>p.pm>m.pm?p:m):null,UVx=pts.reduce((m,p)=>(p.uv??0)>(m.uv??0)?p:m);
+      h+=`<h4 class="wh">Clima en la ruta</h4><p class="note" style="margin-top:0">Según la hora en que pasarás por cada punto (llegada aprox. ${hmT(pts[pts.length-1].t)}).</p>
+        <div class="wroute">${pts.map(p=>{const[al,ac]=pmCat(p.pm);return `<div><b>km ${nf(p.d/1000,0)}</b><small>${hmT(p.t)}</small><span class="num">${Math.round(p.T)}°</span><small>lluvia ${p.R??'–'} %</small><small style="color:${REL_COL[p.rel]};font-weight:700">${Math.round(p.W)} km/h ${p.W<8?'suave':REL_TX[p.rel]}</small><small style="color:${ac}">aire ${al.toLowerCase()}</small></div>`}).join('')}</div>
+        <p class="note"><b>Viento:</b> en contra en ${A_.c} % del recorrido y a favor en ${A_.f} %. <b>A la vuelta</b> (segunda mitad): ${R_.f} % a favor · ${R_.c} % en contra. Toca <b>Viento</b> en el mapa para ver la ruta coloreada.</p>${revTip}
+        <p class="note">Máxima ${Math.round(Tmax.T)}° (km ${nf(Tmax.d/1000,0)}, ${hmT(Tmax.t)}) · lluvia hasta ${Rmax.R??0} %${UVx.uv>=8?` · UV ${Math.round(UVx.uv)} a las ${hmT(UVx.t)}: usa bloqueador`:''}.${PMx?` Aire: peor ${pmCat(PMx.pm)[0].toLowerCase()} (${Math.round(PMx.pm)} µg/m³ en el km ${nf(PMx.d/1000,0)}).`:''}${PMx&&PMx.pm>=80?' <b>Considera otra hora o día.</b>':''}</p>`;
+    }else h+=returnWindTip(p0.dir,p0.W);
+    h+='<p class="note" style="font-size:12px">Aire: referencia de episodios críticos en Chile (PM2,5): 80 alerta · 110 preemergencia · 170 emergencia.</p>';
+    box.className='';box.innerHTML=h;
+    if(cmode==='wind')renderRoute();sunInfo();planFood();
+  }catch(e){box.className='note';box.textContent='No se pudo cargar el pronóstico.';wxKey=''}
 }
 
 /* ---- 3 · mejor hora para salir ---- */
