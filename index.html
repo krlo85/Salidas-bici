@@ -486,6 +486,7 @@ input,textarea,.sel,select{background:#0f1215!important;border-color:#2a303a!imp
 input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outline:none}
 #map{background:#1a1d22}
 .leaflet-container{background:#1a1d22}
+.rhit{cursor:grab;pointer-events:stroke;touch-action:none}.wp.gh{width:24px;height:24px;background:#fff;border:4px solid #ff7a1a;box-shadow:0 0 0 6px #ff7a1a40}
 .tdark{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 .leaflet-bar a,.leaflet-bar a:hover{background:#15181d;color:var(--ink);border-color:#2a303a}
 .leaflet-bar{border:1px solid #2a303a!important;box-shadow:0 4px 14px #0007!important}
@@ -630,7 +631,7 @@ function drawMarkers(){
     markers.push(m);
   });
   const h=$('#hint');h.style.display=imported?'none':'';
-  h.textContent=wps.length===0?'Toca el mapa para poner el inicio':wps.length===1?'Ahora toca el destino':'Arrastra las paradas para ajustar la ruta';
+  h.textContent=wps.length===0?'Toca el mapa para poner el inicio':wps.length===1?'Ahora toca el destino':'Arrastra la línea de la ruta para pasar por otra calle';
   if(wps.length>=2)setTimeout(()=>h.style.display='none',3000);
   renderWps();
 }
@@ -663,7 +664,7 @@ async function pump(){
   setTimeout(()=>{rbusy=false;pump()},1100);
 }
 
-map.on('click',e=>{if(!$('#lpick').hidden){$('#lpick').hidden=true;return}if(nav||curTab!=='plan')return;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return}const w={lat:e.latlng.lat,lng:e.latlng.lng,name:''};setWps([...wps,w]);nameWp(w)});
+map.on('click',e=>{if(Date.now()<noClickUntil)return;if(!$('#lpick').hidden){$('#lpick').hidden=true;return}if(nav||curTab!=='plan')return;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return}const w={lat:e.latlng.lat,lng:e.latlng.lng,name:''};setWps([...wps,w]);nameWp(w)});
 $('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');wps=hist.pop();imported=false;drawMarkers();recompute()};
 $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(++run);return}if(wps.length<2)return;setWps(wps.slice().reverse())};
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
@@ -783,8 +784,40 @@ function renderRoute(){
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:10,opacity:.9}).addTo(routeG);
   const cols=segColors();
-  if(!cols){L.polyline(ll,{color:ROUTE,weight:5,opacity:.95}).addTo(routeG);return}
+  if(!cols){L.polyline(ll,{color:ROUTE,weight:5,opacity:.95}).addTo(routeG);addDragHit();return}
   let st=0;for(let k=1;k<=cols.length;k++){if(k===cols.length||cols[k]!==cols[st]){L.polyline(ll.slice(st,k+1),{color:cols[st],weight:5,opacity:.95}).addTo(routeG);st=k}}
+  addDragHit();
+}
+/* arrastrar el trazado para pasar por otra calle (como Komoot) */
+let dragHit=null,noClickUntil=0;
+function addDragHit(){
+  if(dragHit){dragHit.remove();dragHit=null}
+  if(nav||imported||wps.length<2||track.length<2)return;
+  dragHit=L.polyline(track.map(p=>[p[0],p[1]]),{color:'#000',opacity:0,weight:26,interactive:true,className:'rhit'}).addTo(routeG);
+  const el=dragHit.getElement&&dragHit.getElement();if(el)el.addEventListener('pointerdown',routeDragStart);
+}
+function legIndex(ll){
+  const n=track.length,cl=Math.cos(ll.lat*Math.PI/180),M=111320,c=[0];
+  for(let k=1;k<n;k++)c.push(c[k-1]+hav(track[k-1],track[k]));
+  const proj=(P,k0)=>{let b={o:1e18,d:0,k:k0};for(let k=k0;k<n-1;k++){const a=track[k],q=track[k+1],ax=(a[1]-P[1])*M*cl,ay=(a[0]-P[0])*M,dx=(q[1]-a[1])*M*cl,dy=(q[0]-a[0])*M,L2=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)),o=Math.hypot(ax+t*dx,ay+t*dy);if(o<b.o-.5)b={o,d:c[k]+t*(c[k+1]-c[k]),k}}return b};
+  const p=proj([ll.lat,ll.lng],0);let k0=0,idx=1;
+  for(let j=1;j<wps.length-1;j++){const w=proj([wps[j].lat,wps[j].lng],k0);k0=w.k;if(w.d<=p.d)idx=j+1;else break}
+  return idx;
+}
+function routeDragStart(ev){
+  if(nav||curTab!=='plan'||imported||(ev.button!=null&&ev.button>0))return;
+  ev.preventDefault();ev.stopPropagation();
+  const start=map.mouseEventToLatLng(ev),x0=ev.clientX,y0=ev.clientY,idx=legIndex(start);
+  map.dragging.disable();let moved=false,cur=start;
+  const ghost=L.marker(start,{interactive:false,icon:L.divIcon({className:'',html:'<div class="wp gh"></div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map);
+  const a=wps[idx-1],b=wps[idx];
+  const guide=L.polyline([[a.lat,a.lng],start,[b.lat,b.lng]],{color:'#ff7a1a',weight:3,dashArray:'6 8',opacity:.9,interactive:false}).addTo(map);
+  const mv=e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>8)moved=true;cur=map.mouseEventToLatLng(e);ghost.setLatLng(cur);guide.setLatLngs([[a.lat,a.lng],cur,[b.lat,b.lng]])};
+  const up=e=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    map.dragging.enable();ghost.remove();guide.remove();noClickUntil=Date.now()+500;
+    const w={lat:cur.lat,lng:cur.lng,name:''},n=wps.slice();n.splice(idx,0,w);setWps(n);nameWp(w);
+    toast(moved?'Ruta desviada: recalculando…':'Parada agregada: arrástrala a otra calle')};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 }
 function gradeAt(d){const n=samples.length,i=Math.round(d/samples[n-1].d*(n-1)),a=samples[Math.max(0,i-1)],b=samples[Math.min(n-1,i+1)];return (b.e-a.e)/Math.max(1,b.d-a.d)*100}
 function segColors(){
