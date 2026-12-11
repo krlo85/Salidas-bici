@@ -103,7 +103,7 @@ body.nav .navtop,body.nav .navbot{display:block}
 body.nav.saver .sbig{display:flex}body.nav.saver #map,body.nav.saver .leaflet-control-container{visibility:hidden}
 .sbig .num{font-size:clamp(90px,30vw,150px);line-height:1}.sbig small{font-size:20px;color:#aaa}.sbig p{font-size:22px;margin:16px 0 0;font-weight:700}.sbig em{font-style:normal;color:#888;font-size:14px;margin-top:18px}
 body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot button{background:#222;border-color:#333;color:#eee}body.saver .navbot small{color:#999}
-body.saver #nSaver{background:#3f7d22;color:#fff}
+
 .zb{font-style:normal;display:inline-block;padding:0 5px;border-radius:6px;color:#fff;font-size:11px;font-weight:800;margin-left:2px}.zb[hidden]{display:none}
 .zdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .zt td,.zt th{font-size:13px;padding:5px 6px}
@@ -380,7 +380,7 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .rides li.next .d{background:var(--pri-bg);color:#fff}
 .rides .t{font-weight:800;overflow-wrap:anywhere}.rides .m{font-size:14px;color:var(--mute)}
 .rides .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rides .a button{min-height:38px;padding:0 12px;font-size:14px}
-.strava{background:#fc5200!important;border-color:#fc5200!important;color:#fff!important}.rides .sum{display:block;background:var(--soft);border:0;font-size:14px;line-height:1.7}.rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
+.strava{background:#fc520014!important;border-color:#fc520080!important;color:#ff8a4d!important}.rides .sum{display:block;background:var(--soft);border:0;font-size:14px;line-height:1.7}.rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
 .bnav{position:fixed;z-index:1200;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0002}
 @media(min-width:901px){.bnav{right:auto;width:420px;border-right:1px solid var(--line)}}
 .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border:0;background:none;min-height:58px;padding:4px 0 2px;font-size:12px;font-weight:600;color:var(--mute);border-radius:12px}
@@ -895,7 +895,7 @@ function renderRides(){
   ul.innerHTML=list.map(r=>{const d=r.date?parseYmd(r.date):null,sp=SPORTS[r.sport]?r.sport:'ruta';
     const h=hours((+r.km||0)*1000,+r.up||0,sp,r.spd),A=r.act;
     return `<li class="${!showDone&&r.id===nextId?'next':''}"><div class="d">${d?`<small>${dia[d.getDay()]}</small><b>${d.getDate()}</b><small>${mes[d.getMonth()]}</small>`:'<small>sin</small><b>–</b><small>fecha</small>'}</div>
-    <div><div class="t">${esc(r.name)}</div><div class="m">${showDone?`<b>Carga ${rideLoad(r).v}</b> · `:''}${A?`Real: ${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ${A.moving?nf(A.dist/A.moving*3.6,1):'0'} km/h · ↑${A.up} m`:`${SPORTS[sp].n} · ${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}`}${r.time?' · '+esc(r.time):''}</div>
+    <div><div class="t">${esc(r.name)}</div><div class="m">${A?`Real: ${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ${A.moving?nf(A.dist/A.moving*3.6,1):'0'} km/h · ↑${A.up} m`:`${SPORTS[sp].n} · ${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}`}${r.time?' · '+esc(r.time):''}</div>
     <div class="a"><button data-o="${esc(r.id)}">Abrir</button><button data-h="${esc(r.id)}">${r.done?'Volver a planificadas':'✓ Hecha'}</button>${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">Subir a Strava</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
   if(showDone)ul.insertAdjacentHTML('afterbegin',totals(done));
 }
@@ -1146,7 +1146,7 @@ function openGo(){
   if(!has&&!R.length){startNav(true);return}
   $('#goRoute').hidden=!has;if(has)$('#goRouteTx').textContent=`${$('#fName').value.trim()||'Ruta actual'} · ${fmtKm(S.D)} · ↑${Math.round(S.up)} m`;
   $('#goSavedBox').hidden=!R.length;
-  $('#goSaved').innerHTML=R.slice(0,30).map(r=>`<li><button data-id="${esc(r.id)}"><span class="cn" style="background:${r.done?'#8a94a6':'#3f7d22'}">${r.done?'✓':'▶'}</span><span><b>${esc(r.name)}</b><small>${r.date?esc(r.date.split('-').reverse().join('/'))+' · ':''}${nf(r.act?r.act.dist/1000:+r.km||0,1)} km · ↑${Math.round(r.act?r.act.up:+r.up||0)} m${r.done?' · hecha':''}</small></span></button></li>`).join('');
+  $('#goSaved').innerHTML=R.slice(0,30).map(r=>`<li><button data-id="${esc(r.id)}"><span class="cn" style="background:${r.done?'#5b6372':'#ff7a1a'}">${r.done?'✓':'▶'}</span><span><b>${esc(r.name)}</b><small>${r.date?esc(r.date.split('-').reverse().join('/'))+' · ':''}${nf(r.act?r.act.dist/1000:+r.km||0,1)} km · ↑${Math.round(r.act?r.act.up:+r.up||0)} m${r.done?' · hecha':''}</small></span></button></li>`).join('');
   $('#mGo').hidden=false;
 }
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
@@ -1396,7 +1396,6 @@ function openAnalysis(id){
     if(a.e!=null&&b.e!=null&&b.e>a.e)s.up+=b.e-a.e;if(b.hr){s.hr+=b.hr;s.hn++}}
   const hasHr=sp.some(s=>s&&s.hn);
   const kp=[['Distancia',nf(A.dist/1000,2)+' km'],['En movimiento',fmtDur(A.moving)],['Tiempo total',fmtDur(A.elapsed||A.moving)],['Vel. promedio',(A.moving?nf(A.dist/A.moving*3.6,1):'0')+' km/h'],['Vel. máxima',nf(A.max||0,1)+' km/h'],['Subida',A.up+' m']];
-  {const L=rideLoad(r);kp.push(['Carga',L.v+' ('+L.src+')'])}
   if(A.wk)kp.push(['Entrenamiento',A.wk]);
   if(A.hrAvg)kp.push(['Pulso prom. / máx.',A.hrAvg+' / '+A.hrMax+' ppm']);if(A.cadAvg)kp.push(['Cadencia prom.',A.cadAvg+' rpm']);if(A.pwAvg)kp.push(['Potencia prom. / máx.',A.pwAvg+' / '+A.pwMax+' W']);
   let h=`<div class="kpis">${kp.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`;
@@ -1406,7 +1405,7 @@ function openAnalysis(id){
     ${row('Duración',fmtDur(pl.h*3600),fmtDur(A.moving),df(pl.h*60,rv*60,' min',0))}
     ${row('Subida',Math.round(pl.up)+' m',A.up+' m',df(pl.up,A.up,' m',0))}
     ${row('Vel. prom.',pl.h?nf(pl.km/pl.h,1)+' km/h':'–',rv?nf(A.dist/1000/rv,1)+' km/h':'–',pl.h&&rv?df(pl.km/pl.h,A.dist/1000/rv,' km/h',1):'–')}</tbody></table></div>`}
-  const ch=[['e','Elevación','#5d8a3a','m',0],['v','Velocidad','#e8572a','km/h',1],['hr','Pulso','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
+  const ch=[['e','Elevación','#ff7a1a','m',0],['v','Velocidad','#3fb6ff','km/h',1],['hr','Pulso','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
   h+=ch.map(([k,n])=>`<div class="ch"><div class="chh"><b>${n}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join('');
   {const Z=zoneTimes(P);if(Z.zh)h+=zoneBars(Z.zh,'Tiempo en zonas de pulso');if(Z.zp)h+=zoneBars(Z.zp,'Tiempo en zonas de potencia');if(!Z.zh&&!Z.zp&&(A.hrAvg||A.pwAvg))h+='<p class="note">Configura tu FC máxima o FTP en Ajustes para ver el tiempo en zonas.</p>'}
   h+=`<h3>Parciales por kilómetro</h3><div class="scroll"><table class="tb"><thead><tr><th>Km</th><th>Tiempo</th><th>km/h</th><th>↑ m</th>${hasHr?'<th>ppm</th>':''}</tr></thead><tbody>${sp.filter(Boolean).map(s=>`<tr><td>${s.dist<950?nf(s.k+s.dist/1000,1):s.k+1}</td><td>${s.t?Math.floor(s.t/60)+':'+pad(Math.round(s.t%60)):'–'}</td><td>${s.t?nf(s.dist/s.t*3.6,1):'–'}</td><td>${Math.round(s.up)}</td>${hasHr?`<td>${s.hn?Math.round(s.hr/s.hn):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
@@ -1503,7 +1502,7 @@ function renderColTab(){
   const tot=ds.reduce((s,[,o])=>s+o.asc.length,0);
   $('#colSum').textContent=ds.length?`${ds.length} ${ds.length===1?'puerto conquistado':'puertos conquistados'} · ${tot} ${tot===1?'subida':'subidas'}`:'Aún no conquistas puertos. Graba una salida que pase por la cima de uno y aparecerá aquí.';
   $('#colDoneL').innerHTML=ds.map(([id,o])=>{const best=o.asc.filter(a=>a.t).reduce((m,a)=>Math.min(m,a.t),Infinity),last=o.asc[o.asc.length-1];
-    return `<li><button data-id="${esc(id)}"><span class="cn" style="background:#3f7d22">✓</span><span><b>${esc(o.name)}</b>${o.ele?' · '+o.ele+' m':''}<small>${o.asc.length} ${o.asc.length===1?'vez':'veces'} · última ${esc(last.date.split('-').reverse().join('/'))}${isFinite(best)?' · mejor subida '+fmtDur(best):''}</small></span></button></li>`}).join('');
+    return `<li><button data-id="${esc(id)}"><span class="cn" style="background:#2fbf6a">✓</span><span><b>${esc(o.name)}</b>${o.ele?' · '+o.ele+' m':''}<small>${o.asc.length} ${o.asc.length===1?'vez':'veces'} · última ${esc(last.date.split('-').reverse().join('/'))}${isFinite(best)?' · mejor subida '+fmtDur(best):''}</small></span></button></li>`}).join('');
   const c0=map.getCenter(),b=map.getBounds();
   const near=Object.values(cols).filter(c=>!colDone[c.id]&&b.contains([c.lat,c.lng])).map(c=>({c,dist:hav([c0.lat,c0.lng],[c.lat,c.lng])})).sort((a,b)=>a.dist-b.dist).slice(0,40);
   $('#colNearL').innerHTML=near.length?near.map(({c,dist})=>`<li><button data-id="${c.id}"><span class="cn" style="background:#8a6a45">▲</span><span><b>${esc(c.name)}</b>${c.ele?' · '+c.ele+' m':''}<small>a ${fmtKm(dist)} del centro del mapa</small></span></button></li>`).join(''):`<li class="none">${map.getZoom()<10?'Acerca el mapa a una zona para ver sus puertos.':'No hay puertos con nombre cargados en esta zona. Toca “Buscar puertos en esta zona”.'}</li>`;
