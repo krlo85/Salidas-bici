@@ -1569,7 +1569,8 @@ $('#wx').addEventListener('click',e=>{const b=e.target.closest('button[data-act=
 let wxRoute=null;
 const REL_COL={c:'#d7263d',f:'#2f9e5b',l:'#9aa3ab'},REL_TX={c:'en contra',f:'a favor',l:'lateral'};
 function etaFn(){return d=>secAt(d)/3600}
-const relWind=(from,br,ws)=>{if(ws<8)return 'l';const r=Math.cos((from-br)*Math.PI/180);return r>0.5?'c':r<-0.5?'f':'l'};
+const r0=v=>v==null?'–':Math.round(v);
+const relWind=(from,br,ws)=>{if(ws==null||from==null||ws<8)return 'l';const r=Math.cos((from-br)*Math.PI/180);return r>0.5?'c':r<-0.5?'f':'l'};
 const hmT=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const pcts=o=>{const T=o.c+o.f+o.l||1;return {c:Math.round(o.c/T*100),f:Math.round(o.f/T*100),l:Math.round(o.l/T*100)}};
 async function weather(){
@@ -1595,7 +1596,9 @@ async function weather(){
     if(k!==wxKey)return;
     const F=Array.isArray(fw)?fw:[fw],A=aq?(Array.isArray(aq)?aq:[aq]):[];
     const hk=t=>{const x=new Date(t.getTime()+30*60000);return `${ymd(x)}T${pad(x.getHours())}:00`};
-    const at=(i,t)=>{const h=F[Math.min(i,F.length-1)].hourly,j=Math.max(0,h.time.indexOf(hk(t))),a=A[i]&&A[i].hourly,ja=a?a.time.indexOf(hk(t)):-1;
+    const at=(i,t)=>{const h=F[Math.min(i,F.length-1)].hourly,j=h.time.indexOf(hk(t)),a=A[i]&&A[i].hourly,ja=a?a.time.indexOf(hk(t)):-1;
+      /* si no hay pronóstico para esa hora, sin dato (antes se usaba la primera hora del día sin avisar) */
+      if(j<0)return {T:null,R:null,W:null,dir:null,uv:null,pm:a&&ja>=0?a.pm2_5[ja]:null};
       return {T:h.temperature_2m[j],R:h.precipitation_probability[j],W:h.wind_speed_10m[j],dir:h.wind_direction_10m[j],uv:h.uv_index?h.uv_index[j]:null,pm:a&&ja>=0?a.pm2_5[ja]:null}};
     pts.forEach((p,i)=>{Object.assign(p,at(i,p.t));p.rel=relWind(p.dir,p.br,p.W)});
     const p0=pts[0];wxData={T:p0.T,dir:p0.dir,ws:p0.W,uv:p0.uv,pm:p0.pm,rain:p0.R};
@@ -1610,17 +1613,17 @@ async function weather(){
         else if(a.f>=a.c&&a.f>=20)revTip='<div class="tip ok">Buen sentido: tendrás el viento más a favor a la vuelta, cuando estés más cansado.</div>'}
     }
     wxRoute=route?{pts,segCol}:null;
-    const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(p0.dir/45)%8],[pl,pc]=pmCat(p0.pm);
-    let h=`<div class="wx"><div><small>Temperatura</small><span class="num">${Math.round(p0.T)}°</span></div><div><small>Prob. lluvia</small><span class="num">${p0.R??'–'}%</span></div><div><small>Viento ${dir}</small><span class="num">${Math.round(p0.W)}<small> km/h</small></span></div>
+    const dir=p0.dir==null?'':['N','NE','E','SE','S','SO','O','NO'][Math.round(p0.dir/45)%8],[pl,pc]=pmCat(p0.pm);
+    let h=`<div class="wx"><div><small>Temperatura</small><span class="num">${r0(p0.T)}°</span></div><div><small>Prob. lluvia</small><span class="num">${p0.R??'–'}%</span></div><div><small>Viento ${dir}</small><span class="num">${r0(p0.W)}<small> km/h</small></span></div>
       <div><small>Aire · PM2,5</small><span class="num" style="color:${pc}">${p0.pm==null?'–':Math.round(p0.pm)}<small> µg/m³</small></span><small style="color:${pc};font-weight:700">${pl}</small></div><div><small>Índice UV</small><span class="num">${p0.uv==null?'–':Math.round(p0.uv)}</span><small>${uvCat(p0.uv)}</small></div><div><small>Luz</small><span class="num" id="wxSun">–</span><small>puesta de sol</small></div></div>
       <p class="note">Al partir, a las ${esc(time)} · Open-Meteo</p>`;
     if(route){
-      const A_=pcts(all),R_=pcts(half),Tmax=pts.reduce((m,p)=>p.T>m.T?p:m),Rmax=pts.reduce((m,p)=>(p.R??0)>(m.R??0)?p:m),pms=pts.filter(p=>p.pm!=null),PMx=pms.length?pms.reduce((m,p)=>p.pm>m.pm?p:m):null,UVx=pts.reduce((m,p)=>(p.uv??0)>(m.uv??0)?p:m);
+      const A_=pcts(all),R_=pcts(half),Tmax=pts.reduce((m,p)=>(p.T??-99)>(m.T??-99)?p:m),Rmax=pts.reduce((m,p)=>(p.R??0)>(m.R??0)?p:m),pms=pts.filter(p=>p.pm!=null),PMx=pms.length?pms.reduce((m,p)=>p.pm>m.pm?p:m):null,UVx=pts.reduce((m,p)=>(p.uv??0)>(m.uv??0)?p:m);
       h+=`<h4 class="wh">Clima en la ruta</h4><p class="note" style="margin-top:0">Según la hora en que pasarás por cada punto (llegada aprox. ${hmT(pts[pts.length-1].t)}).</p>
-        <div class="wroute">${pts.map(p=>{const[al,ac]=pmCat(p.pm);return `<div><b>km ${nf(p.d/1000,0)}</b><small>${hmT(p.t)}</small><span class="num">${Math.round(p.T)}°</span><small>lluvia ${p.R??'–'} %</small><small style="color:${REL_COL[p.rel]};font-weight:700">${Math.round(p.W)} km/h ${p.W<8?'suave':REL_TX[p.rel]}</small><small style="color:${ac}">aire ${al.toLowerCase()}</small></div>`}).join('')}</div>
+        <div class="wroute">${pts.map(p=>{const[al,ac]=pmCat(p.pm);return `<div><b>km ${nf(p.d/1000,0)}</b><small>${hmT(p.t)}</small><span class="num">${r0(p.T)}°</span><small>lluvia ${p.R??'–'} %</small><small style="color:${REL_COL[p.rel]};font-weight:700">${r0(p.W)} km/h ${p.W==null?'':p.W<8?'suave':REL_TX[p.rel]}</small><small style="color:${ac}">aire ${al.toLowerCase()}</small></div>`}).join('')}</div>
         <p class="note"><b>Viento:</b> en contra en ${A_.c} % del recorrido y a favor en ${A_.f} %. <b>A la vuelta</b> (segunda mitad): ${R_.f} % a favor · ${R_.c} % en contra. Toca <b>Viento</b> en el mapa para ver la ruta coloreada.</p>${revTip}
-        <p class="note">Máxima ${Math.round(Tmax.T)}° (km ${nf(Tmax.d/1000,0)}, ${hmT(Tmax.t)}) · lluvia hasta ${Rmax.R??0} %${UVx.uv>=8?` · UV ${Math.round(UVx.uv)} a las ${hmT(UVx.t)}: usa bloqueador`:''}.${PMx?` Aire: peor ${pmCat(PMx.pm)[0].toLowerCase()} (${Math.round(PMx.pm)} µg/m³ en el km ${nf(PMx.d/1000,0)}).`:''}${PMx&&PMx.pm>=80?' <b>Considera otra hora o día.</b>':''}</p>`;
-    }else h+=returnWindTip(p0.dir,p0.W);
+        <p class="note">Máxima ${r0(Tmax.T)}° (km ${nf(Tmax.d/1000,0)}, ${hmT(Tmax.t)}) · lluvia hasta ${Rmax.R??0} %${UVx.uv>=8?` · UV ${Math.round(UVx.uv)} a las ${hmT(UVx.t)}: usa bloqueador`:''}.${PMx?` Aire: peor ${pmCat(PMx.pm)[0].toLowerCase()} (${Math.round(PMx.pm)} µg/m³ en el km ${nf(PMx.d/1000,0)}).`:''}${PMx&&PMx.pm>=80?' <b>Considera otra hora o día.</b>':''}</p>`;
+    }else if(p0.W!=null)h+=returnWindTip(p0.dir,p0.W);
     h+='<p class="note" style="font-size:12px">Aire: referencia de episodios críticos en Chile (PM2,5): 80 alerta · 110 preemergencia · 170 emergencia.</p>';
     box.className='';box.innerHTML=h;
     if(cmode==='wind')renderRoute();sunInfo();planFood();
