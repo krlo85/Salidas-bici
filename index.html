@@ -176,6 +176,8 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
 .gm{width:30px;height:30px;border-radius:50%;color:#fff;font:800 14px/1 Figtree,sans-serif;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 1px 5px #0007}
 .gdot{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800}
 .glist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.glist small{display:block;color:var(--mute);font-size:13px}
+.poim{width:30px;height:30px;border-radius:50%;background:#15181d;border:2px solid #fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px #0008}
+.poil{list-style:none;margin:0 0 8px;padding:0}.poil li{padding:6px 0;border-bottom:1px solid var(--line)}.poil b{display:block;font-size:15px;margin-bottom:4px}.poil span{display:flex;flex-wrap:wrap;gap:6px}.poik{min-height:36px;padding:0 10px;font-size:13px}
 .wd{width:16px;height:16px;background:#1a73e8;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 3px #0006}
 .wx{grid-template-columns:repeat(3,minmax(0,1fr))}.wx small{overflow-wrap:anywhere}
 .wh{font-size:16px;margin:14px 0 4px}.wroute{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.wroute>div{flex:0 0 112px;scroll-snap-align:start;background:var(--bg);border-radius:12px;padding:8px 10px;line-height:1.3}.wroute small{display:block;font-size:12px;color:var(--mute)}.wroute .num{display:block;font-size:22px}
@@ -400,6 +402,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <ul class="climbs" id="climbs"></ul>
     <p class="note" id="curvNote"></p>
     <p class="note" id="food"></p>
+    <div id="poiBox"></div>
     <p class="note">Se detectan solas: tramos de 500 m o más al 3 % o más. Categoría según largo × pendiente, como en las carreras.</p>
   </div>
   <div class="card">
@@ -1226,6 +1229,7 @@ function routePOIs(){
     o.push({d:k.s,lat:a[0],lng:a[1],ty:'Generic',sym:'Summit',nm:'Subida '+(i+1),txt:`${cName(k)}: ${fmtKm(k.len)} al ${nf(k.avg,1)} %, +${Math.round(k.gain)} m`});
     o.push({d:k.e,lat:b[0],lng:b[1],ty:'Summit',sym:'Summit',nm:'Cima '+(i+1),txt:k.col?k.col.name:'Cima de la subida '+(i+1)})});
   water.forEach(w=>o.push({d:w.d,lat:w.lat,lng:w.lng,ty:'Water',sym:'Drinking Water',nm:'Agua',txt:w.name||'Agua potable'}));
+  pois.forEach(p=>o.push({d:p.d,lat:p.lat,lng:p.lng,ty:'Generic',sym:p.ty==='cafe'?'Restaurant':p.ty==='view'?'Scenic Area':'Bike Trail',nm:POIT[p.ty].one,txt:p.name||POIT[p.ty].one}));
   descCurves.forEach(cv=>{const p=trackAt(cv.d);o.push({d:cv.d,lat:p[0],lng:p[1],ty:'Danger',sym:'Danger Area',nm:'Curva',txt:`Curva cerrada a la ${cv.side}, bajando al ${Math.round(cv.g)} %`})});
   return o.sort((a,b)=>a.d-b.d)}
 const fileName=n=>n.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta';
@@ -2237,9 +2241,9 @@ async function weather(){
 
 /* ---- fuentes de agua en la ruta ---- */
 /* Overpass: prueba varios servidores con 12 s de espera cada uno */
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-async function overpass(q){let last=new Error('overpass');
-  for(const u of OVERPASS){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+async function overpass(q,ms=12000){let last=new Error('overpass');
+  for(const u of OVERPASS){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
     try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ac.signal});if(r.ok)return await r.json();last=new Error('http '+r.status)}
     catch(e){last=e}finally{clearTimeout(t)}}
   throw last}
@@ -2256,6 +2260,35 @@ async function routeWater(){
     planFood();
   }catch(e){if(k===waterKey){waterSt='err';planFood()}}
 }
+/* ---- 7 · puntos de interés en la ruta (como los Highlights de Komoot): cafés, talleres de bici y miradores de OpenStreetMap ---- */
+const POIT={cafe:{e:'☕',n:'Cafés',one:'Café',off:80},bike:{e:'🔧',n:'Talleres y bombines',one:'Taller de bici',off:120},view:{e:'👁',n:'Miradores',one:'Mirador',off:200}};
+let pois=[],poiKey='',poiSt='';const poiLayer=L.layerGroup();
+const poiOn=()=>localStorage.getItem('salidas-bici-poi')!=='0';
+async function routePOI(){
+  if(track.length<2){pois=[];poiSt='';poiLayer.clearLayers();renderPOI();return}
+  tcum();const k=tcKey||track.length;if(k===poiKey)return;poiKey=k;pois=[];poiSt='load';poiLayer.clearLayers();renderPOI();
+  try{const pts=thinIdx(track.length,180).map(i=>track[i][0].toFixed(5)+','+track[i][1].toFixed(5)).join(',');
+    const q=`[out:json][timeout:30];(nwr["amenity"="cafe"](around:80,${pts});nwr["shop"="bicycle"](around:120,${pts});nwr["amenity"="bicycle_repair_station"](around:120,${pts});nwr["tourism"="viewpoint"](around:200,${pts}););out center 400;`;
+    const j=await overpass(q,25000);if(k!==poiKey)return;poiSt='ok';
+    const o=[];for(const n of j.elements||[]){const la=n.lat??(n.center&&n.center.lat),lo=n.lon??(n.center&&n.center.lon),t=n.tags||{};if(la==null)continue;
+      const ty=t.amenity==='cafe'?'cafe':t.tourism==='viewpoint'?'view':'bike',pr=projTrack([la,lo]);if(!pr||pr.off>POIT[ty].off)continue;
+      o.push({ty,d:pr.d,lat:la,lng:lo,name:t.name||'',rep:t.amenity==='bicycle_repair_station'})}
+    o.sort((a,b)=>a.d-b.d);pois=o.filter((p,i)=>!o.slice(0,i).some(q=>q.ty===p.ty&&Math.abs(q.d-p.d)<150));
+    drawPOI();renderPOI();
+  }catch(e){if(k===poiKey){poiSt='err';renderPOI()}}}
+function drawPOI(){poiLayer.clearLayers();if(!poiOn()){map.removeLayer(poiLayer);return}poiLayer.addTo(map);
+  pois.forEach(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="poim">${POIT[p.ty].e}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:POIT[p.ty].one})
+    .bindPopup(`<b>${POIT[p.ty].e} ${esc(p.name||(p.rep?'Bombín y herramientas':POIT[p.ty].one))}</b><br><small>km ${nf(p.d/1000,1)} de la ruta</small>`).addTo(poiLayer))}
+function renderPOI(){const el=$('#poiBox');if(!el)return;
+  if(track.length<2){el.innerHTML='';return}
+  if(poiSt==='load'){el.innerHTML='<p class="note">Buscando cafés, talleres y miradores en la ruta…</p>';return}
+  if(poiSt==='err'){el.innerHTML='<p class="note">No se pudieron buscar los puntos de interés. <button class="lnk" data-act="poi">Reintentar</button></p>';return}
+  const g=Object.keys(POIT).map(ty=>{const L_=pois.filter(p=>p.ty===ty);return L_.length?`<li><b>${POIT[ty].e} ${POIT[ty].n} (${L_.length})</b><span>${L_.slice(0,12).map(p=>`<button class="poik" data-d="${p.d}" title="${esc(p.name)}">km ${nf(p.d/1000,1)}</button>`).join('')}${L_.length>12?' …':''}</span></li>`:''}).join('');
+  el.innerHTML=`<h4 class="sub" style="margin:14px 0 6px">En la ruta</h4>${g?`<ul class="poil">${g}</ul>`:'<p class="note">No hay cafés, talleres ni miradores registrados en OpenStreetMap cerca de esta ruta.</p>'}
+    <label class="lsw"><span>Mostrar en el mapa</span><input type="checkbox" id="poiShow"${poiOn()?' checked':''}></label>`;
+  $('#poiShow').onchange=e=>{try{localStorage.setItem('salidas-bici-poi',e.target.checked?'1':'0')}catch(err){}drawPOI()}}
+$('#poiBox').addEventListener('click',e=>{const b=e.target.closest('.poik');if(b){const p=pois.find(x=>x.d==+b.dataset.d);if(p){if(!poiOn()){localStorage.setItem('salidas-bici-poi','1');drawPOI();renderPOI()}map.setView([p.lat,p.lng],16)}return}
+  if(e.target.closest('[data-act=poi]')){poiKey='';routePOI()}});
 $('#food').addEventListener('click',e=>{if(e.target.closest('button[data-act=water]')){waterKey='';routeWater()}});
 function planFood(){
   const el=$('#food');if(!el)return;const S=stats();if(!S.D){el.textContent='';return}
@@ -2784,7 +2817,7 @@ $('#grpGap').onchange=()=>{try{localStorage.setItem('salidas-bici-grupo-dist',$(
 try{const v=localStorage.getItem('salidas-bici-grupo-dist');if(v)$('#grpGap').value=v}catch(e){}
 setInterval(()=>{if(grp)renderGrp()},15000);
 
-function extrasAfterPaint(){findDescCurves();renderCurvNote();planFood();routeWater();routeCols()}
+function extrasAfterPaint(){findDescCurves();renderCurvNote();planFood();routeWater();routeCols();routePOI()}
 
 /* ================= entrenamiento: zonas, carga e intervalos ================= */
 const PK='salidas-bici-perfil';let prof={hrMax:190,hrRest:60,ftp:0};
