@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BiciCleteam</title>
 <meta name="claude:search" content="Planificador de salidas en bicicleta al estilo de las apps outdoor: eliges ruta, gravel o MTB, marcas paradas en el mapa y la ruta sigue los caminos. Muestra duración, dificultad, perfil de elevación y el desglose de superficie y tipo de vía. Guarda salidas planificadas y hechas, con clima e importación o exportación GPX.">
 <link rel="manifest" href="manifest.json">
@@ -20,7 +20,7 @@
    PICTURE: mapa a pantalla completa con la ruta coloreable por pendiente o superficie
    COLOUR and TYPE: verde bosque y lima sobre blanco, ruta naranja; Figtree redondeada
    LAYOUT: panel 420px a la izquierda + mapa; en teléfono mapa arriba y ficha deslizante debajo */
-:root{color-scheme:dark;--bg:#0b0d10;--card:#15181d;--card2:#1d2128;--ink:#f3f5f8;--mute:#8e97a6;--line:#262b34;--pri:#ff8a2a;--pri-bg:#ff7a1a;--on-pri:#170a00;--lime:#ffb066;--soft:#ff7a1a1f;--route:#ff6a13;--ok:#3ccf7a;--num:"Barlow Condensed",Figtree,sans-serif}
+:root{--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));color-scheme:dark;--bg:#0b0d10;--card:#15181d;--card2:#1d2128;--ink:#f3f5f8;--mute:#8e97a6;--line:#262b34;--pri:#ff8a2a;--pri-bg:#ff7a1a;--on-pri:#170a00;--lime:#ffb066;--soft:#ff7a1a1f;--route:#ff6a13;--ok:#3ccf7a;--num:"Barlow Condensed",Figtree,sans-serif}
 
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -44,7 +44,7 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .side{grid-area:side;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);padding-bottom:30px}
 @media(max-width:900px){.app{display:block;height:auto}.mapcol{height:56vh;min-height:320px;position:sticky;top:0}.side{position:relative;z-index:600;margin-top:-20px;border-radius:20px 20px 0 0;border:0;box-shadow:0 -6px 20px #0002;overflow:visible}
  .side::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}}
-.tools{position:absolute;z-index:500;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.tools{position:absolute;z-index:500;left:10px;top:calc(10px + var(--sat));display:flex;flex-direction:column;gap:6px}
 .tools button{width:64px;min-height:50px;padding:4px 2px;font-size:11px;line-height:1.1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 6px #0003}
 .tools button i{font-style:normal;font-size:19px;line-height:1}
 .cmode{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);border-radius:14px;padding:4px}
@@ -59,7 +59,7 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .wp.s{background:var(--pri-bg);border-color:#fff;color:#fff}.wp.f{background:var(--route);border-color:#fff;color:#fff}
 .leaflet-container{font-family:Figtree,sans-serif}
 body:not([data-tab=plan]) .planonly,body:not([data-tab=plan]) .hint{display:none!important}
-.lbtn{position:absolute;z-index:1100;right:10px;top:10px;width:46px;height:46px;border-radius:14px;padding:0;display:grid;place-items:center;box-shadow:0 2px 8px #0003;border:0}
+.lbtn{position:absolute;z-index:1100;right:10px;top:calc(10px + var(--sat));width:46px;height:46px;border-radius:14px;padding:0;display:grid;place-items:center;box-shadow:0 2px 8px #0003;border:0}
 .lbtn svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
 .lpick{position:absolute;z-index:1150;left:8px;right:8px;bottom:28px;max-width:520px;margin:0 auto;background:var(--card);border-radius:22px;box-shadow:0 -4px 30px #0005;padding:10px 16px 16px;animation:up .22s ease-out}.lpick[hidden]{display:none}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
@@ -82,24 +82,24 @@ body:not([data-tab=plan]) .planonly,body:not([data-tab=plan]) .hint{display:none
 .cpop b{display:block;font-size:16px}.cpop small{display:block;color:#5f6d58;margin:2px 0 6px}.cpop button{display:block;width:100%;min-height:48px;margin-top:6px;font-size:15px}.addpop .leaflet-popup-content{margin:8px}.addpop .cpop button{margin:0}
 body.nav{overflow:hidden}
 body.nav .side,body.nav .tools,body.nav .hint,body.nav .lbtn,body.nav .lpick,body.nav .leaflet-control-zoom,body.nav .leaflet-control-layers{display:none}
-body.nav .app{display:block;height:100vh}body.nav .mapcol{height:100vh;position:relative}
+body.nav .app{display:block;height:100vh;height:100dvh}body.nav .mapcol{height:100vh;height:100dvh;position:relative}
 .navtop,.navbot{display:none;position:absolute;z-index:700;left:10px;right:10px}
 body.nav .navtop,body.nav .navbot{display:block}
-.navtop{top:10px;background:#1d3a10;color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px #0005;max-width:560px;margin:0 auto}
+.navtop{top:calc(10px + var(--sat));background:#1d3a10;color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px #0005;max-width:560px;margin:0 auto}
 .navtop.climb{background:#7d2413}.navtop.off{background:#8a5a00}
 .navtop .l1{font-size:14px;color:#c7e88a;font-weight:800}.navtop.climb .l1{color:#ffc2a8}
 .navtop .l2{font-size:26px;font-weight:800;line-height:1.15}
 .navtop .l3{font-size:15px;color:#e4ecdc}
 .navtop svg{width:100%;height:64px;display:block;margin-top:8px;border-radius:8px;background:#0003}
 @keyframes fl{0%{box-shadow:0 0 0 0 #c7e88a}100%{box-shadow:0 0 0 16px #c7e88a00}}.navtop.flash{animation:fl .8s 2}
-.navbot{bottom:26px;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 4px 16px #0004;max-width:560px;margin:0 auto}
+.navbot{bottom:calc(14px + var(--sab));background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 4px 16px #0004;max-width:560px;margin:0 auto}
 .navbot .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:center}
 .navbot small{display:block;color:var(--mute);font-size:12px}.navbot .num{font-size:clamp(16px,5.2vw,22px)}.navbot .num small{display:inline;font-size:12px}
 .navbot .b{display:grid;grid-template-columns:1fr 1fr .8fr 1.3fr;gap:6px;margin-top:8px}.navbot .b button{min-height:56px;font-size:15px;padding:0 6px}.navbot .b .wide{grid-column:1/-1}.navbot .b [hidden]{display:none}
 /* 2 campos: cifras aún más grandes; 6 campos: 3 columnas */
 .navbot .g.g2 .num{font-size:clamp(48px,15vw,76px)}.navbot .g.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.navbot .g.g6 .num{font-size:clamp(28px,8vw,40px)}
 .pgc{padding:10px 0;border-bottom:1px solid var(--line)}.pgc:last-child{border:0}.pgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.pgs .sel{width:100%;min-height:48px}
-.cpro{display:none;position:absolute;z-index:701;left:10px;right:10px;top:10px;max-width:560px;margin:0 auto;background:#0d0f13f2;border:1px solid #ff6a1355;border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px #0006;cursor:pointer}
+.cpro{display:none;position:absolute;z-index:701;left:10px;right:10px;top:calc(10px + var(--sat));max-width:560px;margin:0 auto;background:#0d0f13f2;border:1px solid #ff6a1355;border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px #0006;cursor:pointer}
 body.nav .cpro:not([hidden]){display:block}body.nav.cpro-on .navtop{display:none}
 .cph b{display:block;font-size:15px;color:var(--pri);text-transform:uppercase;letter-spacing:.6px}.cph span{display:block;font-size:14px;color:#c3c9d3}
 .cpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.cpk div{background:#15181d;border-radius:12px;padding:6px 4px;text-align:center}.cpk small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:#aab3c0}.cpk .num{font-size:clamp(28px,8.5vw,40px);line-height:1.05}.cpk .num small{display:inline;font-size:14px;text-transform:none}
@@ -143,7 +143,9 @@ html.native .srow.web-only{display:none}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
 #nFields{cursor:pointer}.navbot .g[hidden]{display:none}
-.dots{display:flex;justify-content:center;gap:6px;margin-top:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pri-bg)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+/* teléfonos con poca altura (o con la barra de Android a la vista): panel de datos más bajo para que no tape ni quede tapado */
+@media(max-width:900px) and (max-height:780px){.navbot{padding:8px 10px}.navbot .g{gap:5px}.navbot .g>div{padding:5px 4px 4px!important}.navbot .num{font-size:clamp(30px,9vw,44px)!important}.navbot .g.g2 .num{font-size:clamp(44px,13vw,64px)!important}.navbot small{font-size:11px!important}.navbot .b{margin-top:6px}.navbot .b button{min-height:50px}.dots{margin-top:4px}}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pri-bg)}
 .modal{position:fixed;inset:0;z-index:3000;background:#0008;display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}
 .modal .box{background:var(--card);border-radius:20px;padding:18px;max-width:380px;width:100%}.modal p{margin:0 0 14px;color:var(--mute)}
 .me{width:30px;height:30px;transition:transform .25s}
@@ -441,7 +443,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 .rides .t{font-weight:800;overflow-wrap:anywhere}.rides .m{font-size:14px;color:var(--mute)}
 .rides .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rides .a button{min-height:48px;padding:0 12px;font-size:14px}
 .strava{background:#fc520014!important;border-color:#fc520080!important;color:#ff8a4d!important}.rides .sum{display:block;background:var(--soft);border:0;font-size:14px;line-height:1.7}.rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
-.bnav{position:fixed;z-index:1200;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0002}
+.bnav{position:fixed;z-index:1200;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(6px + var(--sab));box-shadow:0 -4px 18px #0002}
 @media(min-width:901px){.bnav{right:auto;width:420px;border-right:1px solid var(--line)}}
 .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border:0;background:none;min-height:58px;padding:4px 0 2px;font-size:12px;font-weight:600;color:var(--mute);border-radius:12px}
 .bnav .ic{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
@@ -1335,8 +1337,6 @@ function eAtD(d){const n=samples.length;if(!n)return 0;const D=samples[n-1].d;if
   let i=Math.min(n-2,Math.floor(d/D*(n-1)));while(i>0&&samples[i].d>d)i--;while(i<n-2&&samples[i+1].d<d)i++;
   const a=samples[i],b=samples[i+1];return a.e+(b.e-a.e)*(d-a.d)/Math.max(1,b.d-a.d)}
 const gradeAvg=(d,w)=>(eAtD(d+w)-eAtD(d-w))/(2*w)*100;
-function renderClimbs(){
-  const ul=$('#climbs');
 /* ---- 9 · récords por subida (como los segmentos de Strava): tu mejor tiempo en cada subida, buscado en tus salidas grabadas ---- */
 const climbRecC={};
 function climbRec(c){
@@ -1351,6 +1351,8 @@ function climbRec(c){
 const durV=s=>{s=Math.round(s);const m=Math.floor(s/60),x=s%60;return (m?`${m} minuto${m>1?'s':''}`:'')+(x?`${m?' ':''}${x} segundo${x>1?'s':''}`:'')||'0 segundos'};
 function recTxt(c){const r=climbRec(c);if(!r.n)return '';const dt=r.date?new Date(r.date+'T12:00').toLocaleDateString('es-CL',{day:'numeric',month:'short'}):'';
   return `🏆 ${mmss(r.best)}${dt?' ('+dt+')':''} · ${Math.round(c.gain/r.best*3600)} m/h${r.n>1?` · ${r.n} veces`:''}`}
+function renderClimbs(){
+  const ul=$('#climbs');
   if(!climbs.length){ul.innerHTML=`<li class="none">${samples.length>1&&samples.every(p=>p.e!=null)?'Esta ruta no tiene subidas importantes.':'Aparecen cuando calculas una ruta.'}</li>`;return}
   ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${c.col?esc(c.col.name)+' · ':''}${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · ~${fmtDur(secAt(c.e)-secAt(c.s))}${(()=>{const t=recTxt(c);return t?`<em class="crec">${t}</em>`:""})()}</small></span><i class="cchev" aria-hidden="true">${i===climbOpen?'◉':'›'}</i></button></li>`).join('');
   [...ul.querySelectorAll('button[data-c]')].forEach(b=>{const on=+b.dataset.c===climbOpen;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
