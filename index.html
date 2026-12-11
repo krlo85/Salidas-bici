@@ -109,6 +109,7 @@ body.nav .cpro:not([hidden]){display:block}body.nav.cpro-on .navtop{display:none
 body.mprof-on .cmode{bottom:196px}body[data-tab=prog] .mprof,body[data-tab=set] .mprof,body[data-tab=prog] .mpshow,body[data-tab=set] .mpshow,body.nav .mprof,body.nav .mpshow{display:none}
 @media(max-width:900px){.mprof{bottom:30px;padding:4px 8px 2px}.fig3{height:96px}.mph{font-size:13px}body.mprof-on .cmode{bottom:170px}body.mprof-on .tools,body.mprof-on .lbtn{bottom:222px}.mpshow{bottom:30px;left:auto;right:10px;transform:none}body:not(.mprof-on) .mpshow~.hint{bottom:auto}}
 .rarr{width:16px;height:16px;pointer-events:none}.rarr svg{display:block;width:16px;height:16px}
+.lgen{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;background:#0f1215}.lgen summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--pri)}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -308,6 +309,10 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <ul class="wpl" id="wpl"></ul>
     <form id="fSearch" class="row" style="margin-top:10px"><input id="q" placeholder="Agregar parada o destino" aria-label="Buscar lugar para agregar"><button class="pri" style="flex:0 0 auto">Buscar</button></form>
     <ul class="res" id="res"></ul>
+    <details class="lgen"><summary>⟳ Ruta circular por distancia</summary>
+      <div class="row" style="margin-top:6px"><div><label for="lgKm">Distancia (km)</label><input id="lgKm" type="number" min="5" max="300" value="40" inputmode="numeric"></div><div><label for="lgDir">Hacia</label><select id="lgDir" class="sel" style="width:100%"><option value="r">Cualquier lado</option><option value="0">Norte</option><option value="45">Noreste</option><option value="90">Este (cordillera)</option><option value="135">Sureste</option><option value="180">Sur</option><option value="225">Suroeste</option><option value="270">Oeste</option><option value="315">Noroeste</option></select></div></div>
+      <button class="pri" id="lgGo" style="width:100%;margin-top:10px">⟳ Crear vuelta</button>
+      <p class="note">Parte desde el inicio que marcaste, o desde tu ubicación si no hay ninguno. Con “Cualquier lado”, cada toque propone otra vuelta.</p></details>
     <div class="row" style="margin-top:10px"><button id="bLoop">⟲ Cerrar circuito</button><button id="bRev">⇄ Invertir</button><button id="bImp">↥ Abrir GPX</button></div>
     <input type="file" id="file" accept=".gpx,application/gpx+xml" hidden>
   </div>
@@ -1374,6 +1379,42 @@ function updClimbPro(d,cur,nx){
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
 $('#cPro').onclick=()=>{if(!nav)return;const c=climbs.find(c=>nav.d>=c.s&&nav.d<c.e)||climbs.find(c=>c.s>nav.d);if(c){nav.cproHide=c.s;nav.cproK='';updNav()}};
 $('#navTop').addEventListener('click',()=>{if(nav&&nav.cproHide!=null){nav.cproHide=null;nav.cproK='';updNav()}});
+/* ---- ruta circular por distancia (como Komoot, Ride with GPS o Bikemap): elige km y hacia dónde, y arma la vuelta ---- */
+const destPt=(p,brg,m)=>{const R=6371000,r=Math.PI/180,a=p[0]*r,b=p[1]*r,t=brg*r,d=m/R,la=Math.asin(Math.sin(a)*Math.cos(d)+Math.cos(a)*Math.sin(d)*Math.cos(t)),lo=b+Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(a),Math.cos(d)-Math.sin(a)*Math.sin(la));return [la/r,lo/r]};
+function trimSpurs(){
+  const n=track.length,c=tcum();if(n<3)return false;let moved=false;
+  for(let k=1;k<wps.length-1;k++){
+    let m=0,bd=1e18;for(let i=0;i<n;i++){const d=hav([wps[k].lat,wps[k].lng],track[i]);if(d<bd){bd=d;m=i}}
+    let best=null;const a0=Math.max(0,m-400),b1=Math.min(n-1,m+400);
+    for(let a=m;a>=a0;a--){if(c[m]-c[a]>4000)break;for(let b=b1;b>=m;b--){if(c[b]-c[a]<200)break;if(hav(track[a],track[b])<25){if(!best||c[b]-c[a]>best.L)best={a,L:c[b]-c[a]};break}}}
+    if(best){wps[k]={lat:track[best.a][0],lng:track[best.a][1],name:''};moved=true}}
+  return moved}
+let loopBusy=false;
+async function makeLoop(){
+  if(loopBusy)return;const km=+$('#lgKm').value;if(!(km>=5&&km<=300))return toast('Elige entre 5 y 300 km');
+  loopBusy=true;const b=$('#lgGo');b.disabled=true;b.textContent='Armando la vuelta…';
+  try{
+    let st=wps[0]?[wps[0].lat,wps[0].lng]:null,stName=wps[0]?wps[0].name:'';
+    if(!st){st=await new Promise(ok=>{try{navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:8000,enableHighAccuracy:true,maximumAge:60000})}catch(e){ok(null)}});stName=st?'Mi ubicación':''}
+    if(!st){const c=map.getCenter();st=[c.lat,c.lng];stName='Centro del mapa'}
+    const dv=$('#lgDir').value,th=dv==='r'?Math.random()*360:+dv,target=km*1000;
+    let r=target/1.25/(2*Math.PI),best=null;
+    /* 4 puntos en un círculo que pasa por el inicio; se ajusta el radio hasta acercarse a la distancia pedida */
+    for(let it=0;it<4;it++){
+      const C=destPt(st,th,r),back=(th+180)%360,jit=dv==='r'?0:8,pts=[90,180,270].map((a,i)=>destPt(C,(back+a+(i-1)*jit)%360,r));
+      hist.push(wps.slice());if(hist.length>60)hist.shift();
+      wps=[{lat:st[0],lng:st[1],name:stName},...pts.map(p=>({lat:p[0],lng:p[1],name:''})),{lat:st[0],lng:st[1],name:stName}];imported=false;drawMarkers();
+      /* si un punto cae en un cerro o callejón, la ruta entra y sale por el mismo camino: se mueve a la base de ese desvío */
+      await recompute();if(trimSpurs()){drawMarkers();await recompute()}const got=stats().D;if(!got)break;
+      if(!best||Math.abs(got-target)<Math.abs(best.got-target))best={got,w:wps.slice(),it};best.last=it;
+      if(Math.abs(got-target)/target<=.1)break;r*=Math.min(1.8,Math.max(.55,target/got))}
+    if(best&&best.it!==best.last){wps=best.w;drawMarkers();await recompute()}
+
+    wps.slice(1,-1).forEach(nameWp);
+    const S=stats();if(S.D){map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]});toast(`Vuelta de ${fmtKm(S.D)} con ${Math.round(S.up)} m de subida. ¿Otra opción? Toca de nuevo “Crear vuelta”`)}
+  }catch(e){toast('No se pudo armar la vuelta')}
+  finally{loopBusy=false;b.disabled=false;b.textContent='⟳ Crear vuelta'}}
+$('#lgGo').onclick=makeLoop;
 function etaTxt(d,D){const t=new Date(Date.now()+(secAt(D)-secAt(d))*1000);return pad(t.getHours())+':'+pad(t.getMinutes())}
 function drawMini(c,d){
   const s=$('#nMini');if(!c){s.style.display='none';return}s.style.display='';
