@@ -40,7 +40,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/android/app/build/outputs/apk/debug/app-debug.apk SalidasBici.apk
-          gh release create "app-v${GITHUB_RUN_NUMBER}" SalidasBici.apk --latest \
+          cp android/android/app/build/outputs/apk/debug/app-debug.apk BiciCleteam.apk
+          cp BiciCleteam.apk SalidasBici.apk
+          gh release create "app-v${GITHUB_RUN_NUMBER}" BiciCleteam.apk SalidasBici.apk --latest \
             --title "BiciCleteam · versión 1.${GITHUB_RUN_NUMBER}" \
-            --notes "App Android. Descarga SalidasBici.apk e instálala en tu teléfono."
+            --notes "App Android BiciCleteam. Descarga BiciCleteam.apk e instálala en tu teléfono."
