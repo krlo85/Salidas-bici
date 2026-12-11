@@ -2,7 +2,7 @@ name: App Android
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'manifest.json', 'icon-*.png', 'vendor/**', 'android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,6 +31,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # La app web va dentro del APK (antes se cargaba desde GitHub Pages y sin señal no abría)
+      - name: Copiar la app web al APK
+        run: |
+          mkdir -p android/www
+          cp index.html manifest.json icon-*.png android/www/
+          cp -r vendor android/www/
+          V=${GITHUB_SHA::8}
+          sed -i "s/__APPV__/$V/" android/www/index.html
+          echo "{\"v\":\"$V\"}" > android/www/version.json
       - name: Instalar Capacitor y plugins
         working-directory: android
         run: npm install --no-audit --no-fund
@@ -64,4 +73,4 @@ jobs:
           cp BiciCleteam.apk SalidasBici.apk
           gh release create "app-v${GITHUB_RUN_NUMBER}" BiciCleteam.apk SalidasBici.apk --latest \
             --title "BiciCleteam · versión 1.${GITHUB_RUN_NUMBER}" \
-            --notes "App Android BiciCleteam. Descarga BiciCleteam.apk e instálala en tu teléfono."
+            --notes "App Android BiciCleteam. Descarga BiciCleteam.apk e instálala en tu teléfono. Si tenías una versión anterior a la firma nueva: exporta el respaldo en Ajustes, desinstálala, instala esta e importa el respaldo (ver android/FIRMA.md)."

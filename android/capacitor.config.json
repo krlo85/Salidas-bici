@@ -3,9 +3,7 @@
   "appName": "BiciCleteam",
   "webDir": "www",
   "server": {
-    "url": "https://krlo85.github.io/Salidas-bici/",
-    "androidScheme": "https",
-    "errorPath": "offline.html"
+    "androidScheme": "https"
   },
   "android": {
     "backgroundColor": "#0a1226"

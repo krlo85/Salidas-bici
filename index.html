@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BiciCleteam">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -558,7 +558,7 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 .wkbars i{background:#3a414c}.wkbars i.now{background:linear-gradient(180deg,#ff9a40,#ff5a00)}
 .gbar{background:#0f1215}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script src="vendor/leaflet/leaflet.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -571,6 +571,8 @@ const LS='salidas-bici-v1',LSD='salidas-bici-borrador';
 /* App Android (Capacitor): usa funciones nativas cuando están disponibles */
 const CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()),NP=CAP?window.Capacitor.Plugins:null;
 if(CAP)document.documentElement.classList.add('native');
+/* dirección pública de la app: los links compartidos desde la app Android deben abrir la web, no https://localhost */
+const WEB_URL='https://krlo85.github.io/Salidas-bici/';
 const ROUTE='#e8572a';
 const BIKE='<svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="7" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13l5-8h7l4 8M12 5l5 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const SPORTS={
@@ -1734,7 +1736,7 @@ async function buildLink(){
   else o.t=thinIdx(track.length,350).map(i=>[+track[i][0].toFixed(5),+track[i][1].toFixed(5)]);
   const data=await packStr(JSON.stringify(o));
   const g=$('#shGroup').checked?`&g=${share.gid}.${share.gk}`:'';
-  return `${location.origin}${location.pathname}#r=${data}${g}`;
+  return `${CAP?WEB_URL:location.origin+location.pathname}#r=${data}${g}`;
 }
 async function renderShare(){
   const link=await buildLink();share.link=link;$('#shLink').value=link;
@@ -2067,11 +2069,13 @@ try{const g=JSON.parse(localStorage.getItem(GK));if(g&&g.id)joinGroup(g.id,g.k,g
 }
 </script>
 <script>/* busca versión nueva y recarga saltándose la caché */
-(()=>{const V='__APPV__';if(V.startsWith('__'))return;const ck=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+(()=>{const V='__APPV__';if(V.startsWith('__'))return;const NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+  /* en la app Android la web viene dentro del APK: se compara con la versión publicada y se ofrece descargar el APK nuevo */
+  const ck=()=>fetch((NAT?'https://krlo85.github.io/Salidas-bici/':'')+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===V)return;let k='';try{k=sessionStorage.getItem('bv')}catch(e){}if(k===j.v)return;
   /* no recarga sola: muestra un aviso para que no se pierda lo que estás planificando */
-  if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.className='upd';b.textContent='Hay una versión nueva · Actualizar';
-  b.onclick=()=>{if(document.body.classList.contains('nav'))return;location.replace(location.pathname+'?v='+j.v+location.hash)};document.body.append(b)}).catch(()=>{});
+  if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.className='upd';b.textContent=NAT?'Hay una versión nueva · Descargar APK':'Hay una versión nueva · Actualizar';
+  b.onclick=()=>{if(document.body.classList.contains('nav'))return;if(NAT){window.open('https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk','_blank');return}location.replace(location.pathname+'?v='+j.v+location.hash)};document.body.append(b)}).catch(()=>{});
  setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ck()})})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}</script>
 </body>
