@@ -136,6 +136,7 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
 .qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:8px;margin:12px 0}.qr svg{width:min(240px,70vw);height:auto}
 .modal .box{max-height:92vh;overflow-y:auto}.sel{min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:16px;color:inherit}
 .navbot .sos{background:#c62828;border-color:#c62828;color:#fff}
+button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 .hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hold::after{content:"";position:absolute;inset:0;background:#fff5;transform:scaleX(0);transform-origin:left;transition:transform .15s}.hold.holding::after{transform:scaleX(1);transition:transform 1.2s linear}
 .sens{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sens small{display:block;color:var(--mute);font-size:13px}.sens button{min-height:40px;font-size:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;margin-top:8px;padding:0 14px;text-align:center}
@@ -2126,7 +2127,7 @@ async function progWxRun(){
     box.innerHTML=`<div class="pwh"><span class="cn" style="background:${col}">${Math.max(0,Math.round(x.sc))}</span><div><b style="color:${col}">${dark&&x.sc>=50?'Ojo con la luz':lab+' fecha para salir'}</b><small>${hmT(dep)} a ${hmT(end)} aprox. · ${why.length?why.join(' · '):'sin problemas de clima'}</small></div></div>
       <div class="wx"><div><small>Temp.</small><span class="num">${Math.round(x.Tn)===Math.round(x.Tx)?Math.round(x.Tx):Math.round(x.Tn)+"–"+Math.round(x.Tx)}°</span></div><div><small>Lluvia</small><span class="num">${Math.round(x.R)}%</span></div><div><small>Viento ${dir}</small><span class="num">${Math.round(x.W)}<small> km/h</small></span></div></div>
       <p class="note" style="margin:6px 0 0">${x.pm!=null?`Aire <b style="color:${pc}">${pl.toLowerCase()}</b> · `:''}UV ${Math.round(x.uv)}${sun?` · luz de ${hmT(sun.rise)} a ${hmT(sun.set)}`:''} · Open-Meteo</p>
-      ${x.sc<70||dark?'<button id="pgBest" class="pri" style="width:100%;margin-top:8px">Proponer una fecha mejor</button>':'<button id="pgBest" style="width:100%;margin-top:8px">Ver otras buenas fechas</button>'}<ul class="climbs" id="pgBestL"></ul>`;
+      ${x.sc<70||dark?'<button id="pgBest" class="alt" style="width:100%;margin-top:8px">Proponer una fecha mejor</button>':'<button id="pgBest" style="width:100%;margin-top:8px">Ver otras buenas fechas</button>'}<ul class="climbs" id="pgBestL"></ul>`;
   }catch(e){box.innerHTML='<p class="note">No se pudo consultar el clima (¿sin conexión?).</p>'}
 }
 async function pgBest(){
