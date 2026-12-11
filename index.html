@@ -762,12 +762,15 @@ async function buildSamples(my){
 }
 
 /* ---------- cifras ---------- */
+/* subida y bajada con el mismo umbral que la grabación en ruta (3 m), para que "Plan vs. real" sea comparable */
+const GAIN_TH=3;
+function gainOf(e,th){let up=0,dn=0,ref=null;for(const v of e){if(v==null)continue;if(ref==null){ref=v;continue}const d=v-ref;if(d>=th){up+=d;ref=v}else if(-d>=th){dn-=d;ref=v}}return {up,dn}}
 function stats(){
   const D=samples.length?samples[samples.length-1].d:0;let up=0,dn=0,mx=null;
   const e=samples.map(p=>p.e);
   if(e.length&&e.every(v=>v!=null)){
     const sm=e.map((v,i)=>{const a=e.slice(Math.max(0,i-2),i+3);return a.reduce((x,y)=>x+y,0)/a.length});
-    for(let i=1;i<sm.length;i++){const d=sm[i]-sm[i-1];if(d>0)up+=d;else dn-=d}mx=Math.max(...e)}
+    ({up,dn}=gainOf(sm,GAIN_TH));mx=e.reduce((m,v)=>v>m?v:m,-1e9)}
   return {D,up,dn,mx};
 }
 const hours=(D,up,sp,spd)=>D/1000/Math.max(5,spd||SPORTS[sp].v)+up/SPORTS[sp].cl;
@@ -1246,7 +1249,7 @@ function record(P,spd,now){
   {const hr=sv('hr'),cd=sv('cad'),pw=sv('pw');if(hr){r.hrS=(r.hrS||0)+hr;r.hrN=(r.hrN||0)+1;r.hrM=Math.max(r.hrM||0,hr)}if(moving&&cd){r.cdS=(r.cdS||0)+cd;r.cdN=(r.cdN||0)+1}if(moving&&pw!=null){r.pwS=(r.pwS||0)+pw;r.pwN=(r.pwN||0)+1;r.pwM=Math.max(r.pwM||0,pw)}}
   if(r.lastP){const step=hav(r.lastP,P);if(step<5)return;if(moving&&step<Math.max(250,dt*30))r.dist+=step}
   r.lastP=P;
-  const hasE=samples.length>1&&samples.every(p=>p.e!=null),e=nav.free?nav.alt:(hasE&&nav.off===0&&!nav.rerouting?eAtD(nav.d):null),th=nav.free?6:3;
+  const hasE=samples.length>1&&samples.every(p=>p.e!=null),e=nav.free?nav.alt:(hasE&&nav.off===0&&!nav.rerouting?eAtD(nav.d):null),th=nav.free?6:GAIN_TH;
   if(e!=null){if(r.eRef==null)r.eRef=e;else if(e-r.eRef>=th){r.up+=e-r.eRef;r.eRef=e}else if(r.eRef-e>=th)r.eRef=e}
   if(nav.trail)nav.trail.addLatLng(P);
   r.pts.push([+P[0].toFixed(6),+P[1].toFixed(6),e==null?null:Math.round(e*10)/10,Math.round(now/1000),sv('hr'),sv('cad'),sv('pw')]);
