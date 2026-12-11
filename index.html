@@ -95,6 +95,11 @@ body.nav .navtop,body.nav .navbot{display:block}
 /* 2 campos: cifras aún más grandes; 6 campos: 3 columnas */
 .navbot .g.g2 .num{font-size:clamp(48px,15vw,76px)}.navbot .g.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.navbot .g.g6 .num{font-size:clamp(28px,8vw,40px)}
 .pgc{padding:10px 0;border-bottom:1px solid var(--line)}.pgc:last-child{border:0}.pgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.pgs .sel{width:100%;min-height:48px}
+.cpro{display:none;position:absolute;z-index:701;left:10px;right:10px;top:10px;max-width:560px;margin:0 auto;background:#0d0f13f2;border:1px solid #ff6a1355;border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px #0006;cursor:pointer}
+body.nav .cpro:not([hidden]){display:block}body.nav.cpro-on .navtop{display:none}
+.cph b{display:block;font-size:15px;color:var(--pri);text-transform:uppercase;letter-spacing:.6px}.cph span{display:block;font-size:14px;color:#c3c9d3}
+.cpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.cpk div{background:#15181d;border-radius:12px;padding:6px 4px;text-align:center}.cpk small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:#aab3c0}.cpk .num{font-size:clamp(28px,8.5vw,40px);line-height:1.05}.cpk .num small{display:inline;font-size:14px;text-transform:none}
+#cpSvg{display:block;width:100%;height:150px;border-radius:10px;background:#ffffff0d}#cPro p{margin:8px 0 0;font-size:16px;color:#c3c9d3}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -169,6 +174,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   </div>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
+    <div class="cpro" id="cPro" hidden role="status" aria-label="Vista de subida (toca para ocultar)"><div class="cph"><b id="cpN"></b><span id="cpS"></span></div><div class="cpk"><div><small>Faltan</small><span class="num" id="cpL"></span></div><div><small>Por subir</small><span class="num" id="cpU"></span></div><div><small>Este tramo</small><span class="num" id="cpG"></span></div></div><svg id="cpSvg" preserveAspectRatio="none"></svg><p id="cpNx"></p></div>
     <div class="navbot" id="navBot">
     <div class="g" id="nFields" role="button" aria-label="Cambiar pantalla de datos"></div>
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
@@ -425,6 +431,7 @@ html.native .web-only{display:none}
     <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p>
     <label class="lsw"><span>Tonos de aviso<small>Cada aviso suena y vibra distinto: subida (3 largas), giro (2 cortas), fuera de ruta (larga), comer (4 cortas)</small></span><input type="checkbox" id="toneOn" checked></label>
     <button id="toneTest" style="width:100%;margin:4px 0 8px">Probar los avisos</button>
+    <label class="lsw"><span>Vista de subida<small>Al llegar a una subida, la muestra en tramos de 500 m con su pendiente y te avisa los cambios</small></span><input type="checkbox" id="cproOn" checked></label>
     <label class="lsw"><span>Mapa claro de día al navegar<small>Se lee mejor a pleno sol; al terminar vuelve tu mapa</small></span><input type="checkbox" id="dayOn" checked></label>
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
 <div class="card"><h3>Pantallas de datos</h3><div id="pgCfg"></div><button id="pgReset" style="width:100%;margin-top:10px">Restablecer pantallas</button><p class="note">Durante la navegación, toca los datos para pasar de una pantalla a otra. Con 2 campos las cifras son más grandes.</p></div>
@@ -1293,6 +1300,7 @@ function checkAlerts(){
     }else if(d<c.e){
       const left=c.e-d,lk=Math.ceil(left/1000);
       if(!f.st){f.st=f.a=f.b=1;f.lk=lk;alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima`,'climb')}
+      else if(cproOn()&&(()=>{const sg=c.segs||(c.segs=climbSegs(c)),k=Math.floor((d-c.s)/SEG);if(f.sk==null)f.sk=0;if(k>f.sk&&sg[k]&&left>300){f.sk=k;const g0=sg[k-1].g,g1=sg[k].g;if(Math.abs(g1-g0)>=2||g1>=8){say(`Próximos 500 metros al ${Math.round(g1)} por ciento`);return true}}return false})()){}
       else if(lk<f.lk&&left>400){f.lk=lk;say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
       else if(!f.h&&left<=400){f.h=1;f.lk=0;say('Últimos 400 metros de subida')}
     }else if(f.st&&!f.top){f.top=1;alertNav(c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!','top')}
@@ -1300,6 +1308,29 @@ function checkAlerts(){
   checkExtras();
   if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino','arrive')}
 }
+/* ---- vista de subida (como ClimbPro de Garmin): la subida en tramos de 500 m coloreados por pendiente ---- */
+const SEG=500;
+const cproOn=()=>{try{return localStorage.getItem('salidas-bici-cpro')!=='0'}catch(e){return true}};
+/* pendiente de cada tramo redondeada, para que el color calce con la cifra que se muestra */
+function climbSegs(c){const o=[];for(let a=c.s;a<c.e-1;a+=SEG){const b=Math.min(c.e,a+SEG);o.push({a,b,g:Math.round((eAtD(b)-eAtD(a))/Math.max(1,b-a)*100)})}return o}
+function updClimbPro(d,cur,nx){
+  const el=$('#cPro'),c=cur||(nx&&nx.s-d<=500?nx:null),show=!!c&&cproOn()&&nav.cproHide!==(c&&c.s)&&nav.off<3;
+  el.hidden=!show;document.body.classList.toggle('cpro-on',show);if(!show)return;
+  const segs=c.segs||(c.segs=climbSegs(c)),inC=d>=c.s,k=inC?Math.min(segs.length-1,Math.floor((d-c.s)/SEG)):-1,sg=segs[Math.max(0,k)],nxs=segs[k+1];
+  $('#cpN').textContent=cName(c);$('#cpS').textContent=inC?`${fmtKm(c.len)} al ${nf(c.avg,1)} % · máx. ${Math.round(c.max)} %`:`Empieza en ${fmtKm(c.s-d)}`;
+  $('#cpL').textContent=fmtKm(Math.max(0,c.e-Math.max(d,c.s)));$('#cpU').innerHTML=`${Math.max(0,Math.round(c.top-eAtD(Math.max(d,c.s))))}<small>m</small>`;
+  const gE=$('#cpG');gE.textContent=Math.round(sg.g)+' %';gE.style.color=GC(sg.g);
+  $('#cpNx').innerHTML=inC?(nxs?`Siguientes 500 m: <b style="color:${GC(nxs.g)}">${Math.round(nxs.g)} %</b>`:'Último tramo: ¡ya llegas a la cima!'):`Primer tramo: <b style="color:${GC(segs[0].g)}">${Math.round(segs[0].g)} %</b>`;
+  const key=c.s+'|'+Math.round(d/10);if(key===nav.cproK)return;nav.cproK=key;
+  const s=$('#cpSvg'),W=s.clientWidth||340,H=s.clientHeight||150,lo=eAtD(c.s)-5,hi=c.top+12,x=v=>(v-c.s)/(c.e-c.s)*W,y=v=>14+(H-30)*(1-(v-lo)/Math.max(1,hi-lo));
+  let o='';segs.forEach(q=>{const n=8,pts=[];for(let i=0;i<=n;i++){const dd=q.a+(q.b-q.a)*i/n;pts.push(x(dd).toFixed(1)+','+y(eAtD(dd)).toFixed(1))}
+    o+=`<path d="M${pts.join('L')}L${x(q.b).toFixed(1)},${H-14}L${x(q.a).toFixed(1)},${H-14}Z" fill="${GC(q.g)}" stroke="#0b0d10" stroke-width="1"/>`;
+    if(x(q.b)-x(q.a)>22)o+=`<text x="${((x(q.a)+x(q.b))/2).toFixed(1)}" y="${(y(eAtD((q.a+q.b)/2))-6).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${Math.round(q.g)}</text>`});
+  for(let km=1;km*1000<c.len;km++)o+=`<text x="${x(c.s+km*1000).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="11" fill="#aab3c0">${km}</text>`;
+  if(inC){const px=x(d);o+=`<line x1="${px}" x2="${px}" y1="0" y2="${H-14}" stroke="#fff" stroke-width="2"/><circle cx="${px}" cy="${y(eAtD(d))}" r="6" fill="#fff" stroke="#1a73e8" stroke-width="3"/>`}
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
+$('#cPro').onclick=()=>{if(!nav)return;const c=climbs.find(c=>nav.d>=c.s&&nav.d<c.e)||climbs.find(c=>c.s>nav.d);if(c){nav.cproHide=c.s;nav.cproK='';updNav()}};
+$('#navTop').addEventListener('click',()=>{if(nav&&nav.cproHide!=null){nav.cproHide=null;nav.cproK='';updNav()}});
 function etaTxt(d,D){const t=new Date(Date.now()+(secAt(D)-secAt(d))*1000);return pad(t.getHours())+':'+pad(t.getMinutes())}
 function drawMini(c,d){
   const s=$('#nMini');if(!c){s.style.display='none';return}s.style.display='';
@@ -1321,6 +1352,7 @@ function updNav(){
     $('#nL1').textContent='Grabando · sin ruta';$('#nL2').textContent=`${fmtKm(r.dist)} · ${clockDur(r.moving)}`;
     $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · Más → “Volver a la partida” te lleva de vuelta`;
     if(nav.miniK!=='free'){nav.miniK='free';drawMini(null,0)}
+    $('#cPro').hidden=true;document.body.classList.remove('cpro-on');
     updData();
     
     return}
@@ -1336,6 +1368,7 @@ function updNav(){
   updData();
   $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;
   const mk=(mc?mc.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mc,d)}
+  updClimbPro(d,cur,nx);
   
 }
 function toggleSim(){
@@ -1384,7 +1417,7 @@ function openGo(){
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
 $('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;holdBtn($('#nStop'),stopNav,'Mantén presionado Terminar para cerrar la navegación');$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
 const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')==='1'}catch(e){return false}};
-$('#simOn').checked=simOn();$('#toneOn').checked=tonesOn();$('#toneOn').onchange=e=>{try{localStorage.setItem('salidas-bici-tonos',e.target.checked?'1':'0')}catch(x){}};
+$('#simOn').checked=simOn();$('#cproOn').checked=cproOn();$('#cproOn').onchange=e=>{try{localStorage.setItem('salidas-bici-cpro',e.target.checked?'1':'0')}catch(x){}};$('#toneOn').checked=tonesOn();$('#toneOn').onchange=e=>{try{localStorage.setItem('salidas-bici-tonos',e.target.checked?'1':'0')}catch(x){}};
 $('#toneTest').onclick=()=>{audioOn();const k=['climb','turn','off','food'],L={climb:'Subida',turn:'Giro',off:'Fuera de ruta',food:'Comer'};k.forEach((x,i)=>setTimeout(()=>{cue(x);toast(L[x])},i*2200))};try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
 $('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};
 $('#nMoreBox').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false')},400)});
