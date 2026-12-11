@@ -91,7 +91,8 @@ body.nav .navtop,body.nav .navbot{display:block}
 .navbot{bottom:26px;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 4px 16px #0004;max-width:560px;margin:0 auto}
 .navbot .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .navbot small{display:block;color:var(--mute);font-size:12px}.navbot .num{font-size:clamp(16px,5.2vw,22px)}.navbot .num small{display:inline;font-size:12px}
-.navbot .b{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.navbot .b button{flex:1 1 auto;min-height:42px;font-size:14px;padding:0 10px}
+.navbot .b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.navbot .b button{min-height:56px;font-size:15px;padding:0 6px}.navbot .b .wide{grid-column:1/-1}.navbot .b [hidden]{display:none}
+.nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
 #pg1,#pg2{cursor:pointer}.navbot .g[hidden]{display:none}
@@ -170,7 +171,8 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
     <div class="g" id="pg3" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Pulso <em class="zb" id="nHrZ" hidden></em></small><span class="num" id="nHr">–</span></div><div><small>Cadencia</small><span class="num" id="nCad">–</span></div><div><small>Potencia</small><span class="num" id="nPw">–</span></div><div><small>Pot. 3 s</small><span class="num" id="nPw3">–</span></div></div>
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"><i class="on"></i><i></i><i></i></div>
-    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nHome">Al inicio</button><button id="nBack" hidden>Volver a la ruta</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)">■ Terminar</button></div>
+    <div class="b"><button id="nBack" class="pri wide" hidden>↩ Volver a la ruta</button><button id="nCenter">◎ Centrar</button><button id="nMore" aria-expanded="false" aria-controls="nMoreBox">⋯ Más</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)">■ Terminar</button></div>
+    <div class="nmore" id="nMoreBox" hidden><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
   </div>
 </div>
 
@@ -413,7 +415,8 @@ html.native .web-only{display:none}
   <p class="grp">En ruta</p>
   <div class="card"><h3>Navegación</h3>
     <label for="fEat">Recordatorio de comer y beber</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="20">Cada 20 min</option><option value="30" selected>Cada 30 min</option><option value="45">Cada 45 min</option></select>
-    <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p></div>
+    <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p>
+    <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
 <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
   <div class="card">
     <h3>Seguridad</h3>
@@ -1151,7 +1154,7 @@ function navReset(){nav.free=nav.forceFree||track.length<2;
 function startNav(forceFree){
   const free=forceFree===true||track.length<2;
   nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();$('#pg1').hidden=false;$('#pg2').hidden=true;$('#pg3').hidden=true;document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i===0));
-  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';
+  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
   if(free)planLayers(false);
@@ -1160,7 +1163,7 @@ function startNav(forceFree){
   if(free){say('Grabando tu salida.');toast('Grabando: te sigo en el mapa y registro tu salida')}else say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
-  else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada, o prueba “Simular”')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
+  else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
   wake();updNav();
 }
 function planLayers(on){[routeG,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
@@ -1292,6 +1295,10 @@ function openGo(){
 }
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
 $('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;holdBtn($('#nStop'),stopNav,'Mantén presionado Terminar para cerrar la navegación');$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
+const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')==='1'}catch(e){return false}};
+$('#simOn').checked=simOn();$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
+$('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};
+$('#nMoreBox').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false')},400)});
 $('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
 $('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)ttsStop()};
 
