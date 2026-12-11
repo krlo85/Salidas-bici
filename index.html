@@ -455,7 +455,8 @@ html.native .web-only{display:none}
   <button id="goClose" style="width:100%;margin-top:10px">Cancelar</button></div></div>
 <div class="modal" id="mShare" hidden><div class="box"><h3>Compartir ruta</h3>
   <button class="pri" id="bExp" style="width:100%">Enviar GPX al ciclocomputador</button>
-  <p class="note" style="margin:6px 0 4px">Elige la app de tu ciclocomputador (iGPSPORT, Garmin, Wahoo…) o guárdalo como archivo.</p>
+  <button id="bTcx" style="width:100%;margin-top:8px">Enviar TCX con avisos de giro</button>
+  <p class="note" style="margin:6px 0 4px">Elige la app de tu ciclocomputador (iGPSPORT, Garmin, Wahoo…) o guárdalo como archivo. El GPX lleva giros, cimas, agua y curvas como puntos del mapa; el TCX los lleva como avisos de giro (si tu ciclocomputador no avisa los giros con GPX, prueba el TCX).</p>
   <h4 class="sub">Con amigos</h4>
   <label class="lsw"><span>Seguimiento en vivo del grupo<small>Cada uno ve dónde viene el resto</small></span><input type="checkbox" id="shGroup" checked></label>
   <div id="shNameRow"><label for="shName">Tu nombre en el grupo</label><input id="shName" placeholder="Ej.: Carlos" autocomplete="off"></div>
@@ -996,8 +997,33 @@ $('#bExp').onclick=()=>{
   if(track.length<2)return toast('No hay ruta para exportar');
   const c=cum(track),name=$('#fName').value.trim()||'Salida en bici';
   const eAt=d=>{if(!samples.length||samples[0].e==null)return null;const i=samples.findIndex(p=>p.d>=d);if(i<=0)return samples[Math.max(0,i)].e;const a=samples[i-1],b=samples[i];return a.e+(b.e-a.e)*(d-a.d)/Math.max(1,b.d-a.d)};
-  shareGpx(name,track.map((p,i)=>[p[0],p[1],p[2]??eAt(c[i])]));
+  shareGpx(name,track.map((p,i)=>[p[0],p[1],p[2]??eAt(c[i])]),false,routePOIs());
 };
+$('#bTcx').onclick=()=>{
+  if(track.length<2)return toast('No hay ruta para exportar');
+  const name=$('#fName').value.trim()||'Salida en bici',c=cum(track),idx=thinIdx(track.length,3000);
+  const xml=routeTcx(name,idx.map(i=>[track[i][0],track[i][1],track[i][2]??eAtD(c[i])]),idx.map(i=>c[i]),routePOIs());
+  shareText(fileName(name)+'.tcx',xml,'application/vnd.garmin.tcx+xml',name,false)};
+/* giros, subidas, cimas, agua y curvas de la ruta, para exportarlos al ciclocomputador */
+function routePOIs(){
+  if(track.length<2)return [];findTurns();const o=[];
+  turns.forEach(t=>{const p=trackAt(t.d),R_=/derecha/.test(t.txt),U=/U$/.test(t.txt);o.push({d:t.d,lat:p[0],lng:p[1],ty:U?'Generic':R_?'Right':'Left',sym:'Navaid, White',nm:U?'Vuelta U':R_?'Derecha':'Izquierda',txt:t.txt})});
+  climbs.forEach((k,i)=>{const a=trackAt(k.s),b=trackAt(k.e);
+    o.push({d:k.s,lat:a[0],lng:a[1],ty:'Generic',sym:'Summit',nm:'Subida '+(i+1),txt:`${cName(k)}: ${fmtKm(k.len)} al ${nf(k.avg,1)} %, +${Math.round(k.gain)} m`});
+    o.push({d:k.e,lat:b[0],lng:b[1],ty:'Summit',sym:'Summit',nm:'Cima '+(i+1),txt:k.col?k.col.name:'Cima de la subida '+(i+1)})});
+  water.forEach(w=>o.push({d:w.d,lat:w.lat,lng:w.lng,ty:'Water',sym:'Drinking Water',nm:'Agua',txt:w.name||'Agua potable'}));
+  descCurves.forEach(cv=>{const p=trackAt(cv.d);o.push({d:cv.d,lat:p[0],lng:p[1],ty:'Danger',sym:'Danger Area',nm:'Curva',txt:`Curva cerrada a la ${cv.side}, bajando al ${Math.round(cv.g)} %`})});
+  return o.sort((a,b)=>a.d-b.d)}
+const fileName=n=>n.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta';
+/* TCX tipo Course: Garmin, iGPSPORT, Wahoo y otros muestran los CoursePoint como avisos de giro */
+function routeTcx(name,pts,c,pois){
+  const dep=$('#fDate').value?parseYmd($('#fDate').value):new Date(),[H,M]=($('#fTime').value||'08:00').split(':').map(Number);dep.setHours(H,M,0,0);
+  const T=d=>new Date(dep.getTime()+Math.round(secAt(d))*1000).toISOString().replace(/\.\d+Z$/,'Z');
+  const pos=(la,lo)=>`<Position><LatitudeDegrees>${(+la).toFixed(6)}</LatitudeDegrees><LongitudeDegrees>${(+lo).toFixed(6)}</LongitudeDegrees></Position>`;
+  const D=c[c.length-1],p0=pts[0],p1=pts[pts.length-1];
+  const tp=pts.map((p,i)=>`<Trackpoint><Time>${T(c[i])}</Time>${pos(p[0],p[1])}${p[2]!=null?`<AltitudeMeters>${(+p[2]).toFixed(1)}</AltitudeMeters>`:''}<DistanceMeters>${c[i].toFixed(1)}</DistanceMeters></Trackpoint>`).join('\n');
+  const cp=pois.map(o=>`<CoursePoint><Name>${esc(o.nm.slice(0,10))}</Name><Time>${T(o.d)}</Time>${pos(o.lat,o.lng)}<PointType>${o.ty}</PointType><Notes>${esc(o.txt)}</Notes></CoursePoint>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">\n<Courses><Course><Name>${esc(name.slice(0,15))}</Name>\n<Lap><TotalTimeSeconds>${Math.round(secAt(D))}</TotalTimeSeconds><DistanceMeters>${D.toFixed(1)}</DistanceMeters><BeginPosition><LatitudeDegrees>${(+p0[0]).toFixed(6)}</LatitudeDegrees><LongitudeDegrees>${(+p0[1]).toFixed(6)}</LongitudeDegrees></BeginPosition><EndPosition><LatitudeDegrees>${(+p1[0]).toFixed(6)}</LatitudeDegrees><LongitudeDegrees>${(+p1[1]).toFixed(6)}</LongitudeDegrees></EndPosition><Intensity>Active</Intensity></Lap>\n<Track>\n${tp}\n</Track>\n${cp}\n</Course></Courses>\n</TrainingCenterDatabase>`}
 $('#bImp').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;e.target.value='';
@@ -1372,9 +1398,10 @@ function sunInfo(){
 ['#fDate','#fTime'].forEach(s=>$(s).addEventListener('change',sunInfo));
 try{const v=localStorage.getItem('salidas-bici-comer');if(v!=null)$('#fEat').value=v}catch(e){}
 $('#fEat').addEventListener('change',()=>{try{localStorage.setItem('salidas-bici-comer',$('#fEat').value)}catch(e){}});
-function shareGpx(name,pts,onlyFile){
+function shareGpx(name,pts,onlyFile,wpts){
+  const wp=(wpts||[]).map(w=>`<wpt lat="${(+w.lat).toFixed(6)}" lon="${(+w.lng).toFixed(6)}"><name>${esc(w.nm)}</name><desc>${esc(w.txt)}</desc><sym>${esc(w.sym)}</sym></wpt>`).join('\n');
   const tp=pts.map(p=>`<trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}">${p[2]!=null?`<ele>${(+p[2]).toFixed(1)}</ele>`:''}${p[3]?`<time>${new Date(p[3]*1000).toISOString()}</time>`:''}${p[4]!=null||p[5]!=null||p[6]!=null?`<extensions>${p[6]!=null?`<power>${p[6]}</power>`:''}${p[4]!=null||p[5]!=null?`<gpxtpx:TrackPointExtension>${p[4]!=null?`<gpxtpx:hr>${p[4]}</gpxtpx:hr>`:''}${p[5]!=null?`<gpxtpx:cad>${p[5]}</gpxtpx:cad>`:''}</gpxtpx:TrackPointExtension>`:''}</extensions>`:''}</trkpt>`).join('\n');
-  const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="BiciCleteam" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">\n<trk><name>${esc(name)}</name><type>cycling</type><trkseg>\n${tp}\n</trkseg></trk></gpx>`;
+  const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="BiciCleteam" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">\n${wp?wp+'\n':''}<trk><name>${esc(name)}</name><type>cycling</type><trkseg>\n${tp}\n</trkseg></trk></gpx>`;
   const fn=(name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx';
   return shareText(fn,xml,'application/gpx+xml',name,onlyFile);
 }
