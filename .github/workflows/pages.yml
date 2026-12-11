@@ -28,8 +28,20 @@ jobs:
           V=${GITHUB_SHA::8}
           sed -i "s/__APPV__/$V/" _site/index.html
           echo "{\"v\":\"$V\"}" > _site/version.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-      - id: deployment
+      # A veces GitHub no encuentra el artefacto recién subido ("No artifacts named github-pages"):
+      # si falla, espera 30 s y lo intenta una vez más
+      - id: deploy1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Esperar antes de reintentar
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - id: deployment
+        name: Dirección publicada
+        run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
