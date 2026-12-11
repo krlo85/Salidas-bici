@@ -118,6 +118,10 @@ body.dmin #nFields>div:nth-child(n+3),body.dmin #nDots{display:none}body.dmin #n
  .navbot .num{font-size:40px}.navbot .g.g2 .num{font-size:54px}.navbot .g.g6 .num{font-size:28px}body.dmin .navbot .g .num{font-size:30px}
  .navtop .l2{font-size:26px}.navtop svg{height:52px}.turn .num{font-size:22px}.navbot .b button{min-height:48px;font-size:14px}
  .cpk .num{font-size:30px}#cpSvg{height:120px}}
+.climbs li button{position:relative}.cchev{margin-left:auto;font-style:normal;color:var(--mute);padding-left:8px}
+.cdet{padding:8px 0 14px;border-bottom:1px solid var(--line)}.cdk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cdk div{background:#0f1215;border:1px solid var(--line);border-radius:12px;padding:6px 8px}.cdk small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}.cdk b{font-size:22px;line-height:1.1}
+.cdtip{font-size:13px;color:var(--mute);margin:8px 0 4px;min-height:20px}.cdtip b{color:var(--ink)}.cdfig{position:relative;height:190px;touch-action:none}.cdfig svg{position:absolute;inset:0;width:100%;height:100%}
+.cdsegs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cdsegs span{font-size:12px;color:var(--mute);background:#0f1215;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:3px 8px}.cdsegs b{color:var(--ink);margin-right:5px}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -1218,7 +1222,7 @@ $('#fSearch').addEventListener('submit',async e=>{
 let climbs=[],nav=null,meM=null;
 const catOf=c=>c.score>=80000?'Puerto HC':c.score>=64000?'Puerto Cat 1':c.score>=32000?'Puerto Cat 2':c.score>=16000?'Puerto Cat 3':c.score>=8000?'Puerto Cat 4':'Subida';
 const vCat=c=>c.score>=80000?'un puerto fuera de categoría':c.score>=8000?'un puerto de categoría '+catOf(c).slice(-1):'una subida';
-function findClimbs(){climbs=findClimbsIn(samples);nameClimbs()}
+function findClimbs(){const k=climbs.map(c=>Math.round(c.s)).join();climbs=findClimbsIn(samples);nameClimbs();if(climbs.map(c=>Math.round(c.s)).join()!==k)climbOpen=-1}
 function findClimbsIn(samples){
   const climbs=[];if(samples.length<3||samples.some(p=>p.e==null))return climbs;
   const d=samples.map(p=>p.d),e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-2),i+3);return a.reduce((x,y)=>x+y.e,0)/a.length});
@@ -1246,11 +1250,41 @@ const gradeAvg=(d,w)=>(eAtD(d+w)-eAtD(d-w))/(2*w)*100;
 function renderClimbs(){
   const ul=$('#climbs');
   if(!climbs.length){ul.innerHTML=`<li class="none">${samples.length>1&&samples.every(p=>p.e!=null)?'Esta ruta no tiene subidas importantes.':'Aparecen cuando calculas una ruta.'}</li>`;return}
-  ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${c.col?esc(c.col.name)+' · ':''}${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · ~${fmtDur(secAt(c.e)-secAt(c.s))}</small></span></button></li>`).join('');
+  ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${c.col?esc(c.col.name)+' · ':''}${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · ~${fmtDur(secAt(c.e)-secAt(c.s))}</small></span><i class="cchev" aria-hidden="true">${i===climbOpen?'▴':'▾'}</i></button></li>${i===climbOpen?climbDetailHtml(c,i):''}`).join('');
+  if(climbOpen>=0&&climbs[climbOpen])requestAnimationFrame(()=>drawClimbDetail(climbs[climbOpen]));
 }
-$('#climbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=climbs[+b.dataset.c];
+$('#climbs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const i=+b.dataset.c,c=climbs[i];
+  climbOpen=climbOpen===i?-1:i;renderClimbs();b.setAttribute('aria-expanded',String(climbOpen===i));
   const pts=samples.filter(p=>p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);if(pts.length>1)map.fitBounds(L.latLngBounds(pts),{padding:[40,40]});
-  if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})});
+  if(innerWidth<=900&&climbOpen<0)scrollTo({top:0,behavior:'smooth'})});
+/* ---- detalle de una subida: al tocarla en la lista se despliega su perfil en tramos de 500 m ---- */
+let climbOpen=-1;
+/* tramos de 500 m; en subidas de más de 6 km, de 1 km para que se lean */
+const detSeg=c=>c.len>6000?1000:500;
+function climbDetailHtml(c,i){
+  const segs=climbSegs(c,detSeg(c)),t=secAt(c.e)-secAt(c.s);
+  return `<li class="cdet" data-i="${i}"><div class="cdk"><div><small>Largo</small><b class="num">${fmtKm(c.len)}</b></div><div><small>Desnivel</small><b class="num">+${Math.round(c.gain)} m</b></div><div><small>Promedio</small><b class="num">${nf(c.avg,1)} %</b></div>
+    <div><small>Máxima</small><b class="num">${Math.round(c.max)} %</b></div><div><small>Cima</small><b class="num">${Math.round(c.top)} m</b></div><div><small>Tiempo aprox.</small><b class="num">${fmtDur(t)}</b></div></div>
+    <p class="cdtip" id="cdTip">Km ${nf(c.s/1000,1)} a ${nf(c.e/1000,1)} de la ruta · desliza sobre el perfil para verlo en el mapa</p>
+    <div class="cdfig" id="cdFig"><svg id="cdSvg"></svg></div>
+    <div class="cdsegs">${segs.map((q,j)=>`<span style="--c:${GC(q.g)}"><b>${q.g} %</b>${nf((q.a-c.s)/1000,1)}–${nf((q.b-c.s)/1000,1)} km</span>`).join('')}</div></li>`}
+function drawClimbDetail(c){
+  const s=$('#cdSvg'),f=$('#cdFig');if(!s||!f)return;const W=f.clientWidth,H=f.clientHeight;if(W<60)return;
+  const segs=climbSegs(c,detSeg(c)),L0=40,R0=8,T0=22,B0=20,lo=Math.floor((eAtD(c.s)-10)/10)*10,hi=Math.ceil((c.top+15)/10)*10;
+  const x=d=>L0+(W-L0-R0)*(d-c.s)/(c.e-c.s),y=e=>T0+(H-T0-B0)*(1-(e-lo)/Math.max(1,hi-lo));let o='';
+  for(let i=0;i<=2;i++){const v=lo+(hi-lo)*i/2,yy=y(v);o+=`<line x1="${L0}" x2="${W-R0}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L0-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v)}</text>`}
+  segs.forEach(q=>{const n=10,pts=[];for(let k=0;k<=n;k++){const d=q.a+(q.b-q.a)*k/n;pts.push(x(d).toFixed(1)+','+y(eAtD(d)).toFixed(1))}
+    o+=`<path d="M${pts.join('L')}L${x(q.b).toFixed(1)},${H-B0}L${x(q.a).toFixed(1)},${H-B0}Z" fill="${GC(q.g)}" stroke="#0b0d10" stroke-width="1"/>`;
+    if(x(q.b)-x(q.a)>20)o+=`<text x="${((x(q.a)+x(q.b))/2).toFixed(1)}" y="${(y(eAtD((q.a+q.b)/2))-7).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${q.g}</text>`});
+  const maxL=Math.max(2,Math.floor((W-L0-R0)/58)),st=[500,1000,2000,5000,10000].find(v=>c.len/v<=maxL)||20000;for(let d=0;d<=c.len+1;d+=st)o+=`<text x="${x(c.s+d).toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mute)">${nf(d/1000,d%1000?1:0)} km</text>`;
+  o+=`<g class="cur" style="display:none"><line class="cl" y1="${T0}" y2="${H-B0}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle class="cc" r="5" fill="${ROUTE}" stroke="#fff" stroke-width="2"/></g>`;
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
+  f.onpointermove=e=>{const r=f.getBoundingClientRect(),d=c.s+Math.max(0,Math.min(1,(e.clientX-r.left-L0)/(W-L0-R0)))*(c.e-c.s),el=eAtD(d),g=s.querySelector('.cur');
+    g.style.display='';g.querySelector('.cl').setAttribute('x1',x(d));g.querySelector('.cl').setAttribute('x2',x(d));g.querySelector('.cc').setAttribute('cx',x(d));g.querySelector('.cc').setAttribute('cy',y(el));
+    $('#cdTip').innerHTML=`<b>${nf((d-c.s)/1000,2)} km</b> de subida · altura <b>${Math.round(el)} m</b> · pendiente <b>${nf(gradeAvg(d,50),1)} %</b> · faltan <b>${Math.max(0,Math.round(c.top-el))} m</b>`;
+    const p=trackAt(d);hov.setLatLng(p).addTo(map)};
+  f.onpointerleave=()=>{const g=s.querySelector('.cur');if(g)g.style.display='none';hov.remove()}}
+
 
 /* ---------- navegación ---------- */
 const bearing=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return (Math.atan2(y,x)/r+360)%360};
@@ -1370,7 +1404,7 @@ function checkAlerts(){
 const SEG=500;
 const cproOn=()=>{try{return localStorage.getItem('salidas-bici-cpro')!=='0'}catch(e){return true}};
 /* pendiente de cada tramo redondeada, para que el color calce con la cifra que se muestra */
-function climbSegs(c){const o=[];for(let a=c.s;a<c.e-1;a+=SEG){const b=Math.min(c.e,a+SEG);o.push({a,b,g:Math.round((eAtD(b)-eAtD(a))/Math.max(1,b-a)*100)})}return o}
+function climbSegs(c,seg=SEG){const o=[];for(let a=c.s;a<c.e-1;a+=seg){const b=Math.min(c.e,a+seg);o.push({a,b,g:Math.round((eAtD(b)-eAtD(a))/Math.max(1,b-a)*100)})}return o}
 function updClimbPro(d,cur,nx){
   const el=$('#cPro'),c=cur||(nx&&nx.s-d<=500?nx:null),show=!!c&&cproOn()&&nav.cproHide!==(c&&c.s)&&nav.off<3;
   el.hidden=!show;document.body.classList.toggle('cpro-on',show);if(!show)return;
