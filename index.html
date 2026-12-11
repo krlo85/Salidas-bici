@@ -128,6 +128,13 @@ body.dmin #nFields>div:nth-child(n+3),body.dmin #nDots{display:none}body.dmin #n
 .card.cpt{padding:10px 12px}#sports{display:flex;gap:6px}#sports button{flex:1 1 0;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;justify-content:center;align-content:center;column-gap:7px;row-gap:1px;min-height:50px;padding:2px 8px;border-radius:16px;font-size:14px;line-height:1.1}
 #sports svg{grid-row:1/3;align-self:center;width:24px;height:16px}#sports button b{font-weight:800;text-align:left}#sports button small{grid-column:2;font-size:12px;text-align:left;white-space:nowrap}
 @media(max-width:600px){#sports svg{display:none}#sports button{grid-template-columns:auto;text-align:center}#sports button b,#sports button small{grid-column:1;text-align:center}}
+/* Configuración: filas que se despliegan */
+.setlist{padding:4px 12px}.srow{border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}.srow[hidden]{display:none}
+.srow summary{display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;list-style:none;padding:6px 0}.srow summary::-webkit-details-marker{display:none}
+.srow summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--mute);transition:transform .2s}.srow[open] summary::after{transform:rotate(90deg)}
+.si{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#ff7a1a1f}.si svg{width:21px;height:21px;fill:none;stroke:var(--pri);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stx b{display:block;font-size:16px}.stx small{display:block;font-size:13px;color:var(--mute)}.sbody{padding:2px 0 14px}
+html.native .srow.web-only{display:none}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -474,22 +481,20 @@ html.native .web-only{display:none}
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
 <div class="card"><h3>Pantallas de datos</h3><div id="pgCfg"></div><button id="pgReset" style="width:100%;margin-top:10px">Restablecer pantallas</button><p class="note">Durante la navegación, toca los datos para pasar de una pantalla a otra. Con 2 campos las cifras son más grandes.</p></div>
 <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
-  <div class="card">
-    <h3>Seguridad</h3>
-    <label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
+  <p class="grp">Configuración</p>
+  <div class="card setlist">
+    <details class="srow" id="rowSos"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></span><span class="stx"><b>Seguridad</b><small id="ssSos"></small></span></summary><div class="sbody"><label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
     <label for="sosTel">Teléfono (con código de país)</label><input id="sosTel" type="tel" placeholder="+56 9 1234 5678" autocomplete="off">
     <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
-    <p class="note">Abre WhatsApp, SMS o una llamada con tu ubicación lista; tú confirmas el envío. Durante la navegación está el botón SOS.</p>
-  </div>
-  <p class="grp">Datos y app</p>
-  <div class="card"><h3>Mapas sin señal</h3><p class="note" id="offInfo" style="margin-top:0">Guarda el mapa de una ruta con “⤓ Guardar mapa para usar sin señal” en Planificar.</p><button id="bOffDel" style="width:100%;margin-top:8px">Borrar mapas guardados</button></div>
-  <div class="card"><h3>Strava</h3><div id="stBox"></div></div>
-  <div class="card"><h3>Respaldo en Google Drive</h3><div id="gdBox"></div></div>
-  <div class="card"><h3>Respaldo</h3><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
+    <p class="note">Abre WhatsApp, SMS o una llamada con tu ubicación lista; tú confirmas el envío. Durante la navegación está el botón SOS.</p></div></details>
+    <details class="srow" id="rowOff"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="stx"><b>Mapas sin señal</b><small id="ssOff"></small></span></summary><div class="sbody"><p class="note" id="offInfo" style="margin-top:0">Guarda el mapa de una ruta con “⤓ Guardar mapa para usar sin señal” en Planificar.</p><button id="bOffDel" style="width:100%;margin-top:8px">Borrar mapas guardados</button></div></details>
+    <details class="srow" id="rowSt"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l5 10h-3.5L9 9.5 6.5 14H3z"/><path d="M14 14l2.5 5 2.5-5"/></svg></span><span class="stx"><b>Strava</b><small id="ssSt"></small></span></summary><div class="sbody"><div id="stBox"></div></div></details>
+    <details class="srow" id="rowBk"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 11v5M10 14l2 2 2-2"/></svg></span><span class="stx"><b>Respaldo</b><small id="ssBk"></small></span></summary><div class="sbody"><h4 class="sub" style="margin-top:0">Google Drive</h4><div id="gdBox"></div><h4 class="sub">En un archivo</h4><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
-    <p class="note">Guarda tus salidas y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div>
-  <div class="card web-only"><h3>App Android</h3><p class="note" style="margin-top:0">Instala la versión para Android: GPS con pantalla apagada, voz y Bluetooth nativos.</p>
-    <a class="btn pri" href="https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk">Descargar app Android</a></div>
+    <p class="note">Guarda tus salidas y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div></details>
+    <details class="srow web-only" id="rowApk"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span><span class="stx"><b>App Android</b><small id="ssApk"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Instala la versión para Android: GPS con pantalla apagada, voz y Bluetooth nativos.</p>
+    <a class="btn pri" href="https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk">Descargar app Android</a></div></details>
+  </div>
   <p class="note" style="text-align:center">Mapas © OpenStreetMap · rutas BRouter · clima Open-Meteo</p>
 </section>
 </aside>
@@ -1098,7 +1103,7 @@ $('#rides').addEventListener('click',e=>{
     store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
 });
 let curTab='plan',needFit=false;
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, hechas y tu progreso'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';if(t==='mine'&&document.body.dataset.seg==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, hechas y tu progreso'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';if(t==='mine'&&document.body.dataset.seg==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
   showTab(b.dataset.tab)});
@@ -2017,6 +2022,15 @@ let gd={token:null,exp:0,tc:null,timer:null};
 const gdOn=()=>{try{return localStorage.getItem(GDK)==='1'}catch(e){return false}};
 const gdOk=()=>gd.token&&Date.now()<gd.exp-60000;
 function gdInfo(t){const el=$('#gdInfo');if(el)el.textContent=t}
+/* estado de cada fila de Configuración, para saber cómo está sin abrirla */
+async function setStatus(){
+  const set=(id,t)=>{const el=$(id);if(el)el.textContent=t};
+  const nm=$('#sosName').value.trim(),tel=$('#sosTel').value.trim();set('#ssSos',nm||tel?'Contacto: '+(nm||tel):'Sin contacto de emergencia');
+  try{const n='caches' in window?(await (await caches.open(TCACHE)).keys()).length:0;set('#ssOff',n?n+' teselas guardadas':'Nada guardado')}catch(e){set('#ssOff','')}
+  const s=stGet();set('#ssSt',CAP||!stOk()?'Subida con archivo GPX':s?'Conectado'+(s.athlete&&s.athlete.firstname?' · '+s.athlete.firstname:''):'No conectado');
+  let last='';try{last=localStorage.getItem(GDK+'-ultimo')||''}catch(e){}
+  set('#ssBk',gdOn()&&last?'Drive · '+new Date(last).toLocaleDateString('es-CL'):'Exportar o importar tus salidas');set('#ssApk','Descargar el APK')}
+['#sosName','#sosTel'].forEach(s=>$(s).addEventListener('change',setStatus));
 function gdRender(){const box=$('#gdBox');if(!box)return;
   if(CAP){box.innerHTML='<p class="note" style="margin-top:0">Google no permite iniciar sesión dentro de la app Android. Usa el respaldo en Drive desde la web (Chrome) o “Exportar respaldo” aquí abajo.</p>';return}
   if(!GDRIVE_CLIENT_ID){box.innerHTML='<p class="note" style="margin-top:0">Falta configurar la conexión con Google (ID de cliente). Los pasos están en docs/DRIVE.md del repositorio.</p>';return}
