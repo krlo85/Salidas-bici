@@ -236,6 +236,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 <aside class="side">
 <style>
 .top{padding:14px 16px 0;display:flex;align-items:center;gap:10px}
+.gear{margin-left:auto;flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:14px;display:grid;place-items:center;background:var(--card2);border:1px solid #2a303a}.gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.gear[aria-pressed=true]{color:var(--pri);border-color:var(--pri-bg)}
 .top svg{flex:none}
 .top b{font-size:20px;font-weight:800}
 .tabs{display:flex;gap:4px;margin:12px 16px 0;background:var(--soft);border-radius:999px;padding:4px}
@@ -325,6 +326,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 <use xlink:href="#bclg-0-6" x="694.64125" y="103"/>
 </g>
 </svg></span><b id="secT">Planificar</b><small id="secS">Arma tu ruta y prográmala</small></div>
+  <button class="gear" id="bSet" aria-label="Ajustes de la app" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div>
 
 <section class="pane" id="tab-plan">
@@ -443,7 +445,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 .rides .t{font-weight:800;overflow-wrap:anywhere}.rides .m{font-size:14px;color:var(--mute)}
 .rides .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rides .a button{min-height:48px;padding:0 12px;font-size:14px}
 .strava{background:#fc520014!important;border-color:#fc520080!important;color:#ff8a4d!important}.rides .sum{display:block;background:var(--soft);border:0;font-size:14px;line-height:1.7}.rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
-.bnav{position:fixed;z-index:1200;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(6px + var(--sab));box-shadow:0 -4px 18px #0002}
+.bnav{position:fixed;z-index:1200;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(6px + var(--sab));box-shadow:0 -4px 18px #0002}
 @media(min-width:901px){.bnav{right:auto;width:420px;border-right:1px solid var(--line)}}
 .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border:0;background:none;min-height:58px;padding:4px 0 2px;font-size:12px;font-weight:600;color:var(--mute);border-radius:12px}
 .bnav .ic{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
@@ -515,9 +517,8 @@ html.native .web-only{display:none}
 </div>
 <nav class="bnav" id="bnav" aria-label="Secciones">
   <button data-tab="plan" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span>Planificar</span></button>
-  <button data-tab="mine"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b id="cnt"></b></span><span>Salidas</span></button>
   <button class="go" id="bGo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></span><span>Navegar</span></button>
-  <button data-tab="set"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6l2.1 2.1M17.7 15.9l2.1 2.1M2.5 12h3M18.5 12h3M4.2 18l2.1-2.1M17.7 8.1L19.8 6"/></svg></span><span>Ajustes</span></button>
+  <button data-tab="mine"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b id="cnt"></b></span><span>Salidas</span></button>
 </nav>
 <div class="modal" id="mProg" hidden><div class="box"><h3 id="pgT">Programar salida</h3><p id="pgS" style="margin:2px 0 10px"></p>
   <label for="pgName">Nombre</label><input id="pgName" placeholder="Ej.: Vuelta al cerro">
@@ -1165,8 +1166,9 @@ $('#rides').addEventListener('click',e=>{
   if(b.dataset.x){if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected)b.textContent='Borrar'},3000);return}
     store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
 });
-let curTab='plan',needFit=false;
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, hechas y tu progreso'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';if(t==='mine'&&document.body.dataset.seg==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
+let curTab='plan',prevTab='plan',needFit=false;
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, hechas y tu progreso'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';if(t==='mine'&&document.body.dataset.seg==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
+$('#bSet').onclick=()=>showTab(curTab==='set'?prevTab:'set');
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
   showTab(b.dataset.tab)});
