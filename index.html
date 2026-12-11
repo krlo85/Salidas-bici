@@ -126,7 +126,7 @@ body.dmin #nFields>div:nth-child(n+3),body.dmin #nDots{display:none}body.dmin #n
 .climbs li button.sel{background:#ff7a1a14;box-shadow:inset 3px 0 0 var(--pri-bg)}.climbs li button.sel .cchev{color:var(--pri)}
 .mph #mpBack{width:auto;padding:0 12px;font-size:13px;white-space:nowrap}.mph #mpBack[hidden]{display:none}
 .chl{transform:translate(-50%,-150%);white-space:nowrap;background:#22d3ee;color:#0b0d10;font:800 12px/1 Figtree,sans-serif;padding:5px 8px;border-radius:999px;border:2px solid #0b0d10;box-shadow:0 2px 8px #0008}.chl.e{background:#0b0d10;color:#22d3ee;border-color:#22d3ee}
-.nnorth{display:none;position:absolute;z-index:702;right:12px;top:12px;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:#0d0f13f0;border:1px solid #2a303a;box-shadow:0 4px 14px #0007}body.nav .nnorth{display:grid;place-items:center}.nnorth svg{width:34px;height:34px;transition:transform .5s}.nnorth.on{border-color:var(--pri-bg);box-shadow:0 0 0 2px #ff7a1a55,0 4px 14px #0007}
+.nnorth{display:none;position:absolute;z-index:702;right:12px;top:12px;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:#0d0f13f0;border:1px solid #2a303a;box-shadow:0 4px 14px #0007}body.nav .nnorth{display:grid;place-items:center}.nnorth svg{width:34px;height:34px;transition:transform .5s}.ncam{font-size:24px;color:#fff}.nnorth.on{border-color:var(--pri-bg);box-shadow:0 0 0 2px #ff7a1a55,0 4px 14px #0007}
 #map{transition:transform .6s ease-out}body.rot .leaflet-control-attribution{display:none}body.rot .mapcol::after{content:"© OpenStreetMap";position:absolute;right:6px;bottom:2px;z-index:650;font-size:11px;color:#8e97a6;background:#0b0d10b3;padding:1px 6px;border-radius:4px}
 /* tipo de salida compacto: una fila de chips */
 .card.cpt{padding:10px 12px}#sports{display:flex;gap:6px}#sports button{flex:1 1 0;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;justify-content:center;align-content:center;column-gap:7px;row-gap:1px;min-height:50px;padding:2px 8px;border-radius:16px;font-size:14px;line-height:1.1}
@@ -217,7 +217,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <button class="mpshow" id="mpShow" hidden>▴ Perfil</button>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
-    <button class="nnorth" id="nNorth" aria-label="Orientación del mapa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l5 13h-10z" fill="#ff4d3d"/><path d="M16 29l-5-13h10z" fill="#c3c9d3"/><text x="16" y="13.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">N</text></svg></button>
+    <button class="nnorth ncam" id="nCam" aria-label="Tomar una foto en este punto de la ruta">📷</button><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+<button class="nnorth" id="nNorth" aria-label="Orientación del mapa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l5 13h-10z" fill="#ff4d3d"/><path d="M16 29l-5-13h10z" fill="#c3c9d3"/><text x="16" y="13.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">N</text></svg></button>
     <div class="cpro" id="cPro" hidden role="status" aria-label="Vista de subida (toca para ocultar)"><div class="cph"><b id="cpN"></b><span id="cpS"></span></div><div class="cpk"><div><small>Faltan</small><span class="num" id="cpL"></span></div><div><small>Por subir</small><span class="num" id="cpU"></span></div><div><small>Este tramo</small><span class="num" id="cpG"></span></div></div><svg id="cpSvg" preserveAspectRatio="none"></svg><p id="cpNx"></p></div>
     <div class="navbot" id="navBot"><button class="nfold" id="nFold" aria-label="Achicar o agrandar los datos" aria-expanded="true">▾</button>
     <div class="g" id="nFields" role="button" aria-label="Cambiar pantalla de datos"></div>
@@ -384,6 +385,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div id="tip"></div>
     <div class="fig" id="fig"><svg id="svg"></svg><div class="em" id="empty">Marca al menos dos puntos para ver la elevación.</div></div>
     <button id="bFly" class="flybtn">🎬 Ver la ruta en 3D</button>
+    <button id="bPhotos" class="flybtn">📷 Agregar fotos a la ruta</button><input type="file" id="phFile" accept="image/*" multiple hidden>
+    <p class="note" id="phCount" style="margin:0 0 6px"></p>
     <div class="legend"><span style="--c:#2f9e5b">&lt;3 %</span><span style="--c:#d9a400">3–6 %</span><span style="--c:#ef7d1a">6–9 %</span><span style="--c:#d7263d">&gt;9 %</span></div>
   </div>
 <style>
@@ -540,6 +543,7 @@ html.native .web-only{display:none}
   <button id="shMore" style="width:100%;margin-top:8px">Más opciones…</button>
   <button id="shClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="fly" id="fly" hidden><div class="flystage" id="flyStage"><div id="flyMap"></div><canvas id="flyCv" aria-label="Vuelo 3D de la ruta"></canvas><p id="flyMsg" hidden></p></div><div class="flybar"><button id="flyPlay" disabled>▶ Reproducir</button><button class="pri" id="flyRec" disabled>● Grabar video</button><button id="flyX" aria-label="Cerrar el vuelo 3D">✕</button></div></div>
+<div class="modal" id="mPhoto" hidden><div class="box"><img id="phImg" class="cardimg" alt="Foto de la ruta"><p class="note" id="phTxt" style="margin:8px 0"></p><div class="row"><button id="phDel">Borrar foto</button><button class="pri" id="phClose">Cerrar</button></div></div></div>
 <div class="modal" id="mCard" hidden><div class="box"><h3>Imagen de la ruta</h3><p class="note" id="cardWait">Dibujando el mapa y el perfil…</p><img id="cardImg" class="cardimg" alt="Vista previa de la imagen de la ruta" hidden><button class="pri" id="cardGo" style="width:100%;margin-top:10px" disabled>Compartir imagen</button><p class="note" style="margin:6px 0 0">Va con el link de la ruta como texto, listo para WhatsApp.</p><button id="cardClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="modal" id="mAct" hidden><div class="box"><h3>¿Guardar la actividad?</h3><p id="mActTxt"></p><div class="row"><button class="pri" id="mSave">Guardar</button><button id="mDiscard">Descartar</button></div><button id="mGpx" hidden style="width:100%;margin-top:8px">Descargar GPX de la salida</button></div></div>
 <div class="modal" id="mSos" hidden><div class="box"><h3>Emergencia</h3><p id="sosTxt"></p>
@@ -580,6 +584,7 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 .wp{background:#15181d;color:#fff;border-color:#fff}.wp.s{background:#2fbf6a;border-color:#fff;color:#0b0d10}.wp.f{background:var(--route);border-color:#fff;color:#170a00}
 /* contraste AA (4,5:1): texto oscuro sobre verde y naranja */
 .flybtn{width:100%;margin:10px 0 4px}
+.phm{width:46px;height:46px;border-radius:12px;border:3px solid #fff;background:#222 center/cover;box-shadow:0 3px 10px #000a}
 .fly{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}.fly[hidden]{display:none}
 .flystage{position:relative;width:720px;height:1280px;flex:none;transform-origin:center center}
 #flyMap,#flyCv{position:absolute;left:0;top:0;width:720px;height:1280px}#flyCv{z-index:2}
@@ -939,7 +944,7 @@ function paint(){
 }
 function renderRoute(){
   {const n=$('#bNav');if(n)n.textContent=track.length<2?'● Comenzar a grabar (sin ruta)':'▶ Navegar esta ruta';const f=$('#bFree');if(f)f.hidden=track.length<2}
-  routeG.clearLayers();if(track.length<2)return;
+  routeG.clearLayers();setTimeout(()=>{try{drawPhotos()}catch(e){}},0);if(track.length<2)return;
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:10,opacity:.9}).addTo(routeG);
   const cols=segColors();
@@ -1412,7 +1417,7 @@ function startNav(forceFree){
   nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
-  locStop();if(locDot){locDot.remove();locAcc.remove();locDot=locAcc=null}
+  locStop();if(locDot){locDot.remove();locAcc.remove();locDot=locAcc=null}try{photoG.clearLayers()}catch(e){}
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
   if(free)planLayers(false);
   nav.trail=L.polyline([],{color:'#1a73e8',weight:4,opacity:.85}).addTo(map);
@@ -1922,7 +1927,7 @@ function rotTo(hdg){
 function northUpd(){const b=$('#nNorth');if(!b)return;b.querySelector('svg').style.transform=`rotate(${rot.on?rot.ang:0}deg)`;
   b.setAttribute('aria-label',rot.on?'Mapa en dirección de avance. Toca para poner el norte arriba':'Mapa con el norte arriba. Toca para girar según tu dirección');b.classList.toggle('on',rot.on)}
 function placeNorth(){const b=$('#nNorth');if(!b||!nav)return;const col=$('.mapcol').getBoundingClientRect();
-  if(innerWidth>900){b.style.top='12px';return}const T=($('#cPro').hidden?$('#navTop'):$('#cPro')).getBoundingClientRect();b.style.top=Math.max(12,T.bottom-col.top+10)+'px'}
+  let top=12;if(innerWidth<=900){const T=($('#cPro').hidden?$('#navTop'):$('#cPro')).getBoundingClientRect();top=Math.max(12,T.bottom-col.top+10)}b.style.top=top+'px';$('#nCam').style.top=(top+62)+'px'}
 $('#nNorth').onclick=()=>{if(!nav)return;const on=!rot.on;try{localStorage.setItem(ROTK,on?'avance':'norte')}catch(e){}rotSetup(on);if(on)rotTo(nav.hdg||0);
   toast(on?'El mapa gira según tu dirección de avance':'Norte arriba');if(nav.last&&nav.follow)setTimeout(()=>followTo(nav.last.p,true),60)};
 
@@ -2456,6 +2461,7 @@ async function openFly(){
   const zoom=Math.max(12.6,Math.min(14.8,14.4-Math.log2(Math.max(1,F.D/10000))*.55));
   /* duración: unos 20 s para rutas cortas, hasta 60 s para las largas */
   fly={map,F,zoom,T:Math.max(22,Math.min(60,16+F.D/1000*.7)),name:$('#fName').value.trim()||'Salida en bici',raf:0,rec:null,playing:false};
+  fly.photos=[];for(const p of routePhotos()){try{const b=await photoBlob(p.id);if(b)fly.photos.push({...p,bm:await createImageBitmap(b)})}catch(e){}}
   fly.comp=$('#flyCv');fly.comp.width=FLY_W;fly.comp.height=FLY_H;fly.ctx=fly.comp.getContext('2d');
   map.on('error',()=>{});
   await new Promise(r=>map.once('load',r));
@@ -2496,21 +2502,23 @@ function flyFrame(d,prep){
   c.fillStyle='#8a939d';c.font='500 16px Figtree,sans-serif';c.textAlign='right';c.fillText('Imágenes © Esri · Relieve © Mapzen/AWS',W-24,H-18);
 }
 function flyTick(now){
-  if(!fly||!fly.playing)return;if(fly.t0==null)fly.t0=now;const t=(now-fly.t0)/1000,cam=flyCam(Math.min(t,fly.T)),m=fly.map;
+  if(!fly||!fly.playing)return;const dt=fly.last==null?0:Math.min(.1,(now-fly.last)/1000);fly.last=now;
+  if(fly.pause){fly.pause.t+=dt;if(fly.pause.t>=PH_T)fly.pause=null}else fly.vt+=dt;
+  const t=fly.vt,cam=flyCam(Math.min(t,fly.T)),m=fly.map,nx=fly.photos[fly.pi];if(!fly.pause&&nx&&cam.d>=nx.d){fly.pause={t:0,p:nx};fly.pi++}
   m.jumpTo(cam);const p=flyPt(fly.F,cam.d);m.getSource('me').setData({type:'Point',coordinates:[p[1],p[0]]});
   m.setPaintProperty('rl','line-gradient',['step',['line-progress'],'#ff6a00',Math.max(.0001,Math.min(.9999,cam.d/fly.F.D)),'#ffffffcc']);
-  flyFrame(cam.d);
-  if(t>=fly.T){fly.playing=false;$('#flyPlay').textContent='↻ Ver de nuevo';if(fly.rec&&fly.rec.state==='recording')setTimeout(()=>fly.rec.stop(),300);return}
+  flyFrame(cam.d);if(fly.pause)flyPhoto(fly.pause);
+  if(t>=fly.T&&!fly.pause){fly.playing=false;$('#flyPlay').textContent='↻ Ver de nuevo';if(fly.rec&&fly.rec.state==='recording')setTimeout(()=>fly.rec.stop(),300);return}
   fly.raf=requestAnimationFrame(flyTick)}
-function flyPlay(){if(!fly)return;cancelAnimationFrame(fly.raf);fly.t0=null;fly.brg=null;fly.playing=true;$('#flyPlay').textContent='↻ Reiniciar';fly.raf=requestAnimationFrame(flyTick)}
+function flyPlay(){if(!fly)return;cancelAnimationFrame(fly.raf);fly.vt=0;fly.last=null;fly.pause=null;fly.pi=0;fly.brg=null;fly.playing=true;$('#flyPlay').textContent='↻ Reiniciar';fly.raf=requestAnimationFrame(flyTick)}
 function flyMime(){return ['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))}
 function flyRecord(){
   const mime=flyMime();if(!mime||!fly.comp.captureStream)return toast('Este navegador no puede grabar video');
-  const st=fly.comp.captureStream(30),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:6e6}),ch=[];fly.rec=rec;
+  const st=fly.comp.captureStream(30),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:3.2e6}),ch=[];fly.rec=rec;
   rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
   rec.onstop=async()=>{$('#flyRec').disabled=false;$('#flyRec').textContent='● Grabar video';$('#fly').classList.remove('rec');
     const ext=mime.includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:mime.split(';')[0]});
-    await shareFile(blob,fileName(fly.name)+'-3d.'+ext,mime.split(';')[0],share&&share.text||'');};
+    await shareFile(blob,fileName(fly.name)+'-3d.'+ext,mime.split(';')[0],share&&share.text||('🚴 '+fly.name+' · '+nf(fly.F.D/1000,1)+' km · ↑'+Math.round(stats().up)+' m · hecho con BiciCleteam'));};
   $('#flyRec').disabled=true;$('#flyRec').textContent='Grabando…';$('#fly').classList.add('rec');rec.start(500);flyPlay()}
 function closeFly(){$('#fly').hidden=true;if(!fly)return;cancelAnimationFrame(fly.raf);fly.playing=false;if(fly.rec&&fly.rec.state==='recording'){fly.rec.onstop=null;fly.rec.stop()}fly.map.remove();fly=null}
 /* comparte un archivo (imagen o video) con su texto; si no se puede, lo descarga y copia el texto */
@@ -2523,6 +2531,82 @@ async function shareFile(blob,fn,mime,text){
   catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();
   if(text)try{await navigator.clipboard.writeText(text);toast('Archivo descargado · el link quedó copiado');return}catch(e){}toast('Archivo descargado')}
+/* ---- fotos georreferenciadas (como Komoot): se toman en la salida o se agregan desde la galería, quedan en la ruta y salen en el vuelo 3D ---- */
+let PHOTOS=[];const photoURL={};
+IDB.del=async function(k){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>ok(true);t.onerror=()=>ko(t.error)})};
+async function photosLoad(){try{PHOTOS=(useIDB&&await IDB.get('photos'))||[]}catch(e){PHOTOS=[]}drawPhotos()}
+const photosSave=()=>useIDB?IDB.set('photos',PHOTOS):Promise.resolve();
+async function photoBlob(id){try{return await IDB.get('photo:'+id)}catch(e){return null}}
+async function photoSrc(id){if(photoURL[id])return photoURL[id];const b=await photoBlob(id);return b?(photoURL[id]=URL.createObjectURL(b)):''}
+/* lee del JPEG la ubicación GPS y la hora en que se tomó (EXIF) */
+function exifInfo(buf){
+  const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return {};let o=2;
+  while(o<v.byteLength-4){const m=v.getUint16(o),L=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){
+      const T=o+10,le=v.getUint16(T)===0x4949,u16=p=>v.getUint16(T+p,le),u32=p=>v.getUint32(T+p,le);
+      const ifd=(p)=>{const n=u16(p),r={};for(let i=0;i<n;i++){const e=p+2+i*12;r[u16(e)]={ty:u16(e+2),n:u32(e+4),off:e+8}}return r};
+      const rat=(e,k)=>{const p=u32(e.off)+k*8;return u32(p)/(u32(p+4)||1)},str=e=>{let s='';const p=e.n>4?u32(e.off):e.off;for(let i=0;i<e.n-1;i++)s+=String.fromCharCode(v.getUint8(T+p+i));return s};
+      const I0=ifd(u32(4)),out={};
+      if(I0[0x8825]){const G=ifd(u32(I0[0x8825].off));if(G[2]&&G[4]){const dms=e=>rat(e,0)+rat(e,1)/60+rat(e,2)/3600;
+          out.lat=dms(G[2])*(G[1]&&str(G[1])==='S'?-1:1);out.lng=dms(G[4])*(G[3]&&str(G[3])==='W'?-1:1)}}
+      if(I0[0x8769]){const E=ifd(u32(I0[0x8769].off)),dt=E[0x9003]||E[0x9004];if(dt){const s=str(dt).match(/(\d+):(\d+):(\d+) (\d+):(\d+):(\d+)/);if(s)out.t=new Date(+s[1],s[2]-1,+s[3],+s[4],+s[5],+s[6]).getTime()/1000}}
+      return out}
+    if(m===0xFFDA)break;o+=2+L}
+  return {}}
+/* si la foto no trae GPS, la ubica por la hora en una salida grabada */
+function placeByTime(t){
+  for(const r of load()){const P=r.act&&r.act.pts;if(!P||P.length<2||t<P[0][3]-60||t>P[P.length-1][3]+60)continue;
+    let best=P[0];for(const p of P)if(Math.abs(p[3]-t)<Math.abs(best[3]-t))best=p;return {lat:best[0],lng:best[1]}}
+  return null}
+/* achica la foto (máx. 1600 px) para no llenar el teléfono */
+async function shrinkPhoto(file){
+  const bm=await createImageBitmap(file),s=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(bm.width*s);cv.height=Math.round(bm.height*s);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);bm.close&&bm.close();
+  return {blob:await new Promise(r=>cv.toBlob(r,'image/jpeg',.82)),w:cv.width,h:cv.height}}
+async function addPhoto(file,pos){
+  if(!useIDB){toast('Este navegador no permite guardar fotos');return false}
+  let info={};try{info=exifInfo(await file.slice(0,262144).arrayBuffer())}catch(e){}
+  let at=pos||(info.lat!=null?{lat:info.lat,lng:info.lng}:null),how=pos?'gps':info.lat!=null?'exif':'';
+  if(!at&&info.t){at=placeByTime(info.t);if(at)how='hora'}
+  if(!at)return false;
+  const {blob,w,h}=await shrinkPhoto(file),id=Date.now().toString(36)+rnd(4);
+  await IDB.set('photo:'+id,blob);PHOTOS.push({id,lat:+at.lat.toFixed(6),lng:+at.lng.toFixed(6),t:info.t||Math.round(Date.now()/1000),w,h,how});await photosSave();return true}
+/* fotos que quedan sobre la ruta actual, ordenadas por km */
+function routePhotos(){if(track.length<2)return [];const c=tcum();return PHOTOS.map(p=>{const pr=projTrack([p.lat,p.lng]);return pr&&pr.off<=120?{...p,d:pr.d}:null}).filter(Boolean).sort((a,b)=>a.d-b.d)}
+const photoG=L.layerGroup().addTo(map);
+async function drawPhotos(){photoG.clearLayers();if(document.body.classList.contains('nav'))return;
+  for(const p of routePhotos()){const src=await photoSrc(p.id);if(!src)continue;
+    L.marker([p.lat,p.lng],{zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],html:`<div class="phm" style="background-image:url(${src})"></div>`})})
+      .on('click',e=>{L.DomEvent.stopPropagation(e);openPhoto(p.id)}).addTo(photoG)}
+  const n=routePhotos().length;$('#phCount').textContent=n?`${n} foto${n>1?'s':''} en esta ruta`:''}
+let phOpen=null;
+async function openPhoto(id){const p=PHOTOS.find(x=>x.id===id);if(!p)return;phOpen=id;$('#phImg').src=await photoSrc(id);
+  const r=routePhotos().find(x=>x.id===id),dt=new Date(p.t*1000);
+  $('#phTxt').textContent=(r?'km '+nf(r.d/1000,1)+' · ':'')+dt.toLocaleDateString('es-CL',{day:'numeric',month:'short'})+' '+pad(dt.getHours())+':'+pad(dt.getMinutes())+(p.how==='hora'?' · ubicada por la hora de la salida':'');
+  $('#mPhoto').hidden=false}
+$('#phClose').onclick=()=>$('#mPhoto').hidden=true;
+$('#phDel').onclick=async()=>{if(!phOpen||!confirm('¿Borrar esta foto? No se puede deshacer.'))return;
+  PHOTOS=PHOTOS.filter(x=>x.id!==phOpen);await photosSave();try{await IDB.del('photo:'+phOpen)}catch(e){}if(photoURL[phOpen]){URL.revokeObjectURL(photoURL[phOpen]);delete photoURL[phOpen]}
+  $('#mPhoto').hidden=true;drawPhotos();toast('Foto borrada')};
+/* desde la galería: usan su GPS o la hora para ubicarse */
+$('#bPhotos').onclick=()=>$('#phFile').click();
+$('#phFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let ok=0,no=0;toast('Agregando fotos…');
+  for(const f of fs){try{(await addPhoto(f))?ok++:no++}catch(err){no++}}
+  drawPhotos();const on=routePhotos().length;
+  toast((ok?`${ok} foto${ok>1?'s':''} agregada${ok>1?'s':''}`:'No se agregaron fotos')+(no?` · ${no} sin ubicación (activa la ubicación en la cámara)`:'')+(ok&&!on?' · ninguna cae sobre esta ruta':''))};
+/* en la navegación: foto con la cámara, ubicada donde vas */
+$('#nCam').onclick=()=>$('#camFile').click();
+$('#camFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const p=nav&&nav.last?{lat:nav.last.p[0],lng:nav.last.p[1]}:null;
+  try{(await addPhoto(f,p))?toast('📷 Foto guardada en la ruta'):toast('La foto no tiene ubicación')}catch(err){toast('No se pudo guardar la foto')}};
+/* fotos en el vuelo 3D: al pasar por cada una, la cámara se detiene y la muestra */
+const PH_T=3.4;
+function flyPhoto(pz){
+  const c=fly.ctx,W=FLY_W,H=FLY_H,k=pz.t,a=Math.max(0,Math.min(1,k/.45,(PH_T-k)/.45)),im=pz.p.bm;if(!im)return;
+  c.save();c.globalAlpha=a;c.fillStyle='#000000a0';c.fillRect(0,0,W,H);
+  const s=Math.min(600/im.width,720/im.height)*(.9+.1*a),w=im.width*s,h=im.height*s,x=(W-w)/2,y=(H-h)/2-40;
+  c.fillStyle='#fff';c.beginPath();c.roundRect(x-10,y-10,w+20,h+20,18);c.fill();c.drawImage(im,x,y,w,h);
+  c.fillStyle='#fff';c.font='700 34px "Barlow Condensed",Figtree,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
+  c.fillText('📷 km '+nf(pz.p.d/1000,1),W/2,y+h+62);c.restore()}
 $('#flyPlay').onclick=flyPlay;$('#flyRec').onclick=flyRecord;$('#flyX').onclick=closeFly;
 function flyFit(){const s=Math.min(innerWidth/720,(innerHeight-76)/1280);$('#flyStage').style.transform='translateY(-38px) scale('+s+')'}
 addEventListener('resize',()=>{if(!$('#fly').hidden)flyFit()});
@@ -2832,7 +2916,7 @@ $('#pgWx').addEventListener('click',e=>{if(e.target.closest('#pgBest')){e.target
 
 /* ---------- inicio ---------- */
 (async()=>{
-await initDB();
+await initDB();photosLoad();
 $('#fDate').value=ymd(new Date(Date.now()+864e5));wxWhenTx();
 renderSports();drawMarkers();paint();renderRides();
 try{const d=JSON.parse(localStorage.getItem(LSD));
