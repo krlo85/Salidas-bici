@@ -14,6 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # El APK se firma con una clave privada guardada en los secretos del repositorio
+      # (antes se usaba android/debug.keystore, que era pública). Ver android/FIRMA.md.
+      - name: Comprobar la clave de firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS" ]; then
+            echo "::error::Falta el secreto ANDROID_KEYSTORE_B64. Sigue los pasos de android/FIRMA.md; sin la clave no se publica el APK."
+            exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,17 +40,27 @@ jobs:
           npx cap add android
           python3 patch.py
           npx cap sync android
-      - name: Compilar APK
+      - name: Compilar APK firmado
         working-directory: android/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          mkdir -p ~/.android && cp ../debug.keystore ~/.android/debug.keystore
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          rm -f "$RUNNER_TEMP/release.keystore"
       - name: Publicar APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/android/app/build/outputs/apk/debug/app-debug.apk BiciCleteam.apk
+          cp android/android/app/build/outputs/apk/release/app-release.apk BiciCleteam.apk
           cp BiciCleteam.apk SalidasBici.apk
           gh release create "app-v${GITHUB_RUN_NUMBER}" BiciCleteam.apk SalidasBici.apk --latest \
             --title "BiciCleteam · versión 1.${GITHUB_RUN_NUMBER}" \

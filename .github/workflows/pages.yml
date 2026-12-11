@@ -19,13 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Marcar versión
+      # Solo se publica la app web: nada de la carpeta android ni de los workflows
+      - name: Armar el sitio y marcar versión
         run: |
+          mkdir -p _site
+          cp index.html sw.js manifest.json icon-*.png _site/
+          if [ -d vendor ]; then cp -r vendor _site/; fi
           V=${GITHUB_SHA::8}
-          sed -i "s/__APPV__/$V/" index.html
-          echo "{\"v\":\"$V\"}" > version.json
+          sed -i "s/__APPV__/$V/" _site/index.html
+          echo "{\"v\":\"$V\"}" > _site/version.json
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
