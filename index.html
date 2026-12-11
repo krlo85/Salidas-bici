@@ -629,7 +629,7 @@ const colLayer=L.layerGroup();
 const LDESC={'Oscuro':'Mapa oscuro','Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
-function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy"${n==='Oscuro'?' class="tdark"':''} src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');$('#swCols').checked=map.hasLayer(colLayer)}
+function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy"${n==='Oscuro'?' class="tdark"':''} src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');{const sw=$('#swCols');if(sw)sw.checked=map.hasLayer(colLayer)}}
 function setBase(n,temp){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();if(!temp)try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
 $('#bLayers').onclick=e=>{e.stopPropagation();const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
 $('#lClose').onclick=()=>$('#lpick').hidden=true;
@@ -1211,7 +1211,8 @@ function startNav(forceFree){
 }
 /* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
 let mapBefore=null;
-function dayMap(on){
+function dayMap(on){try{dayMap_(on)}catch(e){console.warn('dayMap',e)}}
+function dayMap_(on){
   if(on){let day=false;try{if(localStorage.getItem('salidas-bici-dia')==='0')return}catch(e){}
     const c=track[0]||[map.getCenter().lat,map.getCenter().lng],s=sunTimes(new Date(),c[0],c[1]),n=new Date();day=!s||(n>=s.rise&&n<=s.set);
     if(day&&baseName==='Oscuro'){mapBefore=baseName;setBase('Calles',true)}}
