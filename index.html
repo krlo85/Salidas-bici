@@ -108,6 +108,7 @@ body.nav .cpro:not([hidden]){display:block}body.nav.cpro-on .navtop{display:none
 .mpshow{position:absolute;z-index:520;left:50%;bottom:14px;transform:translateX(-50%);min-height:44px;background:#15181de6;border:1px solid #2a303a;box-shadow:0 4px 14px #0007}.mpshow[hidden]{display:none}
 body.mprof-on .cmode{bottom:196px}body[data-tab=prog] .mprof,body[data-tab=set] .mprof,body[data-tab=prog] .mpshow,body[data-tab=set] .mpshow,body.nav .mprof,body.nav .mpshow{display:none}
 @media(max-width:900px){.mprof{bottom:30px;padding:4px 8px 2px}.fig3{height:96px}.mph{font-size:13px}body.mprof-on .cmode{bottom:170px}body.mprof-on .tools,body.mprof-on .lbtn{bottom:222px}.mpshow{bottom:30px;left:auto;right:10px;transform:none}body:not(.mprof-on) .mpshow~.hint{bottom:auto}}
+.rarr{width:16px;height:16px;pointer-events:none}.rarr svg{display:block;width:16px;height:16px}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -173,6 +174,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <button id="bUndo" class="planonly">↶ Deshacer</button>
     <button id="bLoc">◎ Mi ubicación</button>
     <button id="bClear" class="planonly">Limpiar</button>
+    <button id="bRevMap" class="planonly" aria-label="Invertir el sentido de la ruta">⇄ Invertir</button>
   </div>
   <button class="lbtn" id="bLayers" aria-label="Tipo de mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg></button>
   <div class="lpick" id="lpick" hidden><div class="lhead"><b>Mapas</b><button id="lClose" aria-label="Cerrar">✕</button></div><div class="lgrid" id="lgrid"></div>
@@ -733,6 +735,7 @@ map.on('contextmenu',e=>{if(canAdd())addAt(e.latlng)});
 $('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');wps=hist.pop();imported=false;drawMarkers();recompute()};
 $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(++run);return}if(wps.length<2)return;setWps(wps.slice().reverse())};
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
+$('#bRevMap').onclick=()=>{if(track.length<2)return toast('Primero arma la ruta');$('#bRev').click();toast('Ruta invertida: las flechas muestran el nuevo sentido')};
 $('#bClear').onclick=()=>{imported=false;setWps([])};
 $('#bLoc').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],15),()=>toast('No se pudo obtener tu ubicación'),{timeout:8000,enableHighAccuracy:true})}catch(e){toast('Ubicación no disponible')}};
 document.querySelector('.cmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cmode=b.dataset.c;
@@ -860,10 +863,19 @@ function renderRoute(){
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:10,opacity:.9}).addTo(routeG);
   const cols=segColors();
-  if(!cols){L.polyline(ll,{color:ROUTE,weight:5,opacity:.95}).addTo(routeG);addDragHit();return}
+  if(!cols){L.polyline(ll,{color:ROUTE,weight:5,opacity:.95}).addTo(routeG);addDragHit();drawArrows();return}
   let st=0;for(let k=1;k<=cols.length;k++){if(k===cols.length||cols[k]!==cols[st]){L.polyline(ll.slice(st,k+1),{color:cols[st],weight:5,opacity:.95}).addTo(routeG);st=k}}
-  addDragHit();
+  addDragHit();drawArrows();
 }
+/* flechas con el sentido de circulación, cada ~110 px de pantalla (se rehacen al cambiar el zoom) */
+const arrowG=L.layerGroup().addTo(map);
+const ARROW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 11L8 5l4.5 6" fill="none" stroke="#0b0d10" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M3.5 11L8 5l4.5 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function drawArrows(){
+  arrowG.clearLayers();if(track.length<2)return;
+  const c=tcum(),D=c[c.length-1],z=map.getZoom(),lat=map.getCenter().lat,mpp=40075016*Math.cos(lat*Math.PI/180)/2**(z+8),step=Math.max(60,110*mpp),B=map.getBounds().pad(.2);let n=0;
+  for(let d=step/2;d<D-step/4&&n<400;d+=step){const p=trackAt(d);if(!B.contains(p))continue;const br=bearing(trackAt(Math.max(0,d-15)),trackAt(Math.min(D,d+15)));
+    L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="rarr" style="transform:rotate(${br.toFixed(0)}deg)">${ARROW}</div>`,iconSize:[16,16],iconAnchor:[8,8]})}).addTo(arrowG);n++}}
+map.on('zoomend moveend',()=>{if(track.length>1)drawArrows()});
 /* arrastrar el trazado para pasar por otra calle (como Komoot) */
 let dragHit=null,noClickUntil=0;
 function addDragHit(){
@@ -1293,7 +1305,7 @@ function dayMap_(on){
     const c=track[0]||[map.getCenter().lat,map.getCenter().lng],s=sunTimes(new Date(),c[0],c[1]),n=new Date();day=!s||(n>=s.rise&&n<=s.set);
     if(day&&baseName==='Oscuro'){mapBefore=baseName;setBase('Calles',true)}}
   else if(mapBefore){setBase(mapBefore,true);mapBefore=null}}
-function planLayers(on){[routeG,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
+function planLayers(on){[routeG,arrowG,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
 function stopNav(){
   if(!nav)return;if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
