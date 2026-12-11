@@ -36,7 +36,7 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-tab="plan">
 <style>
 .app{display:grid;grid-template-columns:420px minmax(0,1fr);grid-template-areas:"side map";height:100vh}
 .mapcol{grid-area:map;position:relative}
@@ -54,6 +54,7 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .wp{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#1b2117;border:3px solid #1b2117;font:800 13px/1 Figtree,sans-serif;box-shadow:0 1px 5px #0006}
 .wp.s{background:var(--pri-bg);border-color:#fff;color:#fff}.wp.f{background:var(--route);border-color:#fff;color:#fff}
 .leaflet-container{font-family:Figtree,sans-serif}
+body:not([data-tab=plan]) .planonly,body:not([data-tab=plan]) .hint{display:none!important}
 .lbtn{position:absolute;z-index:1100;right:10px;top:10px;width:46px;height:46px;border-radius:14px;padding:0;display:grid;place-items:center;box-shadow:0 2px 8px #0003;border:0}
 .lbtn svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
 .lpick{position:absolute;z-index:1150;right:10px;top:64px;width:min(330px,calc(100% - 20px));background:var(--card);border-radius:20px;box-shadow:0 10px 30px #0005;padding:12px}.lpick[hidden]{display:none}
@@ -112,9 +113,9 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 <div class="mapcol">
   <div id="map" role="application" aria-label="Mapa de la ruta"></div>
   <div class="tools">
-    <button id="bUndo">↶ Deshacer</button>
+    <button id="bUndo" class="planonly">↶ Deshacer</button>
     <button id="bLoc">◎ Mi ubicación</button>
-    <button id="bClear">Limpiar</button>
+    <button id="bClear" class="planonly">Limpiar</button>
   </div>
   <button class="lbtn" id="bLayers" aria-label="Tipo de mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg></button>
   <div class="lpick" id="lpick" hidden><div class="lhead"><b>Tipo de mapa</b><button id="lClose" aria-label="Cerrar">✕</button></div><div class="lgrid" id="lgrid"></div>
@@ -368,6 +369,7 @@ function drawMarkers(){
     const m=L.marker([w.lat,w.lng],{draggable:true,icon:L.divIcon({className:'',html:`<div class="wp ${cls}">${letter(i)}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map);
     m.on('dragend',()=>{const ll=m.getLatLng();const n=wps.map((q,j)=>j===i?{lat:ll.lat,lng:ll.lng,name:''}:q);setWps(n);nameWp(n[i])});
     m.bindPopup(()=>{const d=document.createElement('div');const b=document.createElement('button');b.textContent='Quitar esta parada';b.onclick=()=>{map.closePopup();setWps(wps.filter((_,j)=>j!==i))};d.append(b);return d});
+    if(curTab!=='plan'&&m.dragging)m.dragging.disable();
     markers.push(m);
   });
   const h=$('#hint');h.style.display=imported?'none':'';
@@ -404,7 +406,7 @@ async function pump(){
   setTimeout(()=>{rbusy=false;pump()},1100);
 }
 
-map.on('click',e=>{if(!$('#lpick').hidden){$('#lpick').hidden=true;return}if(nav)return;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return}const w={lat:e.latlng.lat,lng:e.latlng.lng,name:''};setWps([...wps,w]);nameWp(w)});
+map.on('click',e=>{if(!$('#lpick').hidden){$('#lpick').hidden=true;return}if(nav||curTab!=='plan')return;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return}const w={lat:e.latlng.lat,lng:e.latlng.lng,name:''};setWps([...wps,w]);nameWp(w)});
 $('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');wps=hist.pop();imported=false;drawMarkers();recompute()};
 $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(++run);return}if(wps.length<2)return;setWps(wps.slice().reverse())};
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
@@ -663,7 +665,8 @@ $('#rides').addEventListener('click',e=>{
 });
 $('#segP').onclick=()=>{showDone=false;$('#segP').setAttribute('aria-pressed',true);$('#segH').setAttribute('aria-pressed',false);renderRides()};
 $('#segH').onclick=()=>{showDone=true;$('#segH').setAttribute('aria-pressed',true);$('#segP').setAttribute('aria-pressed',false);renderRides()};
-function showTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-cols').hidden=t!=='cols';if(t==='cols')renderColTab();if(t==='plan')drawProfile()}
+let curTab='plan';
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-cols').hidden=t!=='cols';if(t==='cols')renderColTab();if(t==='plan')drawProfile()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
 
 /* ---------- GPX ---------- */
