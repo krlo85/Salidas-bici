@@ -115,4 +115,4 @@ jobs:
           cp BiciCleteam.apk SalidasBici.apk
           gh release create "app-v${GITHUB_RUN_NUMBER}" BiciCleteam.apk SalidasBici.apk --latest \
             --title "BiciCleteam · versión 1.${GITHUB_RUN_NUMBER}" \
-            --notes "App Android BiciCleteam. Descarga BiciCleteam.apk e instálala en tu teléfono. Si tenías una versión anterior a la firma nueva: exporta el respaldo en Ajustes, desinstálala, instala esta e importa el respaldo (ver android/FIRMA.md)."
+            --notes "App Android BiciCleteam. Descarga BiciCleteam.apk e instálala en tu teléfono. Si tenías una versión anterior a la firma nueva: exporta el respaldo en ⚙ Ajustes → Configuración → Respaldo, desinstálala, instala esta e importa el respaldo (ver android/FIRMA.md)."
