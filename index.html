@@ -353,6 +353,7 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
     <textarea id="fNotes" hidden></textarea><input id="fDate" type="date" hidden><input id="fTime" type="time" value="08:00" hidden>
     <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Guardar</button><button id="bNew">Nueva</button></div>
     <button id="bShare" style="width:100%;margin-top:8px">Compartir · GPX · grupo en vivo</button>
+    <button id="bOff" style="width:100%;margin-top:8px">⤓ Guardar mapa para usar sin señal</button>
     <p class="note">Queda en <b>Salidas › Planificadas</b>. Ahí le pones fecha con <b>📅 Programar</b> y ves si el clima conviene.</p>
   </div>
   <div class="card"><h3>Viento y clima en la ruta</h3>
@@ -421,6 +422,7 @@ html.native .web-only{display:none}
     <p class="note">Abre WhatsApp, SMS o una llamada con tu ubicación lista; tú confirmas el envío. Durante la navegación está el botón SOS.</p>
   </div>
   <p class="grp">Datos y app</p>
+  <div class="card"><h3>Mapas sin señal</h3><p class="note" id="offInfo" style="margin-top:0">Guarda el mapa de una ruta con “⤓ Guardar mapa para usar sin señal” en Planificar.</p><button id="bOffDel" style="width:100%;margin-top:8px">Borrar mapas guardados</button></div>
   <div class="card"><h3>Respaldo</h3><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
     <p class="note">Guarda tus salidas, puertos conquistados y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div>
@@ -585,12 +587,21 @@ const GC=g=>g<3?'#2f9e5b':g<6?'#d9a400':g<9?'#ef7d1a':'#d7263d';
 
 /* ---------- mapa ---------- */
 const map=L.map('map',{zoomControl:true}).setView([-33.44,-70.62],12);
+/* teselas guardadas para usar sin señal: primero se busca en la caché del teléfono y, si no está, se pide a internet */
+const TCACHE='bicicleteam-teselas',tKey=u=>u.replace(/\/\/[abc]\./,'//a.');
+const CachedTiles=L.TileLayer.extend({createTile(c,done){
+  const img=document.createElement('img'),url=this.getTileUrl(c);img.alt='';img.setAttribute('role','presentation');
+  L.DomEvent.on(img,'load',L.Util.bind(this._tileOnLoad,this,done,img));L.DomEvent.on(img,'error',L.Util.bind(this._tileOnError,this,done,img));
+  if(!('caches' in window)){img.src=url;return img}
+  caches.open(TCACHE).then(ca=>ca.match(tKey(url))).then(r=>r&&r.blob()).then(b=>{if(b&&b.size){const o=URL.createObjectURL(b);img.addEventListener('load',()=>URL.revokeObjectURL(o),{once:true});img.src=o}else img.src=url}).catch(()=>{img.src=url});
+  return img}});
+const tileLayer=(u,o)=>new CachedTiles(u,o);
 const layers={
- 'Oscuro':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,className:'tdark',attribution:'© OpenStreetMap'}),
- 'Calles':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
- 'Ciclovías':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
- 'Topográfico':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
- 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
+ 'Oscuro':tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,className:'tdark',attribution:'© OpenStreetMap'}),
+ 'Calles':tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
+ 'Ciclovías':tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
+ 'Topográfico':tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
+ 'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
 let baseName='Oscuro';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v}catch(e){}
 layers[baseName].addTo(map);
 const colLayer=L.layerGroup();
@@ -971,7 +982,7 @@ $('#rides').addEventListener('click',e=>{
     store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
 });
 let curTab='plan',needFit=false;
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],prog:['Progreso','Tu semana, metas y kilómetros'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set')renderSensors();scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-prog').hidden=t!=='prog';if(t==='prog')renderForm();if(t==='plan')drawProfile()}
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],prog:['Progreso','Tu semana, metas y kilómetros'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-prog').hidden=t!=='prog';if(t==='prog')renderForm();if(t==='plan')drawProfile()}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
   showTab(b.dataset.tab)});
@@ -1001,6 +1012,35 @@ $('#file').onchange=async e=>{
     await buildSamples(++run);toast('Ruta importada');
   }catch(err){toast('No se pudo leer el GPX')}
 };
+
+/* ---------- mapa sin señal: teselas del corredor de la ruta ---------- */
+const OFF_MAX=1500;
+function corridorTiles(z0,z1,buf){
+  const c=cum(track),D=c[c.length-1],out=new Map();if(!D)return out;
+  const r=Math.PI/180,X=(lng,z)=>(lng+180)/360*2**z,Y=(lat,z)=>(1-Math.log(Math.tan(lat*r)+1/Math.cos(lat*r))/Math.PI)/2*2**z;
+  for(let d=0;d<=D+1;d+=150){const p=trackAt(Math.min(d,D)),dLat=buf/111320,dLng=buf/(111320*Math.cos(p[0]*r));
+    for(let z=z0;z<=z1;z++){const xa=Math.floor(X(p[1]-dLng,z)),xb=Math.floor(X(p[1]+dLng,z)),ya=Math.floor(Y(p[0]+dLat,z)),yb=Math.floor(Y(p[0]-dLat,z));
+      for(let x=xa;x<=xb;x++)for(let y=ya;y<=yb;y++)out.set(z+'/'+x+'/'+y,{z,x,y})}}
+  return out}
+async function offlineSave(){
+  if(track.length<2)return toast('Primero arma la ruta');if(!('caches' in window))return toast('Este navegador no permite guardar mapas');
+  const lay=layers[baseName],zmax=Math.min(16,lay.options.maxZoom||16);let z1=zmax,T=corridorTiles(12,z1,500);
+  while(T.size>OFF_MAX&&z1>13){z1--;T=corridorTiles(12,z1,500)}
+  if(T.size>OFF_MAX)return toast('La ruta es muy larga para guardar su mapa completo');
+  const b=$('#bOff');b.disabled=true;const ca=await caches.open(TCACHE),list=[...T.values()];let i=0,ok=0,fail=0;
+  const url=t=>tKey(lay._url.replace('{s}','a').replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y).replace('{r}',''));
+  const work=async()=>{while(i<list.length){const u=url(list[i++]);
+    try{if(await ca.match(u)){ok++;continue}const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;await ca.put(u,r);ok++}catch(e){fail++}
+    b.textContent=`Guardando mapa… ${Math.round((ok+fail)/list.length*100)} %`}};
+  await Promise.all([work(),work(),work(),work()]);
+  b.disabled=false;b.textContent='⤓ Guardar mapa para usar sin señal';
+  toast(fail?`Mapa guardado con ${fail} teselas faltantes: vuelve a intentarlo con señal`:`Mapa “${baseName}” guardado hasta zoom ${z1}: sirve sin señal`);offlineInfo()}
+async function offlineInfo(){const el=$('#offInfo');if(!el||!('caches' in window))return;try{const n=(await (await caches.open(TCACHE)).keys()).length;
+  const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+  el.textContent=n?`${n} teselas guardadas${e?` · la app usa ${Math.round(e.usage/1048576)} MB`:''}. Se usan solas cuando no hay señal.`:'Guarda el mapa de una ruta con “⤓ Guardar mapa para usar sin señal” en Planificar.'}catch(e){}}
+$('#bOff').onclick=offlineSave;
+$('#bOffDel').onclick=async()=>{const b=$('#bOffDel');if(b.textContent!=='¿Seguro? Toca de nuevo'){b.textContent='¿Seguro? Toca de nuevo';setTimeout(()=>{b.textContent='Borrar mapas guardados'},3000);return}
+  await caches.delete(TCACHE);b.textContent='Borrar mapas guardados';toast('Mapas guardados borrados');offlineInfo()};
 
 /* ---------- búsqueda ---------- */
 $('#fSearch').addEventListener('submit',async e=>{
