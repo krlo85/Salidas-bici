@@ -437,8 +437,11 @@ body.nav .bnav{display:none}
 .subnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:6px 0;margin:-6px 0 0;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
 .subnav button{flex:none;min-height:44px;padding:0 14px;font-size:14px;border-radius:999px}
 .subnav button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
-@media(max-width:900px){body[data-tab=mine]:not(.nav) .mapcol,body[data-tab=set]:not(.nav) .mapcol{display:none}
- body[data-tab=mine] .side,body[data-tab=set] .side{margin-top:0;border-radius:0;box-shadow:none}body[data-tab=mine] .side::before,body[data-tab=set] .side::before{display:none}}
+/* Progreso no usa el mapa: se oculta en todas las pantallas y las estadísticas ocupan el ancho */
+body[data-tab=prog]:not(.nav) .mapcol{display:none}
+@media(min-width:901px){body[data-tab=prog]:not(.nav) .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"side"}body[data-tab=prog]:not(.nav) .side{border-right:0}body[data-tab=prog]:not(.nav) #tab-prog,body[data-tab=prog]:not(.nav) .top{max-width:820px;margin-left:auto;margin-right:auto;width:100%}body[data-tab=prog]:not(.nav) .bnav{right:0;width:auto}}
+@media(max-width:900px){body[data-tab=mine]:not(.nav) .mapcol,body[data-tab=set]:not(.nav) .mapcol,body[data-tab=prog]:not(.nav) .mapcol{display:none}
+ body[data-tab=mine] .side,body[data-tab=set] .side,body[data-tab=prog] .side{margin-top:0;border-radius:0;box-shadow:none}body[data-tab=mine] .side::before,body[data-tab=set] .side::before,body[data-tab=prog] .side::before{display:none}}
 html.native .web-only{display:none}
 .toast{position:fixed;z-index:2000;left:50%;bottom:92px;transform:translateX(-50%);background:#1b2117;color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.on{opacity:1}
