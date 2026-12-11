@@ -64,6 +64,12 @@ jobs:
           if ! echo "$KS" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/release.keystore"; then
             echo "::error title=Clave de firma inválida::ANDROID_KEYSTORE_B64 no es un base64 válido. Vuelve a copiarlo desde ANDROID_KEYSTORE_B64.txt"; exit 1
           fi
+          # si el secreto quedó codificado dos veces en base64 (el archivo decodificado empieza con el texto MII), se decodifica otra vez
+          if [ "$(head -c 3 "$RUNNER_TEMP/release.keystore")" = "MII" ]; then
+            tr -d " \r\n" < "$RUNNER_TEMP/release.keystore" | base64 -d > "$RUNNER_TEMP/ks2" && mv "$RUNNER_TEMP/ks2" "$RUNNER_TEMP/release.keystore"
+            echo "::warning title=Clave codificada dos veces::ANDROID_KEYSTORE_B64 venía en base64 dos veces; se decodificó de nuevo."
+          fi
+          printf "Primeros bytes de la clave: "; head -c 4 "$RUNNER_TEMP/release.keystore" | od -An -tx1
           # antes de compilar, comprueba que las contraseñas abren la clave (sin mostrarlas).
           # HASH: primeros 10 caracteres del SHA-256 de la contraseña correcta, para saber si el secreto coincide con el archivo.
           HASH=0e96abce6c
