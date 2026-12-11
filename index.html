@@ -54,6 +54,23 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .wp{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#1b2117;border:3px solid #1b2117;font:800 13px/1 Figtree,sans-serif;box-shadow:0 1px 5px #0006}
 .wp.s{background:var(--pri-bg);border-color:#fff;color:#fff}.wp.f{background:var(--route);border-color:#fff;color:#fff}
 .leaflet-container{font-family:Figtree,sans-serif}
+body.nav{overflow:hidden}
+body.nav .side,body.nav .tools,body.nav .cmode,body.nav .hint,body.nav .leaflet-control-zoom,body.nav .leaflet-control-layers{display:none}
+body.nav .app{display:block;height:100vh}body.nav .mapcol{height:100vh;position:relative}
+.navtop,.navbot{display:none;position:absolute;z-index:700;left:10px;right:10px}
+body.nav .navtop,body.nav .navbot{display:block}
+.navtop{top:10px;background:#1d3a10;color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px #0005;max-width:560px;margin:0 auto}
+.navtop.climb{background:#7d2413}.navtop.off{background:#8a5a00}
+.navtop .l1{font-size:14px;color:#c7e88a;font-weight:800}.navtop.climb .l1{color:#ffc2a8}
+.navtop .l2{font-size:26px;font-weight:800;line-height:1.15}
+.navtop .l3{font-size:15px;color:#e4ecdc}
+.navtop svg{width:100%;height:64px;display:block;margin-top:8px;border-radius:8px;background:#0003}
+@keyframes fl{0%{box-shadow:0 0 0 0 #c7e88a}100%{box-shadow:0 0 0 16px #c7e88a00}}.navtop.flash{animation:fl .8s 2}
+.navbot{bottom:26px;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 4px 16px #0004;max-width:560px;margin:0 auto}
+.navbot .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.navbot small{display:block;color:var(--mute);font-size:12px}.navbot .num{font-size:22px}.navbot .num small{display:inline;font-size:12px}
+.navbot .b{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.navbot .b button{flex:1 1 auto;min-height:42px;font-size:14px;padding:0 10px}
+.me{width:30px;height:30px;transition:transform .4s}.me svg{display:block;width:30px;height:30px;filter:drop-shadow(0 1px 3px #0007)}
 </style>
 <div class="app">
 <div class="mapcol">
@@ -67,6 +84,11 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
     <button data-c="normal" aria-pressed="true">Ruta</button><button data-c="pend" aria-pressed="false">Pendiente</button><button data-c="surf" aria-pressed="false">Superficie</button>
   </div>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
+  <div class="navtop" id="navTop" role="status"><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
+  <div class="navbot" id="navBot">
+    <div class="g"><div><small>Velocidad</small><span class="num" id="nV">–</span></div><div><small>Recorrido</small><span class="num" id="nDone">0</span></div><div><small>Faltan</small><span class="num" id="nLeft">–</span></div><div><small>Pendiente</small><span class="num" id="nG">–</span></div></div>
+    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nBack" hidden>Volver a la ruta</button><button class="pri" id="nStop">Terminar</button></div>
+  </div>
 </div>
 
 <aside class="side">
@@ -146,9 +168,21 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
       <div><small>Subida</small><span class="num" id="sU">0 m</span></div>
       <div><small>Bajada</small><span class="num" id="sB">0 m</span></div>
     </div>
+    <button class="pri" id="bNav" style="width:100%;margin-top:12px">▶ Navegar esta ruta</button>
     <div id="tip"></div>
     <div class="fig" id="fig"><svg id="svg"></svg><div class="em" id="empty">Marca al menos dos puntos para ver la elevación.</div></div>
     <div class="legend"><span style="--c:#2f9e5b">&lt;3 %</span><span style="--c:#d9a400">3–6 %</span><span style="--c:#ef7d1a">6–9 %</span><span style="--c:#d7263d">&gt;9 %</span></div>
+  </div>
+<style>
+.climbs{list-style:none;margin:0;padding:0}
+.climbs li button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;white-space:normal;padding:8px 0;min-height:52px;font-weight:400}
+.climbs .cn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font-weight:800}
+.climbs small{display:block;color:var(--mute);font-size:13px}.climbs .none{color:var(--mute);font-size:15px}
+</style>
+  <div class="card">
+    <h3>Subidas y puertos</h3>
+    <ul class="climbs" id="climbs"></ul>
+    <p class="note">Se detectan solas: tramos de 500 m o más al 3 % o más. Categoría según largo × pendiente, como en las carreras.</p>
   </div>
   <div class="card">
     <h3>Superficie</h3><div class="bar" id="barS"></div><ul class="leg" id="legS"></ul>
@@ -173,9 +207,9 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
   <div class="card"><h3>Clima en la partida</h3><div id="wx" class="note" style="margin:0">Marca el inicio y elige fecha y hora.</div></div>
   <div class="card">
     <h3>GPX</h3>
-    <div class="row"><button id="bExp">Exportar GPX</button><button id="bImp">Importar GPX</button></div>
+    <div class="row"><button id="bExp">Enviar / exportar GPX</button><button id="bImp">Importar GPX</button></div>
     <input type="file" id="file" accept=".gpx,application/gpx+xml" hidden>
-    <p class="note">Para pasar la ruta a Garmin, Wahoo, Strava u otras apps.</p>
+    <p class="note">En el teléfono abre el menú para compartir: elige la app de tu ciclocomputador (iGPSPORT, Garmin, Wahoo…) o guárdalo como archivo.</p>
   </div>
 </section>
 
@@ -192,7 +226,7 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .rides .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rides .a button{min-height:38px;padding:0 12px;font-size:14px}
 .rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
 .toast{position:fixed;z-index:2000;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2117;color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
-.toast.on{opacity:1}
+.toast.on{opacity:1}body.nav .toast{bottom:auto;top:200px}
 </style>
 <section class="pane" id="tab-mine" hidden>
   <div class="seg" role="group"><button id="segP" aria-pressed="true">Planificadas</button><button id="segH" aria-pressed="false">Hechas</button></div>
@@ -240,7 +274,8 @@ const okProf={};
 const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const cum=pts=>{const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+hav(pts[i-1],pts[i]));return c};
 const letter=i=>i<26?String.fromCharCode(65+i):String(i+1);
-const fmtKm=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
+const nf=(v,n)=>v.toFixed(n).replace('.',',');
+const fmtKm=m=>m<1000?Math.round(m)+' m':nf(m/1000,m<10000?2:1)+' km';
 const fmtH=h=>h<1?Math.max(1,Math.round(h*60))+' min':Math.floor(h)+' h '+pad(Math.round(h%1*60))+' min';
 
 /* ---------- tipo de bici ---------- */
@@ -293,7 +328,7 @@ async function pump(){
   setTimeout(()=>{rbusy=false;pump()},1100);
 }
 
-map.on('click',e=>{if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return}const w={lat:e.latlng.lat,lng:e.latlng.lng,name:''};setWps([...wps,w]);nameWp(w)});
+map.on('click',e=>{if(nav)return;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return}const w={lat:e.latlng.lat,lng:e.latlng.lng,name:''};setWps([...wps,w]);nameWp(w)});
 $('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');wps=hist.pop();imported=false;drawMarkers();recompute()};
 $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(++run);return}if(wps.length<2)return;setWps(wps.slice().reverse())};
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
@@ -402,7 +437,8 @@ function paint(){
     const [dn,dc]=difficulty(s.D,s.up,sport);const d=$('#diff');d.hidden=false;d.className='diff '+dc;d.textContent=dn}
   else{$('#sT').textContent='–';$('#diff').hidden=true}
   $('#tip').textContent=samples.length?'Desliza sobre el perfil para ver cada punto en el mapa.':'';
-  drawProfile();renderSurf();weather();
+  findClimbs();drawProfile();renderSurf();renderClimbs();weather();
+  if(nav&&nav.rerouting&&samples.length){nav.rerouting=false;navReset();updNav()}
 }
 function renderRoute(){
   routeG.clearLayers();if(track.length<2)return;
@@ -444,6 +480,7 @@ function drawProfile(){
   const x=d=>L0+(W-L0-R0)*d/D,y=e=>T0+(H-T0-B0)*(1-(e-lo)/(hi-lo));
   geo={x,y,D,L0,R0,W};
   let o='';
+  climbs.forEach((c,i)=>{const a=x(c.s),b=x(c.e);o+=`<rect x="${a}" y="${T0}" width="${Math.max(1,b-a)}" height="${H-T0-B0}" fill="var(--ink)" opacity=".07"/><text x="${(a+b)/2}" y="${T0+12}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--mute)">${i+1}</text>`});
   for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,yy=y(v);o+=`<line x1="${L0}" x2="${W-R0}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L0-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v)}</text>`}
   const km=D/1000,stp=[0.5,1,2,5,10,20,25,50].find(v=>km/v<=(W<520?4:7))||100;
   for(let k=0;k<=km+1e-9;k+=stp)o+=`<text x="${x(k*1000)}" y="${H-5}" text-anchor="middle" font-size="12" fill="var(--mute)">${+k.toFixed(1)}${k===0?'':' km'}</text>`;
@@ -459,7 +496,7 @@ fig.addEventListener('pointermove',e=>{
   const d=Math.max(0,Math.min(geo.D,(e.clientX-r.left-geo.L0)/(geo.W-geo.L0-geo.R0)*geo.D));
   const i=Math.round(d/geo.D*(samples.length-1)),p=samples[i],g=gradeAt(p.d);
   $('#cur').style.display='';$('#cl').setAttribute('x1',geo.x(p.d));$('#cl').setAttribute('x2',geo.x(p.d));$('#cc').setAttribute('cx',geo.x(p.d));$('#cc').setAttribute('cy',geo.y(p.e));
-  $('#tip').innerHTML=`Km <b>${(p.d/1000).toFixed(2)}</b> · altura <b>${Math.round(p.e)} m</b> · pendiente <b>${g.toFixed(1)} %</b>`;
+  $('#tip').innerHTML=`Km <b>${nf(p.d/1000,2)}</b> · altura <b>${Math.round(p.e)} m</b> · pendiente <b>${nf(g,1)} %</b>`;
   hov.setLatLng([p.lat,p.lng]).addTo(map);
 });
 fig.addEventListener('pointerleave',()=>{const c=$('#cur');if(c)c.style.display='none';hov.remove()});
@@ -527,7 +564,7 @@ function renderRides(){
   ul.innerHTML=list.map(r=>{const d=r.date?parseYmd(r.date):null,sp=SPORTS[r.sport]?r.sport:'ruta';
     const h=hours((+r.km||0)*1000,+r.up||0,sp,r.spd);
     return `<li class="${!showDone&&r.id===nextId?'next':''}"><div class="d">${d?`<small>${dia[d.getDay()]}</small><b>${d.getDate()}</b><small>${mes[d.getMonth()]}</small>`:'<small>sin</small><b>–</b><small>fecha</small>'}</div>
-    <div><div class="t">${esc(r.name)}</div><div class="m">${SPORTS[sp].n} · ${(+r.km||0).toFixed(1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}${r.time?' · '+esc(r.time):''}</div>
+    <div><div class="t">${esc(r.name)}</div><div class="m">${SPORTS[sp].n} · ${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}${r.time?' · '+esc(r.time):''}</div>
     <div class="a"><button data-o="${esc(r.id)}">Abrir</button><button data-h="${esc(r.id)}">${r.done?'Volver a planificadas':'✓ Hecha'}</button><button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
 }
 $('#rides').addEventListener('click',e=>{
@@ -549,8 +586,11 @@ $('#bExp').onclick=()=>{
   const eAt=d=>{if(!samples.length||samples[0].e==null)return null;const i=samples.findIndex(p=>p.d>=d);if(i<=0)return samples[Math.max(0,i)].e;const a=samples[i-1],b=samples[i];return a.e+(b.e-a.e)*(d-a.d)/Math.max(1,b.d-a.d)};
   const pts=track.map((p,i)=>{const e=p[2]??eAt(c[i]);return `<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${e!=null?`<ele>${(+e).toFixed(1)}</ele>`:''}</trkpt>`}).join('\n');
   const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Salidas en bici" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(name)}</name><trkseg>\n${pts}\n</trkseg></trk></gpx>`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));
-  a.download=(name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx';document.body.append(a);a.click();a.remove();
+  const fn=(name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx';
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));a.download=fn;document.body.append(a);a.click();a.remove()};
+  try{const f=new File([xml],fn,{type:'application/gpx+xml'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(err=>{if(err&&err.name!=='AbortError')dl()});return}}catch(e){}
+  dl();
 };
 $('#bImp').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
@@ -578,6 +618,146 @@ $('#fSearch').addEventListener('submit',async e=>{
       map.setView([w.lat,w.lng],Math.max(map.getZoom(),13));ul.innerHTML='';$('#q').value=''};
   }catch(err){ul.innerHTML='<li class="note">No se pudo buscar (¿sin conexión?).</li>'}
 });
+
+/* ---------- subidas ---------- */
+let climbs=[],nav=null,meM=null;
+const catOf=c=>c.score>=80000?'Puerto HC':c.score>=64000?'Puerto Cat 1':c.score>=32000?'Puerto Cat 2':c.score>=16000?'Puerto Cat 3':c.score>=8000?'Puerto Cat 4':'Subida';
+const vCat=c=>c.score>=80000?'un puerto fuera de categoría':c.score>=8000?'un puerto de categoría '+catOf(c).slice(-1):'una subida';
+function findClimbs(){
+  climbs=[];if(samples.length<3||samples.some(p=>p.e==null))return;
+  const d=samples.map(p=>p.d),e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-3),i+4);return a.reduce((x,y)=>x+y.e,0)/a.length});
+  let s=0,p=0;
+  const close=()=>{const L=d[p]-d[s],G=e[p]-e[s];if(L<500)return;const g=G/L*100;if(g<3||L*g<1500)return;
+    let mx=0;for(let i=s+1,j=s;i<=p;i++){while(j<i-1&&d[i]-d[j]>200)j++;if(d[i]-d[j]<100)continue;const gg=(e[i]-e[j])/Math.max(1,d[i]-d[j])*100;if(gg>mx)mx=gg}
+    climbs.push({s:d[s],e:d[p],len:L,gain:G,avg:g,max:Math.max(mx,g),top:e[p],score:L*g})};
+  for(let i=1;i<e.length;i++){
+    if(e[i]>=e[p]){p=i;continue}
+    if(p===s){s=p=i;continue}
+    if(e[p]-e[i]>15||d[i]-d[p]>1000){close();s=p=i}
+  }
+  if(p>s)close();
+}
+function eAtD(d){const n=samples.length;if(!n)return 0;const D=samples[n-1].d;if(d<=0)return samples[0].e;if(d>=D)return samples[n-1].e;
+  let i=Math.min(n-2,Math.floor(d/D*(n-1)));while(i>0&&samples[i].d>d)i--;while(i<n-2&&samples[i+1].d<d)i++;
+  const a=samples[i],b=samples[i+1];return a.e+(b.e-a.e)*(d-a.d)/Math.max(1,b.d-a.d)}
+const gradeAvg=(d,w)=>(eAtD(d+w)-eAtD(d-w))/(2*w)*100;
+function renderClimbs(){
+  const ul=$('#climbs');
+  if(!climbs.length){ul.innerHTML=`<li class="none">${samples.length>1&&samples.every(p=>p.e!=null)?'Esta ruta no tiene subidas importantes.':'Aparecen cuando calculas una ruta.'}</li>`;return}
+  ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} %</small></span></button></li>`).join('');
+}
+$('#climbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=climbs[+b.dataset.c];
+  const pts=samples.filter(p=>p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);if(pts.length>1)map.fitBounds(L.latLngBounds(pts),{padding:[40,40]});
+  if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})});
+
+/* ---------- navegación ---------- */
+const bearing=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return (Math.atan2(y,x)/r+360)%360};
+const kmV=m=>m<1000?`${Math.max(50,Math.round(m/50)*50)} metros`:`${(m/1000).toFixed(1).replace('.',',')} kilómetros`;
+const pcV=g=>g.toFixed(1).replace('.',',');
+function say(t){if(!nav||!nav.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function alertNav(t){say(t);vib([250,120,250]);const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
+async function wake(){try{if(nav&&'wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(nav&&document.visibilityState==='visible')wake()});
+function project(P,all){
+  const n=track.length,cl=Math.cos(P[0]*Math.PI/180),M=111320;let best={off:1e9,k:0,d:0};
+  const lo=all?0:Math.max(0,nav.k-30),hi=all?n-1:Math.min(n-1,nav.k+400);
+  for(let k=lo;k<hi;k++){const a=track[k],b=track[k+1],ax=(a[1]-P[1])*M*cl,ay=(a[0]-P[0])*M,dx=(b[1]-a[1])*M*cl,dy=(b[0]-a[0])*M,L2=dx*dx+dy*dy||1e-9;
+    const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)),o=Math.hypot(ax+t*dx,ay+t*dy);
+    if(o<best.off)best={off:o,k,d:nav.cum[k]+t*(nav.cum[k+1]-nav.cum[k])}}
+  return best;
+}
+function pointAt(d){const c=nav.cum;let k=0;while(k<c.length-2&&c[k+1]<d)k++;const f=Math.min(1,Math.max(0,(d-c[k])/((c[k+1]-c[k])||1)));return [track[k][0]+(track[k+1][0]-track[k][0])*f,track[k][1]+(track[k+1][1]-track[k][1])*f]}
+function navReset(){nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
+function startNav(){
+  if(track.length<2)return toast('Primero dibuja una ruta');
+  nav={voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0};navReset();
+  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';
+  document.body.classList.add('nav');scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
+  meM=L.marker([track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
+  map.setView([track[0][0],track[0][1]],16);
+  say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
+  if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada, o prueba “Simular”')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
+  wake();updNav();
+}
+function stopNav(){
+  if(!nav)return;if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
+  if(nav.sim)clearInterval(nav.sim);try{nav.wake&&nav.wake.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+  nav=null;if(meM){meM.remove();meM=null}
+  document.body.classList.remove('nav');setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
+}
+function onPos(lat,lng,spd,hdg,sim){
+  if(!nav||(nav.sim&&!sim))return;
+  const P=[lat,lng],now=Date.now();
+  if(spd==null||isNaN(spd))spd=nav.last?hav(nav.last.p,P)/Math.max(.5,(now-nav.last.t)/1000):0;
+  nav.spd=spd;
+  if(hdg!=null&&!isNaN(hdg)&&spd>1)nav.hdg=hdg;else if(nav.last&&hav(nav.last.p,P)>3)nav.hdg=bearing(nav.last.p,P);
+  nav.last={p:P,t:now};
+  meM.setLatLng(P);const el=meM.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdg}deg)`;
+  if(nav.follow)map.setView(P,Math.max(map.getZoom(),15),{animate:true});
+  if(nav.rerouting)return;
+  let pr=project(P,nav.all);if(!nav.all&&pr.off>80)pr=project(P,true);
+  nav.k=pr.k;nav.dist=pr.off;nav.all=false;
+  if(pr.off<=60){nav.off=0;nav.d=pr.d}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta')}
+  checkAlerts();updNav();
+}
+function checkAlerts(){
+  const d=nav.d,D=nav.cum[nav.cum.length-1];
+  climbs.forEach((c,i)=>{const f=nav.flags[i],to=c.s-d;
+    if(d<c.s){
+      if(!f.a&&to<=1000&&to>350){f.a=1;alertNav(`En 1 kilómetro empieza ${vCat(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento`)}
+      else if(!f.b&&to<=300){f.a=f.b=1;alertNav(`En ${kmV(to)} empieza ${vCat(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento, ${Math.round(c.gain)} metros de desnivel`)}
+    }else if(d<c.e){
+      const left=c.e-d,lk=Math.ceil(left/1000);
+      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;alertNav(`Comienza la subida. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima`)}
+      else if(lk<f.lk&&left>400){f.lk=lk;say(`Faltan ${lk===1?'1 kilómetro':lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
+      else if(!f.h&&left<=400){f.h=1;f.lk=0;say('Últimos 400 metros de subida')}
+    }else if(f.st&&!f.top){f.top=1;alertNav('Cima alcanzada. ¡Bien hecho!')}
+  });
+  if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino')}
+}
+function etaTxt(d,D){let up=0;for(let i=1;i<samples.length;i++)if(samples[i].d>d&&samples[i].e!=null&&samples[i-1].e!=null)up+=Math.max(0,samples[i].e-samples[i-1].e);
+  const h=(D-d)/1000/Math.max(5,+$('#fSpd').value||SPORTS[sport].v)+up/SPORTS[sport].cl,t=new Date(Date.now()+h*36e5);return pad(t.getHours())+':'+pad(t.getMinutes())}
+function drawMini(c,d){
+  const s=$('#nMini');if(!c){s.style.display='none';return}s.style.display='';
+  const W=s.clientWidth||300,H=64,a=Math.max(0,c.s-150),b=c.e+100,pts=samples.filter(p=>p.d>=a&&p.d<=b);if(pts.length<2){s.style.display='none';return}
+  let lo=Math.min(...pts.map(p=>p.e)),hi=Math.max(...pts.map(p=>p.e));if(hi-lo<20)hi=lo+20;
+  const x=v=>(v-a)/(b-a)*W,y=v=>6+(H-10)*(1-(v-lo)/(hi-lo));
+  let o='';for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],g=(q.e-p.e)/Math.max(1,q.d-p.d)*100;o+=`<path d="M${x(p.d)},${y(p.e)}L${x(q.d)},${y(q.e)}L${x(q.d)},${H}L${x(p.d)},${H}Z" fill="${GC(g)}"/>`}
+  if(d>=a&&d<=b)o+=`<line x1="${x(d)}" x2="${x(d)}" y1="0" y2="${H}" stroke="#fff" stroke-width="2"/><circle cx="${x(d)}" cy="${y(eAtD(d))}" r="5" fill="#fff" stroke="#1a73e8" stroke-width="2"/>`;
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
+}
+function updNav(){
+  if(!nav)return;
+  const D=nav.cum[nav.cum.length-1],d=nav.d,hasE=samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAvg(d,60):null;
+  $('#nV').innerHTML=nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small> km/h</small>`:'–';
+  $('#nDone').textContent=fmtKm(d);$('#nLeft').textContent=fmtKm(Math.max(0,D-d));
+  const gE=$('#nG');gE.textContent=g==null?'–':Math.round(g)+' %';gE.style.color=g!=null&&g>=3?GC(g):'';
+  const top=$('#navTop'),cur=climbs.find(c=>d>=c.s&&d<c.e),nx=climbs.find(c=>c.s>d);
+  let l1,l2,l3,mc=null;top.classList.remove('climb','off');
+  $('#nBack').hidden=!(nav.off>=3&&!imported);
+  if(nav.off>=3){top.classList.add('off');l1='Fuera de la ruta';l2=`A ${fmtKm(nav.dist)} de la ruta`;l3=imported?'Vuelve a la línea de la ruta.':'Vuelve a la línea de la ruta o toca “Volver a la ruta”.'}
+  else if(cur){top.classList.add('climb');mc=cur;l1=`${catOf(cur)} · en curso`;l2=`Faltan ${fmtKm(cur.e-d)} · ${Math.max(0,Math.round(cur.top-eAtD(d)))} m ↑`;l3=`Ahora ${g==null?'–':Math.round(g)} % · promedio ${nf(cur.avg,1)} % · máx. ${Math.round(cur.max)} %`}
+  else if(nx){mc=nx;l1=nx.s-d<=1000?`¡${catOf(nx)} cerca!`:`Próxima: ${catOf(nx)}`;l2=`Empieza en ${fmtKm(nx.s-d)}`;l3=`${fmtKm(nx.len)} al ${nf(nx.avg,1)} % · +${Math.round(nx.gain)} m · máx. ${Math.round(nx.max)} %`}
+  else{l1=hasE?'No quedan subidas':'Navegando';l2=nav.arrived?'¡Llegaste!':`Faltan ${fmtKm(Math.max(0,D-d))}`;l3=`Llegada aprox. ${etaTxt(d,D)}`}
+  $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;drawMini(mc,d);
+}
+function toggleSim(){
+  if(!nav)return;
+  if(nav.sim){clearInterval(nav.sim);nav.sim=null;$('#nSim').textContent='Simular';return}
+  let d=nav.d;const v=SPORTS[sport].v/3.6,mult=10;nav.all=true;
+  $('#nSim').textContent='Parar simulación';toast('Simulación a 10× la velocidad');
+  nav.sim=setInterval(()=>{if(!nav)return;const D=nav.cum[nav.cum.length-1];d=Math.min(D,d+v*mult);const p=pointAt(d);onPos(p[0],p[1],v,null,true);if(nav&&d>=D&&nav.sim){clearInterval(nav.sim);nav.sim=null;$('#nSim').textContent='Simular'}},1000);
+}
+function backToRoute(){
+  if(!nav||imported||!nav.last)return;
+  const rest=wps.filter((w,i)=>nav.wpD[i]>nav.d+50);if(!rest.length&&wps.length)rest.push(wps[wps.length-1]);
+  nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},...rest]);toast('Recalculando la ruta…');
+}
+map.on('dragstart',()=>{if(nav)nav.follow=false});
+$('#bNav').onclick=startNav;$('#nStop').onclick=stopNav;$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
+$('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
+$('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)try{speechSynthesis.cancel()}catch(x){}};
 
 /* ---------- inicio ---------- */
 const sat=new Date();sat.setDate(sat.getDate()+((6-sat.getDay()+7)%7||7));$('#fDate').value=ymd(sat);
