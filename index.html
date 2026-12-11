@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BiciCleteam</title>
-<meta name="claude:search" content="Planificador de salidas en bicicleta al estilo de las apps outdoor: eliges ruta, gravel, MTB o paseo, marcas paradas en el mapa y la ruta sigue los caminos. Muestra duración, dificultad, perfil de elevación y el desglose de superficie y tipo de vía. Guarda salidas planificadas y hechas, con clima e importación o exportación GPX.">
+<meta name="claude:search" content="Planificador de salidas en bicicleta al estilo de las apps outdoor: eliges ruta, gravel o MTB, marcas paradas en el mapa y la ruta sigue los caminos. Muestra duración, dificultad, perfil de elevación y el desglose de superficie y tipo de vía. Guarda salidas planificadas y hechas, con clima e importación o exportación GPX.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#2d5a18">
+<meta name="theme-color" content="#0b0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BiciCleteam">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: amable y outdoor, como un planificador de rutas de montaña
    IDEA: el mapa manda; un panel tipo ficha de tour con cifras grandes
    PICTURE: mapa a pantalla completa con la ruta coloreable por pendiente o superficie
    COLOUR and TYPE: verde bosque y lima sobre blanco, ruta naranja; Figtree redondeada
    LAYOUT: panel 420px a la izquierda + mapa; en teléfono mapa arriba y ficha deslizante debajo */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f0,#101310);--card:light-dark(#fff,#1a1e19);--ink:light-dark(#1b2117,#e9ede6);--mute:light-dark(#5f6d58,#9eab96);--line:light-dark(#e1e6dc,#2a3128);--pri:light-dark(#2d5a18,#9ccc5f);--pri-bg:#3f7d22;--lime:#b5d96b;--soft:light-dark(#eef5e6,#1e2a19);--route:#e8572a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b0d10;--card:#15181d;--card2:#1d2128;--ink:#f3f5f8;--mute:#8e97a6;--line:#262b34;--pri:#ff8a2a;--pri-bg:#ff7a1a;--on-pri:#170a00;--lime:#ffb066;--soft:#ff7a1a1f;--route:#ff6a13;--ok:#3ccf7a;--num:"Barlow Condensed",Figtree,sans-serif}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -109,7 +109,7 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .zt td,.zt th{font-size:13px;padding:5px 6px}
 .wkline{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:1px;margin:10px 0 6px}.wkline i{display:block;min-width:2px}
 .wkc{margin-top:8px;border:2px solid var(--line);border-radius:12px;padding:8px 10px}.wkc[hidden]{display:none}.wkt{display:flex;justify-content:space-between;align-items:baseline}.wkt .num{font-size:24px}.wkm{font-size:13px;color:var(--mute)}.wkp{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.wkp i{display:block;height:100%}
-.wkbars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:130px}.wkbars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.wkbars i{display:block;width:100%;background:#1a73e8;border-radius:6px 6px 0 0;min-height:2px}.wkbars b{font-size:12px}.wkbars small{font-size:11px;color:var(--mute)}
+.wkbars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:130px}.wkbars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.wkbars i{display:block;width:100%;border-radius:6px 6px 0 0;min-height:2px}.wkbars b{font-size:12px}.wkbars small{font-size:11px;color:var(--mute)}
 #formBox{display:flex;flex-direction:column;gap:12px}#formBox[hidden]{display:none}.rides[hidden]{display:none}
 .goals{list-style:none;margin:0;padding:0}.goals li{padding:8px 0;border-bottom:1px solid var(--line)}.goals .none{color:var(--mute)}
 .gl{display:flex;align-items:center;gap:8px}.gl b{flex:1}.gl span{font-variant-numeric:tabular-nums;font-size:14px}.gl button{min-height:32px;width:32px;padding:0;border:0;background:none;color:var(--mute)}
@@ -163,14 +163,13 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
   </div>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
-  <div class="sbig" id="sBig" role="button" aria-label="Volver a ver el mapa"><div class="num" id="sbV">–</div><small>km/h</small><p id="sbL"></p><em>Modo ahorro · toca para ver el mapa</em></div>
-  <div class="navbot" id="navBot">
+    <div class="navbot" id="navBot">
     <div class="g" id="pg1" role="button" aria-label="Cambiar pantalla de datos"><div><small>Velocidad</small><span class="num" id="nV">–</span></div><div><small>Recorrido</small><span class="num" id="nDone">0</span></div><div><small>Faltan</small><span class="num" id="nLeft">–</span></div><div><small>Pendiente</small><span class="num" id="nG">–</span></div></div>
     <div class="g" id="pg2" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Tiempo</small><span class="num" id="nT">0:00</span></div><div><small>Promedio</small><span class="num" id="nAvg">–</span></div><div><small>Subida hecha</small><span class="num" id="nUp">0 m</span></div><div><small>Hora</small><span class="num" id="nClock">–</span></div></div>
-    <div class="g" id="pg3" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Pulso <em class="zb" id="nHrZ" hidden></em></small><span class="num" id="nHr">–</span></div><div><small>Cadencia</small><span class="num" id="nCad">–</span></div><div><small>Potencia <em class="zb" id="nPwZ" hidden></em></small><span class="num" id="nPw">–</span></div><div><small>Pot. 3 s</small><span class="num" id="nPw3">–</span></div></div>
-    <div class="wkc" id="nWk" hidden></div><div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
+    <div class="g" id="pg3" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Pulso <em class="zb" id="nHrZ" hidden></em></small><span class="num" id="nHr">–</span></div><div><small>Cadencia</small><span class="num" id="nCad">–</span></div><div><small>Potencia</small><span class="num" id="nPw">–</span></div><div><small>Pot. 3 s</small><span class="num" id="nPw3">–</span></div></div>
+    <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"><i class="on"></i><i></i><i></i></div>
-    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nHome">Al inicio</button><button id="nBack" hidden>Volver a la ruta</button><button id="nSaver">Ahorro</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop">Terminar</button></div>
+    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nHome">Al inicio</button><button id="nBack" hidden>Volver a la ruta</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop">Terminar</button></div>
   </div>
 </div>
 
@@ -184,7 +183,7 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 4px #0002}
 .pane{padding:12px 16px 0;display:flex;flex-direction:column;gap:12px}.pane[hidden]{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
-.sports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .sports button{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:14px;padding:8px 4px;min-height:64px;font-size:14px}
 .sports button small{font-weight:400;color:var(--mute);font-size:12px}
 .sports button[aria-pressed=true]{background:var(--soft);border-color:var(--pri-bg);color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri-bg)}
@@ -284,7 +283,8 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
     <ul class="wpl" id="wpl"></ul>
     <form id="fSearch" class="row" style="margin-top:10px"><input id="q" placeholder="Agregar parada o destino" aria-label="Buscar lugar para agregar"><button class="pri" style="flex:0 0 auto">Buscar</button></form>
     <ul class="res" id="res"></ul>
-    <div class="row" style="margin-top:10px"><button id="bLoop">⟲ Volver al inicio</button><button id="bRev">⇄ Invertir</button></div>
+    <div class="row" style="margin-top:10px"><button id="bLoop">⟲ Al inicio</button><button id="bRev">⇄ Invertir</button><button id="bImp">↥ Abrir GPX</button></div>
+    <input type="file" id="file" accept=".gpx,application/gpx+xml" hidden>
   </div>
 
 <style>
@@ -344,8 +344,8 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
       <p class="note">Los controles son las paradas de tu ruta (B, C…) y la llegada. La salida es la fecha y hora de <i>Programar</i>.</p></div>
     <div id="tripOut"></div></div>
   <div class="card">
-    <h3>Superficie</h3><div class="bar" id="barS"></div><ul class="leg" id="legS"></ul>
-    <h3>Tipo de vía</h3><div class="bar" id="barW"></div><ul class="leg" id="legW"></ul>
+    <h3>Terreno</h3><h4 class="sub" style="margin-top:0">Superficie</h4><div class="bar" id="barS"></div><ul class="leg" id="legS"></ul>
+    <h4 class="sub">Tipo de vía</h4><div class="bar" id="barW"></div><ul class="leg" id="legW"></ul>
     <p class="note" id="surfNote" style="margin-top:0">Aparece cuando calculas una ruta.</p>
   </div>
 
@@ -361,24 +361,12 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
     <label for="fSpd">Velocidad media en plano (km/h)</label><input id="fSpd" type="number" min="5" max="50" value="25" inputmode="decimal">
     <label for="fNotes">Notas</label><textarea id="fNotes" rows="2" placeholder="Con quién, punto de encuentro, qué llevar…"></textarea>
     <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Guardar salida</button><button id="bNew">Nueva</button></div>
-    <button id="bShare" style="width:100%;margin-top:8px">Compartir ruta · grupo en vivo</button>
+    <button id="bShare" style="width:100%;margin-top:8px">Compartir · GPX · grupo en vivo</button>
     <p class="note">Duración = distancia ÷ velocidad + tiempo extra por la subida. Dificultad estimada según tipo de bici, distancia y desnivel.</p>
   </div>
-  <div class="card"><h3>Entrenamiento</h3>
-    <select id="wkSel" class="sel" style="width:100%"><option value="none">Sin entrenamiento</option><option value="z2">Fondo en Z2 (resistencia)</option><option value="i54">Umbral 5 × 4 min</option><option value="t220">Tempo 2 × 20 min</option><option value="sp">Sprints 8 × 30 s</option><option value="cu">Personalizado</option></select>
-    <div id="wkCustom" hidden><div class="row"><div><label for="wcW">Calentamiento (min)</label><input id="wcW" type="number" value="15" min="0"></div><div><label for="wcC">Enfriamiento (min)</label><input id="wcC" type="number" value="10" min="0"></div></div>
-      <div class="row"><div><label for="wcN">Repeticiones</label><input id="wcN" type="number" value="4" min="1" max="30"></div><div><label for="wcT">Trabajo (min)</label><input id="wcT" type="number" value="5" min="0.25" step="0.25"></div></div>
-      <div class="row"><div><label for="wcZ">Zona de trabajo</label><select id="wcZ" class="sel" style="width:100%"><option value="1">Z2 resistencia</option><option value="2">Z3 tempo</option><option value="3" selected>Z4 umbral</option><option value="4">Z5 máximo</option></select></div><div><label for="wcR">Descanso (min)</label><input id="wcR" type="number" value="3" min="0" step="0.5"></div></div></div>
-    <div class="note" id="wkSum"></div></div>
-  <div class="card"><h3>Clima en la ruta</h3><div id="wx" class="note" style="margin:0">Marca el inicio y elige fecha y hora.</div><p class="note" id="sun"></p></div>
-  <div class="card"><h3>Mejor hora para salir</h3><button class="pri" id="bBest" style="width:100%">Buscar en los próximos 7 días</button><ul class="climbs" id="bestL" style="margin-top:6px"></ul>
+  <div class="card"><h3>Clima en la ruta</h3><div id="wx" class="note" style="margin:0">Marca el inicio y elige fecha y hora.</div><p class="note" id="sun"></p>
+    <h4 class="sub">Mejor hora para salir</h4><button id="bBest" style="width:100%">Buscar en los próximos 7 días</button><ul class="climbs" id="bestL" style="margin-top:6px"></ul>
     <p class="note">Combina temperatura, lluvia, viento (sobre todo a la vuelta), calidad del aire, UV y luz del día según la duración de tu ruta.</p></div>
-  <div class="card">
-    <h3>GPX</h3>
-    <div class="row"><button id="bExp">Enviar / exportar GPX</button><button id="bImp">Importar GPX</button></div>
-    <input type="file" id="file" accept=".gpx,application/gpx+xml" hidden>
-    <p class="note">En el teléfono abre el menú para compartir: elige la app de tu ciclocomputador (iGPSPORT, Garmin, Wahoo…) o guárdalo como archivo.</p>
-  </div>
 </section>
 
 <style>
@@ -420,20 +408,22 @@ html.native .web-only{display:none}
     <p class="note">Portezuelos y pasos con nombre de OpenStreetMap. Tócalo para verlo en el mapa y armar la ruta. Se conquista al grabar una salida que pase por su cima.</p></div>
 </section>
 <section class="pane" id="tab-mine" hidden>
-  <div class="seg" role="group"><button id="segP" aria-pressed="true">Planificadas</button><button id="segH" aria-pressed="false">Hechas</button><button id="segF" aria-pressed="false">Forma</button></div>
+  <div class="seg" role="group"><button id="segP" aria-pressed="true">Planificadas</button><button id="segH" aria-pressed="false">Hechas</button><button id="segF" aria-pressed="false">Progreso</button></div>
   <ul class="rides" id="rides"></ul>
   <div id="formBox" hidden></div>
 </section>
 <section class="pane" id="tab-set" hidden>
+  <p class="grp">Tú</p>
+  <div class="card"><h3>Perfil del ciclista</h3>
+    <div class="row"><div><label for="pfMax">FC máxima</label><input id="pfMax" type="number" inputmode="numeric" min="120" max="230" placeholder="190"></div><div><label for="pfRest">FC en reposo</label><input id="pfRest" type="number" inputmode="numeric" min="30" max="100" placeholder="60"></div></div>
+    <div id="pfZones" style="margin-top:12px"></div>
+    <p class="note">Zonas de pulso según % de tu FC máxima. Se usan en la navegación y en el análisis de cada salida.</p>
+    <h4 class="sub">Tu ritmo</h4><label class="lsw" style="padding-top:0"><span>Usar mis tiempos en las estimaciones<small>Duración, clima en la ruta, puertos y brevet</small></span><input type="checkbox" id="paceOn" checked></label><div id="paceTbl"></div></div>
+  <p class="grp">En ruta</p>
   <div class="card"><h3>Navegación</h3>
     <label for="fEat">Recordatorio de comer y beber</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="20">Cada 20 min</option><option value="30" selected>Cada 30 min</option><option value="45">Cada 45 min</option></select>
     <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p></div>
-  <div class="card"><h3>Tu ritmo</h3><label class="lsw" style="padding-top:0"><span>Usar mis tiempos en las estimaciones<small>Duración, clima en la ruta, puertos y brevet</small></span><input type="checkbox" id="paceOn" checked></label><div id="paceTbl"></div></div>
-  <div class="card"><h3>Perfil del ciclista</h3>
-    <div class="row"><div><label for="pfMax">FC máxima</label><input id="pfMax" type="number" inputmode="numeric" min="120" max="230" placeholder="190"></div><div><label for="pfRest">FC en reposo</label><input id="pfRest" type="number" inputmode="numeric" min="30" max="100" placeholder="60"></div><div><label for="pfFtp">FTP (W)</label><input id="pfFtp" type="number" inputmode="numeric" min="0" max="600" placeholder="opcional"></div></div>
-    <div id="pfZones" style="margin-top:12px"></div>
-    <p class="note">Zonas de pulso según % de tu FC máxima y de potencia según tu FTP. Se usan en la navegación, el análisis, la carga de entrenamiento y los intervalos.</p></div>
-  <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
+<div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
   <div class="card">
     <h3>Seguridad</h3>
     <label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
@@ -441,6 +431,7 @@ html.native .web-only{display:none}
     <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
     <p class="note">Abre WhatsApp, SMS o una llamada con tu ubicación lista; tú confirmas el envío. Durante la navegación está el botón SOS.</p>
   </div>
+  <p class="grp">Datos y app</p>
   <div class="card"><h3>Respaldo</h3><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
     <p class="note">Guarda tus salidas, puertos conquistados y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div>
@@ -463,6 +454,9 @@ html.native .web-only{display:none}
   <div class="gosaved" id="goSavedBox"><h4>O elige una ruta guardada</h4><ul class="climbs" id="goSaved"></ul></div>
   <button id="goClose" style="width:100%;margin-top:10px">Cancelar</button></div></div>
 <div class="modal" id="mShare" hidden><div class="box"><h3>Compartir ruta</h3>
+  <button class="pri" id="bExp" style="width:100%">Enviar GPX al ciclocomputador</button>
+  <p class="note" style="margin:6px 0 4px">Elige la app de tu ciclocomputador (iGPSPORT, Garmin, Wahoo…) o guárdalo como archivo.</p>
+  <h4 class="sub">Con amigos</h4>
   <label class="lsw"><span>Seguimiento en vivo del grupo<small>Cada uno ve dónde viene el resto</small></span><input type="checkbox" id="shGroup" checked></label>
   <div id="shNameRow"><label for="shName">Tu nombre en el grupo</label><input id="shName" placeholder="Ej.: Carlos" autocomplete="off"></div>
   <div class="qr" id="shQr"></div>
@@ -479,6 +473,92 @@ html.native .web-only{display:none}
 <div class="sheet" id="anl" hidden><div class="sbox"><div class="shead"><h3 id="anT"></h3><div style="display:flex;gap:6px"><button id="anStrava" class="strava">Subir a Strava</button><button id="anClose">Cerrar</button></div></div><div id="anBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<style>
+/* ===== tema oscuro deportivo ===== */
+body{background:var(--bg);-webkit-font-smoothing:antialiased}
+.num,.big .num,.mini .num,.wx .num,.navbot .num,.navtop .l2,.turn .num,.kpis b,.rides .d b,.wroute .num,.kpi3 .num,.wkt .num{font-family:var(--num);font-weight:700;letter-spacing:.2px}
+h3{font-size:18px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+.card>h3:first-child::before,.card>h3:first-of-type::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(var(--pri-bg),#ff4d00);flex:none}
+h4.sub{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin:18px 0 6px;font-weight:800}
+.grp{margin:10px 2px -4px;font:800 12px/1 Figtree,sans-serif;text-transform:uppercase;letter-spacing:1.4px;color:var(--pri)}
+.card{background:linear-gradient(180deg,#181b21,#14171c);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 1px 0 #ffffff08 inset}
+button{background:var(--card2);border-color:#2c323c;color:var(--ink)}
+button:active{transform:scale(.98)}
+button.pri,.btn.pri:not(#shWa){background:linear-gradient(180deg,#ff8a2a,#ff6a00);border-color:#ff7a1a;color:var(--on-pri);font-weight:800;box-shadow:0 6px 18px #ff6a0033}
+input,textarea,.sel,select{background:#0f1215!important;border-color:#2a303a!important;color:var(--ink)}
+input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outline:none}
+#map{background:#1a1d22}
+.leaflet-container{background:#1a1d22}
+.tdark{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+.leaflet-bar a,.leaflet-bar a:hover{background:#15181d;color:var(--ink);border-color:#2a303a}
+.leaflet-bar{border:1px solid #2a303a!important;box-shadow:0 4px 14px #0007!important}
+.leaflet-control-attribution{background:#0b0d10b3!important;color:#8e97a6!important}.leaflet-control-attribution a{color:#c3c9d3!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#15181d;color:var(--ink);box-shadow:0 6px 24px #000a}
+.cpop small{color:var(--mute)}
+.tools button,.lbtn,.cmode{background:#15181de6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #2a303a;box-shadow:0 4px 14px #0007}
+.cmode button[aria-pressed=true]{background:var(--pri-bg);color:var(--on-pri)}
+.hint{background:#0b0d10e6;border:1px solid #2a303a}
+.wp{background:#15181d;color:#fff;border-color:#fff}.wp.s{background:#2fbf6a;border-color:#fff}.wp.f{background:var(--route);border-color:#fff}
+.col span{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}.col.ok svg{fill:var(--ok)}
+@media(max-width:900px){.side{background:var(--bg);box-shadow:0 -10px 30px #000a;border-top:1px solid var(--line)!important}.side::before{background:#3a414c}}
+.top{padding-top:16px}.top .brand{color:#fff}
+#secT{font-size:24px;letter-spacing:-.4px}
+.subnav{background:var(--bg)}.subnav button{background:var(--card2);border-color:#2c323c}
+.subnav button[aria-pressed=true]{background:var(--pri-bg);color:var(--on-pri);border-color:var(--pri-bg)}
+.seg,.tabs{background:#0f1215;border:1px solid var(--line)}
+.seg button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--card2);color:var(--pri);box-shadow:0 2px 10px #0006}
+.sports button{background:#0f1215;border-color:#2a303a;min-height:76px;border-radius:16px}
+.sports button[aria-pressed=true]{background:radial-gradient(circle at 50% 0,#ff7a1a33,#ff7a1a0d);border-color:var(--pri-bg);color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri-bg),0 6px 18px #ff6a0026}
+.sports svg{width:36px;height:24px}
+#secRes{background:radial-gradient(120% 90% at 100% 0,#ff7a1a22,transparent 55%),linear-gradient(180deg,#191c22,#14171c)}
+.big .num{font-size:clamp(48px,13vw,60px)}
+.diff{background:var(--soft);color:var(--pri)}.diff.m{background:#ffb02026;color:#ffc35a}.diff.h{background:#ff3b3b26;color:#ff7a7a}
+.mini div,.wx div,.wroute>div{background:#0f1215;border:1px solid var(--line);border-radius:14px}
+.mini .num{font-size:clamp(20px,6vw,28px)}.wx .num{font-size:clamp(20px,6vw,28px)}
+.mini small,.wx small,.kpis small{text-transform:uppercase;letter-spacing:.6px;font-size:11px;font-weight:700}
+.bar{background:#0f1215}
+.climbs li button{border-bottom-color:var(--line)}
+.rides li{background:linear-gradient(180deg,#181b21,#14171c);border-color:var(--line);border-radius:20px}
+.rides .d{background:#0f1215;color:var(--pri);border:1px solid var(--line)}
+.rides li.next{border-color:#ff7a1a66}.rides li.next .d{background:linear-gradient(180deg,#ff8a2a,#ff6a00);color:var(--on-pri);border-color:transparent}
+.rides .sum{background:var(--card)}
+.bnav{background:#0d0f13f2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -8px 30px #000a}
+.bnav button{background:none;color:#7c8594}
+.bnav button[aria-current]{color:var(--pri)}.bnav button[aria-current] .ic{background:var(--soft)}
+.bnav .go{color:var(--ink)}.bnav .go .ic{background:linear-gradient(160deg,#ff9a40,#ff5a00);border-color:#0d0f13;box-shadow:0 6px 22px #ff6a0066}
+.bnav .go svg{fill:var(--on-pri);stroke:var(--on-pri)}.bnav .go.off .ic{background:#3a414c;box-shadow:none}
+.toast{background:#f3f5f8;color:#0b0d10;font-weight:600}
+.lpick{background:#15181d;border:1px solid #2a303a}.lhead button{background:var(--card2)}
+.lsw input{background:#2a303a}.lsw input:checked{background:var(--pri-bg)}
+.modal{background:#000b;backdrop-filter:blur(3px)}.modal .box{background:#15181d;border:1px solid #2a303a;box-shadow:0 20px 60px #000c}
+.gopt{background:#0f1215;border-color:#2a303a}.gopt.pri{background:linear-gradient(180deg,#ff8a2a,#ff6a00);color:var(--on-pri)}
+.tip{background:#ffb0201a;color:#ffd08a;border:1px solid #ffb02033}.tip.ok{background:#3ccf7a1a;color:#8de3b0;border-color:#3ccf7a33}
+.shb{background:#ff7a1a14;border-color:#ff7a1a80;color:var(--ink)}.shb .x{color:var(--ink)}
+.gchip{background:#0f1215;border:1px solid var(--line)}.gchip.ok{background:#3ccf7a1a;color:#8de3b0}.gchip.bad{background:#ff3b3b1f;color:#ff9a9a}
+.kpis div,.ch{background:var(--card)}.tb{background:transparent}
+.sheet,.shead{background:var(--bg)}
+/* navegación tipo ciclocomputador */
+.navtop{background:#0d0f13f0;border:1px solid #2a303a;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.navtop.climb{background:linear-gradient(160deg,#5a1708f2,#2a0b05f2);border-color:#ff6a1355}.navtop.off{background:linear-gradient(160deg,#5a3c00f2,#2a1c00f2)}
+.navtop .l1{color:var(--pri);text-transform:uppercase;letter-spacing:.8px;font-size:13px}.navtop.climb .l1{color:#ffb38a}
+.navtop .l2{font-size:32px}.navtop .l3{color:#c3c9d3}
+.navtop svg{background:#ffffff0d}
+.turn{background:linear-gradient(180deg,#ff8a2a,#ff6a00);color:var(--on-pri)}
+.turn.warn{background:#ffe0d4;color:#7d2413}
+.navbot{background:#0d0f13f2;border:1px solid #2a303a;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px #000b}
+.navbot .g>div{background:#15181d;border-radius:12px;padding:6px 2px}
+.navbot .num{font-size:clamp(20px,6.4vw,30px);line-height:1.05}.navbot .num small{font-size:11px}
+.navbot small{text-transform:uppercase;letter-spacing:.5px;font-size:10.5px;font-weight:700}
+.navbot .b button{background:var(--card2)}
+.navbot .b button.sos{background:#d32f2f;border-color:#d32f2f;color:#fff}.navbot .b button.pri{background:linear-gradient(180deg,#ff8a2a,#ff6a00);border-color:#ff7a1a;color:var(--on-pri)}
+.dots i.on{background:var(--pri-bg)}
+/* progreso */
+.hero{background:radial-gradient(120% 90% at 100% 0,#ff7a1a2e,transparent 60%),linear-gradient(180deg,#191c22,#14171c)}
+.kick{display:block;font:800 12px/1 Figtree,sans-serif;text-transform:uppercase;letter-spacing:1.4px;color:var(--pri);margin-bottom:10px}
+.kpi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi3 .num{display:block;font-size:40px;line-height:1}.kpi3 small{color:var(--mute);font-size:13px}
+.wkbars i{background:#3a414c}.wkbars i.now{background:linear-gradient(180deg,#ff9a40,#ff5a00)}
+.gbar{background:#0f1215}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -497,8 +577,7 @@ const BIKE='<svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="7" cy="13" r
 const SPORTS={
  ruta:{n:'Ruta',v:25,m:1,cl:800,p:['fastbike']},
  gravel:{n:'Gravel',v:18,m:1.4,cl:650,p:['gravel','quaelnix-gravel','trekking']},
- mtb:{n:'MTB',v:13,m:2,cl:500,p:['mtb-zossebart','mtb','trekking']},
- paseo:{n:'Paseo',v:15,m:1.5,cl:550,p:['safety','trekking']}};
+ mtb:{n:'MTB',v:13,m:2,cl:500,p:['mtb-zossebart','mtb','trekking']}};
 const SURF={asf:{n:'Asfalto',c:'#4a5561'},ado:{n:'Adoquín',c:'#9c7a63'},rip:{n:'Ripio / grava',c:'#d1a85a'},tie:{n:'Tierra',c:'#8b5a2b'},sd:{n:'Sin dato',c:'#bcc3c9'}};
 const WAY={cic:{n:'Ciclovía',c:'#2f9e5b'},calle:{n:'Calle',c:'#7b8a99'},ppal:{n:'Calle principal',c:'#e0a100'},carr:{n:'Carretera',c:'#d7263d'},hue:{n:'Camino rural',c:'#a87b3f'},sen:{n:'Sendero',c:'#5d8a3a'},otro:{n:'Otro',c:'#bcc3c9'}};
 const GC=g=>g<3?'#2f9e5b':g<6?'#d9a400':g<9?'#ef7d1a':'#d7263d';
@@ -506,17 +585,18 @@ const GC=g=>g<3?'#2f9e5b':g<6?'#d9a400':g<9?'#ef7d1a':'#d7263d';
 /* ---------- mapa ---------- */
 const map=L.map('map',{zoomControl:true}).setView([-33.44,-70.62],12);
 const layers={
+ 'Oscuro':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,className:'tdark',attribution:'© OpenStreetMap'}),
  'Calles':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
  'Ciclovías':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
  'Topográfico':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
-let baseName='Calles';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v}catch(e){}
+let baseName='Oscuro';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v}catch(e){}
 layers[baseName].addTo(map);
 const colLayer=L.layerGroup();let showCols=true;try{showCols=localStorage.getItem('salidas-bici-puertos')!=='0'}catch(e){}if(showCols)colLayer.addTo(map);
-const LDESC={'Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
+const LDESC={'Oscuro':'Mapa oscuro','Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
-function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy" src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');$('#swCols').checked=map.hasLayer(colLayer)}
+function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy"${n==='Oscuro'?' class="tdark"':''} src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');$('#swCols').checked=map.hasLayer(colLayer)}
 function setBase(n){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
 $('#bLayers').onclick=e=>{e.stopPropagation();const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
 $('#lClose').onclick=()=>$('#lpick').hidden=true;
@@ -938,7 +1018,7 @@ function navReset(){nav.free=nav.forceFree||track.length<2;
   nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;findTurns();nav.tflags={};nav.nextTurn=null;navCols();tripNav();findDescCurves();nav.cflags={};nav.wflags={};if(nav.rerouting)nav.ghost=null;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
 function startNav(forceFree){
   const free=forceFree===true||track.length<2;
-  nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();wkStart();if(grp)grpWatchStop();$('#pg1').hidden=false;$('#pg2').hidden=true;$('#pg3').hidden=true;document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i===0));
+  nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();$('#pg1').hidden=false;$('#pg2').hidden=true;$('#pg3').hidden=true;document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i===0));
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
@@ -1016,7 +1096,7 @@ function updNav(){
     $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · “Al inicio” te lleva de vuelta`;
     if(nav.miniK!=='free'){nav.miniK='free';drawMini(null,0)}
     updData();
-    if(saver){$('#sbV').textContent=nav.spd!=null&&nav.spd<30?Math.round(nav.spd*3.6):'–';$('#sbL').textContent=`${fmtKm(r.dist)} · ${g==null?'–':Math.round(g)} %`}
+    
     return}
   const D=nav.cum[nav.cum.length-1],d=nav.d,hasE=samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAvg(d,60):null;
   $('#nV').innerHTML=nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small> km/h</small>`:'–';
@@ -1032,7 +1112,7 @@ function updNav(){
   updData();
   $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;
   const mk=(mc?mc.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mc,d)}
-  if(saver){$('#sbV').textContent=nav.spd!=null&&nav.spd<30?Math.round(nav.spd*3.6):'–';$('#sbL').textContent=`Faltan ${fmtKm(Math.max(0,D-d))} · ${g==null?'–':Math.round(g)} %`}
+  
 }
 function toggleSim(){
   if(!nav)return;
@@ -1144,7 +1224,7 @@ function togglePage(){if(!nav)return;nav.page=nav.page%3+1;[1,2,3].forEach(i=>$(
   document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i+1===nav.page))}
 $('#pg1').onclick=togglePage;$('#pg2').onclick=togglePage;$('#pg3').onclick=togglePage;$('#nHome').onclick=backHome;
 function updData(){
-  updExtras();wkChip();
+  updExtras();
   const r=nav.rec;
   $('#nT').innerHTML=clockDur(r.moving)+(r.paused&&r.pts.length?'<small> pausa</small>':'');
   $('#nAvg').innerHTML=r.moving>20?`${Math.round(r.dist/r.moving*3.6)}<small> km/h</small>`:'–';
@@ -1286,10 +1366,7 @@ function openSos(){
   try{navigator.geolocation.getCurrentPosition(p=>showSos([p.coords.latitude,p.coords.longitude]),()=>showSos(nav&&nav.last?nav.last.p:null),{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}catch(e){showSos(null)}
 }
 $('#nSos').onclick=openSos;
-let saver=false;try{saver=localStorage.getItem('salidas-bici-ahorro')==='1'}catch(e){}
-function setSaver(on){saver=on;document.body.classList.toggle('saver',on);try{localStorage.setItem('salidas-bici-ahorro',on?'1':'0')}catch(e){}
-  if(!on&&nav){setTimeout(()=>{map.invalidateSize();if(nav&&nav.last&&nav.follow)map.setView(nav.last.p,Math.max(map.getZoom(),15),{animate:false})},30)}if(nav){nav.miniK='';updNav()}}
-$('#nSaver').onclick=()=>setSaver(!saver);$('#sBig').onclick=()=>setSaver(false);
+const saver=false;
 function followTo(P,sim){
   if(sim||map.getZoom()<15)return map.setView(P,Math.max(map.getZoom(),15),{animate:false});
   const pt=map.latLngToContainerPoint(P),c=map.getSize().divideBy(2);
@@ -1808,22 +1885,22 @@ function extrasAfterPaint(){findDescCurves();renderCurvNote();planFood();routeWa
 
 /* ================= entrenamiento: zonas, carga e intervalos ================= */
 const PK='salidas-bici-perfil';let prof={hrMax:190,hrRest:60,ftp:0};
-try{Object.assign(prof,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
+try{Object.assign(prof,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}prof.ftp=0;
 const ZC=['#9aa3ab','#1a73e8','#2f9e5b','#e0a100','#d7263d','#8e44ad'];
 const ZN=['Z1 recuperación','Z2 resistencia','Z3 tempo','Z4 umbral','Z5 máximo','Z6 anaeróbico'];
 const EFF=['muy suave','suave, puedes conversar','moderado','fuerte','muy fuerte','a tope'];
 const hrZone=hr=>{const m=prof.hrMax;if(!hr||!m)return null;const f=hr/m;return f<.6?0:f<.7?1:f<.8?2:f<.9?3:4};
-const pwZone=w=>{const f=prof.ftp;if(w==null||!f)return null;const x=w/f;return x<.56?0:x<.76?1:x<.91?2:x<1.06?3:x<1.21?4:5};
+const pwZone=()=>null;
 function renderProfile(){
-  $('#pfMax').value=prof.hrMax||'';$('#pfRest').value=prof.hrRest||'';$('#pfFtp').value=prof.ftp||'';
+  $('#pfMax').value=prof.hrMax||'';$('#pfRest').value=prof.hrRest||'';
   const m=prof.hrMax,f=prof.ftp,hb=[0,.6,.7,.8,.9,1],pb=[0,.56,.76,.91,1.06,1.21];
-  $('#pfZones').innerHTML=`<table class="tb zt"><thead><tr><th>Zona</th><th>Pulso</th><th>Potencia</th></tr></thead><tbody>${ZN.map((z,i)=>`<tr><td><span class="zdot" style="background:${ZC[i]}"></span>${z}</td><td>${i<5&&m?(i?Math.round(m*hb[i]):'')+(i?'–':'< ')+(i<4?Math.round(m*hb[i+1]):'máx'):'–'}</td><td>${f?(i?Math.round(f*pb[i]):'< ')+(i<5?(i?'–':'')+Math.round(f*pb[i+1]):'+')+' W':'–'}</td></tr>`).join('')}</tbody></table>`;
+  $('#pfZones').innerHTML=`<table class="tb zt"><thead><tr><th>Zona</th><th>Pulso</th></tr></thead><tbody>${ZN.slice(0,5).map((z,i)=>`<tr><td><span class="zdot" style="background:${ZC[i]}"></span>${z}</td><td>${i<5&&m?(i?Math.round(m*hb[i]):'')+(i?'–':'< ')+(i<4?Math.round(m*hb[i+1]):'máx'):'–'}</td></tr>`).join('')}</tbody></table>`;
 }
-['#pfMax','#pfRest','#pfFtp'].forEach(id=>$(id).addEventListener('change',()=>{prof={hrMax:+$('#pfMax').value||0,hrRest:+$('#pfRest').value||0,ftp:+$('#pfFtp').value||0};try{localStorage.setItem(PK,JSON.stringify(prof))}catch(e){}renderProfile();if(showForm)renderForm()}));
+['#pfMax','#pfRest'].forEach(id=>$(id).addEventListener('change',()=>{prof={hrMax:+$('#pfMax').value||0,hrRest:+$('#pfRest').value||0,ftp:0};try{localStorage.setItem(PK,JSON.stringify(prof))}catch(e){}renderProfile();if(showForm)renderForm()}));
 function zoneLive(){
   const hz=hrZone(sv('hr')),pz=pwZone(pw3()??sv('pw'));
   const set=(id,z)=>{const el=$(id);if(!el)return;el.textContent=z==null?'':'Z'+(z+1);el.style.background=z==null?'':ZC[z];el.hidden=z==null};
-  set('#nHrZ',hz);set('#nPwZ',pz);
+  set('#nHrZ',hz);
 }
 function zoneTimes(P){const zh=[0,0,0,0,0],zp=[0,0,0,0,0,0];let any=false,anyP=false;
   for(let i=1;i<P.length;i++){const dt=(P[i][3]||0)-(P[i-1][3]||0);if(dt<=0||dt>15)continue;const h=hrZone(P[i][4]),w=pwZone(P[i][6]);if(h!=null){zh[h]+=dt;any=true}if(w!=null){zp[w]+=dt;anyP=true}}
@@ -1842,89 +1919,20 @@ function rideLoad(r){
   const h=hours((+r.km||0)*1000,+r.up||0,sp,r.spd);return {v:Math.round(h*K+(+r.up||0)/100*6),src:'estimada'}
 }
 let showForm=false;
-function formSeries(){
-  const done=load().filter(r=>r.done&&r.date),byDay={};done.forEach(r=>{byDay[r.date]=(byDay[r.date]||0)+rideLoad(r).v});
-  const today=parseYmd(ymd(new Date())),first=done.length?parseYmd(done.map(r=>r.date).sort()[0]):today,start=new Date(Math.min(first.getTime(),today.getTime()-120*864e5));
-  const out=[];let ctl=0,atl=0;
-  for(let d=new Date(start);d<=today;d.setDate(d.getDate()+1)){const k=ymd(d),L=byDay[k]||0,tsb=ctl-atl;ctl+=(L-ctl)/42;atl+=(L-atl)/7;out.push({k,L,ctl,atl,tsb})}
-  return out;
-}
-function formAdvice(tsb,ctl){
-  if(ctl<5)return ['Aún hay pocos datos','Graba tus salidas durante algunas semanas y aquí verás cómo evoluciona tu forma.','var(--mute)'];
-  if(tsb>15)return ['Muy fresco','Llevas varios días de descanso: buen momento para una salida larga o exigente (y para no perder forma).','#1a73e8'];
-  if(tsb>5)return ['Fresco','Buen día para algo exigente: un puerto, intervalos o una salida larga.','#2f9e5b'];
-  if(tsb>-10)return ['En equilibrio','Estás entrenando de forma sostenible. Sigue así.','#7cb342'];
-  if(tsb>-30)return ['Cargado','Entrenamiento productivo, pero cuida el descanso: mejor una salida suave hoy.','#e0a100'];
-  return ['Muy fatigado','Tu cuerpo necesita descanso: un día libre o rodar muy suave.','#d7263d'];
-}
 function renderForm(){
-  const S=formSeries(),t=S[S.length-1],[ti,tx,col]=formAdvice(t.tsb,t.ctl),last=S.slice(-90);
-  const wk=[];for(let w=7;w>=0;w--){let s=0;for(let d=0;d<7;d++){const x=S[S.length-1-w*7-d];if(x)s+=x.L}wk.push(s)}
-  const wmax=Math.max(1,...wk);
-  $('#formBox').innerHTML=goalsHtml()+`<div class="card"><div class="big"><div><small style="color:var(--mute)">Hoy</small><div style="font-size:26px;font-weight:800;color:${col}">${ti}</div></div><span class="diff" style="background:${col};color:#fff">${t.tsb>=0?'+':''}${Math.round(t.tsb)}</span></div><p class="note" style="font-size:15px;color:var(--ink)">${tx}</p>
-    <div class="mini"><div><small>Forma física</small><span class="num">${Math.round(t.ctl)}</span></div><div><small>Fatiga</small><span class="num">${Math.round(t.atl)}</span></div><div><small>Frescura</small><span class="num">${t.tsb>=0?'+':''}${Math.round(t.tsb)}</span></div></div></div>
-    <div class="card"><h3>Últimos 90 días</h3><div class="fig2" style="height:170px"><svg id="formSvg"></svg></div>
-    <div class="legend" style="margin-top:6px"><span style="--c:#1a73e8">Forma física</span><span style="--c:#e8572a">Fatiga</span><span style="--c:#9aa3ab">Frescura</span></div></div>
-    <div class="card"><h3>Carga por semana</h3><div class="wkbars">${wk.map((v,i)=>`<div><i style="height:${Math.round(v/wmax*100)}%"></i><b>${Math.round(v)}</b><small>${i===7?'esta':'−'+(7-i)}</small></div>`).join('')}</div></div>
-    <p class="note">La carga de cada salida sale de tu potencia (si tienes potenciómetro y FTP), de tu pulso (si usaste pulsómetro) o se estima por tiempo y desnivel. Forma física = promedio de 6 semanas · fatiga = última semana · frescura = forma − fatiga. Ajusta tus zonas en Ajustes.</p>`;
-  requestAnimationFrame(()=>{const s=$('#formSvg');if(!s)return;const W=s.clientWidth,H=s.clientHeight,L0=30,B0=18,n=last.length;
-    const vals=last.flatMap(x=>[x.ctl,x.atl,x.tsb]),hi=Math.max(10,...vals),lo=Math.min(-10,...vals),x=i=>L0+(W-L0-6)*i/(n-1||1),y=v=>6+(H-6-B0)*(1-(v-lo)/(hi-lo));
-    let o=`<line x1="${L0}" x2="${W-6}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><text x="${L0-4}" y="${y(hi)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${Math.round(hi)}</text><text x="${L0-4}" y="${y(0)+4}" font-size="11" text-anchor="end" fill="var(--mute)">0</text>`;
-    last.forEach((p,i)=>{const bw=Math.max(1,(W-L0-6)/n-1);o+=`<rect x="${x(i)-bw/2}" y="${Math.min(y(0),y(p.tsb))}" width="${bw}" height="${Math.abs(y(p.tsb)-y(0))}" fill="${p.tsb>=0?'#9aa3ab':'#c9ced4'}" opacity=".7"/>`});
-    const ln=(k,c)=>`<path d="${last.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2"/>`;
-    o+=ln('ctl','#1a73e8')+ln('atl','#e8572a');
-    [0,30,60,last.length-1].forEach(i=>{if(last[i])o+=`<text x="${x(i)}" y="${H-4}" font-size="11" text-anchor="${i===last.length-1?'end':i?'middle':'start'}" fill="var(--mute)">${last[i].k.slice(8,10)}/${last[i].k.slice(5,7)}</text>`});
-    s.innerHTML=o});
+  const done=load().filter(r=>r.done&&r.date),today=parseYmd(ymd(new Date())),dow=(today.getDay()+6)%7,mon=new Date(today.getTime()-dow*864e5);
+  const wk=[];for(let w=7;w>=0;w--){const a=new Date(mon.getTime()-w*7*864e5),b=new Date(a.getTime()+7*864e5),A=ymd(a),B=ymd(b);const R=done.filter(r=>r.date>=A&&r.date<B);wk.push({km:R.reduce((t,r)=>t+rkm(r),0),up:R.reduce((t,r)=>t+rup(r),0),n:R.length,a})}
+  const cur=wk[7],wmax=Math.max(1,...wk.map(w=>w.km)),avg=wk.slice(0,7).reduce((t,w)=>t+w.km,0)/7;
+  $('#formBox').innerHTML=`<div class="card hero"><small class="kick">Esta semana</small><div class="kpi3"><div><span class="num">${nf(cur.km,cur.km<10?1:0)}</span><small>km</small></div><div><span class="num">${Math.round(cur.up).toLocaleString('es-CL')}</span><small>m de subida</small></div><div><span class="num">${cur.n}</span><small>${cur.n===1?'salida':'salidas'}</small></div></div>
+    <p class="note">Promedio de las 7 semanas anteriores: ${nf(avg,avg<10?1:0)} km por semana.</p></div>`+goalsHtml()+
+    `<div class="card"><h3>Kilómetros por semana</h3><div class="wkbars">${wk.map((w,i)=>`<div><i style="height:${Math.round(w.km/wmax*100)}%"${i===7?' class="now"':''}></i><b>${Math.round(w.km)}</b><small>${i===7?'esta':String(w.a.getDate()).padStart(2,'0')+'/'+String(w.a.getMonth()+1).padStart(2,'0')}</small></div>`).join('')}</div></div>`;
 }
 function setSeg(which){showDone=which==='H';showForm=which==='F';
   [['#segP','P'],['#segH','H'],['#segF','F']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===which));
   $('#rides').hidden=showForm;$('#formBox').hidden=!showForm;if(showForm)renderForm();else renderRides()}
 $('#segP').onclick=()=>setSeg('P');$('#segH').onclick=()=>setSeg('H');$('#segF').onclick=()=>setSeg('F');
 
-/* ---- intervalos con voz ---- */
-const WKK='salidas-bici-entreno';
-const stp=(label,min,zone)=>({label,sec:Math.round(min*60),zone});
-function reps(n,work,rest,z,rz=0){const o=[];for(let i=1;i<=n;i++){o.push(stp(`Intervalo ${i} de ${n}`,work,z));if(i<n)o.push(stp('Recuperación',rest,rz))}return o}
-const WKT={
-  z2:{n:'Fondo en Z2 (resistencia)',b:()=>[stp('Calentamiento',10,0),stp('Fondo',60,1),stp('Enfriamiento',10,0)]},
-  i54:{n:'Umbral 5 × 4 min',b:()=>[stp('Calentamiento',15,1),...reps(5,4,3,3),stp('Enfriamiento',10,0)]},
-  t220:{n:'Tempo 2 × 20 min',b:()=>[stp('Calentamiento',15,1),...reps(2,20,5,2),stp('Enfriamiento',10,0)]},
-  sp:{n:'Sprints 8 × 30 s',b:()=>[stp('Calentamiento',15,1),...reps(8,0.5,4.5,4),stp('Enfriamiento',10,0)]},
-  cu:{n:'Personalizado',b:()=>{const g=id=>Math.max(0,+$(id).value||0);return [stp('Calentamiento',g('#wcW'),1),...reps(Math.max(1,Math.round(g('#wcN'))),g('#wcT'),g('#wcR'),+$('#wcZ').value),stp('Enfriamiento',g('#wcC'),0)].filter(s=>s.sec>0)}}};
-function wkSteps(){const k=$('#wkSel').value;return WKT[k]?WKT[k].b():null}
-const minTx=s=>s<60?`${s} s`:`${Math.round(s/60)} min`;
-function renderWk(){
-  const k=$('#wkSel').value;$('#wkCustom').hidden=k!=='cu';const st=wkSteps(),el=$('#wkSum');
-  try{localStorage.setItem(WKK,JSON.stringify({k,c:['#wcW','#wcN','#wcT','#wcZ','#wcR','#wcC'].map(i=>$(i).value)}))}catch(e){}
-  if(!st){el.textContent='Sin entrenamiento: solo navegación.';return}
-  const tot=st.reduce((a,s)=>a+s.sec,0),S=stats(),rh=S.D?planHours(S)*3600:0;
-  el.innerHTML=`<div class="wkline">${st.map(s=>`<i style="flex:${s.sec};background:${ZC[s.zone]}" title="${esc(s.label)}"></i>`).join('')}</div>
-    Total ${fmtDur(tot)} · ${st.filter(s=>s.label.startsWith('Intervalo')).length||1} ${st.some(s=>s.label.startsWith('Intervalo'))?'intervalos':'bloque'}. La voz te guía al navegar${prof.hrMax||prof.ftp?' y te avisa si estás fuera de la zona':''}.${rh&&rh<tot?` <b>Tu ruta dura ~${fmtDur(rh)}: más corta que el entrenamiento.</b>`:''}`;
-}
-try{const o=JSON.parse(localStorage.getItem(WKK)||'null');if(o){if(o.c)['#wcW','#wcN','#wcT','#wcZ','#wcR','#wcC'].forEach((i,j)=>{if(o.c[j]!=null)$(i).value=o.c[j]});if(o.k)$('#wkSel').value=o.k}}catch(e){}
-['#wkSel','#wcW','#wcN','#wcT','#wcZ','#wcR','#wcC'].forEach(i=>$(i).addEventListener('change',renderWk));
-function wkStart(){
-  const st=wkSteps();if(!st||!st.length){nav.wk=null;return}
-  nav.wk={st,i:0,t:0,s:0,cue:0,done:false,name:WKT[$('#wkSel').value].n};
-  setTimeout(()=>{if(nav&&nav.wk){say(`Entrenamiento: ${nav.wk.name}.`);wkCue()}},2500);
-  nav.wkT=setInterval(wkTick,1000);
-}
-function wkCue(){const w=nav.wk,s=w.st[w.i];say(`${s.label}: ${minTx(s.sec).replace('min','minutos').replace(' s',' segundos')} en zona ${s.zone+1}, ${EFF[s.zone]}`);vib(250)}
-function wkTick(){
-  if(!nav||!nav.wk||nav.wk.done)return;const w=nav.wk,moving=nav.sim||(nav.spd!=null&&nav.spd>=0.8);
-  w.paused=!moving;if(moving){w.t++;w.s++}
-  const s=w.st[w.i],left=s.sec-w.s;
-  if(moving&&left===10&&s.sec>=60)say('Quedan 10 segundos');
-  if(left<=0){w.i++;w.s=0;if(w.i>=w.st.length){w.done=true;alertNav('Entrenamiento completado. ¡Buen trabajo!')}else wkCue()}
-  else if(moving&&w.s>=60&&w.t-w.cue>=45){const cz=pwZone(pw3())??hrZone(sv('hr'));
-    if(cz!=null&&cz<s.zone){w.cue=w.t;say('Sube un poco el ritmo')}else if(cz!=null&&cz>s.zone+(s.zone>=4?1:0)){w.cue=w.t;say('Baja un poco el ritmo')}}
-  wkChip();
-}
-function wkChip(){const el=$('#nWk');if(!nav||!nav.wk){el.hidden=true;return}const w=nav.wk;el.hidden=false;
-  if(w.done){el.style.borderColor='#2f9e5b';el.innerHTML='<b>Entrenamiento completado</b>';return}
-  const s=w.st[w.i],left=s.sec-w.s,cz=pwZone(pw3())??hrZone(sv('hr'));el.style.borderColor=ZC[s.zone];
-  el.innerHTML=`<div class="wkt"><b>${esc(s.label)}</b><span class="num">${mmss(left)}</span></div><div class="wkm"><span class="zdot" style="background:${ZC[s.zone]}"></span>Objetivo ${ZN[s.zone]}${cz!=null?` · ahora <b style="color:${ZC[cz]}">Z${cz+1}</b>`:''}${w.paused?' · en pausa':''}</div><div class="wkp"><i style="width:${Math.round(w.s/s.sec*100)}%;background:${ZC[s.zone]}"></i></div>`}
-renderProfile();renderWk();
+renderProfile();
 
 /* ================= tiempos personalizados ================= */
 const MK='salidas-bici-ritmo';let paceOn=true;try{paceOn=localStorage.getItem(MK)!=='0'}catch(e){}
@@ -1982,18 +1990,13 @@ function goalProgress(g){const [a,b]=periodRange(g.p),R=load().filter(r=>r.done&
   if(g.t==='km')return R.reduce((s,r)=>s+rkm(r),0);if(g.t==='up')return R.reduce((s,r)=>s+rup(r),0);if(g.t==='rides')return R.length;
   if(g.t==='long')return Math.max(0,...R.map(rkm));return Object.values(colDone).reduce((s,o)=>s+o.asc.filter(x=>x.date>=a&&x.date<b).length,0)}
 function checkGoals(){let ch=false;goals.forEach(g=>{const k=periodRange(g.p)[0];if(goalProgress(g)>=g.v&&g.hit!==k){g.hit=k;ch=true;setTimeout(()=>toast(`¡Meta cumplida: ${GT[g.t][1].toLowerCase()} ${GP[g.p]}!`),2500)}});if(ch)saveGoals()}
-function badges(){const D=load().filter(r=>r.done),mx=Math.max(0,...D.map(rkm)),mu=Math.max(0,...D.map(rup)),tot=D.reduce((s,r)=>s+rkm(r),0),nc=Object.keys(colDone).length;
-  return [['100','Primeros 100 km','Una salida de 100 km',mx>=100],['200','Brevet 200','Una salida de 200 km',mx>=200],['300','Brevet 300','Una salida de 300 km',mx>=300],['400','Brevet 400','Una salida de 400 km',mx>=400],['600','Brevet 600','Una salida de 600 km',mx>=600],
-    ['1k↑','Escalador','1.000 m de desnivel en una salida',mu>=1000],['2k↑','Montañista','2.000 m de desnivel en una salida',mu>=2000],['▲','Primer puerto','Conquista un puerto',nc>=1],['10▲','Coleccionista','10 puertos distintos',nc>=10],['1k','1.000 km','Suma 1.000 km',tot>=1000],['5k','5.000 km','Suma 5.000 km',tot>=5000]]}
 function goalsHtml(){
   const fmtG=(g,v)=>g.t==='km'||g.t==='long'?nf(v,v<10?1:0):Math.round(v).toLocaleString('es-CL');
-  const B=badges(),got=B.filter(b=>b[3]).length;
   return `<div class="card"><h3>Metas</h3><ul class="goals">${goals.length?goals.map((g,i)=>{const v=goalProgress(g),pc=Math.min(100,v/g.v*100);
-      return `<li><div class="gl"><b>${GT[g.t][1]} ${GP[g.p]}</b><span>${fmtG(g,v)} / ${fmtG(g,g.v)} ${GT[g.t][0]}</span><button data-gd="${i}" aria-label="Borrar meta">✕</button></div><div class="gbar"><i style="width:${pc}%;background:${pc>=100?'#2f9e5b':'#1a73e8'}"></i></div>${pc>=100?'<small class="ok">¡Cumplida!</small>':''}</li>`}).join(''):'<li class="none">Aún no tienes metas. Agrega una abajo.</li>'}</ul>
+      return `<li><div class="gl"><b>${GT[g.t][1]} ${GP[g.p]}</b><span>${fmtG(g,v)} / ${fmtG(g,g.v)} ${GT[g.t][0]}</span><button data-gd="${i}" aria-label="Borrar meta">✕</button></div><div class="gbar"><i style="width:${pc}%;background:${pc>=100?'var(--ok)':'linear-gradient(90deg,#ff8a2a,#ff5a00)'}"></i></div>${pc>=100?'<small class="ok">¡Cumplida!</small>':''}</li>`}).join(''):'<li class="none">Aún no tienes metas. Agrega una abajo.</li>'}</ul>
     <div class="row" style="margin-top:8px"><select id="gT" class="sel" style="flex:1 1 140px"><option value="km">Kilómetros</option><option value="up">Desnivel (m)</option><option value="rides">Salidas</option><option value="cols">Puertos</option><option value="long">Salida más larga (km)</option></select>
       <input id="gV" type="number" inputmode="numeric" placeholder="Cantidad" style="flex:1 1 90px"><select id="gP" class="sel" style="flex:1 1 120px"><option value="week">Semana</option><option value="month" selected>Mes</option><option value="quarter">Trimestre</option><option value="year">Año</option></select>
-      <button class="pri" id="gAdd" style="flex:0 0 auto">Agregar</button></div></div>
-    <div class="card"><h3>Logros · ${got} de ${B.length}</h3><div class="badges">${B.map(b=>`<div class="bd${b[3]?' on':''}" title="${esc(b[2])}"><i>${esc(b[0])}</i><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div>`).join('')}</div></div>`;
+      <button class="pri" id="gAdd" style="flex:0 0 auto">Agregar</button></div></div>`;
 }
 $('#formBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='gAdd'){const v=+$('#gV').value;if(!(v>0))return toast('Escribe la cantidad de la meta');goals.push({t:$('#gT').value,v,p:$('#gP').value});saveGoals();checkGoals();renderForm()}
