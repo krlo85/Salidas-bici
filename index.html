@@ -254,7 +254,7 @@ body.nav .navtop,body.nav .navbot{display:block}
 .rides li.next .d{background:var(--pri-bg);color:#fff}
 .rides .t{font-weight:800;overflow-wrap:anywhere}.rides .m{font-size:14px;color:var(--mute)}
 .rides .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rides .a button{min-height:38px;padding:0 12px;font-size:14px}
-.rides .sum{display:block;background:var(--soft);border:0;font-size:14px;line-height:1.7}.rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
+.strava{background:#fc5200!important;border-color:#fc5200!important;color:#fff!important}.rides .sum{display:block;background:var(--soft);border:0;font-size:14px;line-height:1.7}.rides .none{display:block;background:none;border:0;color:var(--mute);padding:6px 2px}
 .toast{position:fixed;z-index:2000;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2117;color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.on{opacity:1}body.nav .toast{bottom:auto;top:200px}
 </style>
@@ -269,7 +269,7 @@ body.nav .navtop,body.nav .navbot{display:block}
   <a class="btn pri" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sSms">SMS</a><a class="btn" id="sTel">Llamar</a>
   <a class="btn red" href="tel:131">Llamar 131 · SAMU (ambulancia)</a><a class="btn" href="tel:133">Llamar 133 · Carabineros</a>
   <button id="sosClose" style="width:100%;margin-top:10px">Cerrar</button></div></div>
-<div class="sheet" id="anl" hidden><div class="sbox"><div class="shead"><h3 id="anT"></h3><button id="anClose">Cerrar</button></div><div id="anBody"></div></div></div>
+<div class="sheet" id="anl" hidden><div class="sbox"><div class="shead"><h3 id="anT"></h3><div style="display:flex;gap:6px"><button id="anStrava" class="strava">Subir a Strava</button><button id="anClose">Cerrar</button></div></div><div id="anBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -610,13 +610,14 @@ function renderRides(){
     const h=hours((+r.km||0)*1000,+r.up||0,sp,r.spd),A=r.act;
     return `<li class="${!showDone&&r.id===nextId?'next':''}"><div class="d">${d?`<small>${dia[d.getDay()]}</small><b>${d.getDate()}</b><small>${mes[d.getMonth()]}</small>`:'<small>sin</small><b>–</b><small>fecha</small>'}</div>
     <div><div class="t">${esc(r.name)}</div><div class="m">${A?`Real: ${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ${A.moving?nf(A.dist/A.moving*3.6,1):'0'} km/h · ↑${A.up} m`:`${SPORTS[sp].n} · ${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}`}${r.time?' · '+esc(r.time):''}</div>
-    <div class="a"><button data-o="${esc(r.id)}">Abrir</button><button data-h="${esc(r.id)}">${r.done?'Volver a planificadas':'✓ Hecha'}</button>${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
+    <div class="a"><button data-o="${esc(r.id)}">Abrir</button><button data-h="${esc(r.id)}">${r.done?'Volver a planificadas':'✓ Hecha'}</button>${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">Subir a Strava</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
   if(showDone)ul.insertAdjacentHTML('afterbegin',totals(done));
 }
 $('#rides').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.o)openRide(b.dataset.o);
   if(b.dataset.a)openAnalysis(b.dataset.a);
+  if(b.dataset.s)toStrava(b.dataset.s);
   if(b.dataset.g){const r=load().find(x=>x.id===b.dataset.g);if(r&&r.act)shareGpx(r.name,r.act.pts)}
   if(b.dataset.h){const all=load(),r=all.find(x=>x.id===b.dataset.h);if(r){r.done=!r.done;store(all);renderRides();toast(r.done?'¡Salida marcada como hecha!':'Movida a planificadas')}}
   if(b.dataset.x){if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected)b.textContent='Borrar'},3000);return}
@@ -919,11 +920,12 @@ function sunInfo(){
 ['#fDate','#fTime'].forEach(s=>$(s).addEventListener('change',sunInfo));
 try{const v=localStorage.getItem('salidas-bici-comer');if(v!=null)$('#fEat').value=v}catch(e){}
 $('#fEat').addEventListener('change',()=>{try{localStorage.setItem('salidas-bici-comer',$('#fEat').value)}catch(e){}});
-function shareGpx(name,pts){
+function shareGpx(name,pts,onlyFile){
   const tp=pts.map(p=>`<trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}">${p[2]!=null?`<ele>${(+p[2]).toFixed(1)}</ele>`:''}${p[3]?`<time>${new Date(p[3]*1000).toISOString()}</time>`:''}${p[4]!=null||p[5]!=null||p[6]!=null?`<extensions>${p[6]!=null?`<power>${p[6]}</power>`:''}${p[4]!=null||p[5]!=null?`<gpxtpx:TrackPointExtension>${p[4]!=null?`<gpxtpx:hr>${p[4]}</gpxtpx:hr>`:''}${p[5]!=null?`<gpxtpx:cad>${p[5]}</gpxtpx:cad>`:''}</gpxtpx:TrackPointExtension>`:''}</extensions>`:''}</trkpt>`).join('\n');
   const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Salidas en bici" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">\n<trk><name>${esc(name)}</name><type>cycling</type><trkseg>\n${tp}\n</trkseg></trk></gpx>`;
   const fn=(name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx';
   const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));a.download=fn;document.body.append(a);a.click();a.remove()};
+  if(onlyFile)return dl();
   try{const f=new File([xml],fn,{type:'application/gpx+xml'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(err=>{if(err&&err.name!=='AbortError')dl()});return}}catch(e){}
   dl();
@@ -1029,10 +1031,17 @@ function openAnalysis(id){
   const ch=[['e','Elevación','#5d8a3a','m',0],['v','Velocidad','#e8572a','km/h',1],['hr','Pulso','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
   h+=ch.map(([k,n])=>`<div class="ch"><div class="chh"><b>${n}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join('');
   h+=`<h3>Parciales por kilómetro</h3><div class="scroll"><table class="tb"><thead><tr><th>Km</th><th>Tiempo</th><th>km/h</th><th>↑ m</th>${hasHr?'<th>ppm</th>':''}</tr></thead><tbody>${sp.filter(Boolean).map(s=>`<tr><td>${s.dist<950?nf(s.k+s.dist/1000,1):s.k+1}</td><td>${s.t?Math.floor(s.t/60)+':'+pad(Math.round(s.t%60)):'–'}</td><td>${s.t?nf(s.dist/s.t*3.6,1):'–'}</td><td>${Math.round(s.up)}</td>${hasHr?`<td>${s.hn?Math.round(s.hr/s.hn):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
-  $('#anT').textContent=r.name;$('#anBody').innerHTML=h;$('#anl').hidden=false;$('#anl').scrollTop=0;
+  anlId=id;$('#anT').textContent=r.name;$('#anBody').innerHTML=h;$('#anl').hidden=false;$('#anl').scrollTop=0;
   requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart($(`#anBody svg[data-k="${k}"]`),S,k,c,u,dec)));
 }
 $('#anClose').onclick=()=>$('#anl').hidden=true;
+let anlId=null;$('#anStrava').onclick=()=>{if(anlId)toStrava(anlId)};
+function toStrava(id){
+  const r=load().find(x=>x.id===id);if(!r||!r.act)return;
+  shareGpx(r.name,r.act.pts,true);
+  const a=document.createElement('a');a.href='https://www.strava.com/upload/select';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+  toast('GPX descargado. En Strava toca “Elegir archivos” y selecciona '+(r.name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx');
+}
 renderSensors();
 
 /* ---------- inicio ---------- */
