@@ -61,14 +61,26 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          if ! echo "$KS" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/release.keystore"; then
+            echo "::error title=Clave de firma inválida::ANDROID_KEYSTORE_B64 no es un base64 válido. Vuelve a copiarlo desde ANDROID_KEYSTORE_B64.txt"; exit 1
+          fi
           chmod +x gradlew
+          set +e
           ./gradlew assembleRelease --no-daemon --stacktrace \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASS"
+            -Pandroid.injected.signing.key.password="$KEY_PASS" > "$RUNNER_TEMP/gradle.log" 2>&1
+          rc=$?
           rm -f "$RUNNER_TEMP/release.keystore"
+          cat "$RUNNER_TEMP/gradle.log"
+          if [ $rc -ne 0 ]; then
+            # el motivo del error queda como aviso visible en la página de la ejecución
+            msg=$(grep -A12 "What went wrong" "$RUNNER_TEMP/gradle.log" | head -n 14 | sed "s/%/%25/g" | tr "\n" "|" | sed "s/|/%0A/g")
+            [ -z "$msg" ] && msg=$(tail -n 25 "$RUNNER_TEMP/gradle.log" | sed "s/%/%25/g" | tr "\n" "|" | sed "s/|/%0A/g")
+            echo "::error title=Falló la compilación del APK::$msg"
+            exit $rc
+          fi
       - name: Publicar APK
         env:
           GH_TOKEN: ${{ github.token }}
