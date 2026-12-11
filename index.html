@@ -118,6 +118,9 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 .bd i{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:#9aa3ab;color:#fff;font-style:normal;font-weight:800;font-size:13px}.bd.on i{background:#ff7a1a;box-shadow:0 0 0 3px #ffd9bd}.bd b{display:block;font-size:13px}.bd small{display:block;font-size:11px;color:var(--mute);line-height:1.2}
 .tflag{display:inline-block;padding:2px 6px;border-radius:6px 6px 6px 0;color:#fff;font:800 11px/16px Figtree,sans-serif;white-space:nowrap;box-shadow:0 1px 4px #0006;border:2px solid #fff}
 #tripCard .seg{margin-bottom:6px}
+.gosaved h4{margin:16px 0 4px;font-size:15px}.gosaved[hidden],.gopt[hidden]{display:none}#goSaved{max-height:38vh;overflow-y:auto}
+.gopt{display:block;width:100%;text-align:left;border-radius:16px;padding:12px 16px;min-height:68px;margin-top:10px;white-space:normal}.gopt b{display:block;font-size:17px}.gopt small{display:block;font-weight:400;opacity:.85;font-size:14px;margin-top:2px}
+#bFree[hidden]{display:none}
 .turn.warn{background:#ffe0d4;color:#7d2413}.turn.warn b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d7263d;color:#fff;font-size:24px}
 .gchip{margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--soft);font-size:13px;font-weight:700;line-height:1.3}.gchip.ok{background:#dff3e4;color:#1d6b35}.gchip.bad{background:#fde2e0;color:#a4161a}.gchip[hidden]{display:none}
 .gm{width:30px;height:30px;border-radius:50%;color:#fff;font:800 14px/1 Figtree,sans-serif;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 1px 5px #0007}
@@ -315,6 +318,7 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
       <div><small>Bajada</small><span class="num" id="sB">0 m</span></div>
     </div>
     <button class="pri" id="bNav" style="width:100%;margin-top:12px">▶ Navegar esta ruta</button>
+    <button id="bFree" style="width:100%;margin-top:8px">● Comenzar a grabar (sin ruta)</button>
     <div id="tip"></div>
     <div class="fig" id="fig"><svg id="svg"></svg><div class="em" id="empty">Marca al menos dos puntos para ver la elevación.</div></div>
     <div class="legend"><span style="--c:#2f9e5b">&lt;3 %</span><span style="--c:#d9a400">3–6 %</span><span style="--c:#ef7d1a">6–9 %</span><span style="--c:#d7263d">&gt;9 %</span></div>
@@ -453,6 +457,11 @@ html.native .web-only{display:none}
   <button data-tab="cols"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 19l6.5-11 4 6.5 2-3L21 19z"/><path d="M8 10.5l1.5 1 1.5-1"/></svg></span><span>Puertos</span></button>
   <button data-tab="set"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6l2.1 2.1M17.7 15.9l2.1 2.1M2.5 12h3M18.5 12h3M4.2 18l2.1-2.1M17.7 8.1L19.8 6"/></svg></span><span>Ajustes</span></button>
 </nav>
+<div class="modal" id="mGo" hidden><div class="box"><h3>¿Cómo quieres salir?</h3>
+  <button class="gopt pri" id="goRoute"><b>▶ Navegar la ruta</b><small id="goRouteTx"></small></button>
+  <button class="gopt" id="goFree"><b>● Comenzar a grabar</b><small>Modo libre, sin ruta: graba y muestra velocidad, tiempo, pendiente y más en tiempo real</small></button>
+  <div class="gosaved" id="goSavedBox"><h4>O elige una ruta guardada</h4><ul class="climbs" id="goSaved"></ul></div>
+  <button id="goClose" style="width:100%;margin-top:10px">Cancelar</button></div></div>
 <div class="modal" id="mShare" hidden><div class="box"><h3>Compartir ruta</h3>
   <label class="lsw"><span>Seguimiento en vivo del grupo<small>Cada uno ve dónde viene el resto</small></span><input type="checkbox" id="shGroup" checked></label>
   <div id="shNameRow"><label for="shName">Tu nombre en el grupo</label><input id="shName" placeholder="Ej.: Carlos" autocomplete="off"></div>
@@ -693,7 +702,7 @@ function paint(){
   if(nav&&nav.rerouting&&samples.length){nav.rerouting=false;navReset();updNav()}
 }
 function renderRoute(){
-  {const n=$('#bNav');if(n)n.textContent=track.length<2?'▶ Salir sin ruta (modo libre)':'▶ Navegar esta ruta'}
+  {const n=$('#bNav');if(n)n.textContent=track.length<2?'● Comenzar a grabar (sin ruta)':'▶ Navegar esta ruta';const f=$('#bFree');if(f)f.hidden=track.length<2}
   routeG.clearLayers();if(track.length<2)return;
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:10,opacity:.9}).addTo(routeG);
@@ -823,7 +832,7 @@ $('#rides').addEventListener('click',e=>{
 let curTab='plan';
 function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],cols:['Puertos','Tu colección y los puertos de la zona'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set')renderSensors();scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-cols').hidden=t!=='cols';if(t==='cols')renderColTab();if(t==='plan')drawProfile()}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='bGo'){startNav();return}
+  if(b.id==='bGo'){openGo();return}
   showTab(b.dataset.tab)});
 $('#tab-plan .subnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('#tab-plan .subnav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -924,23 +933,27 @@ function project(P,all){
   return best;
 }
 function pointAt(d){const c=nav.cum;let k=0;while(k<c.length-2&&c[k+1]<d)k++;const f=Math.min(1,Math.max(0,(d-c[k])/((c[k+1]-c[k])||1)));return [track[k][0]+(track[k+1][0]-track[k][0])*f,track[k][1]+(track[k+1][1]-track[k][1])*f]}
-function navReset(){nav.free=track.length<2;nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;findTurns();nav.tflags={};nav.nextTurn=null;navCols();tripNav();findDescCurves();nav.cflags={};nav.wflags={};if(nav.rerouting)nav.ghost=null;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
-function startNav(){
-  const free=track.length<2;
-  nav={voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();wkStart();if(grp)grpWatchStop();$('#pg1').hidden=false;$('#pg2').hidden=true;$('#pg3').hidden=true;document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i===0));
+function navReset(){nav.free=nav.forceFree||track.length<2;
+  if(nav.free){nav.cum=[0];nav.k=0;nav.d=0;nav.off=0;nav.flags=[];nav.arrived=false;nav.tflags={};nav.nextTurn=null;nav.colList=[];nav.brev=null;nav.cflags={};nav.wflags={};nav.wpD=[];nav.ghost=null;return}
+  nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;findTurns();nav.tflags={};nav.nextTurn=null;navCols();tripNav();findDescCurves();nav.cflags={};nav.wflags={};if(nav.rerouting)nav.ghost=null;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
+function startNav(forceFree){
+  const free=forceFree===true||track.length<2;
+  nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();wkStart();if(grp)grpWatchStop();$('#pg1').hidden=false;$('#pg2').hidden=true;$('#pg3').hidden=true;document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i===0));
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
+  if(free)planLayers(false);
   nav.trail=L.polyline([],{color:'#1a73e8',weight:4,opacity:.85}).addTo(map);
   if(!free)map.setView([track[0][0],track[0][1]],16);
-  if(free){say('Modo libre: grabando tu salida sin ruta.');toast('Modo libre: te sigo en el mapa y grabo tu salida')}else say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
+  if(free){say('Grabando tu salida.');toast('Grabando: te sigo en el mapa y registro tu salida')}else say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada, o prueba “Simular”')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
   wake();updNav();
 }
+function planLayers(on){[routeG,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
 function stopNav(){
-  if(!nav)return;if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
+  if(!nav)return;if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
   const rec=nav.rec,trail=nav.trail,wasFree=nav.free;nav=null;if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   if(rec&&rec.dist>=200)askSaveAct(rec);
@@ -999,7 +1012,7 @@ function updNav(){
     $('#nV').innerHTML=nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small> km/h</small>`:'–';
     $('#nDone').textContent=fmtKm(r.dist);$('#nLeft').textContent='–';const gE=$('#nG');gE.textContent=g==null?'–':Math.round(g)+' %';gE.style.color=g!=null&&g>=3?GC(g):'';
     $('#navTop').classList.remove('climb','off');$('#nBack').hidden=true;
-    $('#nL1').textContent='Modo libre · sin ruta';$('#nL2').textContent=`${fmtKm(r.dist)} · ${clockDur(r.moving)}`;
+    $('#nL1').textContent='Grabando · sin ruta';$('#nL2').textContent=`${fmtKm(r.dist)} · ${clockDur(r.moving)}`;
     $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · “Al inicio” te lleva de vuelta`;
     if(nav.miniK!=='free'){nav.miniK='free';drawMini(null,0)}
     updData();
@@ -1046,7 +1059,18 @@ function backToRoute(){
   nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},...rest]);toast('Recalculando la ruta…');
 }
 map.on('dragstart',()=>{if(nav)nav.follow=false});
-$('#bNav').onclick=startNav;$('#nStop').onclick=stopNav;$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
+$('#bNav').onclick=()=>track.length<2?openGo():startNav(false);$('#bFree').onclick=()=>startNav(true);
+function openGo(){
+  const has=track.length>1,S=stats(),R=load().filter(r=>r.track&&r.track.length>1&&!r.done).sort((a,b)=>((a.date||'9')+a.time).localeCompare((b.date||'9')+b.time))
+    .concat(load().filter(r=>r.track&&r.track.length>1&&r.done).sort((a,b)=>(b.date||'').localeCompare(a.date||'')));
+  if(!has&&!R.length){startNav(true);return}
+  $('#goRoute').hidden=!has;if(has)$('#goRouteTx').textContent=`${$('#fName').value.trim()||'Ruta actual'} · ${fmtKm(S.D)} · ↑${Math.round(S.up)} m`;
+  $('#goSavedBox').hidden=!R.length;
+  $('#goSaved').innerHTML=R.slice(0,30).map(r=>`<li><button data-id="${esc(r.id)}"><span class="cn" style="background:${r.done?'#8a94a6':'#3f7d22'}">${r.done?'✓':'▶'}</span><span><b>${esc(r.name)}</b><small>${r.date?esc(r.date.split('-').reverse().join('/'))+' · ':''}${nf(r.act?r.act.dist/1000:+r.km||0,1)} km · ↑${Math.round(r.act?r.act.up:+r.up||0)} m${r.done?' · hecha':''}</small></span></button></li>`).join('');
+  $('#mGo').hidden=false;
+}
+$('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
+$('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;$('#nStop').onclick=stopNav;$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
 $('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
 $('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)ttsStop()};
 
@@ -1113,6 +1137,7 @@ $('#mSave').onclick=()=>{
 function backHome(){
   if(!nav||!nav.last)return toast('Esperando señal GPS…');
   const P0=nav.rec&&nav.rec.pts[0],st=nav.free?(P0?{lat:P0[0],lng:P0[1],name:'Inicio de la salida'}:null):wps.length?{...wps[0]}:(track.length?{lat:track[0][0],lng:track[0][1],name:'Inicio'}:null);if(!st)return toast('Aún no hay recorrido grabado');
+  if(nav.free){nav.forceFree=false;planLayers(true)}
   nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},st]);toast('Calculando el camino de vuelta al inicio…');
 }
 function togglePage(){if(!nav)return;nav.page=nav.page%3+1;[1,2,3].forEach(i=>$('#pg'+i).hidden=nav.page!==i);liveSensors();
@@ -1616,7 +1641,7 @@ function renderCurvNote(){const el=$('#curvNote');if(!el)return;
 /* ---- 6 · compite contra tu récord (fantasma) ---- */
 const ghostM=L.circleMarker([0,0],{radius:8,color:'#fff',weight:3,fillColor:'#8a94a6',fillOpacity:.9});
 function findGhost(){
-  nav.ghost=null;if(track.length<2)return;const c=nav.cum,D=c[c.length-1];let best=null;
+  nav.ghost=null;if(nav.free||track.length<2)return;const c=nav.cum,D=c[c.length-1];let best=null;
   for(const r of load()){const A=r.act;if(!A||!A.pts||A.pts.length<20||!A.moving)continue;const P=A.pts;
     if(hav([P[0][0],P[0][1]],track[0])>250||hav([P[P.length-1][0],P[P.length-1][1]],track[track.length-1])>400||Math.abs(A.dist-D)>D*.15)continue;
     if(!best||A.moving<best.A.moving)best={r,A}}
@@ -1644,7 +1669,7 @@ function checkExtras(){
     const gap=(water[i+1]?water[i+1].d:D)-w.d;say(`Fuente de agua en ${kmV(to)}${gap>10000?`. Es la última en ${kmV(gap)}`:''}`)});
 }
 function updExtras(){
-  const cv=descCurves.find(c=>c.d-nav.d<=250&&c.d-nav.d>-20),el=$('#nCurve');
+  const cv=nav.free?null:descCurves.find(c=>c.d-nav.d<=250&&c.d-nav.d>-20),el=$('#nCurve');
   if(cv&&nav.off<3){el.hidden=false;$('#nCD').textContent=fmtKm(Math.max(0,cv.d-nav.d));$('#nCT').textContent=`Curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side} · bajada ${Math.round(cv.g)} %`}else el.hidden=true;
   const gx=ghostDelta(),gEl=$('#nGhost');
   if(gx!=null){gEl.hidden=false;gEl.className='gchip '+(gx>=0?'ok':'bad');gEl.textContent=Math.abs(gx)<10?'Récord: vas igual':`Récord: ${mmss(gx)} ${gx>0?'adelante':'atrás'}`;
