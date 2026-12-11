@@ -64,6 +64,15 @@ jobs:
           if ! echo "$KS" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/release.keystore"; then
             echo "::error title=Clave de firma inválida::ANDROID_KEYSTORE_B64 no es un base64 válido. Vuelve a copiarlo desde ANDROID_KEYSTORE_B64.txt"; exit 1
           fi
+          # antes de compilar, comprueba que las contraseñas abren la clave (sin mostrarlas)
+          for v in KS_PASS KEY_PASS; do
+            p="${!v}"; n=$([ "$v" = KS_PASS ] && echo ANDROID_KEYSTORE_PASSWORD || echo ANDROID_KEY_PASSWORD)
+            if ! keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storetype PKCS12 -storepass "$p" >/dev/null 2>&1; then
+              extra=""; case "$p" in Get-Content*|*Set-Clipboard*) extra=" Parece que se pegó el texto del comando en vez de su resultado.";; esac
+              echo "::error title=Contraseña incorrecta::$n no abre la clave: tiene ${#p} caracteres y debería tener 24.$extra"; bad=1
+            fi
+          done
+          if [ -n "$bad" ]; then rm -f "$RUNNER_TEMP/release.keystore"; exit 1; fi
           chmod +x gradlew
           set +e
           ./gradlew assembleRelease --no-daemon --stacktrace \
