@@ -69,10 +69,10 @@ jobs:
             tr -d " \r\n" < "$RUNNER_TEMP/release.keystore" | base64 -d > "$RUNNER_TEMP/ks2" && mv "$RUNNER_TEMP/ks2" "$RUNNER_TEMP/release.keystore"
             echo "::warning title=Clave codificada dos veces::ANDROID_KEYSTORE_B64 venía en base64 dos veces; se decodificó de nuevo."
           fi
-          # diagnóstico sin datos privados: largo del secreto, sus 4 primeros caracteres (en una clave PKCS12 siempre son MIIQ o parecido),
+          # diagnóstico sin datos privados: largo del secreto, si empieza como una clave PKCS12 en base64 (MII),
           # tamaño y primeros bytes del archivo, y si es idéntico a la clave original (resumen SHA-256 de 16 caracteres)
           KH=$(sha256sum "$RUNNER_TEMP/release.keystore" | cut -c1-16)
-          D="secreto: ${#KS} caracteres, empieza con ${KS:0:4}; archivo: $(stat -c %s "$RUNNER_TEMP/release.keystore") bytes, empieza con$(head -c 4 "$RUNNER_TEMP/release.keystore" | od -An -tx1); idéntico a la clave original: $([ "$KH" = 2e02f8f82315c234 ] && echo sí || echo no)"
+          D="secreto: ${#KS} caracteres, $([ "${KS:0:3}" = MII ] && echo "empieza como una clave" || echo "no empieza como una clave"); archivo: $(stat -c %s "$RUNNER_TEMP/release.keystore") bytes, empieza con$(head -c 4 "$RUNNER_TEMP/release.keystore" | od -An -tx1); idéntico a la clave original: $([ "$KH" = 2e02f8f82315c234 ] && echo sí || echo no)"
           echo "$D"
           [ "$KH" = 2e02f8f82315c234 ] || echo "::error title=La clave no es la original::$D. Debería ser: secreto de 5732 caracteres que empieza con MIIQ; archivo de 4298 bytes que empieza con 30 82 10 c6."
           # antes de compilar, comprueba que las contraseñas abren la clave (sin mostrarlas).
