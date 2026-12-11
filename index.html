@@ -736,15 +736,19 @@ async function elevations(pts){
   const key=p=>p[0].toFixed(4)+','+p[1].toFixed(4);
   const need=[...new Set(pts.map(key).filter(k=>!ecache.has(k)))];
   const ch=[];for(let i=0;i<need.length;i+=100)ch.push(need.slice(i,i+100));
-  await Promise.all(ch.map(async c=>{
-    const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${c.map(k=>k.split(',')[0]).join(',')}&longitude=${c.map(k=>k.split(',')[1]).join(',')}`);const j=await r.json();
-    c.forEach((k,i)=>ecache.set(k,j.elevation[i]))}));
+  /* de a 4 consultas a la vez para no saturar Open-Meteo en rutas largas */
+  let next=0;const worker=async()=>{while(next<ch.length){const c=ch[next++];
+    const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${c.map(k=>k.split(',')[0]).join(',')}&longitude=${c.map(k=>k.split(',')[1]).join(',')}`);if(!r.ok)throw new Error('elev');const j=await r.json();
+    c.forEach((k,i)=>ecache.set(k,j.elevation[i]))}};
+  await Promise.all([worker(),worker(),worker(),worker()]);
   return pts.map(p=>ecache.get(key(p)));
 }
+/* una muestra cada 30 m (hasta 240 km); antes eran máx. 400 muestras y en 100 km quedaba una cada 250 m */
+const SAMPLE_M=30;
 async function buildSamples(my){
   const c=cum(track),D=c[c.length-1]||0;
   if(D<1){samples=[];paint();return}
-  const hasE=track.every(p=>p[2]!=null),n=Math.max(2,Math.min(400,Math.ceil(D/40))),s=[];let k=0;
+  const hasE=track.every(p=>p[2]!=null),n=Math.max(2,Math.min(8000,Math.ceil(D/SAMPLE_M)+1)),s=[];let k=0;
   for(let i=0;i<n;i++){const d=D*i/(n-1);while(k<c.length-2&&c[k+1]<d)k++;
     const sg=c[k+1]-c[k]||1,f=Math.min(1,Math.max(0,(d-c[k])/sg)),a=track[k],b=track[k+1];
     s.push({d,lat:a[0]+(b[0]-a[0])*f,lng:a[1]+(b[1]-a[1])*f,e:hasE?a[2]+(b[2]-a[2])*f:null})}
@@ -819,7 +823,7 @@ function routeDragStart(ev){
     toast(moved?'Ruta desviada: recalculando…':'Parada agregada: arrástrala a otra calle')};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 }
-function gradeAt(d){const n=samples.length,i=Math.round(d/samples[n-1].d*(n-1)),a=samples[Math.max(0,i-1)],b=samples[Math.min(n-1,i+1)];return (b.e-a.e)/Math.max(1,b.d-a.d)*100}
+function gradeAt(d){return gradeAvg(d,50)}
 function segColors(){
   if(cmode==='surf')return seg.length&&seg.length===track.length-1?seg.map(x=>SURF[x[0]].c):null;
   if(cmode==='wind')return wxRoute&&wxRoute.segCol.length===track.length-1?wxRoute.segCol:null;
@@ -856,8 +860,10 @@ function drawProfile(){
   for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,yy=y(v);o+=`<line x1="${L0}" x2="${W-R0}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L0-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v)}</text>`}
   const km=D/1000,stp=[0.5,1,2,5,10,20,25,50].find(v=>km/v<=(W<520?4:7))||100;
   for(let k=0;k<=km+1e-9;k+=stp)o+=`<text x="${x(k*1000)}" y="${H-5}" text-anchor="middle" font-size="12" fill="var(--mute)">${+k.toFixed(1)}${k===0?'':' km'}</text>`;
-  for(let i=1;i<samples.length;i++){const a=samples[i-1],b=samples[i],g=(b.e-a.e)/Math.max(1,b.d-a.d)*100;
-    o+=`<path d="M${x(a.d)},${y(a.e)}L${x(b.d)},${y(b.e)}L${x(b.d)},${H-B0}L${x(a.d)},${H-B0}Z" fill="${GC(g)}" opacity=".8"/>`}
+  /* relleno por tramos del mismo color (pendiente promedio en 100 m), un polígono por tramo */
+  {let run=null;const flush=()=>{if(run&&run.p.length>1){const p=run.p;o+=`<path d="M${p.map(q=>x(q.d).toFixed(1)+','+y(q.e).toFixed(1)).join('L')}L${x(p[p.length-1].d).toFixed(1)},${H-B0}L${x(p[0].d).toFixed(1)},${H-B0}Z" fill="${run.c}" opacity=".8"/>`}};
+    for(let i=1;i<samples.length;i++){const a=samples[i-1],b=samples[i],c=GC(gradeAt((a.d+b.d)/2));
+      if(!run||run.c!==c){flush();run={c,p:[a]}}run.p.push(b)}flush()}
   o+=`<path d="${samples.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
   o+=`<g id="cur" style="display:none"><line id="cl" y1="${T0}" y2="${H-B0}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle id="cc" r="5" fill="${ROUTE}" stroke="#fff" stroke-width="2"/></g>`;
   svg.innerHTML=o;
@@ -1016,7 +1022,7 @@ function findClimbsIn(samples){
     while(s<p){let j=s;while(j<p&&d[j]-d[s]<100)j++;if(gr(s,j)>=3)break;s++}
     while(p>s){let j=p;while(j>s&&d[p]-d[j]<100)j--;if(gr(j,p)>=3)break;p--}
     const L=d[p]-d[s],G=e[p]-e[s];if(L<500)return;const g=G/L*100;if(g<3||L*g<1500)return;
-    let mx=0;for(let i=s+1,j=s;i<=p;i++){while(j<i-1&&d[i]-d[j]>200)j++;if(d[i]-d[j]<100)continue;const gg=(e[i]-e[j])/Math.max(1,d[i]-d[j])*100;if(gg>mx)mx=gg}
+    let mx=0;for(let i=s+1,j=s;i<=p;i++){while(j<i-1&&d[i]-d[j]>300)j++;if(d[i]-d[j]<200)continue;const gg=(e[i]-e[j])/Math.max(1,d[i]-d[j])*100;if(gg>mx)mx=gg}
     climbs.push({s:d[s],e:d[p],len:L,gain:G,avg:g,max:Math.max(mx,g),top:e[p],score:L*g,lat:samples[p].lat,lng:samples[p].lng,si:s,pi:p,eRaw:d[p0]})};
   for(let i=1;i<e.length;i++){
     if(e[i]>=e[p]){p=i;continue}
@@ -1130,7 +1136,7 @@ function drawMini(c,d){
   const W=s.clientWidth||300,H=64,a=Math.max(0,c.s-150),b=c.e+100,pts=samples.filter(p=>p.d>=a&&p.d<=b);if(pts.length<2){s.style.display='none';return}
   let lo=Math.min(...pts.map(p=>p.e)),hi=Math.max(...pts.map(p=>p.e));if(hi-lo<20)hi=lo+20;
   const x=v=>(v-a)/(b-a)*W,y=v=>6+(H-10)*(1-(v-lo)/(hi-lo));
-  let o='';for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],g=(q.e-p.e)/Math.max(1,q.d-p.d)*100;o+=`<path d="M${x(p.d)},${y(p.e)}L${x(q.d)},${y(q.e)}L${x(q.d)},${H}L${x(p.d)},${H}Z" fill="${GC(g)}"/>`}
+  let o='';for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],g=gradeAt((p.d+q.d)/2);o+=`<path d="M${x(p.d)},${y(p.e)}L${x(q.d)},${y(q.e)}L${x(q.d)},${H}L${x(p.d)},${H}Z" fill="${GC(g)}"/>`}
   if(d>=a&&d<=b)o+=`<line x1="${x(d)}" x2="${x(d)}" y1="0" y2="${H}" stroke="#fff" stroke-width="2"/><circle cx="${x(d)}" cy="${y(eAtD(d))}" r="5" fill="#fff" stroke="#1a73e8" stroke-width="2"/>`;
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
 }
