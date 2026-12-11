@@ -1056,9 +1056,13 @@ const kmV=m=>m<1000?`${Math.max(50,Math.round(m/50)*50)} metros`:`${(m/1000).toF
 const pcV=g=>g.toFixed(1).replace('.',',');
 let ttsQ=Promise.resolve();
 function ttsStop(){try{if(CAP){ttsQ=Promise.resolve();NP.TextToSpeech.stop().catch(()=>{})}else if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+/* voz en español de Chile o latinoamericano si el teléfono la tiene; España queda al final */
+const VLANGS=['es-CL','es-419','es-US','es-MX','es-AR','es-CO','es-ES','es'];let ttsLang=null;
+const vRank=l=>{l=String(l||'').replace('_','-').toLowerCase();const i=VLANGS.findIndex(x=>l===x.toLowerCase());return i<0?(l.startsWith('es')?VLANGS.length-1:99):i};
+async function capLang(){if(ttsLang)return ttsLang;try{const r=await NP.TextToSpeech.getSupportedLanguages();const L=(r&&r.languages)||[];ttsLang=L.slice().sort((a,b)=>vRank(a)-vRank(b)).find(l=>vRank(l)<99)||'es-ES'}catch(e){ttsLang='es-ES'}return ttsLang}
 function say(t){if(!nav||!nav.voice)return;
-  if(CAP){ttsQ=ttsQ.then(()=>NP.TextToSpeech.speak({text:t,lang:'es-ES',rate:1.0})).catch(()=>{});return}
-  if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+  if(CAP){ttsQ=ttsQ.then(async()=>NP.TextToSpeech.speak({text:t,lang:await capLang(),rate:1.0})).catch(()=>{});return}
+  if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().filter(v=>vRank(v.lang)<99).sort((a,b)=>vRank(a.lang)-vRank(b.lang))[0];u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
 const vib=p=>{try{if(CAP)NP.Haptics.vibrate({duration:Array.isArray(p)?p[0]:p}).catch(()=>{});else navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function alertNav(t){say(t);vib([250,120,250]);const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
 async function wake(){try{if(!nav)return;if(CAP){await NP.KeepAwake.keepAwake();return}if('wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
