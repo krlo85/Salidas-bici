@@ -44,8 +44,9 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .side{grid-area:side;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);padding-bottom:30px}
 @media(max-width:900px){.app{display:block;height:auto}.mapcol{height:56vh;min-height:320px;position:sticky;top:0}.side{position:relative;z-index:600;margin-top:-20px;border-radius:20px 20px 0 0;border:0;box-shadow:0 -6px 20px #0002;overflow:visible}
  .side::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}}
-.tools{position:absolute;z-index:500;left:56px;top:10px;right:56px;display:flex;gap:6px;flex-wrap:wrap}
-.tools button{min-height:48px;padding:0 12px;font-size:14px;box-shadow:0 2px 6px #0003}
+.tools{position:absolute;z-index:500;left:10px;top:108px;display:flex;flex-direction:column;gap:6px}
+.tools button{width:64px;min-height:50px;padding:4px 2px;font-size:11px;line-height:1.1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 6px #0003}
+.tools button i{font-style:normal;font-size:19px;line-height:1}
 .cmode{position:absolute;z-index:500;left:10px;bottom:28px;display:flex;background:var(--card);border-radius:999px;box-shadow:0 2px 8px #0003;padding:3px}
 .cmode button{border:0;min-height:44px;font-size:13px;padding:0 12px;background:none}
 .cmode button[aria-pressed=true]{background:var(--pri-bg);color:#fff}
@@ -107,7 +108,7 @@ body.nav .cpro:not([hidden]){display:block}body.nav.cpro-on .navtop{display:none
 .fig3{position:relative;height:130px;touch-action:none}.fig3 svg{position:absolute;inset:0;width:100%;height:100%}
 .mpshow{position:absolute;z-index:520;left:50%;bottom:14px;transform:translateX(-50%);min-height:44px;background:#15181de6;border:1px solid #2a303a;box-shadow:0 4px 14px #0007}.mpshow[hidden]{display:none}
 body.mprof-on .cmode{bottom:196px}body[data-tab=mine][data-seg=prog] .mprof,body[data-tab=set] .mprof,body[data-tab=mine][data-seg=prog] .mpshow,body[data-tab=set] .mpshow,body.nav .mprof,body.nav .mpshow{display:none}
-@media(max-width:900px){.mprof{bottom:30px;padding:4px 8px 2px}.fig3{height:96px}.mph{font-size:13px}body.mprof-on .cmode{bottom:170px}body.mprof-on .tools,body.mprof-on .lbtn{bottom:222px}.mpshow{bottom:30px;left:auto;right:10px;transform:none}body:not(.mprof-on) .mpshow~.hint{bottom:auto}}
+@media(max-width:900px){.mprof{bottom:30px;padding:4px 8px 2px}.fig3{height:96px}.mph{font-size:13px}body.mprof-on .cmode{bottom:170px}body.mprof-on .lbtn{bottom:222px}.mpshow{bottom:30px;left:auto;right:10px;transform:none}body:not(.mprof-on) .mpshow~.hint{bottom:auto}}
 .rarr{width:16px;height:16px;pointer-events:none}.rarr svg{display:block;width:16px;height:16px}
 .lgen{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;background:#0f1215}.lgen summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--pri)}
 .nfold{position:absolute;top:-16px;left:50%;transform:translateX(-50%);min-height:30px;width:64px;padding:0;border-radius:999px;font-size:15px;background:#15181d;border:1px solid #2a303a;z-index:2}
@@ -197,10 +198,10 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 <div class="mapcol">
   <div id="map" role="application" aria-label="Mapa de la ruta"></div>
   <div class="tools">
-    <button id="bUndo" class="planonly">↶ Deshacer</button>
-    <button id="bLoc">◎ Mi ubicación</button>
-    <button id="bClear" class="planonly">Limpiar</button>
-    <button id="bRevMap" class="planonly" aria-label="Invertir el sentido de la ruta">⇄ Invertir</button>
+    <button id="bUndo" class="planonly" aria-label="Deshacer el último punto"><i aria-hidden="true">↶</i>Deshacer</button>
+    <button id="bLoc" aria-label="Ir a mi ubicación"><i aria-hidden="true">◎</i>Ubicación</button>
+    <button id="bClear" class="planonly" aria-label="Limpiar la ruta"><i aria-hidden="true">✕</i>Limpiar</button>
+    <button id="bRevMap" class="planonly" aria-label="Invertir el sentido de la ruta"><i aria-hidden="true">⇄</i>Invertir</button>
   </div>
   <button class="lbtn" id="bLayers" aria-label="Tipo de mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg></button>
   <div class="lpick" id="lpick" hidden><div class="lhead"><b>Mapas</b><button id="lClose" aria-label="Cerrar">✕</button></div><div class="lgrid" id="lgrid"></div>
@@ -455,7 +456,7 @@ html.native .web-only{display:none}
 .rsum{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid #ff7a1a66;border-radius:18px;padding:6px 6px 6px 14px}.rsum[hidden]{display:none}
 .rsl{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:none!important;border:0;padding:0;text-align:left;white-space:normal}.rsl b{font-size:28px;line-height:1.05}.rsl span{font-size:14px;color:var(--mute);font-weight:600}.rsum .pri{flex:none;min-height:52px;padding:0 18px}
 /* teléfono: herramientas del mapa abajo, al alcance del pulgar */
-@media(max-width:900px){.tools{top:auto;bottom:92px;left:10px;right:66px}.lbtn{top:auto;bottom:92px}.hint{top:12px;bottom:auto;max-width:calc(100% - 140px)}}
+@media(max-width:900px){.tools{gap:5px}.tools button{min-height:44px}body.mprof-on .tools{top:10px}body.mprof-on .mapcol .leaflet-control-zoom{display:none}.lbtn{top:auto;bottom:92px}.hint{top:12px;bottom:auto;max-width:calc(100% - 140px)}}
 .upd{position:fixed;z-index:1900;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);min-height:48px;padding:0 18px;border-radius:999px;background:var(--pri-bg);border:0;color:var(--on-pri);font-weight:800;box-shadow:0 6px 18px #0008}body.nav .upd{display:none}body.nav .toast{bottom:auto;top:200px}
 </style>
 <section class="pane" id="tab-mine" hidden>
@@ -562,6 +563,8 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 /* zonas táctiles de 44 px o más (uso con guantes) */
 .leaflet-touch .leaflet-bar a,.leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px}
 .leaflet-bar{border:1px solid #2a303a!important;box-shadow:0 4px 14px #0007!important}
+.mapcol .leaflet-control-zoom{margin:10px 0 0 10px!important;border-radius:14px!important;overflow:hidden;background:#15181de6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mapcol .leaflet-control-zoom a{width:64px!important;background:transparent!important;border-radius:0!important}
 .leaflet-control-attribution{background:#0b0d10b3!important;color:#8e97a6!important}.leaflet-control-attribution a{color:#c3c9d3!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#15181d;color:var(--ink);box-shadow:0 6px 24px #000a}
 .cpop small{color:var(--mute)}
