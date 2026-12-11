@@ -416,6 +416,7 @@ html.native .web-only{display:none}
   <div class="card"><h3>Navegación</h3>
     <label for="fEat">Recordatorio de comer y beber</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="20">Cada 20 min</option><option value="30" selected>Cada 30 min</option><option value="45">Cada 45 min</option></select>
     <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p>
+    <label class="lsw"><span>Mapa claro de día al navegar<small>Se lee mejor a pleno sol; al terminar vuelve tu mapa</small></span><input type="checkbox" id="dayOn" checked></label>
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
 <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
   <div class="card">
@@ -619,7 +620,7 @@ const LDESC={'Oscuro':'Mapa oscuro','Calles':'Calles y lugares','Ciclovías':'Ci
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
 function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy"${n==='Oscuro'?' class="tdark"':''} src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');$('#swCols').checked=map.hasLayer(colLayer)}
-function setBase(n){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
+function setBase(n,temp){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();if(!temp)try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
 $('#bLayers').onclick=e=>{e.stopPropagation();const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
 $('#lClose').onclick=()=>$('#lpick').hidden=true;
 $('#lgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.l)});
@@ -1170,15 +1171,22 @@ function startNav(forceFree){
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
-  wake();updNav();
+  dayMap(true);wake();updNav();
 }
+/* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
+let mapBefore=null;
+function dayMap(on){
+  if(on){let day=false;try{if(localStorage.getItem('salidas-bici-dia')==='0')return}catch(e){}
+    const c=track[0]||[map.getCenter().lat,map.getCenter().lng],s=sunTimes(new Date(),c[0],c[1]),n=new Date();day=!s||(n>=s.rise&&n<=s.set);
+    if(day&&baseName==='Oscuro'){mapBefore=baseName;setBase('Calles',true)}}
+  else if(mapBefore){setBase(mapBefore,true);mapBefore=null}}
 function planLayers(on){[routeG,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
 function stopNav(){
   if(!nav)return;if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
   const rec=nav.rec,trail=nav.trail,wasFree=nav.free;
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
-  nav=null;if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
+  nav=null;dayMap(false);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   if(rec&&rec.dist>=200)askSaveAct(rec);
   document.body.classList.remove('nav','saver');needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
 }
@@ -1303,7 +1311,7 @@ function openGo(){
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
 $('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;holdBtn($('#nStop'),stopNav,'Mantén presionado Terminar para cerrar la navegación');$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
 const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')==='1'}catch(e){return false}};
-$('#simOn').checked=simOn();$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
+$('#simOn').checked=simOn();try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
 $('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};
 $('#nMoreBox').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false')},400)});
 $('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
