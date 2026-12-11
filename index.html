@@ -417,6 +417,8 @@ html.native .web-only{display:none}
   <div class="card"><h3>Navegación</h3>
     <label for="fEat">Recordatorio de comer y beber</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="20">Cada 20 min</option><option value="30" selected>Cada 30 min</option><option value="45">Cada 45 min</option></select>
     <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p>
+    <label class="lsw"><span>Tonos de aviso<small>Cada aviso suena y vibra distinto: subida (3 largas), giro (2 cortas), fuera de ruta (larga), comer (4 cortas)</small></span><input type="checkbox" id="toneOn" checked></label>
+    <button id="toneTest" style="width:100%;margin:4px 0 8px">Probar los avisos</button>
     <label class="lsw"><span>Mapa claro de día al navegar<small>Se lee mejor a pleno sol; al terminar vuelve tu mapa</small></span><input type="checkbox" id="dayOn" checked></label>
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
 <div class="card"><h3>Sensores Bluetooth</h3><div id="sensList"></div><p class="note" id="sensNote"></p></div>
@@ -1145,8 +1147,24 @@ async function capLang(){if(ttsLang)return ttsLang;try{const r=await NP.TextToSp
 function say(t){if(!nav||!nav.voice)return;
   if(CAP){ttsQ=ttsQ.then(async()=>NP.TextToSpeech.speak({text:t,lang:await capLang(),rate:1.0})).catch(()=>{});return}
   if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().filter(v=>vRank(v.lang)<99).sort((a,b)=>vRank(a.lang)-vRank(b.lang))[0];u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
-const vib=p=>{try{if(CAP)NP.Haptics.vibrate({duration:Array.isArray(p)?p[0]:p}).catch(()=>{});else navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-function alertNav(t){say(t);vib([250,120,250]);const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
+/* en Android nativo Haptics solo vibra una vez: el patrón se arma con varias vibraciones */
+const vib=p=>{try{if(CAP){const a=Array.isArray(p)?p:[p];let t=0;a.forEach((d,i)=>{if(i%2===0)setTimeout(()=>NP.Haptics.vibrate({duration:d}).catch(()=>{}),t);t+=d})}else navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* cada tipo de aviso tiene su vibración y su tono, para entenderlo sin mirar la pantalla */
+const ALERTS={
+  climb:{v:[600,150,600,150,600],n:[[440,.15],[554,.15],[659,.3]]},
+  top:{v:[100,80,100,80,500],n:[[523,.12],[659,.12],[784,.12],[1047,.35]]},
+  off:{v:[1000,200,1000],n:[[220,.5],[0,.1],[220,.5]]},
+  turn:{v:[120,80,120],n:[[880,.09],[0,.07],[880,.09]]},
+  curve:{v:[400,100,100,100,400],n:[[784,.12],[587,.12],[440,.3]]},
+  food:{v:[200,100,200,100,200,100,200],n:[[660,.08],[0,.06],[660,.08],[0,.06],[660,.08],[0,.06],[660,.08]]},
+  arrive:{v:[300,100,300,100,800],n:[[523,.2],[659,.2],[784,.5]]},
+  group:{v:[250,120,250],n:[[587,.12],[0,.08],[494,.2]]}};
+let actx=null;
+function audioOn(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
+const tonesOn=()=>{try{return localStorage.getItem('salidas-bici-tonos')!=='0'}catch(e){return true}};
+function tones(seq){if(!actx||!tonesOn())return;try{let t=actx.currentTime+.02;seq.forEach(([f,d])=>{if(f){const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}t+=d})}catch(e){}}
+function cue(kind){const a=ALERTS[kind]||ALERTS.group;tones(a.n);vib(a.v)}
+function alertNav(t,kind){say(t);cue(kind||'group');const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
 async function wake(){try{if(!nav)return;if(CAP){await NP.KeepAwake.keepAwake();return}if('wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(nav&&document.visibilityState==='visible')wake()});
 function project(P,all){
@@ -1174,7 +1192,7 @@ function startNav(forceFree){
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
-  dayMap(true);wake();updNav();
+  audioOn();dayMap(true);wake();updNav();
 }
 /* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
 let mapBefore=null;
@@ -1209,24 +1227,24 @@ function onPos(lat,lng,spd,hdg,sim,alt){
   if(nav.free){nav.d=nav.rec.dist;nav.off=0;updNav();return}
   let pr=project(P,nav.all);if(!nav.all&&pr.off>80)pr=project(P,true);
   nav.k=pr.k;nav.dist=pr.off;nav.all=false;
-  if(pr.off<=60){nav.off=0;nav.d=pr.d}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta')}
+  if(pr.off<=60){nav.off=0;nav.d=pr.d}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta','off')}
   checkAlerts();checkTurns();updNav();
 }
 function checkAlerts(){
   const d=nav.d,D=nav.cum[nav.cum.length-1];
   climbs.forEach((c,i)=>{const f=nav.flags[i],to=c.s-d;
     if(d<c.s){
-      if(!f.a&&to<=1000&&to>350){f.a=1;alertNav(`En 1 kilómetro empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento`)}
-      else if(!f.b&&to<=300){f.a=f.b=1;alertNav(`En ${kmV(to)} empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento, ${Math.round(c.gain)} metros de desnivel`)}
+      if(!f.a&&to<=1000&&to>350){f.a=1;alertNav(`En 1 kilómetro empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento`,'climb')}
+      else if(!f.b&&to<=300){f.a=f.b=1;alertNav(`En ${kmV(to)} empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento, ${Math.round(c.gain)} metros de desnivel`,'climb')}
     }else if(d<c.e){
       const left=c.e-d,lk=Math.ceil(left/1000);
-      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima`)}
+      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima`,'climb')}
       else if(lk<f.lk&&left>400){f.lk=lk;say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
       else if(!f.h&&left<=400){f.h=1;f.lk=0;say('Últimos 400 metros de subida')}
-    }else if(f.st&&!f.top){f.top=1;alertNav(c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!')}
+    }else if(f.st&&!f.top){f.top=1;alertNav(c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!','top')}
   });
   checkExtras();
-  if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino')}
+  if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino','arrive')}
 }
 function etaTxt(d,D){const t=new Date(Date.now()+(secAt(D)-secAt(d))*1000);return pad(t.getHours())+':'+pad(t.getMinutes())}
 function drawMini(c,d){
@@ -1314,7 +1332,8 @@ function openGo(){
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
 $('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;holdBtn($('#nStop'),stopNav,'Mantén presionado Terminar para cerrar la navegación');$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
 const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')==='1'}catch(e){return false}};
-$('#simOn').checked=simOn();try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
+$('#simOn').checked=simOn();$('#toneOn').checked=tonesOn();$('#toneOn').onchange=e=>{try{localStorage.setItem('salidas-bici-tonos',e.target.checked?'1':'0')}catch(x){}};
+$('#toneTest').onclick=()=>{audioOn();const k=['climb','turn','off','food'],L={climb:'Subida',turn:'Giro',off:'Fuera de ruta',food:'Comer'};k.forEach((x,i)=>setTimeout(()=>{cue(x);toast(L[x])},i*2200))};try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
 $('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};
 $('#nMoreBox').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false')},400)});
 $('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
@@ -1343,7 +1362,7 @@ function checkTurns(){
   const t=turns.find(t=>t.d>nav.d-5);nav.nextTurn=t;if(!t)return;
   const to=t.d-nav.d,f=nav.tflags[t.d]||(nav.tflags[t.d]={});
   if(!f.a&&to<=160&&to>50){f.a=1;say(`En ${Math.round(to/10)*10} metros, ${t.txt.toLowerCase()}`)}
-  else if(!f.b&&to<=35){f.a=f.b=1;say(t.txt);vib(150)}
+  else if(!f.b&&to<=35){f.a=f.b=1;say(t.txt);cue('turn')}
 }
 function newRec(now){return {pts:[],dist:0,moving:0,up:0,max:0,eRef:null,startT:now,endT:now,lastT:now,lastP:null,lap:0,lapT:0,eatNext:(+$('#fEat').value||0)*60,paused:false}}
 function record(P,spd,now){
@@ -1361,7 +1380,7 @@ function record(P,spd,now){
   const lap=Math.floor(r.dist/5000);
   if(lap>r.lap){r.lap=lap;const lt=r.moving-r.lapT;r.lapT=r.moving;if(lt>0)say(`Kilómetro ${lap*5}. Últimos 5 kilómetros en ${Math.round(lt/60)} minutos, promedio ${Math.round(5000/lt*3.6)} kilómetros por hora`+ghostTxt())}
   const eat=(+$('#fEat').value||0)*60;
-  if(eat&&r.moving>=r.eatNext){r.eatNext=r.moving+eat;alertNav('Hora de tomar agua y comer algo')}
+  if(eat&&r.moving>=r.eatNext){r.eatNext=r.moving+eat;alertNav('Hora de tomar agua y comer algo','food')}
 }
 let pendingAct=null;
 function askSaveAct(r){
@@ -1813,7 +1832,7 @@ function ghostTxt(){const x=ghostDelta();if(x==null)return '';const s=Math.round
 function checkExtras(){
   const d=nav.d,D=nav.cum[nav.cum.length-1];
   descCurves.forEach((cv,i)=>{const to=cv.d-d,f=nav.cflags[i]||(nav.cflags[i]={});
-    if(!f.a&&to<=220&&to>70){f.a=1;say(`Atención: curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side} en ${Math.round(to/10)*10} metros, bajando al ${Math.round(cv.g)} por ciento`);vib([300,100,300])}});
+    if(!f.a&&to<=220&&to>70){f.a=1;say(`Atención: curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side} en ${Math.round(to/10)*10} metros, bajando al ${Math.round(cv.g)} por ciento`);cue('curve')}});
   water.forEach((w,i)=>{const to=w.d-d;if(nav.wflags[i]||to>300||to<0)return;nav.wflags[i]=1;
     const gap=(water[i+1]?water[i+1].d:D)-w.d;say(`Fuente de agua en ${kmV(to)}${gap>10000?`. Es la última en ${kmV(gap)}`:''}`)});
 }
