@@ -110,6 +110,14 @@ body.mprof-on .cmode{bottom:196px}body[data-tab=prog] .mprof,body[data-tab=set] 
 @media(max-width:900px){.mprof{bottom:30px;padding:4px 8px 2px}.fig3{height:96px}.mph{font-size:13px}body.mprof-on .cmode{bottom:170px}body.mprof-on .tools,body.mprof-on .lbtn{bottom:222px}.mpshow{bottom:30px;left:auto;right:10px;transform:none}body:not(.mprof-on) .mpshow~.hint{bottom:auto}}
 .rarr{width:16px;height:16px;pointer-events:none}.rarr svg{display:block;width:16px;height:16px}
 .lgen{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;background:#0f1215}.lgen summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--pri)}
+.nfold{position:absolute;top:-16px;left:50%;transform:translateX(-50%);min-height:30px;width:64px;padding:0;border-radius:999px;font-size:15px;background:#15181d;border:1px solid #2a303a;z-index:2}
+.navbot{position:absolute}body.nav .navbot{overflow:visible}
+body.dmin #nFields>div:nth-child(n+3),body.dmin #nDots{display:none}body.dmin #nFields{grid-template-columns:repeat(2,minmax(0,1fr))}body.dmin .navbot .g .num{font-size:clamp(26px,8vw,34px)}body.dmin .navbot .g>div{padding:4px}
+/* pantalla ancha: paneles más chicos en una columna a la izquierda, el mapa queda libre a la derecha */
+@media(min-width:901px){body.nav .navtop,body.nav .navbot,body.nav .cpro{left:12px;right:auto;width:380px;max-width:380px;margin:0}
+ .navbot .num{font-size:40px}.navbot .g.g2 .num{font-size:54px}.navbot .g.g6 .num{font-size:28px}body.dmin .navbot .g .num{font-size:30px}
+ .navtop .l2{font-size:26px}.navtop svg{height:52px}.turn .num{font-size:22px}.navbot .b button{min-height:48px;font-size:14px}
+ .cpk .num{font-size:30px}#cpSvg{height:120px}}
 .nmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}.nmore[hidden]{display:none}.nmore button{min-height:56px;font-size:15px;padding:0 6px;white-space:normal;line-height:1.2}
 .turn{display:flex;align-items:center;gap:12px;background:#fff;color:#1b2117;border-radius:12px;padding:6px 12px;margin-bottom:10px}
 .turn[hidden]{display:none}.turn b{font-size:34px;line-height:1}.turn .num{font-size:26px;display:block;line-height:1.1}.turn small{display:block;font-size:14px;font-weight:600}
@@ -188,7 +196,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
     <div class="cpro" id="cPro" hidden role="status" aria-label="Vista de subida (toca para ocultar)"><div class="cph"><b id="cpN"></b><span id="cpS"></span></div><div class="cpk"><div><small>Faltan</small><span class="num" id="cpL"></span></div><div><small>Por subir</small><span class="num" id="cpU"></span></div><div><small>Este tramo</small><span class="num" id="cpG"></span></div></div><svg id="cpSvg" preserveAspectRatio="none"></svg><p id="cpNx"></p></div>
-    <div class="navbot" id="navBot">
+    <div class="navbot" id="navBot"><button class="nfold" id="nFold" aria-label="Achicar o agrandar los datos" aria-expanded="true">▾</button>
     <div class="g" id="nFields" role="button" aria-label="Cambiar pantalla de datos"></div>
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"></div>
@@ -1297,7 +1305,7 @@ function startNav(forceFree){
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
   if(free)planLayers(false);
   nav.trail=L.polyline([],{color:'#1a73e8',weight:4,opacity:.85}).addTo(map);
-  if(!free)map.setView([track[0][0],track[0][1]],16);
+  if(!free){map.setView([track[0][0],track[0][1]],16);setTimeout(()=>{if(nav&&!nav.last)followTo([track[0][0],track[0][1]],true)},120)}
   if(free){say('Grabando tu salida.');toast('Grabando: te sigo en el mapa y registro tu salida')}else say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
@@ -1453,7 +1461,9 @@ function updNav(){
   else{l1=!hasE?'Navegando':climbs.length?'No quedan subidas':'Ruta sin subidas importantes';l2=nav.arrived?'¡Llegaste!':`Faltan ${fmtKm(Math.max(0,D-d))}`;l3=`Llegada aprox. ${etaTxt(d,D)}`}
   updData();
   $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;
-  const mk=(mc?mc.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mc,d)}
+  /* el mini perfil solo aparece en la subida o 3 km antes; lejos de ella ocupa espacio sin aportar */
+  const mm=mc&&(mc===cur||mc.s-d<=3000)?mc:null;
+  const mk=(mm?mm.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mm,d)}
   updClimbPro(d,cur,nx);
   
 }
@@ -1469,7 +1479,7 @@ function toggleSim(){
     const D=nav.cum[nav.cum.length-1];nav.simT+=dt*1000*mult;d=Math.min(D,d+v*mult*dt);
     const p=pointAt(d);acc+=dt;
     if(acc>=.25){acc=0;try{onPos(p[0],p[1],v,null,true)}catch(e){console.warn('sim',e)}}
-    else if(meM){meM.setLatLng(p);const el=meM.getElement(),h=bearing(pointAt(Math.max(0,d-8)),p);if(el&&el.firstChild&&d>8)el.firstChild.style.transform=`rotate(${h}deg)`;if(nav.follow&&!saver)map.setView(p,map.getZoom(),{animate:false})}
+    else if(meM){meM.setLatLng(p);const el=meM.getElement(),h=bearing(pointAt(Math.max(0,d-8)),p);if(el&&el.firstChild&&d>8)el.firstChild.style.transform=`rotate(${h}deg)`;if(nav.follow&&!saver)followTo(p,true)}
     if(!nav)return;
     if(d>=D){nav.sim=null;$('#nSim').textContent='Simular';toast('Fin de la simulación');return}
     nav.sim=requestAnimationFrame(step);
@@ -1507,7 +1517,7 @@ $('#simOn').checked=simOn();$('#cproOn').checked=cproOn();$('#cproOn').onchange=
 $('#toneTest').onclick=()=>{audioOn();const k=['climb','turn','off','food'],L={climb:'Subida',turn:'Giro',off:'Fuera de ruta',food:'Comer'};k.forEach((x,i)=>setTimeout(()=>{cue(x);toast(L[x])},i*2200))};try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
 $('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};
 $('#nMoreBox').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false')},400)});
-$('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
+$('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last){map.setZoom(16,{animate:false});followTo(nav.last.p,true)}};
 $('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)ttsStop()};
 
 /* ---------- funciones tipo Garmin ---------- */
@@ -1580,7 +1590,13 @@ function backHome(){
   nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},st]);toast('Calculando el camino de vuelta a la partida…');
 }
 function togglePage(){if(!nav)return;const P=navPages();nav.page=nav.page%P.length+1;renderFields()}
-$('#nFields').onclick=togglePage;$('#nHome').onclick=backHome;
+$('#nFields').onclick=togglePage;
+/* datos plegados: solo los 2 primeros campos, más chicos, para ver más mapa (se recuerda) */
+const dminOn=()=>{try{return localStorage.getItem('salidas-bici-datos-min')==='1'}catch(e){return false}};
+function applyDmin(){const on=dminOn();document.body.classList.toggle('dmin',on);$('#nFold').textContent=on?'▴':'▾';$('#nFold').setAttribute('aria-expanded',String(!on))}
+$('#nFold').onclick=()=>{try{localStorage.setItem('salidas-bici-datos-min',dminOn()?'0':'1')}catch(e){}applyDmin();if(nav&&nav.last&&nav.follow)setTimeout(()=>followTo(nav.last.p,true),50)};
+applyDmin();
+window.addEventListener('resize',()=>{if(nav&&nav.follow&&nav.last)setTimeout(()=>followTo(nav.last.p,true),150)});$('#nHome').onclick=backHome;
 /* ---- pantallas de datos configurables (como Garmin/Wahoo): hasta 3 pantallas de 2, 4 o 6 campos ---- */
 const FIELDS={
   v:{n:'Velocidad',f:()=>nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small>km/h</small>`:'–'},
@@ -1767,10 +1783,18 @@ function openSos(){
 }
 $('#nSos').onclick=openSos;
 const saver=false;
+/* tu posición se centra en la parte del mapa que no tapan los paneles (al lado en pantalla ancha, entre ellos en el teléfono) */
+function freeOffset(){
+  const M=$('#map').getBoundingClientRect();let l=M.left,r=M.right,t=M.top,b=M.bottom;
+  const T=($('#cPro').hidden?$('#navTop'):$('#cPro')).getBoundingClientRect(),B=$('#navBot').getBoundingClientRect();
+  if(innerWidth>900)l=Math.max(l,T.right,B.right);else{t=Math.max(t,T.bottom);b=Math.min(b,B.top)}
+  if(r-l<80||b-t<80)return L.point(0,0);
+  return L.point((l+r-M.left-M.right)/2,(t+b-M.top-M.bottom)/2)}
 function followTo(P,sim){
-  if(sim||map.getZoom()<15)return map.setView(P,Math.max(map.getZoom(),15),{animate:false});
-  const pt=map.latLngToContainerPoint(P),c=map.getSize().divideBy(2);
-  if(pt.distanceTo(c)>40)map.panTo(P,{animate:true,duration:.5});
+  const z=Math.max(map.getZoom(),15),off=freeOffset(),C=map.unproject(map.project(P,z).subtract(off),z);
+  if(sim||map.getZoom()<15)return map.setView(C,z,{animate:false});
+  const pt=map.latLngToContainerPoint(P),c=map.getSize().divideBy(2).add(off);
+  if(pt.distanceTo(c)>40)map.panTo(C,{animate:true,duration:.5});
 }$('#bSos').onclick=openSos;$('#sosClose').onclick=()=>$('#mSos').hidden=true;
 
 /* ---------- análisis de la salida ---------- */
