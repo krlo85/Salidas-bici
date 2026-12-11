@@ -463,6 +463,7 @@ html.native .web-only{display:none}
   </div>
   <p class="grp">Datos y app</p>
   <div class="card"><h3>Mapas sin señal</h3><p class="note" id="offInfo" style="margin-top:0">Guarda el mapa de una ruta con “⤓ Guardar mapa para usar sin señal” en Planificar.</p><button id="bOffDel" style="width:100%;margin-top:8px">Borrar mapas guardados</button></div>
+  <div class="card"><h3>Strava</h3><div id="stBox"></div></div>
   <div class="card"><h3>Respaldo en Google Drive</h3><div id="gdBox"></div></div>
   <div class="card"><h3>Respaldo</h3><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -1058,7 +1059,7 @@ function renderRides(){
     const h=hours((+r.km||0)*1000,+r.up||0,sp,r.spd),A=r.act;
     return `<li class="${!showDone&&r.id===nextId?'next':''}"><div class="d">${d?`<small>${dia[d.getDay()]}</small><b>${d.getDate()}</b><small>${mes[d.getMonth()]}</small>`:'<small>sin</small><b>–</b><small>fecha</small>'}</div>
     <div><div class="t">${esc(r.name)}</div><div class="m">${A?`Real: ${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ${A.moving?nf(A.dist/A.moving*3.6,1):'0'} km/h · ↑${A.up} m`:`${SPORTS[sp].n} · ${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}`}${r.time&&r.date?' · '+esc(r.time):''}</div>${!r.done&&r.notes?`<div class="m nt">📝 ${esc(r.notes)}</div>`:''}
-    <div class="a">${r.done?'':`<button data-p="${esc(r.id)}" class="${r.date?'':'pri'}">📅 ${r.date?'Cambiar fecha':'Programar'}</button>`}<button data-o="${esc(r.id)}">Abrir</button>${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">Subir a Strava</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
+    <div class="a">${r.done?'':`<button data-p="${esc(r.id)}" class="${r.date?'':'pri'}">📅 ${r.date?'Cambiar fecha':'Programar'}</button>`}<button data-o="${esc(r.id)}">Abrir</button>${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
   if(showDone)ul.insertAdjacentHTML('afterbegin',totals(done));
 }
 $('#rides').addEventListener('click',e=>{
@@ -1072,7 +1073,7 @@ $('#rides').addEventListener('click',e=>{
     store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
 });
 let curTab='plan',needFit=false;
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],prog:['Progreso','Tu semana, metas y kilómetros'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-prog').hidden=t!=='prog';if(t==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Mis salidas','Planificadas, hechas y análisis'],prog:['Progreso','Tu semana, metas y kilómetros'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-prog').hidden=t!=='prog';if(t==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
   showTab(b.dataset.tab)});
@@ -1658,11 +1659,14 @@ function sunInfo(){
 try{const v=localStorage.getItem('salidas-bici-comer');if(v!=null)$('#fEat').value=v}catch(e){}
 $('#fEat').addEventListener('change',()=>{try{localStorage.setItem('salidas-bici-comer',$('#fEat').value)}catch(e){}});
 function shareGpx(name,pts,onlyFile,wpts){
+  const xml=gpxText(name,pts,wpts),fn=fileName(name)+'.gpx';
+  return shareText(fn,xml,'application/gpx+xml',name,onlyFile);
+}
+function gpxText(name,pts,wpts){
   const wp=(wpts||[]).map(w=>`<wpt lat="${(+w.lat).toFixed(6)}" lon="${(+w.lng).toFixed(6)}"><name>${esc(w.nm)}</name><desc>${esc(w.txt)}</desc><sym>${esc(w.sym)}</sym></wpt>`).join('\n');
   const tp=pts.map(p=>`<trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}">${p[2]!=null?`<ele>${(+p[2]).toFixed(1)}</ele>`:''}${p[3]?`<time>${new Date(p[3]*1000).toISOString()}</time>`:''}${p[4]!=null||p[5]!=null||p[6]!=null?`<extensions>${p[6]!=null?`<power>${p[6]}</power>`:''}${p[4]!=null||p[5]!=null?`<gpxtpx:TrackPointExtension>${p[4]!=null?`<gpxtpx:hr>${p[4]}</gpxtpx:hr>`:''}${p[5]!=null?`<gpxtpx:cad>${p[5]}</gpxtpx:cad>`:''}</gpxtpx:TrackPointExtension>`:''}</extensions>`:''}</trkpt>`).join('\n');
   const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="BiciCleteam" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">\n${wp?wp+'\n':''}<trk><name>${esc(name)}</name><type>cycling</type><trkseg>\n${tp}\n</trkseg></trk></gpx>`;
-  const fn=(name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx';
-  return shareText(fn,xml,'application/gpx+xml',name,onlyFile);
+  return xml;
 }
 async function shareText(fn,text,mime,title,onlyFile){
   if(CAP){try{const w=await NP.Filesystem.writeFile({path:fn,data:text,directory:'CACHE',encoding:'utf8'});
@@ -1810,11 +1814,48 @@ function openAnalysis(id){
 }
 $('#anClose').onclick=()=>$('#anl').hidden=true;
 let anlId=null;$('#anStrava').onclick=()=>{if(anlId)toStrava(anlId)};
+/* ---- subida directa a Strava (API oficial) a través de un Cloudflare Worker gratuito que guarda el secreto ----
+   Configuración: docs/STRAVA.md. Sin configurar, se usa el método manual (descargar GPX y abrir Strava). */
+const STRAVA_CLIENT_ID='',STRAVA_WORKER='';
+const SVK='salidas-bici-strava',stOk=()=>!!(STRAVA_CLIENT_ID&&STRAVA_WORKER&&!CAP);
+const stGet=()=>{try{return JSON.parse(localStorage.getItem(SVK))}catch(e){return null}};
+const stSet=v=>{try{v?localStorage.setItem(SVK,JSON.stringify(v)):localStorage.removeItem(SVK)}catch(e){}};
+async function stPost(path,body,auth){const r=await fetch(STRAVA_WORKER.replace(/\/$/,'')+path,{method:'POST',headers:auth?{Authorization:'Bearer '+auth}:{'Content-Type':'application/json'},body:auth?body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.message||('Strava '+r.status));return j}
+async function stToken(){const s=stGet();if(!s)throw new Error('Conecta Strava en Ajustes');
+  if(Date.now()/1000<s.expires_at-120)return s.access_token;
+  const j=await stPost('/refresh',{refresh_token:s.refresh_token});stSet({...s,...j,athlete:s.athlete});return j.access_token}
+function stConnect(){const u=new URL('https://www.strava.com/oauth/authorize');
+  u.search=new URLSearchParams({client_id:STRAVA_CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:'code',approval_prompt:'auto',scope:'activity:write',state:'bct-strava'}).toString();location.href=u}
+async function stReturn(){const q=new URLSearchParams(location.search);if(q.get('state')!=='bct-strava')return;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  if(q.get('error')||!q.get('code'))return toast('No se conectó Strava');
+  if(!/activity:write/.test(q.get('scope')||''))return toast('Para subir salidas, acepta el permiso de “subir actividades”');
+  try{const j=await stPost('/token',{code:q.get('code')});stSet(j);stRender();showTab('set');toast('Strava conectado'+(j.athlete&&j.athlete.firstname?': hola, '+j.athlete.firstname:''))}
+  catch(e){toast('No se pudo conectar Strava: '+e.message)}}
+function stRender(){const box=$('#stBox');if(!box)return;
+  if(CAP){box.innerHTML='<p class="note" style="margin-top:0">En la app Android se usa “Subir a Strava” con el GPX descargado. La subida directa funciona en la web.</p>';return}
+  if(!stOk()){box.innerHTML='<p class="note" style="margin-top:0">Falta configurar la subida directa (pasos en docs/STRAVA.md). Mientras tanto, “Subir a Strava” descarga el GPX y abre Strava.</p>';return}
+  const s=stGet();box.innerHTML=s?`<p class="note" style="margin-top:0">Conectado${s.athlete&&s.athlete.firstname?' como '+esc(s.athlete.firstname):''}. “Subir a Strava” en tus salidas hechas la sube directo.</p><button id="stOff" style="width:100%">Desconectar Strava</button>`
+    :'<p class="note" style="margin-top:0">Conecta tu cuenta para subir las salidas con un toque.</p><button class="strava" id="stCon" style="width:100%">Conectar con Strava</button>'}
+$('#stBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='stCon')stConnect();if(b.id==='stOff'){stSet(null);stRender();toast('Strava desconectado')}});
+async function stUpload(r){
+  const tok=await stToken(),fd=new FormData();
+  fd.append('file',new Blob([gpxText(r.name,r.act.pts)],{type:'application/gpx+xml'}),fileName(r.name)+'.gpx');
+  fd.append('data_type','gpx');fd.append('name',r.name);fd.append('sport_type',{gravel:'GravelRide',mtb:'MountainBikeRide'}[r.sport]||'Ride');fd.append('external_id','bicicleteam-'+r.id);
+  if(r.notes)fd.append('description',r.notes);
+  let u=await stPost('/upload',fd,tok);
+  for(let i=0;i<20&&!u.activity_id&&!u.error;i++){await new Promise(ok=>setTimeout(ok,1500));
+    const q=await fetch(STRAVA_WORKER.replace(/\/$/,'')+'/upload/'+u.id,{headers:{Authorization:'Bearer '+tok}});u=await q.json().catch(()=>({}))}
+  if(u.error){const dup=/duplicate/i.test(u.error),m=String(u.error).match(/activities\/(\d+)/);if(dup&&m)return +m[1];throw new Error(dup?'ya estaba en Strava':u.error)}
+  if(!u.activity_id)throw new Error('Strava sigue procesando; revisa en unos minutos');return u.activity_id}
 function toStrava(id){
   const r=load().find(x=>x.id===id);if(!r||!r.act)return;
+  if(r.act.strava)return window.open('https://www.strava.com/activities/'+r.act.strava,'_blank','noopener');
+  if(stOk()&&stGet()){toast('Subiendo a Strava…');stUpload(r).then(aid=>{const all=load(),i=all.findIndex(x=>x.id===id);if(i>=0){all[i]={...all[i],act:{...all[i].act,strava:aid}};store(all);renderRides()}toast('¡Subida a Strava! Toca “Ver en Strava” para abrirla')}).catch(e=>toast('No se pudo subir a Strava: '+e.message));return}
   Promise.resolve(shareGpx(r.name,r.act.pts,true)).then(()=>{const a=document.createElement('a');a.href='https://www.strava.com/upload/select';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()});
-  toast('GPX descargado. En Strava toca “Elegir archivos” y selecciona '+(r.name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx');
+  toast('GPX descargado. En Strava toca “Elegir archivos” y selecciona '+fileName(r.name)+'.gpx'+(stOk()?'. Para subir con un toque, conecta Strava en Ajustes':''));
 }
+stRender();stReturn();
 renderSensors();
 
 /* ---------- puertos con nombre (OpenStreetMap) ---------- */

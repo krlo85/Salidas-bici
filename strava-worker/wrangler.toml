@@ -1,0 +1,12 @@
+name = "bicicleteam-strava"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Pega aquí el "Client ID" de tu app de Strava (no es secreto)
+STRAVA_CLIENT_ID = ""
+# Desde dónde se puede usar (la web de la app; agrega http://localhost:8090 para probar en el PC)
+ALLOWED_ORIGIN = "https://krlo85.github.io"
+
+# El secreto NO va aquí: se carga con
+#   npx wrangler secret put STRAVA_CLIENT_SECRET
