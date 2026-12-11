@@ -1622,22 +1622,31 @@ async function weather(){
 }
 
 /* ---- fuentes de agua en la ruta ---- */
-let water=[],waterKey='';const waterLayer=L.layerGroup().addTo(map);
+/* Overpass: prueba varios servidores con 12 s de espera cada uno */
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function overpass(q){let last=new Error('overpass');
+  for(const u of OVERPASS){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
+    try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ac.signal});if(r.ok)return await r.json();last=new Error('http '+r.status)}
+    catch(e){last=e}finally{clearTimeout(t)}}
+  throw last}
+let water=[],waterKey='',waterSt='';const waterLayer=L.layerGroup().addTo(map);
 async function routeWater(){
-  if(track.length<2){water=[];waterLayer.clearLayers();return}
-  const k=tcKey||track.length;if(k===waterKey)return;waterKey=k;
+  if(track.length<2){water=[];waterSt='';waterLayer.clearLayers();return}
+  tcum();const k=tcKey||track.length;if(k===waterKey)return;waterKey=k;water=[];waterSt='load';waterLayer.clearLayers();planFood();
   try{const b=L.latLngBounds(track.map(p=>[p[0],p[1]])).pad(.02);
     const q=`[out:json][timeout:25];node["amenity"="drinking_water"](${b.getSouth().toFixed(4)},${b.getWest().toFixed(4)},${b.getNorth().toFixed(4)},${b.getEast().toFixed(4)});out body 500;`;
-    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
-    if(!r.ok)throw 0;const j=await r.json();
+    const j=await overpass(q);if(k!==waterKey)return;waterSt='ok';
     water=(j.elements||[]).map(n=>{const pr=projTrack([n.lat,n.lon]);return pr&&pr.off<=60?{d:pr.d,lat:n.lat,lng:n.lon,name:(n.tags&&n.tags.name)||''}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
     water=water.filter((w,i)=>!i||w.d-water[i-1].d>150);
     waterLayer.clearLayers();water.forEach(w=>L.marker([w.lat,w.lng],{icon:L.divIcon({className:'',html:'<div class="wd"></div>',iconSize:[18,18],iconAnchor:[9,18]}),title:'Agua potable'}).bindPopup(`<b>Agua potable</b><br><small>km ${nf(w.d/1000,1)} de la ruta${w.name?' · '+esc(w.name):''}</small>`).addTo(waterLayer));
     planFood();
-  }catch(e){waterKey=''}
+  }catch(e){if(k===waterKey){waterSt='err';planFood()}}
 }
+$('#food').addEventListener('click',e=>{if(e.target.closest('button[data-act=water]')){waterKey='';routeWater()}});
 function planFood(){
   const el=$('#food');if(!el)return;const S=stats();if(!S.D){el.textContent='';return}
+  if(waterSt==='load'){el.textContent='Buscando fuentes de agua potable en la ruta…';return}
+  if(waterSt==='err'){el.innerHTML='No se pudo consultar el agua potable: los servidores de OpenStreetMap no respondieron. <button data-act="water" style="min-height:44px;font-size:14px;margin-top:6px">Reintentar</button>';return}
   const gaps=[0,...water.map(w=>w.d),S.D];let gmax=0;for(let i=1;i<gaps.length;i++)gmax=Math.max(gmax,gaps[i]-gaps[i-1]);
   el.innerHTML=water.length?`Agua potable en la ruta: <b>${water.length}</b> ${water.length===1?'fuente':'fuentes'} (${water.slice(0,8).map(w=>'km '+nf(w.d/1000,1)).join(' · ')}${water.length>8?'…':''}). Tramo más largo sin agua: <b>${fmtKm(gmax)}</b>.`:'No hay fuentes de agua potable registradas cerca de la ruta.';
 }
