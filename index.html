@@ -44,7 +44,7 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .side{grid-area:side;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);padding-bottom:30px}
 @media(max-width:900px){.app{display:block;height:auto}.mapcol{height:56vh;min-height:320px;position:sticky;top:0}.side{position:relative;z-index:600;margin-top:-20px;border-radius:20px 20px 0 0;border:0;box-shadow:0 -6px 20px #0002;overflow:visible}
  .side::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}}
-.tools{position:absolute;z-index:500;left:10px;top:108px;display:flex;flex-direction:column;gap:6px}
+.tools{position:absolute;z-index:500;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .tools button{width:64px;min-height:50px;padding:4px 2px;font-size:11px;line-height:1.1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 6px #0003}
 .tools button i{font-style:normal;font-size:19px;line-height:1}
 .cmode{position:absolute;z-index:500;left:10px;bottom:28px;display:flex;background:var(--card);border-radius:999px;box-shadow:0 2px 8px #0003;padding:3px}
@@ -144,6 +144,8 @@ html.native .srow.web-only{display:none}
 .modal{position:fixed;inset:0;z-index:3000;background:#0008;display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}
 .modal .box{background:var(--card);border-radius:20px;padding:18px;max-width:380px;width:100%}.modal p{margin:0 0 14px;color:var(--mute)}
 .me{width:30px;height:30px;transition:transform .25s}
+.locdot{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e855,0 2px 6px #0008}
+#bLoc.busy i{animation:locp 1s ease-in-out infinite}@keyframes locp{50%{opacity:.3}}
 .sbig{display:none;position:absolute;inset:0;z-index:650;background:#000;color:#f2f2f2;text-align:center;flex-direction:column;justify-content:center;align-items:center;padding:200px 20px 260px}
 body.nav.saver .sbig{display:flex}body.nav.saver #map,body.nav.saver .leaflet-control-container{visibility:hidden}
 .sbig .num{font-size:clamp(90px,30vw,150px);line-height:1}.sbig small{font-size:20px;color:#aaa}.sbig p{font-size:22px;margin:16px 0 0;font-weight:700}.sbig em{font-style:normal;color:#888;font-size:14px;margin-top:18px}
@@ -456,7 +458,7 @@ html.native .web-only{display:none}
 .rsum{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid #ff7a1a66;border-radius:18px;padding:6px 6px 6px 14px}.rsum[hidden]{display:none}
 .rsl{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:none!important;border:0;padding:0;text-align:left;white-space:normal}.rsl b{font-size:28px;line-height:1.05}.rsl span{font-size:14px;color:var(--mute);font-weight:600}.rsum .pri{flex:none;min-height:52px;padding:0 18px}
 /* teléfono: herramientas del mapa abajo, al alcance del pulgar */
-@media(max-width:900px){.tools{gap:5px}.tools button{min-height:44px}body.mprof-on .tools{top:10px}body.mprof-on .mapcol .leaflet-control-zoom{display:none}.lbtn{top:auto;bottom:92px}.hint{top:12px;bottom:auto;max-width:calc(100% - 140px)}}
+@media(max-width:900px){.tools{gap:5px}.tools button{min-height:44px}.lbtn{top:auto;bottom:92px}.hint{top:12px;bottom:auto;max-width:calc(100% - 172px)}}
 .upd{position:fixed;z-index:1900;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);min-height:48px;padding:0 18px;border-radius:999px;background:var(--pri-bg);border:0;color:var(--on-pri);font-weight:800;box-shadow:0 6px 18px #0008}body.nav .upd{display:none}body.nav .toast{bottom:auto;top:200px}
 </style>
 <section class="pane" id="tab-mine" hidden>
@@ -563,8 +565,6 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 /* zonas táctiles de 44 px o más (uso con guantes) */
 .leaflet-touch .leaflet-bar a,.leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px}
 .leaflet-bar{border:1px solid #2a303a!important;box-shadow:0 4px 14px #0007!important}
-.mapcol .leaflet-control-zoom{margin:10px 0 0 10px!important;border-radius:14px!important;overflow:hidden;background:#15181de6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mapcol .leaflet-control-zoom a{width:64px!important;background:transparent!important;border-radius:0!important}
 .leaflet-control-attribution{background:#0b0d10b3!important;color:#8e97a6!important}.leaflet-control-attribution a{color:#c3c9d3!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#15181d;color:var(--ink);box-shadow:0 6px 24px #000a}
 .cpop small{color:var(--mute)}
@@ -663,7 +663,7 @@ const WAY={cic:{n:'Ciclovía',c:'#2f9e5b'},calle:{n:'Calle',c:'#7b8a99'},ppal:{n
 const GC=g=>g<3?'#2f9e5b':g<6?'#d9a400':g<9?'#ef7d1a':'#d7263d';
 
 /* ---------- mapa ---------- */
-const map=L.map('map',{zoomControl:true}).setView([-33.44,-70.62],12);
+const map=L.map('map',{zoomControl:false}).setView([-33.44,-70.62],12);
 /* teselas guardadas para usar sin señal: primero se busca en la caché del teléfono y, si no está, se pide a internet */
 const TCACHE='bicicleteam-teselas',tKey=u=>u.replace(/\/\/[abc]\./,'//a.');
 const CachedTiles=L.TileLayer.extend({createTile(c,done){
@@ -774,7 +774,34 @@ $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
 $('#bRevMap').onclick=()=>{if(track.length<2)return toast('Primero arma la ruta');$('#bRev').click();toast('Ruta invertida: las flechas muestran el nuevo sentido')};
 $('#bClear').onclick=()=>{imported=false;setWps([])};
-$('#bLoc').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],15),()=>toast('No se pudo obtener tu ubicación'),{timeout:8000,enableHighAccuracy:true})}catch(e){toast('Ubicación no disponible')}};
+/* ---- Mi ubicación: punto azul con círculo de precisión; afina la lectura hasta ~20 s ---- */
+let locDot=null,locAcc=null,locWatch=null,locTimer=null,locBest=null;
+function locStop(){if(locWatch!=null)navigator.geolocation.clearWatch(locWatch);locWatch=null;clearTimeout(locTimer);$('#bLoc').classList.remove('busy')}
+function locShow(p,first){
+  const ll=[p.coords.latitude,p.coords.longitude],acc=Math.round(p.coords.accuracy||0);
+  if(!locDot){
+    locAcc=L.circle(ll,{radius:acc,color:'#1a73e8',weight:1,opacity:.6,fillColor:'#1a73e8',fillOpacity:.12,interactive:false}).addTo(map);
+    locDot=L.marker(ll,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div class="locdot"></div>'})}).addTo(map);
+  }else{locDot.setLatLng(ll);locAcc.setLatLng(ll).setRadius(acc)}
+  /* zoom según la precisión: cerca si es buena, sin pasar de 18 */
+  const z=acc<=15?18:acc<=40?17:acc<=120?16:15;
+  if(first)map.setView(ll,Math.max(map.getZoom(),z));else if(acc<locBest)map.setView(ll,Math.max(map.getZoom(),z),{animate:true});
+  locBest=Math.min(locBest??1e9,acc);
+}
+$('#bLoc').onclick=()=>{
+  if(!navigator.geolocation)return toast('Ubicación no disponible');
+  locStop();locBest=null;let first=true,got=false;$('#bLoc').classList.add('busy');
+  try{
+    locWatch=navigator.geolocation.watchPosition(p=>{
+      const acc=p.coords.accuracy||9999;
+      /* descarta lecturas mucho peores que la mejor (p. ej. por antena) */
+      if(locBest!=null&&acc>locBest*1.5)return;
+      got=true;locShow(p,first);first=false;
+      if(acc<=20){locStop();toast('Estás aquí · precisión ±'+Math.round(acc)+' m')}
+    },e=>{locStop();toast(e.code===1?'Activa el permiso de ubicación para BiciCleteam':'No se pudo obtener tu ubicación')},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+    locTimer=setTimeout(()=>{locStop();if(got)toast('Precisión ±'+locBest+' m'+(locBest>50?' · al aire libre mejora':''));else toast('No se pudo obtener tu ubicación')},20000);
+  }catch(e){locStop();toast('Ubicación no disponible')}
+};
 document.querySelector('.cmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cmode=b.dataset.c;
   document.querySelectorAll('.cmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRoute();
   if(cmode==='surf'&&!seg.length&&track.length>1)toast('Esta ruta no trae datos de superficie');
@@ -1369,6 +1396,7 @@ function startNav(forceFree){
   nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
+  locStop();if(locDot){locDot.remove();locAcc.remove();locDot=locAcc=null}
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
   if(free)planLayers(false);
   nav.trail=L.polyline([],{color:'#1a73e8',weight:4,opacity:.85}).addTo(map);
