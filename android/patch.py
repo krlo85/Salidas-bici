@@ -11,7 +11,7 @@ m=m.replace('android:name=".MainActivity"','android:name=".MainActivity"\n      
 open(f'{A}/AndroidManifest.xml','w').write(m)
 s=open(f'{A}/res/values/strings.xml').read()
 if 'capacitor_background_geolocation_notification_channel_name' not in s:
-    s=s.replace('</resources>','    <string name="capacitor_background_geolocation_notification_channel_name">Navegación en bici</string>\n</resources>')
+    s=s.replace('</resources>','    <string name="capacitor_background_geolocation_notification_channel_name">BiciCleteam · navegación</string>\n</resources>')
 open(f'{A}/res/values/strings.xml','w').write(s)
 bg=f'{A}/res/values/ic_launcher_background.xml'
 if os.path.exists(bg):

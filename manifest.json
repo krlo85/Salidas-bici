@@ -1,6 +1,6 @@
 {
- "name": "Salidas en bici",
- "short_name": "Salidas bici",
+ "name": "BiciCleteam",
+ "short_name": "BiciCleteam",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
