@@ -48,9 +48,9 @@ Sin estos secretos, el workflow **App Android** falla a propósito y no publica 
 
 Android no deja instalar un APK firmado con otra clave encima del anterior. La primera vez:
 
-1. En la app vieja: **Ajustes → Respaldo → Exportar respaldo**.
+1. En la app vieja: **⚙ Ajustes → Configuración → Respaldo → Exportar**.
 2. Desinstala BiciCleteam.
 3. Instala el APK nuevo.
-4. **Ajustes → Respaldo → Importar respaldo**.
+4. **⚙ Ajustes → Configuración → Respaldo → Importar**.
 
 Desde ahí, las actualizaciones se instalan encima sin perder datos.
