@@ -1117,17 +1117,17 @@ function toggleSim(){
   if(!nav)return;
   if(nav.free)return toast('La simulación necesita una ruta planificada');
   if(nav.sim){cancelAnimationFrame(nav.sim);nav.sim=null;$('#nSim').textContent='Simular';return}
-  let d=nav.d,last=performance.now(),acc=1;const v=SPORTS[sport].v/3.6,mult=10;nav.all=true;nav.simT=Date.now();
+  let d=nav.last&&nav.off<60&&nav.d<nav.cum[nav.cum.length-1]-200?nav.d:0,last=performance.now(),acc=1;nav.d=d;nav.arrived=false;const v=SPORTS[sport].v/3.6,mult=10;nav.all=true;nav.simT=Date.now();
   $('#nSim').textContent='Parar simulación';toast('Simulación a 10× la velocidad');
   const step=ts=>{
-    if(!nav||!nav.sim)return;
+    if(!nav||!nav.sim)return;ts=performance.now();
     const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;
     const D=nav.cum[nav.cum.length-1];nav.simT+=dt*1000*mult;d=Math.min(D,d+v*mult*dt);
     const p=pointAt(d);acc+=dt;
-    if(acc>=.25){acc=0;onPos(p[0],p[1],v,null,true)}
+    if(acc>=.25){acc=0;try{onPos(p[0],p[1],v,null,true)}catch(e){console.warn('sim',e)}}
     else if(meM){meM.setLatLng(p);const el=meM.getElement(),h=bearing(pointAt(Math.max(0,d-8)),p);if(el&&el.firstChild&&d>8)el.firstChild.style.transform=`rotate(${h}deg)`;if(nav.follow&&!saver)map.setView(p,map.getZoom(),{animate:false})}
     if(!nav)return;
-    if(d>=D){nav.sim=null;$('#nSim').textContent='Simular';return}
+    if(d>=D){nav.sim=null;$('#nSim').textContent='Simular';toast('Fin de la simulación');return}
     nav.sim=requestAnimationFrame(step);
   };
   nav.sim=requestAnimationFrame(step);
