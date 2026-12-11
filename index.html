@@ -288,7 +288,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <ul class="wpl" id="wpl"></ul>
     <form id="fSearch" class="row" style="margin-top:10px"><input id="q" placeholder="Agregar parada o destino" aria-label="Buscar lugar para agregar"><button class="pri" style="flex:0 0 auto">Buscar</button></form>
     <ul class="res" id="res"></ul>
-    <div class="row" style="margin-top:10px"><button id="bLoop">⟲ Al inicio</button><button id="bRev">⇄ Invertir</button><button id="bImp">↥ Abrir GPX</button></div>
+    <div class="row" style="margin-top:10px"><button id="bLoop">⟲ Cerrar circuito</button><button id="bRev">⇄ Invertir</button><button id="bImp">↥ Abrir GPX</button></div>
     <input type="file" id="file" accept=".gpx,application/gpx+xml" hidden>
   </div>
 
@@ -438,7 +438,7 @@ html.native .web-only{display:none}
   <div class="card"><h3>Mapas sin señal</h3><p class="note" id="offInfo" style="margin-top:0">Guarda el mapa de una ruta con “⤓ Guardar mapa para usar sin señal” en Planificar.</p><button id="bOffDel" style="width:100%;margin-top:8px">Borrar mapas guardados</button></div>
   <div class="card"><h3>Respaldo</h3><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
-    <p class="note">Guarda tus salidas, puertos conquistados y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div>
+    <p class="note">Guarda tus salidas y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div>
   <div class="card web-only"><h3>App Android</h3><p class="note" style="margin-top:0">Instala la versión para Android: GPS con pantalla apagada, voz y Bluetooth nativos.</p>
     <a class="btn pri" href="https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk">Descargar app Android</a></div>
   <p class="note" style="text-align:center">Mapas © OpenStreetMap · rutas BRouter · clima Open-Meteo</p>
@@ -993,7 +993,7 @@ function renderRides(){
   const pend=all.filter(r=>!r.done),done=all.filter(r=>r.done);
   $('#cnt').textContent=pend.length?pend.length:'';
   const list=showDone?done.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):pend.sort((a,b)=>((a.date||'9')+a.time).localeCompare((b.date||'9')+b.time));
-  if(!list.length){ul.innerHTML=`<li class="none">${showDone?'Aún no marcas salidas como hechas.':'No tienes salidas planificadas. Dibuja una ruta, ponle fecha y guárdala.'}</li>`;return}
+  if(!list.length){ul.innerHTML=`<li class="none">${showDone?'Aún no tienes salidas hechas: se agregan solas al terminar una ruta o grabar una salida.':'No tienes salidas planificadas. Dibuja una ruta, ponle fecha y guárdala.'}</li>`;return}
   const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],dia=['dom','lun','mar','mié','jue','vie','sáb'];
   const nextId=(pend.find(r=>(r.date||'')>=today)||{}).id;
   ul.innerHTML=list.map(r=>{const d=r.date?parseYmd(r.date):null,sp=SPORTS[r.sport]?r.sport:'ruta';
@@ -1281,7 +1281,7 @@ function updNav(){
     $('#nDone').textContent=fmtKm(r.dist);$('#nLeft').textContent='–';const gE=$('#nG');gE.textContent=g==null?'–':Math.round(g)+' %';gE.style.color=g!=null&&g>=3?GC(g):'';
     $('#navTop').classList.remove('climb','off');$('#nBack').hidden=true;
     $('#nL1').textContent='Grabando · sin ruta';$('#nL2').textContent=`${fmtKm(r.dist)} · ${clockDur(r.moving)}`;
-    $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · “Al inicio” te lleva de vuelta`;
+    $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · Más → “Volver a la partida” te lleva de vuelta`;
     if(nav.miniK!=='free'){nav.miniK='free';drawMini(null,0)}
     updData();
     
@@ -1296,7 +1296,7 @@ function updNav(){
   if(nav.off>=3){top.classList.add('off');l1='Fuera de la ruta';l2=`A ${fmtKm(nav.dist)} de la ruta`;l3=imported?'Vuelve a la línea de la ruta.':'Vuelve a la línea de la ruta o toca “Volver a la ruta”.'}
   else if(cur){top.classList.add('climb');mc=cur;l1=`${cName(cur)} · en curso`;l2=`Faltan ${fmtKm(cur.e-d)} · ${Math.max(0,Math.round(cur.top-eAtD(d)))} m ↑`;l3=`Ahora ${g==null?'–':Math.round(g)} % · promedio ${nf(cur.avg,1)} % · máx. ${Math.round(cur.max)} %`}
   else if(nx){mc=nx;l1=nx.s-d<=1000?`¡${cName(nx)} cerca!`:`Próxima: ${cName(nx)}`;l2=`Empieza en ${fmtKm(nx.s-d)}`;l3=`${fmtKm(nx.len)} al ${nf(nx.avg,1)} % · +${Math.round(nx.gain)} m · máx. ${Math.round(nx.max)} %`}
-  else{l1=hasE?'No quedan subidas':'Navegando';l2=nav.arrived?'¡Llegaste!':`Faltan ${fmtKm(Math.max(0,D-d))}`;l3=`Llegada aprox. ${etaTxt(d,D)}`}
+  else{l1=!hasE?'Navegando':climbs.length?'No quedan subidas':'Ruta sin subidas importantes';l2=nav.arrived?'¡Llegaste!':`Faltan ${fmtKm(Math.max(0,D-d))}`;l3=`Llegada aprox. ${etaTxt(d,D)}`}
   updData();
   $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;
   const mk=(mc?mc.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mc,d)}
@@ -1422,7 +1422,7 @@ function backHome(){
   if(!nav||!nav.last)return toast('Esperando señal GPS…');
   const P0=nav.rec&&nav.rec.pts[0],st=nav.free?(P0?{lat:P0[0],lng:P0[1],name:'Inicio de la salida'}:null):wps.length?{...wps[0]}:(track.length?{lat:track[0][0],lng:track[0][1],name:'Inicio'}:null);if(!st)return toast('Aún no hay recorrido grabado');
   if(nav.free){nav.forceFree=false;planLayers(true)}
-  nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},st]);toast('Calculando el camino de vuelta al inicio…');
+  nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},st]);toast('Calculando el camino de vuelta a la partida…');
 }
 function togglePage(){if(!nav)return;nav.page=nav.page%3+1;[1,2,3].forEach(i=>$('#pg'+i).hidden=nav.page!==i);liveSensors();
   document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i+1===nav.page))}
@@ -1559,7 +1559,7 @@ function telDigits(){let d=$('#sosTel').value.replace(/\D/g,'');if(d.length===9&
 function showSos(P){
   const d=telDigits(),nm=$('#sosName').value.trim()||'tu contacto',t=new Date(),hm=pad(t.getHours())+':'+pad(t.getMinutes());
   const msg=P?`🆘 Necesito ayuda, estoy en bicicleta. Mi ubicación (${hm}): https://maps.google.com/?q=${P[0].toFixed(6)},${P[1].toFixed(6)}`:'🆘 Necesito ayuda, estoy en bicicleta. No pude obtener mi ubicación; llámame.';
-  $('#sosTxt').textContent=(P?'Ubicación lista. ':'No se pudo obtener tu ubicación. ')+(d?`Elige cómo avisar a ${nm}. El mensaje se abre listo y tú lo envías.`:'No tienes un contacto configurado: agrégalo en Planificar → Seguridad.');
+  $('#sosTxt').textContent=(P?'Ubicación lista. ':'No se pudo obtener tu ubicación. ')+(d?`Elige cómo avisar a ${nm}. El mensaje se abre listo y tú lo envías.`:'No tienes un contacto configurado: agrégalo en Ajustes → Seguridad.');
   const enc=encodeURIComponent(msg);
   [['#sWa',`https://wa.me/${d}?text=${enc}`],['#sSms',`sms:+${d}?&body=${enc}`],['#sTel',`tel:+${d}`]].forEach(([s,h])=>{const a=$(s);a.href=h;a.hidden=!d});
   $('#sWa').textContent=`WhatsApp a ${nm}`;$('#sSms').textContent=`SMS a ${nm}`;$('#sTel').textContent=`Llamar a ${nm}`;
@@ -1612,7 +1612,7 @@ function openAnalysis(id){
     ${row('Vel. prom.',pl.h?nf(pl.km/pl.h,1)+' km/h':'–',rv?nf(A.dist/1000/rv,1)+' km/h':'–',pl.h&&rv?df(pl.km/pl.h,A.dist/1000/rv,' km/h',1):'–')}</tbody></table></div>`}
   const ch=[['e','Elevación','#ff7a1a','m',0],['v','Velocidad','#3fb6ff','km/h',1],['hr','Pulso','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
   h+=ch.map(([k,n])=>`<div class="ch"><div class="chh"><b>${n}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join('');
-  {const Z=zoneTimes(P);if(Z.zh)h+=zoneBars(Z.zh,'Tiempo en zonas de pulso');if(Z.zp)h+=zoneBars(Z.zp,'Tiempo en zonas de potencia');if(!Z.zh&&!Z.zp&&(A.hrAvg||A.pwAvg))h+='<p class="note">Configura tu FC máxima o FTP en Ajustes para ver el tiempo en zonas.</p>'}
+  {const Z=zoneTimes(P);if(Z.zh)h+=zoneBars(Z.zh,'Tiempo en zonas de pulso');if(Z.zp)h+=zoneBars(Z.zp,'Tiempo en zonas de potencia');if(!Z.zh&&!Z.zp&&(A.hrAvg||A.pwAvg))h+='<p class="note">Configura tu FC máxima en Ajustes para ver el tiempo en zonas de pulso.</p>'}
   h+=`<h3>Parciales por kilómetro</h3><div class="scroll"><table class="tb"><thead><tr><th>Km</th><th>Tiempo</th><th>km/h</th><th>↑ m</th>${hasHr?'<th>ppm</th>':''}</tr></thead><tbody>${sp.filter(Boolean).map(s=>`<tr><td>${s.dist<950?nf(s.k+s.dist/1000,1):s.k+1}</td><td>${s.t?Math.floor(s.t/60)+':'+pad(Math.round(s.t%60)):'–'}</td><td>${s.t?nf(s.dist/s.t*3.6,1):'–'}</td><td>${Math.round(s.up)}</td>${hasHr?`<td>${s.hn?Math.round(s.hr/s.hn):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
   anlId=id;$('#anT').textContent=r.name;$('#anBody').innerHTML=h;$('#anl').hidden=false;$('#anl').scrollTop=0;
   requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart($(`#anBody svg[data-k="${k}"]`),S,k,c,u,dec)));
