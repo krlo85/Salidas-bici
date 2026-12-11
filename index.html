@@ -77,6 +77,11 @@ body.nav .navtop,body.nav .navbot{display:block}
 .modal{position:fixed;inset:0;z-index:3000;background:#0008;display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}
 .modal .box{background:var(--card);border-radius:20px;padding:18px;max-width:380px;width:100%}.modal p{margin:0 0 14px;color:var(--mute)}
 .me{width:30px;height:30px;transition:transform .25s}
+.sbig{display:none;position:absolute;inset:0;z-index:650;background:#000;color:#f2f2f2;text-align:center;flex-direction:column;justify-content:center;align-items:center;padding:200px 20px 260px}
+body.nav.saver .sbig{display:flex}body.nav.saver #map,body.nav.saver .leaflet-control-container{visibility:hidden}
+.sbig .num{font-size:clamp(90px,30vw,150px);line-height:1}.sbig small{font-size:20px;color:#aaa}.sbig p{font-size:22px;margin:16px 0 0;font-weight:700}.sbig em{font-style:normal;color:#888;font-size:14px;margin-top:18px}
+body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot button{background:#222;border-color:#333;color:#eee}body.saver .navbot small{color:#999}
+body.saver #nSaver{background:#3f7d22;color:#fff}
 .navbot .sos{background:#c62828;border-color:#c62828;color:#fff}
 .sens{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sens small{display:block;color:var(--mute);font-size:13px}.sens button{min-height:40px;font-size:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;margin-top:8px;padding:0 14px;text-align:center}
@@ -103,12 +108,13 @@ body.nav .navtop,body.nav .navbot{display:block}
   </div>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
+  <div class="sbig" id="sBig" role="button" aria-label="Volver a ver el mapa"><div class="num" id="sbV">–</div><small>km/h</small><p id="sbL"></p><em>Modo ahorro · toca para ver el mapa</em></div>
   <div class="navbot" id="navBot">
     <div class="g" id="pg1" role="button" aria-label="Cambiar pantalla de datos"><div><small>Velocidad</small><span class="num" id="nV">–</span></div><div><small>Recorrido</small><span class="num" id="nDone">0</span></div><div><small>Faltan</small><span class="num" id="nLeft">–</span></div><div><small>Pendiente</small><span class="num" id="nG">–</span></div></div>
     <div class="g" id="pg2" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Tiempo</small><span class="num" id="nT">0:00</span></div><div><small>Promedio</small><span class="num" id="nAvg">–</span></div><div><small>Subida hecha</small><span class="num" id="nUp">0 m</span></div><div><small>Hora</small><span class="num" id="nClock">–</span></div></div>
     <div class="g" id="pg3" role="button" aria-label="Cambiar pantalla de datos" hidden><div><small>Pulso</small><span class="num" id="nHr">–</span></div><div><small>Cadencia</small><span class="num" id="nCad">–</span></div><div><small>Potencia</small><span class="num" id="nPw">–</span></div><div><small>Pot. 3 s</small><span class="num" id="nPw3">–</span></div></div>
     <div class="dots" id="nDots"><i class="on"></i><i></i><i></i></div>
-    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nHome">Al inicio</button><button id="nBack" hidden>Volver a la ruta</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop">Terminar</button></div>
+    <div class="b"><button id="nCenter">◎ Centrar</button><button id="nVoice">Voz: sí</button><button id="nSim">Simular</button><button id="nHome">Al inicio</button><button id="nBack" hidden>Volver a la ruta</button><button id="nSaver">Ahorro</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop">Terminar</button></div>
   </div>
 </div>
 
@@ -296,7 +302,7 @@ const GC=g=>g<3?'#2f9e5b':g<6?'#d9a400':g<9?'#ef7d1a':'#d7263d';
 /* ---------- mapa ---------- */
 const map=L.map('map',{zoomControl:true}).setView([-33.44,-70.62],12);
 const layers={
- 'Calles':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
+ 'Calles':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
  'Ciclovías':L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
  'Topográfico':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
@@ -716,7 +722,7 @@ function startNav(){
   if(track.length<2)return toast('Primero dibuja una ruta');
   nav={voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();$('#pg1').hidden=false;$('#pg2').hidden=true;$('#pg3').hidden=true;document.querySelectorAll('#nDots i').forEach((x,i)=>x.classList.toggle('on',i===0));
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';
-  document.body.classList.add('nav');scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
+  document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   meM=L.marker([track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
   map.setView([track[0][0],track[0][1]],16);
   say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
@@ -728,7 +734,7 @@ function stopNav(){
   if(nav.sim)cancelAnimationFrame(nav.sim);try{nav.wake&&nav.wake.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
   const rec=nav.rec;nav=null;if(meM){meM.remove();meM=null}
   if(rec&&rec.dist>=200)askSaveAct(rec);
-  document.body.classList.remove('nav');setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
+  document.body.classList.remove('nav','saver');setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
 }
 function onPos(lat,lng,spd,hdg,sim){
   if(!nav||(nav.sim&&!sim))return;
@@ -738,8 +744,8 @@ function onPos(lat,lng,spd,hdg,sim){
   if(hdg!=null&&!isNaN(hdg)&&spd>1)nav.hdg=hdg;else if(nav.last&&hav(nav.last.p,P)>3)nav.hdg=bearing(nav.last.p,P);
   nav.last={p:P,t:now};
   meM.setLatLng(P);const el=meM.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdg}deg)`;
-  if(nav.follow)map.setView(P,Math.max(map.getZoom(),15),{animate:!sim});
-  record(P,spd,now);
+  if(nav.follow&&!saver)followTo(P,sim);
+  if(!sim)record(P,spd,now);
   if(nav.rerouting){updData();return}
   let pr=project(P,nav.all);if(!nav.all&&pr.off>80)pr=project(P,true);
   nav.k=pr.k;nav.dist=pr.off;nav.all=false;
@@ -786,7 +792,9 @@ function updNav(){
   else if(nx){mc=nx;l1=nx.s-d<=1000?`¡${catOf(nx)} cerca!`:`Próxima: ${catOf(nx)}`;l2=`Empieza en ${fmtKm(nx.s-d)}`;l3=`${fmtKm(nx.len)} al ${nf(nx.avg,1)} % · +${Math.round(nx.gain)} m · máx. ${Math.round(nx.max)} %`}
   else{l1=hasE?'No quedan subidas':'Navegando';l2=nav.arrived?'¡Llegaste!':`Faltan ${fmtKm(Math.max(0,D-d))}`;l3=`Llegada aprox. ${etaTxt(d,D)}`}
   updData();
-  $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;drawMini(mc,d);
+  $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;
+  const mk=(mc?mc.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mc,d)}
+  if(saver){$('#sbV').textContent=nav.spd!=null&&nav.spd<30?Math.round(nav.spd*3.6):'–';$('#sbL').textContent=`Faltan ${fmtKm(Math.max(0,D-d))} · ${g==null?'–':Math.round(g)} %`}
 }
 function toggleSim(){
   if(!nav)return;
@@ -799,7 +807,7 @@ function toggleSim(){
     const D=nav.cum[nav.cum.length-1];nav.simT+=dt*1000*mult;d=Math.min(D,d+v*mult*dt);
     const p=pointAt(d);acc+=dt;
     if(acc>=.25){acc=0;onPos(p[0],p[1],v,null,true)}
-    else if(meM){meM.setLatLng(p);const el=meM.getElement(),h=bearing(pointAt(Math.max(0,d-8)),p);if(el&&el.firstChild&&d>8)el.firstChild.style.transform=`rotate(${h}deg)`;if(nav.follow)map.setView(p,map.getZoom(),{animate:false})}
+    else if(meM){meM.setLatLng(p);const el=meM.getElement(),h=bearing(pointAt(Math.max(0,d-8)),p);if(el&&el.firstChild&&d>8)el.firstChild.style.transform=`rotate(${h}deg)`;if(nav.follow&&!saver)map.setView(p,map.getZoom(),{animate:false})}
     if(!nav)return;
     if(d>=D){nav.sim=null;$('#nSim').textContent='Simular';return}
     nav.sim=requestAnimationFrame(step);
@@ -974,7 +982,7 @@ function liveSensors(){
   if(nav){$('#nHr').textContent=sv('hr')??'–';$('#nCad').textContent=sv('cad')??'–';$('#nPw').textContent=sv('pw')??'–';$('#nPw3').textContent=pw3()??'–'}
 }
 $('#sensList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(sens.dev[k])disconnectSensor(k);else connectSensor(k)});
-setInterval(liveSensors,2000);
+setInterval(()=>{if(Object.keys(sens.dev).length)liveSensors()},2000);
 
 /* ---------- emergencia ---------- */
 const SOSK='salidas-bici-sos';
@@ -995,7 +1003,16 @@ function openSos(){
   $('#sosTxt').textContent='Obteniendo tu ubicación…';['#sWa','#sSms','#sTel'].forEach(s=>$(s).hidden=true);$('#mSos').hidden=false;
   try{navigator.geolocation.getCurrentPosition(p=>showSos([p.coords.latitude,p.coords.longitude]),()=>showSos(nav&&nav.last?nav.last.p:null),{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}catch(e){showSos(null)}
 }
-$('#nSos').onclick=openSos;$('#bSos').onclick=openSos;$('#sosClose').onclick=()=>$('#mSos').hidden=true;
+$('#nSos').onclick=openSos;
+let saver=false;try{saver=localStorage.getItem('salidas-bici-ahorro')==='1'}catch(e){}
+function setSaver(on){saver=on;document.body.classList.toggle('saver',on);try{localStorage.setItem('salidas-bici-ahorro',on?'1':'0')}catch(e){}
+  if(!on&&nav){setTimeout(()=>{map.invalidateSize();if(nav&&nav.last&&nav.follow)map.setView(nav.last.p,Math.max(map.getZoom(),15),{animate:false})},30)}if(nav){nav.miniK='';updNav()}}
+$('#nSaver').onclick=()=>setSaver(!saver);$('#sBig').onclick=()=>setSaver(false);
+function followTo(P,sim){
+  if(sim||map.getZoom()<15)return map.setView(P,Math.max(map.getZoom(),15),{animate:false});
+  const pt=map.latLngToContainerPoint(P),c=map.getSize().divideBy(2);
+  if(pt.distanceTo(c)>40)map.panTo(P,{animate:true,duration:.5});
+}$('#bSos').onclick=openSos;$('#sosClose').onclick=()=>$('#mSos').hidden=true;
 
 /* ---------- análisis de la salida ---------- */
 function anlChart(el,S,key,col,unit,dec){
