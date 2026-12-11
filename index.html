@@ -395,7 +395,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 .climbs{list-style:none;margin:0;padding:0}
 .climbs li button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;white-space:normal;padding:8px 0;min-height:52px;font-weight:400}
 .climbs .cn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font-weight:800}
-.climbs small{display:block;color:var(--mute);font-size:13px}.climbs .none{color:var(--mute);font-size:15px}
+.climbs small{display:block;color:var(--mute);font-size:13px}.climbs .crec{display:block;font-style:normal;color:#ffc46b;margin-top:2px}.climbs .none{color:var(--mute);font-size:15px}
 </style>
   <div class="card">
     <h3>Subidas</h3>
@@ -1337,8 +1337,22 @@ function eAtD(d){const n=samples.length;if(!n)return 0;const D=samples[n-1].d;if
 const gradeAvg=(d,w)=>(eAtD(d+w)-eAtD(d-w))/(2*w)*100;
 function renderClimbs(){
   const ul=$('#climbs');
+/* ---- 9 · récords por subida (como los segmentos de Strava): tu mejor tiempo en cada subida, buscado en tus salidas grabadas ---- */
+const climbRecC={};
+function climbRec(c){
+  const S=trackAt(c.s),E=trackAt(c.e),key=S.map(v=>v.toFixed(4)).join()+'|'+E.map(v=>v.toFixed(4)).join()+'|'+RIDES.length;
+  if(climbRecC[key])return climbRecC[key];const out={n:0,best:null,date:null,last:null};
+  for(const r of load()){const P=r.act&&r.act.pts;if(!P||P.length<10)continue;let bestR=null;
+    for(let i=0;i<P.length;i++){if(hav(P[i],S)>40)continue;let dist=0;
+      for(let j=i+1;j<P.length&&dist<=c.len*1.3;j++){dist+=hav(P[j-1],P[j]);
+        if(dist>=c.len*.8&&hav(P[j],E)<=40){const t=P[j][3]-P[i][3];if(t>0&&(bestR==null||t<bestR))bestR=t;break}}}
+    if(bestR!=null){out.n++;if(out.best==null||bestR<out.best){out.best=bestR;out.date=r.date||null}if(!out.lastD||(r.date||'')>out.lastD){out.lastD=r.date||'';out.last=bestR}}}
+  return climbRecC[key]=out}
+const durV=s=>{s=Math.round(s);const m=Math.floor(s/60),x=s%60;return (m?`${m} minuto${m>1?'s':''}`:'')+(x?`${m?' ':''}${x} segundo${x>1?'s':''}`:'')||'0 segundos'};
+function recTxt(c){const r=climbRec(c);if(!r.n)return '';const dt=r.date?new Date(r.date+'T12:00').toLocaleDateString('es-CL',{day:'numeric',month:'short'}):'';
+  return `🏆 ${mmss(r.best)}${dt?' ('+dt+')':''} · ${Math.round(c.gain/r.best*3600)} m/h${r.n>1?` · ${r.n} veces`:''}`}
   if(!climbs.length){ul.innerHTML=`<li class="none">${samples.length>1&&samples.every(p=>p.e!=null)?'Esta ruta no tiene subidas importantes.':'Aparecen cuando calculas una ruta.'}</li>`;return}
-  ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${c.col?esc(c.col.name)+' · ':''}${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · ~${fmtDur(secAt(c.e)-secAt(c.s))}</small></span><i class="cchev" aria-hidden="true">${i===climbOpen?'◉':'›'}</i></button></li>`).join('');
+  ul.innerHTML=climbs.map((c,i)=>`<li><button data-c="${i}"><span class="cn" style="background:${GC(c.avg)}">${i+1}</span><span><b>${c.col?esc(c.col.name)+' · ':''}${catOf(c)}</b> · desde km ${nf(c.s/1000,1)}<small>${fmtKm(c.len)} al ${nf(c.avg,1)} % · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} % · ~${fmtDur(secAt(c.e)-secAt(c.s))}${(()=>{const t=recTxt(c);return t?`<em class="crec">${t}</em>`:""})()}</small></span><i class="cchev" aria-hidden="true">${i===climbOpen?'◉':'›'}</i></button></li>`).join('');
   [...ul.querySelectorAll('button[data-c]')].forEach(b=>{const on=+b.dataset.c===climbOpen;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
 }
 $('#climbs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const i=+b.dataset.c,c=climbs[i];
@@ -1484,11 +1498,13 @@ function checkAlerts(){
       else if(!f.b&&to<=300){f.a=f.b=1;alertNav(`En ${kmV(to)} empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento, ${Math.round(c.gain)} metros de desnivel`,'climb')}
     }else if(d<c.e){
       const left=c.e-d,lk=Math.ceil(left/1000);
-      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima`,'climb')}
+      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;f.t0=Date.now();const rc=climbRec(c);alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima${rc.best?'. Tu récord aquí: '+durV(rc.best):''}`,'climb')}
       else if(cproOn()&&(()=>{const sg=c.segs||(c.segs=climbSegs(c)),k=Math.floor((d-c.s)/SEG);if(f.sk==null)f.sk=0;if(k>f.sk&&sg[k]&&left>300){f.sk=k;const g0=sg[k-1].g,g1=sg[k].g;if(Math.abs(g1-g0)>=2||g1>=8){say(`Próximos 500 metros al ${Math.round(g1)} por ciento`);return true}}return false})()){}
       else if(lk<f.lk&&left>400){f.lk=lk;say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
       else if(!f.h&&left<=400){f.h=1;f.lk=0;say('Últimos 400 metros de subida')}
-    }else if(f.st&&!f.top){f.top=1;alertNav(c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!','top')}
+    }else if(f.st&&!f.top){f.top=1;const dur=f.t0?(Date.now()-f.t0)/1000:null,rc=climbRec(c);let rt='';
+      if(dur&&!nav.sim){rt=rc.best==null?` Tiempo: ${durV(dur)}. Queda como tu primera marca.`:dur<rc.best?` ¡Nuevo récord! ${durV(dur)}, ${durV(rc.best-dur)} menos que antes.`:` Tiempo: ${durV(dur)}, a ${durV(dur-rc.best)} de tu récord.`}
+      alertNav((c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!')+rt,'top')}
   });
   checkExtras();
   if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino','arrive')}
