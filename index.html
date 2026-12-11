@@ -298,6 +298,9 @@ body.saver #nSaver{background:#3f7d22;color:#fff}
 <section class="pane" id="tab-mine" hidden>
   <div class="seg" role="group"><button id="segP" aria-pressed="true">Planificadas</button><button id="segH" aria-pressed="false">Hechas</button></div>
   <ul class="rides" id="rides"></ul>
+  <div class="card"><h3>Respaldo</h3><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <p class="note">Guarda tus salidas, puertos conquistados y ajustes en un archivo. Sirve para pasarlos de Chrome a la app Android o a otro teléfono.</p></div>
 </section>
 </aside>
 </div>
@@ -319,6 +322,9 @@ const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseYmd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)};
 const LS='salidas-bici-v1',LSD='salidas-bici-borrador';
+/* App Android (Capacitor): usa funciones nativas cuando están disponibles */
+const CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()),NP=CAP?window.Capacitor.Plugins:null;
+if(CAP)document.documentElement.classList.add('native');
 const ROUTE='#e8572a';
 const BIKE='<svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="7" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13l5-8h7l4 8M12 5l5 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const SPORTS={
@@ -753,10 +759,14 @@ $('#climbs').addEventListener('click',e=>{const b=e.target.closest('button');if(
 const bearing=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return (Math.atan2(y,x)/r+360)%360};
 const kmV=m=>m<1000?`${Math.max(50,Math.round(m/50)*50)} metros`:`${(m/1000).toFixed(1).replace('.',',')} kilómetros`;
 const pcV=g=>g.toFixed(1).replace('.',',');
-function say(t){if(!nav||!nav.voice||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
-const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let ttsQ=Promise.resolve();
+function ttsStop(){try{if(CAP){ttsQ=Promise.resolve();NP.TextToSpeech.stop().catch(()=>{})}else if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+function say(t){if(!nav||!nav.voice)return;
+  if(CAP){ttsQ=ttsQ.then(()=>NP.TextToSpeech.speak({text:t,lang:'es-ES',rate:1.0})).catch(()=>{});return}
+  if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+const vib=p=>{try{if(CAP)NP.Haptics.vibrate({duration:Array.isArray(p)?p[0]:p}).catch(()=>{});else navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function alertNav(t){say(t);vib([250,120,250]);const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
-async function wake(){try{if(nav&&'wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
+async function wake(){try{if(!nav)return;if(CAP){await NP.KeepAwake.keepAwake();return}if('wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(nav&&document.visibilityState==='visible')wake()});
 function project(P,all){
   const n=track.length,cl=Math.cos(P[0]*Math.PI/180),M=111320;let best={off:1e9,k:0,d:0};
@@ -776,12 +786,14 @@ function startNav(){
   meM=L.marker([track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
   map.setView([track[0][0],track[0][1]],16);
   say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
-  if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada, o prueba “Simular”')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
+  if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'Salidas en bici',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
+    (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → Salidas en bici → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false)}).catch(()=>toast('No se pudo iniciar el GPS'))}
+  else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada, o prueba “Simular”')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
   wake();updNav();
 }
 function stopNav(){
   if(!nav)return;if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
-  if(nav.sim)cancelAnimationFrame(nav.sim);try{nav.wake&&nav.wake.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+  if(nav.sim)cancelAnimationFrame(nav.sim);try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
   const rec=nav.rec;nav=null;if(meM){meM.remove();meM=null}
   if(rec&&rec.dist>=200)askSaveAct(rec);
   document.body.classList.remove('nav','saver');setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
@@ -811,7 +823,7 @@ function checkAlerts(){
     }else if(d<c.e){
       const left=c.e-d,lk=Math.ceil(left/1000);
       if(!f.st){f.st=f.a=f.b=1;f.lk=lk;alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima`)}
-      else if(lk<f.lk&&left>400){f.lk=lk;say(`Faltan ${lk===1?'1 kilómetro':lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
+      else if(lk<f.lk&&left>400){f.lk=lk;say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
       else if(!f.h&&left<=400){f.h=1;f.lk=0;say('Últimos 400 metros de subida')}
     }else if(f.st&&!f.top){f.top=1;alertNav(c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!')}
   });
@@ -873,7 +885,7 @@ function backToRoute(){
 map.on('dragstart',()=>{if(nav)nav.follow=false});
 $('#bNav').onclick=startNav;$('#nStop').onclick=stopNav;$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
 $('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last)map.setView(nav.last.p,16)};
-$('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)try{speechSynthesis.cancel()}catch(x){}};
+$('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)ttsStop()};
 
 /* ---------- funciones tipo Garmin ---------- */
 let turns=[];
@@ -983,10 +995,16 @@ function shareGpx(name,pts,onlyFile){
   const tp=pts.map(p=>`<trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}">${p[2]!=null?`<ele>${(+p[2]).toFixed(1)}</ele>`:''}${p[3]?`<time>${new Date(p[3]*1000).toISOString()}</time>`:''}${p[4]!=null||p[5]!=null||p[6]!=null?`<extensions>${p[6]!=null?`<power>${p[6]}</power>`:''}${p[4]!=null||p[5]!=null?`<gpxtpx:TrackPointExtension>${p[4]!=null?`<gpxtpx:hr>${p[4]}</gpxtpx:hr>`:''}${p[5]!=null?`<gpxtpx:cad>${p[5]}</gpxtpx:cad>`:''}</gpxtpx:TrackPointExtension>`:''}</extensions>`:''}</trkpt>`).join('\n');
   const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Salidas en bici" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">\n<trk><name>${esc(name)}</name><type>cycling</type><trkseg>\n${tp}\n</trkseg></trk></gpx>`;
   const fn=(name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx';
-  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));a.download=fn;document.body.append(a);a.click();a.remove()};
+  return shareText(fn,xml,'application/gpx+xml',name,onlyFile);
+}
+async function shareText(fn,text,mime,title,onlyFile){
+  if(CAP){try{const w=await NP.Filesystem.writeFile({path:fn,data:text,directory:'CACHE',encoding:'utf8'});
+      await NP.Share.share({title,files:[w.uri],dialogTitle:onlyFile?'Guarda el archivo (Archivos, Drive…)':'Enviar '+fn})}
+    catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('No se pudo compartir el archivo')}return}
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=fn;document.body.append(a);a.click();a.remove()};
   if(onlyFile)return dl();
-  try{const f=new File([xml],fn,{type:'application/gpx+xml'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(err=>{if(err&&err.name!=='AbortError')dl()});return}}catch(e){}
+  try{const f=new File([text],fn,{type:mime});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title}).catch(err=>{if(err&&err.name!=='AbortError')dl()});return}}catch(e){}
   dl();
 }
 
@@ -997,7 +1015,28 @@ function sv(k){const v=sens[k],t=sens[k+'T']||0;return v!=null&&Date.now()-t<500
 function pw3(){const n=Date.now(),a=sens.pw3.filter(x=>n-x[0]<=3000);return a.length?Math.round(a.reduce((s,x)=>s+x[1],0)/a.length):null}
 async function attach(k){const dev=sens.dev[k],srv=await dev.gatt.connect(),s=await srv.getPrimaryService(BT[k].svc),c=await s.getCharacteristic(BT[k].ch);
   c.addEventListener('characteristicvaluechanged',e=>parseBT(k,e.target.value));await c.startNotifications()}
+const U16=x=>`0000${x}-0000-1000-8000-00805f9b34fb`,BTU={hr:[U16('180d'),U16('2a37')],cad:[U16('1816'),U16('2a5b')],pw:[U16('1818'),U16('2a63')]};
+let bleInit=null;
+function hexDV(v){if(v&&v.buffer)return new DataView(v.buffer,v.byteOffset||0,v.byteLength);const h=String(v||'').replace(/[^0-9a-f]/gi,''),a=new Uint8Array(h.length>>1);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return new DataView(a.buffer)}
+async function bleAttach(k){const B=NP.BluetoothLe,o=sens.dev[k],[sv,ch]=BTU[k];
+  await B.connect({deviceId:o.id,timeout:15000});
+  if(o.h)try{o.h.remove()}catch(e){}
+  o.h=await B.addListener(`notification|${o.id}|${sv}|${ch}`,ev=>parseBT(k,hexDV(ev&&ev.value)));
+  await B.startNotifications({deviceId:o.id,service:sv,characteristic:ch})}
+async function bleConnect(k){const B=NP.BluetoothLe;
+  try{bleInit=bleInit||B.initialize({androidNeverForLocation:true});await bleInit;
+    const d=await B.requestDevice({services:[BTU[k][0]]});const o={id:d.deviceId,name:d.name||'',native:true};sens.dev[k]=o;
+    o.dh=await B.addListener('disconnected|'+o.id,()=>bleLost(k,o));
+    await bleAttach(k);renderSensors();toast(`${BT[k].n} conectado`)}
+  catch(e){bleInit=null;const m=String(e&&e.message||'');if(!/cancel/i.test(m))toast('No se pudo conectar el sensor'+(m?': '+m:''));delete sens.dev[k];renderSensors()}
+}
+async function bleLost(k,o){
+  sens[k]=null;renderSensors();
+  for(let i=1;i<=5;i++){await new Promise(r=>setTimeout(r,2000*i));if(sens.dev[k]!==o)return;try{await bleAttach(k);renderSensors();return}catch(e){}}
+  if(sens.dev[k]===o){delete sens.dev[k];renderSensors();toast(`Se perdió la conexión: ${BT[k].n.toLowerCase()}`);if(nav)say(`Se perdió el sensor de ${BT[k].n.toLowerCase()}`)}
+}
 async function connectSensor(k){
+  if(CAP)return bleConnect(k);
   if(!navigator.bluetooth)return toast('Este navegador no permite Bluetooth. Usa Chrome en Android.');
   try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[BT[k].svc]}]});
     sens.dev[k]=dev;dev.addEventListener('gattserverdisconnected',()=>reconnectBT(k,dev));await attach(k);renderSensors();toast(`${BT[k].n} conectado`)}
@@ -1008,7 +1047,8 @@ async function reconnectBT(k,dev){
   for(let i=1;i<=5;i++){await new Promise(r=>setTimeout(r,2000*i));if(sens.dev[k]!==dev)return;try{await attach(k);renderSensors();return}catch(e){}}
   if(sens.dev[k]===dev){delete sens.dev[k];renderSensors();toast(`Se perdió la conexión: ${BT[k].n.toLowerCase()}`);if(nav)say(`Se perdió el sensor de ${BT[k].n.toLowerCase()}`)}
 }
-function disconnectSensor(k){const d=sens.dev[k];delete sens.dev[k];sens[k]=null;try{d&&d.gatt.connected&&d.gatt.disconnect()}catch(e){}renderSensors()}
+function disconnectSensor(k){const d=sens.dev[k];delete sens.dev[k];sens[k]=null;
+  if(d&&d.native){try{d.h&&d.h.remove();d.dh&&d.dh.remove()}catch(e){}NP.BluetoothLe.disconnect({deviceId:d.id}).catch(()=>{})}else try{d&&d.gatt.connected&&d.gatt.disconnect()}catch(e){}renderSensors()}
 function crank(revs,t,now,src){const s=cadSt[src];cadSt[src]={revs,t};if(!s)return;
   const dr=(revs-s.revs+65536)%65536,dt=((t-s.t+65536)%65536)/1024;
   if(dr>0&&dt>0){const c=dr/dt*60;if(c<250){sens.cad=Math.round(c);sens.cadT=now}}else if(now-(sens.cadZ||0)>3000){sens.cad=0;sens.cadT=now;sens.cadZ=now}}
@@ -1023,7 +1063,7 @@ function parseBT(k,v){
   liveSensors();
 }
 function renderSensors(){
-  const ok=!!navigator.bluetooth;
+  const ok=CAP||!!navigator.bluetooth;
   $('#sensList').innerHTML=Object.entries(BT).map(([k,b])=>{const on=!!sens.dev[k];
     return `<div class="sens"><div><b>${b.n}</b><small id="sv-${k}">${on?(sens.dev[k].name?esc(sens.dev[k].name)+' · ':'')+'conectado':'No conectado'}</small></div><button data-k="${k}" class="${on?'':'pri'}" ${ok?'':'disabled'}>${on?'Desconectar':'Conectar'}</button></div>`}).join('');
   $('#sensNote').textContent=ok?'Conéctalos antes de navegar; quedan conectados mientras la app esté abierta. Se graban con la actividad.':'Este navegador no permite Bluetooth: funciona en Chrome para Android (no en iPhone).';
@@ -1106,8 +1146,7 @@ $('#anClose').onclick=()=>$('#anl').hidden=true;
 let anlId=null;$('#anStrava').onclick=()=>{if(anlId)toStrava(anlId)};
 function toStrava(id){
   const r=load().find(x=>x.id===id);if(!r||!r.act)return;
-  shareGpx(r.name,r.act.pts,true);
-  const a=document.createElement('a');a.href='https://www.strava.com/upload/select';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+  Promise.resolve(shareGpx(r.name,r.act.pts,true)).then(()=>{const a=document.createElement('a');a.href='https://www.strava.com/upload/select';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()});
   toast('GPX descargado. En Strava toca “Elegir archivos” y selecciona '+(r.name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'ruta')+'.gpx');
 }
 renderSensors();
@@ -1221,6 +1260,17 @@ function checkCols(){
     if(!x.f.t&&Math.abs(to)<=60){x.f.a=x.f.t=1;alertNav(`Pasaste por ${x.c.name}`)}});
 }
 renderColTab();
+$('#bBk').onclick=()=>{const o={app:'salidas-bici',v:1,fecha:new Date().toISOString(),data:{}};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('salidas-bici')&&k!==COLC)o.data[k]=localStorage.getItem(k)}}catch(e){}
+  shareText('respaldo-salidas-bici-'+ymd(new Date())+'.json',JSON.stringify(o),'application/json','Respaldo Salidas en bici',false)};
+$('#bBkIn').onclick=()=>$('#bkFile').click();
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+  try{const o=JSON.parse(await f.text());if(o.app!=='salidas-bici'||!o.data)throw 0;
+    const cur=load(),inc=JSON.parse(o.data[LS]||'[]'),ids=new Set(cur.map(r=>r.id));let n=0;inc.forEach(r=>{if(!ids.has(r.id)){cur.push(r);n++}});store(cur);
+    const cd=JSON.parse(o.data[COLK]||'{}');Object.entries(cd).forEach(([id,v])=>{if(!colDone[id])colDone[id]=v;else{const rs=new Set(colDone[id].asc.map(a=>a.rid+a.date));(v.asc||[]).forEach(a=>{if(!rs.has(a.rid+a.date))colDone[id].asc.push(a)})}});saveDone();
+    ['salidas-bici-sos','salidas-bici-comer','salidas-bici-capa','salidas-bici-ahorro','salidas-bici-puertos'].forEach(k=>{try{if(o.data[k]!=null&&localStorage.getItem(k)==null)localStorage.setItem(k,o.data[k])}catch(x){}});
+    renderRides();renderColTab();drawCols();toast(n?`Respaldo importado: ${n} ${n===1?'salida nueva':'salidas nuevas'}`:'Respaldo importado: no había salidas nuevas')}
+  catch(err){toast('El archivo no es un respaldo válido')}};
 
 /* ---------- inicio ---------- */
 const sat=new Date();sat.setDate(sat.getDate()+((6-sat.getDay()+7)%7||7));$('#fDate').value=ymd(sat);
@@ -1231,6 +1281,6 @@ try{const d=JSON.parse(localStorage.getItem(LSD));
 }catch(e){}
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.body.classList.contains('nav')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.body.classList.contains('nav')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}</script>
 </body>
 </html>

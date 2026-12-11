@@ -1,0 +1,13 @@
+{
+  "appId": "cl.krlo85.salidasbici",
+  "appName": "Salidas en bici",
+  "webDir": "www",
+  "server": {
+    "url": "https://krlo85.github.io/Salidas-bici/",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#16181a"
+  }
+}
