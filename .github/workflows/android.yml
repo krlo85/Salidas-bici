@@ -18,12 +18,16 @@ jobs:
       # (antes se usaba android/debug.keystore, que era pública). Ver android/FIRMA.md.
       - name: Comprobar la clave de firma
         env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$KS" ]; then
-            echo "::error::Falta el secreto ANDROID_KEYSTORE_B64. Sigue los pasos de android/FIRMA.md; sin la clave no se publica el APK."
-            exit 1
-          fi
+          falta=0
+          for s in ANDROID_KEYSTORE_B64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!s}" ]; then echo "::error::Falta el secreto $s (Settings → Secrets and variables → Actions → Repository secrets). Ver android/FIRMA.md."; falta=1; fi
+          done
+          exit $falta
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
