@@ -277,6 +277,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div class="row" style="margin-top:8px;align-items:center"><label for="grpGap" style="margin:0;flex:1 1 140px">Avisar si alguien se separa más de</label><select id="grpGap" class="sel" style="flex:0 0 110px"><option value="500">500 m</option><option value="1000" selected>1 km</option><option value="2000">2 km</option><option value="5000">5 km</option></select></div>
     <button id="grpLeave" style="width:100%;margin-top:8px">Salir del grupo</button>
     <p class="note">Las posiciones viajan cifradas por un servidor público gratuito; solo quien tiene el link del grupo puede verlas. Se comparten mientras la app está abierta.</p></div>
+  <div class="rsum" id="rSum" hidden><button class="rsl" id="rsGo" aria-label="Ver perfil y subidas"><b class="num" id="rsT">–</b><span id="rsM"></span></button><button class="pri" id="rsSave">Guardar</button></div>
   <div class="subnav" role="group" aria-label="Partes de la planificación"><button data-go="secRuta" aria-pressed="true">Ruta</button><button data-go="secRes" aria-pressed="false">Perfil y subidas</button><button data-go="secSal" aria-pressed="false">Guardar y viento</button></div>
   <div class="card" id="secRuta">
     <h3>Tipo de salida</h3>
@@ -397,6 +398,10 @@ body.nav .bnav{display:none}
 html.native .web-only{display:none}
 .toast{position:fixed;z-index:2000;left:50%;bottom:92px;transform:translateX(-50%);background:#1b2117;color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.on{opacity:1}
+.rsum{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid #ff7a1a66;border-radius:18px;padding:6px 6px 6px 14px}.rsum[hidden]{display:none}
+.rsl{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:none!important;border:0;padding:0;text-align:left;white-space:normal}.rsl b{font-size:28px;line-height:1.05}.rsl span{font-size:14px;color:var(--mute);font-weight:600}.rsum .pri{flex:none;min-height:52px;padding:0 18px}
+/* teléfono: herramientas del mapa abajo, al alcance del pulgar */
+@media(max-width:900px){.tools{top:auto;bottom:92px;left:10px;right:66px}.lbtn{top:auto;bottom:92px}.hint{top:12px;bottom:auto;max-width:calc(100% - 140px)}}
 .upd{position:fixed;z-index:1900;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);min-height:48px;padding:0 18px;border-radius:999px;background:var(--pri-bg);border:0;color:var(--on-pri);font-weight:800;box-shadow:0 6px 18px #0008}body.nav .upd{display:none}body.nav .toast{bottom:auto;top:200px}
 </style>
 <section class="pane" id="tab-prog" hidden>
@@ -817,6 +822,8 @@ function paint(){
   if(s.D){const h=planHours(s);$('#sT').innerHTML=h<1?`${Math.max(1,Math.round(h*60))}<i>min</i>`:`${Math.floor(h)}<i>h</i>${pad(Math.round(h%1*60))}<i>min</i>`;
     const [dn,dc]=difficulty(s.D,s.up,sport);const d=$('#diff');d.hidden=false;d.className='diff '+dc;d.textContent=dn}
   else{$('#sT').textContent='–';$('#diff').hidden=true}
+  /* resumen siempre a la vista arriba de la hoja (antes había que bajar para ver tiempo, km y subida) */
+  $('#rSum').hidden=!s.D;if(s.D){const h_=planHours(s);$('#rsT').textContent=fmtH(h_);$('#rsM').textContent=`${fmtKm(s.D)} · ↑${Math.round(s.up)} m · ${difficulty(s.D,s.up,sport)[0]}`}
   $('#tip').textContent=samples.length?'Desliza sobre el perfil para ver cada punto en el mapa.':'';
   findClimbs();drawProfile();renderSurf();renderClimbs();weather();sunInfo();paceNote();extrasAfterPaint();
   if(nav&&nav.rerouting&&samples.length){nav.rerouting=false;navReset();updNav()}
@@ -1328,6 +1335,7 @@ function holdBtn(b,fn,msg,ms=1200){let t=null;b.classList.add('hold');
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(t){end();toast(msg)}}));
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('click',e=>{if(e.detail===0)fn()})}
+$('#rsGo').onclick=()=>$('#tab-plan .subnav button[data-go=secRes]').click();$('#rsSave').onclick=()=>$('#bSave').click();
 function openGo(){
   const has=track.length>1,S=stats(),R=load().filter(r=>r.track&&r.track.length>1&&!r.done).sort((a,b)=>((a.date||'9')+a.time).localeCompare((b.date||'9')+b.time))
     .concat(load().filter(r=>r.track&&r.track.length>1&&r.done).sort((a,b)=>(b.date||'').localeCompare(a.date||'')));
