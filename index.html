@@ -2120,7 +2120,7 @@ let progId=null;
 let progFromSave=false;
 function openProg(id,fromSave){const r=load().find(x=>x.id===id);if(!r)return;progId=id;progFromSave=!!fromSave;
   $('#pgT').textContent=fromSave?'Guardada · ¿cuándo sales?':r.date?'Cambiar fecha':'Programar salida';$('#pgCancel').textContent=fromSave?'Sin fecha por ahora':'Cancelar';$('#pgS').textContent=r.name+' · '+nf(+r.km||0,1)+' km · ↑'+Math.round(r.up||0)+' m';
-  $('#pgD').value=r.date||ymd(new Date(Date.now()+864e5));$('#pgH').value=r.time||'08:00';$('#pgN').value=r.notes||'';$('#pgName').value=r.name||'';$('#pgV').value=r.spd||SPORTS[SPORTS[r.sport]?r.sport:'ruta'].v;$('#pgClear').hidden=!r.date;$('#mProg').hidden=false;$('#pgWx').innerHTML='';progWx()}
+  $('#pgD').value=r.date||ymd(new Date(Date.now()+864e5));$('#pgH').value=r.time||'08:00';$('#pgN').value=r.notes||'';$('#pgName').value=r.name==='Salida sin nombre'?'':r.name||'';$('#pgV').value=r.spd||SPORTS[SPORTS[r.sport]?r.sport:'ruta'].v;$('#pgClear').hidden=!r.date;$('#mProg').hidden=false;$('#pgWx').innerHTML='';progWx()}
 function progSave(clear){const all=load(),r=all.find(x=>x.id===progId);if(!r)return;
   if(clear){r.date='';r.time=''}else{if(!$('#pgD').value)return toast('Elige un día');r.date=$('#pgD').value;r.time=$('#pgH').value||'08:00'}
   r.notes=$('#pgN').value.trim();r.name=$('#pgName').value.trim()||r.name;const v=+$('#pgV').value;if(v>=5&&v<=50)r.spd=v;
