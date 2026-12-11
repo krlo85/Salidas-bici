@@ -1490,10 +1490,16 @@ async function fetchCols(b){
   if(fetched.some(f=>f.contains(b)))return false;
   const S=b.getSouth().toFixed(4),W=b.getWest().toFixed(4),N=b.getNorth().toFixed(4),E=b.getEast().toFixed(4);
   const q=`[out:json][timeout:25];(node["mountain_pass"="yes"]["name"](${S},${W},${N},${E});node["natural"="saddle"]["name"](${S},${W},${N},${E}););out body 400;`;
-  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
-  if(!r.ok)throw new Error('overpass');const j=await r.json();
+  const j=await overpass(q);
   (j.elements||[]).forEach(n=>{if(n.tags&&n.tags.name)cols[n.id]={id:n.id,name:n.tags.name,lat:n.lat,lng:n.lon,ele:n.tags.ele&&isFinite(parseFloat(n.tags.ele))?Math.round(parseFloat(n.tags.ele)):null}});
   fetched.push(b);saveCols();return true;
+}
+/* busca los nombres de los puertos de la ruta en OpenStreetMap (antes fetchCols nunca se llamaba) */
+let colsKey='';
+async function routeCols(){
+  if(!climbs.length||samples.length<2)return;const k=tcKey+'|'+climbs.length;if(k===colsKey)return;colsKey=k;
+  try{const b=L.latLngBounds(samples.map(p=>[p.lat,p.lng])).pad(.02);if(await fetchCols(b)&&k===colsKey){nameClimbs();renderClimbs();if(nav)updNav()}}
+  catch(e){colsKey=''}
 }
 function nameClimbs(){
   climbs.forEach(c=>c.col=null);if(!climbs.length||samples.length<2)return;
@@ -1831,7 +1837,7 @@ $('#grpGap').onchange=()=>{try{localStorage.setItem('salidas-bici-grupo-dist',$(
 try{const v=localStorage.getItem('salidas-bici-grupo-dist');if(v)$('#grpGap').value=v}catch(e){}
 setInterval(()=>{if(grp)renderGrp()},15000);
 
-function extrasAfterPaint(){findDescCurves();renderCurvNote();planFood();routeWater()}
+function extrasAfterPaint(){findDescCurves();renderCurvNote();planFood();routeWater();routeCols()}
 
 /* ================= entrenamiento: zonas, carga e intervalos ================= */
 const PK='salidas-bici-perfil';let prof={hrMax:190,hrRest:60,ftp:0};
@@ -1943,7 +1949,7 @@ function goalsHtml(){
   const fmtG=(g,v)=>g.t==='km'||g.t==='long'?nf(v,v<10?1:0):Math.round(v).toLocaleString('es-CL');
   return `<div class="card"><h3>Metas</h3><ul class="goals">${goals.length?goals.map((g,i)=>{const v=goalProgress(g),pc=Math.min(100,v/g.v*100);
       return `<li><div class="gl"><b>${GT[g.t][1]} ${GP[g.p]}</b><span>${fmtG(g,v)} / ${fmtG(g,g.v)} ${GT[g.t][0]}</span><button data-gd="${i}" aria-label="Borrar meta">✕</button></div><div class="gbar"><i style="width:${pc}%;background:${pc>=100?'var(--ok)':'linear-gradient(90deg,#ff8a2a,#ff5a00)'}"></i></div>${pc>=100?'<small class="ok">¡Cumplida!</small>':''}</li>`}).join(''):'<li class="none">Aún no tienes metas. Agrega una abajo.</li>'}</ul>
-    <div class="row" style="margin-top:8px"><select id="gT" class="sel" style="flex:1 1 140px"><option value="km">Kilómetros</option><option value="up">Desnivel (m)</option><option value="rides">Salidas</option><option value="cols">Puertos</option><option value="long">Salida más larga (km)</option></select>
+    <div class="row" style="margin-top:8px"><select id="gT" class="sel" style="flex:1 1 140px"><option value="km">Kilómetros</option><option value="up">Desnivel (m)</option><option value="rides">Salidas</option><option value="long">Salida más larga (km)</option></select>
       <input id="gV" type="number" inputmode="numeric" placeholder="Cantidad" style="flex:1 1 90px"><select id="gP" class="sel" style="flex:1 1 120px"><option value="week">Semana</option><option value="month" selected>Mes</option><option value="quarter">Trimestre</option><option value="year">Año</option></select>
       <button class="pri" id="gAdd" style="flex:0 0 auto">Agregar</button></div></div>`;
 }
