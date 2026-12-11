@@ -462,7 +462,7 @@ html.native .web-only{display:none}
   <button id="shCopy" style="width:100%;margin-top:8px">Copiar link</button>
   <button id="shMore" style="width:100%;margin-top:8px">Más opciones…</button>
   <button id="shClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
-<div class="modal" id="mAct" hidden><div class="box"><h3>¿Guardar la actividad?</h3><p id="mActTxt"></p><div class="row"><button class="pri" id="mSave">Guardar</button><button id="mDiscard">Descartar</button></div></div></div>
+<div class="modal" id="mAct" hidden><div class="box"><h3>¿Guardar la actividad?</h3><p id="mActTxt"></p><div class="row"><button class="pri" id="mSave">Guardar</button><button id="mDiscard">Descartar</button></div><button id="mGpx" hidden style="width:100%;margin-top:8px">Descargar GPX de la salida</button></div></div>
 <div class="modal" id="mSos" hidden><div class="box"><h3>Emergencia</h3><p id="sosTxt"></p>
   <a class="btn pri" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sSms">SMS</a><a class="btn" id="sTel">Llamar</a>
   <a class="btn red" href="tel:131">Llamar 131 · SAMU (ambulancia)</a><a class="btn" href="tel:133">Llamar 133 · Carabineros</a>
@@ -880,8 +880,26 @@ $('#fSpd').addEventListener('input',paint);
 
 /* ---------- guardado ---------- */
 let shWhen=null;
-const load=()=>{try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}};
-const store=a=>{try{localStorage.setItem(LS,JSON.stringify(a));return true}catch(e){toast('No se pudo guardar en este navegador');return false}};
+/* las salidas se guardan en IndexedDB (cientos de MB) y no en localStorage (5 MB); en memoria queda una copia para leer sin esperar */
+const IDB={p:null,open(){return this.p||(this.p=new Promise((ok,ko)=>{const r=indexedDB.open('bicicleteam',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))},
+  async get(k){const d=await this.open();return new Promise((ok,ko)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
+  async set(k,v){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ko(t.error||new Error('idb'))})}};
+let RIDES=[],useIDB=false;
+async function initDB(){
+  let old=[];try{old=JSON.parse(localStorage.getItem(LS))||[]}catch(e){}
+  try{if(!window.indexedDB)throw 0;let a=await IDB.get('rides');
+    if(a==null){a=old;await IDB.set('rides',a)}
+    useIDB=true;RIDES=Array.isArray(a)?a:[];
+    if(localStorage.getItem(LS)!=null)try{localStorage.removeItem(LS)}catch(e){}
+  }catch(e){useIDB=false;RIDES=old}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+const load=()=>RIDES.slice();
+/* guarda y avisa si falló; devuelve una promesa con true/false */
+async function storeNow(a){
+  try{if(useIDB)await IDB.set('rides',a);else localStorage.setItem(LS,JSON.stringify(a));RIDES=a;return true}
+  catch(e){toast('No se pudo guardar: el teléfono no tiene espacio para la app');return false}}
+const store=a=>{RIDES=a;storeNow(a);return true};
 function saveDraft(){try{localStorage.setItem(LSD,JSON.stringify({wps:imported?[]:wps,sport}))}catch(e){}}
 const normW=w=>Array.isArray(w)?{lat:w[0],lng:w[1],name:''}:w;
 function thinIdx(n,max){if(n<=max)return [...Array(n).keys()];const o=[],s=(n-1)/(max-1);for(let i=0;i<max;i++)o.push(Math.round(i*s));return o}
@@ -1236,15 +1254,18 @@ function askSaveAct(r){
   $('#mAct').hidden=false;
 }
 $('#mDiscard').onclick=()=>{pendingAct=null;$('#mAct').hidden=true;toast('Actividad descartada')};
-$('#mSave').onclick=()=>{
-  const a=pendingAct;$('#mAct').hidden=true;pendingAct=null;if(!a)return;
+$('#mGpx').onclick=()=>{const a=pendingAct;if(a)shareGpx(($('#fName').value.trim()||'Salida')+' '+ymd(new Date(a.startT)),a.pts,true)};
+$('#mSave').onclick=async()=>{
+  const a=pendingAct;if(!a)return;
   const all=load(),pts=a.pts.length>2500?thinIdx(a.pts.length,2500).map(i=>a.pts[i]):a.pts;
   const act={dist:Math.round(a.dist),moving:Math.round(a.moving),elapsed:Math.round((a.endT-a.startT)/1000),up:Math.round(a.up),max:Math.round(a.max*36)/10,start:a.startT,wk:a.wk||null,hrAvg:a.hrN?Math.round(a.hrS/a.hrN):null,hrMax:a.hrM||null,cadAvg:a.cdN?Math.round(a.cdS/a.cdN):null,pwAvg:a.pwN?Math.round(a.pwS/a.pwN):null,pwMax:a.pwM||null,pts};
   const d=new Date(a.startT);let r=a.planId&&all.find(x=>x.id===a.planId&&!x.done);
-  if(r){act.plan={km:+r.km||0,up:+r.up||0,h:hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)};r.done=true;r.act=act;r.date=ymd(d);r.time=pad(d.getHours())+':'+pad(d.getMinutes())}
+  if(r){r={...r};all[all.findIndex(x=>x.id===r.id)]=r;act.plan={km:+r.km||0,up:+r.up||0,h:hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)};r.done=true;r.act=act;r.date=ymd(d);r.time=pad(d.getHours())+':'+pad(d.getMinutes())}
   else{r={id:Date.now().toString(36),name:($('#fName').value.trim()||'Salida')+' '+d.getDate()+'/'+(d.getMonth()+1),date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),
     spd:+$('#fSpd').value||SPORTS[sport].v,notes:'',sport,done:true,wps:[],imported:true,track:pts.map(p=>[p[0],p[1],p[2]]),seg:[],samples:[],km:a.dist/1000,up:a.up,act};all.push(r)}
-  if(store(all)){renderRides();toast(a.planId?'¡Ruta completada! Pasó a “Hechas”':'Actividad guardada en “Hechas”');buildPace();renderPace();checkGoals()}
+  if(!await storeNow(all)){$('#mGpx').hidden=false;$('#mActTxt').textContent='No se pudo guardar en el teléfono. Descarga el GPX para no perder la salida y libera espacio.';return}
+  $('#mAct').hidden=true;$('#mGpx').hidden=true;pendingAct=null;
+  {renderRides();toast(a.planId?'¡Ruta completada! Pasó a “Hechas”':'Actividad guardada en “Hechas”');buildPace();renderPace();checkGoals()}
 };
 function backHome(){
   if(!nav||!nav.last)return toast('Esperando señal GPS…');
@@ -1482,6 +1503,7 @@ const vName=c=>c.col?`${c.col.name}, ${vCat(c)}`:vCat(c);
 function drawCols(){}
 $('#bBk').onclick=()=>{const o={app:'salidas-bici',v:1,fecha:new Date().toISOString(),data:{}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('salidas-bici')&&k!==COLC)o.data[k]=localStorage.getItem(k)}}catch(e){}
+  o.data[LS]=JSON.stringify(RIDES);
   shareText('respaldo-salidas-bici-'+ymd(new Date())+'.json',JSON.stringify(o),'application/json','Respaldo BiciCleteam',false)};
 $('#bBkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
@@ -1993,6 +2015,8 @@ $('#pgWx').addEventListener('click',e=>{if(e.target.closest('#pgBest')){e.target
 ['#fDate','#fTime'].forEach(i=>$(i).addEventListener('change',()=>{if(!editId)return;const all=load(),r=all.find(x=>x.id===editId);if(!r||r.done)return;r.date=$('#fDate').value;r.time=$('#fTime').value;if(store(all))renderRides()}));
 
 /* ---------- inicio ---------- */
+(async()=>{
+await initDB();
 $('#fDate').value=ymd(new Date(Date.now()+864e5));wxWhenTx();
 renderSports();drawMarkers();paint();renderRides();
 try{const d=JSON.parse(localStorage.getItem(LSD));
@@ -2002,6 +2026,7 @@ try{const d=JSON.parse(localStorage.getItem(LSD));
 buildPace();renderPace();checkGoals();
 readShared();
 try{const g=JSON.parse(localStorage.getItem(GK));if(g&&g.id)joinGroup(g.id,g.k,g.name,g.pid,g.color)}catch(e){}
+})();
 }
 </script>
 <script>/* busca versión nueva y recarga saltándose la caché */
