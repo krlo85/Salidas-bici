@@ -604,7 +604,7 @@ html.native .web-only{display:none}
   <a class="btn pri" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sSms">SMS</a><a class="btn" id="sTel">Llamar</a>
   <a class="btn red" href="tel:131">Llamar 131 · SAMU (ambulancia)</a><a class="btn" href="tel:133">Llamar 133 · Carabineros</a>
   <button id="sosClose" style="width:100%;margin-top:10px">Cerrar</button></div></div>
-<div class="sheet rvs" id="rv" hidden><div class="sbox"><div class="shead"><button id="rvBack" class="rvic" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="rvn"><h3 id="rvT"></h3><button id="rvRen" class="rvren" aria-label="Cambiar el nombre de la salida"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button><input id="rvIn" maxlength="80" aria-label="Nombre de la salida" enterkeyhint="done" hidden></div><button id="rvMore" class="rvic" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><button id="rvClose" hidden>Cerrar</button></div><p class="note" id="rvM" style="margin:0 0 10px"></p><div id="rvMap" class="rvmap" role="img" aria-label="Mapa de la ruta recorrida"></div><div id="rvBody" style="margin-top:14px"></div><p class="note" id="rvNote"></p><div class="rvbar"><button id="rvNav"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Navegar</button><button class="pri" id="rvEdit"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar ruta</button><button class="pri" id="rvPh"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Añadir fotos</button></div></div></div>
+<div class="sheet rvs" id="rv" hidden><div class="sbox"><div class="shead"><button id="rvBack" class="rvic" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="rvn"><h3 id="rvT"></h3><button id="rvRen" class="rvren" aria-label="Cambiar el nombre de la salida"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button><input id="rvIn" maxlength="80" aria-label="Nombre de la salida" enterkeyhint="done" hidden></div><button id="rvMore" class="rvic" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><button id="rvClose" hidden>Cerrar</button></div><p class="note" id="rvM" style="margin:0 0 10px"></p><div id="rvMap" class="rvmap" role="img" aria-label="Mapa de la ruta recorrida"></div><div id="rvBody" style="margin-top:14px"></div><p class="note" id="rvNote"></p><div class="rvpan" id="rvPan" hidden><div class="rvph"><select id="rvSel" aria-label="Gráfico"></select><button id="rvPrev" class="rvic" aria-label="Gráfico anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button id="rvNext" class="rvic" aria-label="Gráfico siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><p class="rvsum" id="rvSum"></p><div class="ch rvch"><div class="chh"><b></b><small></small></div><div class="fig2"><svg id="rvChart"></svg></div></div></div><div class="rvbar"><button id="rvNav"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Navegar</button><button class="pri" id="rvEdit"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar ruta</button><button class="pri" id="rvPh"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Añadir fotos</button></div></div></div>
 <div class="sheet" id="anl" hidden><div class="sbox"><div class="shead"><h3 id="anT"></h3><div style="display:flex;gap:6px"><button id="anStrava" class="strava">Subir a Strava</button><button id="anClose">Cerrar</button></div></div><div id="anBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -840,6 +840,15 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 .rvic{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px #0002}.rvic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rvMore svg{fill:currentColor;stroke:none}
 .rvs .shead{gap:10px}.rvs .sbox{padding-bottom:calc(96px + var(--sab))}
 .rvbar{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px calc(12px + var(--sab));background:linear-gradient(transparent,var(--bg) 30%);max-width:760px;margin:0 auto}.rvbar button{flex:1;min-height:52px;font-size:16px;font-weight:800;border-radius:16px}.rvbar button[hidden]{display:none}
+/* pantalla completa del mapa de la vista */
+.rvfx{position:absolute;z-index:1000;right:10px;top:10px}
+#rv.full{overflow:hidden}#rv.full .rvmap{position:fixed;inset:0;height:auto;border-radius:0;border:0;z-index:4;top:0}
+#rv.full .shead{position:fixed;left:0;right:0;top:0;z-index:6;background:none;padding:calc(12px + var(--sat)) 16px 0;pointer-events:none}#rv.full .shead::after{display:none}#rv.full .shead .rvic{pointer-events:auto}#rv.full .rvn{visibility:hidden}
+#rv.full .rvfx{top:auto;bottom:calc(var(--rvph,300px) + 16px)}#rv.full .rvbar{display:none}
+.rvpan{position:fixed;z-index:7;left:10px;right:10px;bottom:calc(10px + var(--sab));max-width:740px;margin:0 auto;background:var(--card);border-radius:22px;padding:12px 14px 8px;box-shadow:0 -4px 24px #0005}.rvpan[hidden]{display:none}#rv:not(.full) .rvpan{display:none}
+.rvph{display:flex;gap:8px;align-items:center}.rvph select{flex:1;min-height:44px;border-radius:14px;font-weight:700;font-size:16px;padding:0 12px;width:auto}.rvph .rvic{box-shadow:none;background:var(--soft);border:0}.rvph .rvic:disabled{opacity:.4}
+.rvsum{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 2px 4px;font-weight:700;font-size:16px}.rvsum span{white-space:nowrap}
+.rvch{border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}.rvch .chh b{display:none}.rvch .fig2{height:150px}
 /* rutas guardadas (Planificadas) */
 .plh{display:flex;flex-direction:column;gap:10px}.plh[hidden]{display:none}
 .plq{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px}.plq svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}.plq input,html.light .plq input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;min-height:48px;font-size:16px;padding:0;outline:none}
@@ -1477,7 +1486,8 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
     const dn=S.reduce((t,p,i)=>i&&p.e!=null&&S[i-1].e!=null&&p.e<S[i-1].e?t+S[i-1].e-p.e:t,0);
     $('#rvBody').innerHTML=`<div class="kpis"><div><small>Distancia</small><b>${nf(D/1000,1)} km</b></div><div><small>Tiempo estimado</small><b>${fmtH(hours(D,up,sp,r.spd))}</b></div><div><small>Subida</small><b>${Math.round(up)} m</b></div><div><small>Bajada</small><b>${Math.round(dn)} m</b></div><div><small>Tipo</small><b>${SPORTS[sp].n}</b></div><div><small>Dificultad</small><b>${df[0]}</b></div></div>`+(S.length>1&&S.some(p=>p.e!=null)?`<div class="ch"><div class="chh"><b>Elevación</b><small></small></div><div class="fig2"><svg data-k="e"></svg></div></div>`:'')+(r.notes?`<p class="note">${ic('edit')} ${esc(r.notes)}</p>`:'');
     const el=$('#rvBody svg[data-k="e"]');if(el)requestAnimationFrame(()=>anlChart(el,S,'e','#ff7a1a','m',0))}
-  if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false)}
+  if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false);const fb=document.createElement('button');fb.id='rvFull';fb.className='rvic rvfx';fb.onclick=e=>{e.stopPropagation();rvFull(!$('#rv').classList.contains('full'))};['pointerdown','mousedown','touchstart','dblclick'].forEach(t=>fb.addEventListener(t,e=>e.stopPropagation()));rvMap.getContainer().append(fb)}
+  $('#rv').classList.remove('full');
   const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
   if(rvLy)rvLy.remove();const tl=thinIdx(P.length,1500).map(i=>P[i]);
   rvLy=L.layerGroup([L.polyline(tl,{color:'#000',weight:8,opacity:.35}),L.polyline(tl,{color:'#ff7a1a',weight:5}),
@@ -1492,7 +1502,7 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const show=bi=>{const S=rvS,p=S[bi];let a=bi,b=bi;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;const gr=S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null;
     const row=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,html=`<div class="rvp">${row('Km',nf(p.d/1000,2))}${p.e!=null?row('Altura',Math.round(p.e)+' m'):''}${gr!=null?row('Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'):''}${p.v!=null?row('Velocidad',nf(p.v,1)+' km/h'):''}${p.hr?row('Pulso',p.hr+' ppm'):''}</div>`;
     if(rvPop&&rvMap.hasLayer(rvPop))rvPop.setLatLng([p.lat,p.lng]).setContent(html);else rvPop=L.popup({closeButton:false,autoPan:false,offset:[0,-8],className:'rvpop'}).setLatLng([p.lat,p.lng]).setContent(html).openOn(rvMap);
-    const sv=anlScrub;anlScrub=null;$('#rvBody').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});anlScrub=sv;cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
+    const sv=anlScrub;anlScrub=null;$('#rv').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});anlScrub=sv;cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   rvMap._pick=pick;rvMap._show=show;rvMap._cm=cm;
   if(!rvMap._drag){rvMap._drag=1;const box=rvMap.getContainer();let on=false;
     const pt=e=>{const r=box.getBoundingClientRect();return L.point(e.clientX-r.left,e.clientY-r.top)};
@@ -1503,7 +1513,26 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
     box.addEventListener('pointerup',end,true);box.addEventListener('pointercancel',end,true);
     rvMap.on('click',e=>{if(rvMap._pick(rvMap.latLngToContainerPoint(e.latlng))==null){rvMap.closePopup();rvMap._cm.remove()}})}
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
-$('#rvClose').onclick=()=>{rvSaveName();$('#rv').hidden=true};
+/* mapa a pantalla completa con panel de gráficos abajo (como Komoot): desnivel, velocidad, pulso… */
+const RVCH=[['e','Desnivel','#ff7a1a','m',0],['v','Perfil de velocidad','#3fb6ff','km/h',1],['hr','Pulso','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
+let rvK='e';
+function rvKeys(){const S=rvS||[];return RVCH.filter(([k])=>S.filter(p=>p[k]!=null).length>1)}
+function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=true;return}$('#rvPan').hidden=false;if(!ks.some(c=>c[0]===rvK))rvK=ks[0][0];
+  const sel=$('#rvSel');sel.innerHTML=ks.map(([k,n])=>`<option value="${k}"${k===rvK?' selected':''}>${n}</option>`).join('');$('#rvPrev').disabled=$('#rvNext').disabled=ks.length<2;
+  const [k,n,c,u,dec]=ks.find(x=>x[0]===rvK),r=load().find(x=>x.id===rvId)||{},A=r.act,D=S[S.length-1].d||0;
+  const up=A?A.up:Math.round(+r.up||0),tm=A?fmtDur(A.moving):fmtH(hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)),vals=S.map(p=>p[k]).filter(v=>v!=null),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  $('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`+(k==='e'?`<span>${ic('climb')} ${up} m</span><span>∠ ~${nf(D?up/D*100:0,1)} %</span>`:`<span>⌀ ${nf(avg,dec)} ${u}</span>`);
+  const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';anlChart(el,S,k,c,u,dec);
+  /* desnivel en gris detrás de los otros gráficos */
+  if(k!=='e'){const E=S.filter(p=>p.e!=null);if(E.length>1){const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,es=E.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es)+1;
+    const ln=E.map((p,i)=>(i?'L':'M')+(L0+(W-L0-R0)*p.d/(D||1)).toFixed(1)+','+(T0+(H-T0-B0)*(1-(p.e-lo)/(hi-lo))).toFixed(1)).join('');el.insertAdjacentHTML('afterbegin',`<path d="${ln}" fill="none" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.6"/>`)}}
+  $('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px')}
+function rvFull(on){const rv=$('#rv');rv.classList.toggle('full',on);$('#rvFull').setAttribute('aria-label',on?'Salir de pantalla completa':'Mapa a pantalla completa');$('#rvFull').innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  if(on)rvDraw();else{$('#rvPan').hidden=true;rv.querySelectorAll('#rvBody svg[data-k]').length}
+  setTimeout(()=>{rvMap.invalidateSize();if(rvLy){const b=L.latLngBounds([]);rvLy.eachLayer(l=>{if(l.getBounds)b.extend(l.getBounds())});if(b.isValid())rvMap.fitBounds(b,{paddingTopLeft:[24,on?90:24],paddingBottomRight:[24,on?($('#rvPan').offsetHeight||300)+24:24]})}if(on)rvDraw()},60)}
+$('#rvSel').onchange=()=>{rvK=$('#rvSel').value;rvDraw()};
+const rvStep=d=>{const ks=rvKeys(),i=ks.findIndex(c=>c[0]===rvK);rvK=ks[(i+d+ks.length)%ks.length][0];rvDraw()};$('#rvPrev').onclick=()=>rvStep(-1);$('#rvNext').onclick=()=>rvStep(1);
+$('#rvClose').onclick=()=>{rvSaveName();rvFull(false);$('#rv').hidden=true};
 /* cambiar el nombre de una salida ya hecha */
 function rvSaveName(){const box=$('.rvn');if(!box.hasAttribute('data-ed'))return;box.removeAttribute('data-ed');const inp=$('#rvIn');inp.hidden=true;
   const v=inp.value.trim(),all=load(),i=all.findIndex(x=>x.id===rvId);if(!v||i<0||all[i].name===v)return;
@@ -1512,7 +1541,7 @@ $('#rvRen').onclick=()=>{const inp=$('#rvIn');inp.value=$('#rvT').textContent;$(
 $('#rvIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rvSaveName()}if(e.key==='Escape'){$('#rvIn').value='';$('.rvn').removeAttribute('data-ed');$('#rvIn').hidden=true}});
 $('#rvIn').addEventListener('blur',rvSaveName);
 $('#rvNav').onclick=()=>{const id=rvId,r=load().find(x=>x.id===id);$('#rv').hidden=true;if(!r)return;openRide(id);if(r.done){editId=null;saveDraft()}setTimeout(()=>startNav(false),150)};
-$('#rvBack').onclick=()=>$('#rvClose').click();
+$('#rvBack').onclick=()=>{if($('#rv').classList.contains('full')){rvFull(false);return}$('#rvClose').click()};
 $('#rvPh').onclick=()=>{photoRide=rvId;$('#phRideFile').click()};
 /* menú ⋯ de la vista: cambiar nombre, editar, compartir, GPX, borrar */
 $('#rvMore').onclick=e=>{e.stopPropagation();const btn=$('#rvMore'),open=btn.getAttribute('aria-expanded')==='true';tlMenuClose();if(open)return;const r=load().find(x=>x.id===rvId);if(!r)return;
