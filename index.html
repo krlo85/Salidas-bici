@@ -818,6 +818,9 @@ body.v3d .mapcol{perspective:none}body.v3d #map{transform-origin:50% 50%}
 @media(max-width:900px){.lbtn,.tools .ttog{min-height:48px}}
 
 body.nav .lbtn{display:none!important}
+
+/* «Opciones» y «Mapa» un poco más abajo del borde */
+.tools{top:calc(58px + var(--sat))!important}.lbtn{top:calc(58px + var(--sat))!important}
 </style>
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <script>
@@ -994,8 +997,11 @@ $('#hmGps').onclick=$('#hmGps2').onclick=homeUseGps;$('#hmMap').onclick=$('#hmMa
 $('#hmDel').onclick=()=>{try{localStorage.removeItem(HOMEK)}catch(e){}homeDraw();toast('Casa borrada')};
 homeDraw();
 /* herramientas del mapa en un panel que se despliega con ☰; se recuerda si quedó abierto */
-function toolsSet(on){$('#tools').classList.toggle('open',on);const b=$('#bTools');b.setAttribute('aria-expanded',String(on));b.setAttribute('aria-label',on?'Ocultar las herramientas del mapa':'Mostrar las herramientas del mapa');b.querySelector('i').innerHTML=ic(on?'collapse':'menu');try{localStorage.setItem('salidas-bici-herramientas',on?'1':'0')}catch(e){}}
-$('#bTools').onclick=()=>toolsSet(!$('#tools').classList.contains('open'));toolsSet(localStorage.getItem('salidas-bici-herramientas')==='1');
+let toolsT=null;
+function toolsSet(on){clearTimeout(toolsT);if(on)toolsT=setTimeout(()=>toolsSet(false),8000);$('#tools').classList.toggle('open',on);const b=$('#bTools');b.setAttribute('aria-expanded',String(on));b.setAttribute('aria-label',on?'Ocultar las herramientas del mapa':'Mostrar las herramientas del mapa');b.querySelector('i').innerHTML=ic(on?'collapse':'menu');try{localStorage.setItem('salidas-bici-herramientas',on?'1':'0')}catch(e){}}
+$('#bTools').onclick=()=>toolsSet(!$('#tools').classList.contains('open'));toolsSet(false);
+/* usar una herramienta reinicia el tiempo para ocultarse */
+$('#tools').addEventListener('click',e=>{if(e.target.closest('button')&&e.target.closest('button').id!=='bTools'&&$('#tools').classList.contains('open')){clearTimeout(toolsT);toolsT=setTimeout(()=>toolsSet(false),8000)}});
 L.DomEvent&&L.DomEvent.disableClickPropagation($('#tools'));
 /* ---- ⚙ cambiar la ruta en vivo durante la navegación: desde donde vas, con otro criterio ---- */
 /* íconos de línea para cada criterio (mismo estilo que el resto de la app) */
@@ -1695,9 +1701,18 @@ function ttsStop(){try{if(CAP){ttsQ=Promise.resolve();NP.TextToSpeech.stop().cat
 const VLANGS=['es-CL','es-419','es-US','es-MX','es-AR','es-CO','es-ES','es'];let ttsLang=null;
 const vRank=l=>{l=String(l||'').replace('_','-').toLowerCase();const i=VLANGS.findIndex(x=>l===x.toLowerCase());return i<0?(l.startsWith('es')?VLANGS.length-1:99):i};
 async function capLang(){if(ttsLang)return ttsLang;try{const r=await NP.TextToSpeech.getSupportedLanguages();const L=(r&&r.languages)||[];ttsLang=L.slice().sort((a,b)=>vRank(a)-vRank(b)).find(l=>vRank(l)<99)||'es-ES'}catch(e){ttsLang='es-ES'}return ttsLang}
-function say(t){if(!nav||!nav.voice)return;
-  if(CAP){ttsQ=ttsQ.then(async()=>NP.TextToSpeech.speak({text:t,lang:await capLang(),rate:1.0})).catch(()=>{});return}
-  if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().filter(v=>vRank(v.lang)<99).sort((a,b)=>vRank(a.lang)-vRank(b.lang))[0];u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+/* voz: fila propia para que no se atrase. Un aviso que esperó más de 8 s se descarta (ya no corresponde a donde vas) y los urgentes (giros, curvas, fuera de ruta) pasan adelante. */
+let sayQ=[],sayBusy=false;
+const sayUrgent=t=>/^(Gira|En \d|Mantente|Atención|Curva|Fuera|Vuelve|Toma la)/i.test(t);
+function say(t){if(!nav||!nav.voice||!t)return;const it={t,at:Date.now(),u:sayUrgent(t)};
+  if(it.u){sayQ=sayQ.filter(x=>x.u);const i=sayQ.findIndex(x=>!x.u);sayQ.unshift(it)}else sayQ.push(it);
+  if(sayQ.length>4)sayQ=sayQ.slice(-4);sayPump()}
+function sayPump(){if(sayBusy)return;const now=Date.now();sayQ=sayQ.filter(x=>now-x.at<8000);const it=sayQ.shift();if(!it)return;sayBusy=true;
+  const done=()=>{sayBusy=false;setTimeout(sayPump,120)};
+  if(CAP){capLang().then(lang=>NP.TextToSpeech.speak({text:it.t,lang,rate:1.0})).then(done,done);return}
+  if(!('speechSynthesis' in window)){sayBusy=false;return}
+  try{const u=new SpeechSynthesisUtterance(it.t);const v=speechSynthesis.getVoices().filter(v=>vRank(v.lang)<99).sort((a,b)=>vRank(a.lang)-vRank(b.lang))[0];u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;
+    let fin=false;const end=()=>{if(fin)return;fin=true;done()};u.onend=end;u.onerror=end;setTimeout(end,Math.max(4000,it.t.length*110));speechSynthesis.speak(u)}catch(e){sayBusy=false}}
 /* en Android nativo Haptics solo vibra una vez: el patrón se arma con varias vibraciones */
 const vib=p=>{try{if(CAP){const a=Array.isArray(p)?p:[p];let t=0;a.forEach((d,i)=>{if(i%2===0)setTimeout(()=>NP.Haptics.vibrate({duration:d}).catch(()=>{}),t);t+=d})}else navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* cada tipo de aviso tiene su vibración y su tono, para entenderlo sin mirar la pantalla */
