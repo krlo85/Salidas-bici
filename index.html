@@ -873,6 +873,8 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 #rv.full .rvsh,#rv.full .rvpa,#rv.full .rvthumb{visibility:hidden}#rv.full .rvfx{bottom:calc(var(--rvph,300px) + 16px)}
 /* botón Navegar de la barra de abajo: el círculo sobresale y la regla general de botones (overflow:hidden) lo recortaba */
 .bnav button{overflow:visible!important}
+/* Cronología en modo claro: mapa de la tarjeta claro y perfil oscuro sobre banda blanca */
+html.light .tlmap{background:#eef0ea}html.light .tlmap .pf{fill:#fff;fill-opacity:.72}html.light .tlmap .pl{stroke:#3b4450;stroke-opacity:.85}html.light .tlmap .pmax{color:#15181d;text-shadow:0 0 3px #fff,0 0 6px #fff}
 /* rutas guardadas (Planificadas) */
 .plh{display:flex;flex-direction:column;gap:10px}.plh[hidden]{display:none}
 .plq{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px}.plq svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}.plq input,html.light .plq input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;min-height:48px;font-size:16px;padding:0;outline:none}
@@ -3536,7 +3538,7 @@ function profOverlay(pts,samp,w,h,ph){let E=[];
   if(Q.length<2)return '';const D=D0,es=Q.map(q=>q[1]),lo=Math.min(...es),rg=Math.max(30,Math.max(...es)-lo),top=h-ph;
   const P=Q.map(q=>[q[0]/D*w,h-4-(q[1]-lo)/rg*(ph-8)]);let line='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],mx=(a[0]+b[0])/2;line+='C'+mx.toFixed(1)+','+a[1].toFixed(1)+' '+mx.toFixed(1)+','+b[1].toFixed(1)+' '+b[0].toFixed(1)+','+b[1].toFixed(1)}
-  return '<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><path d="'+line+'L'+w+','+h+'L0,'+h+'Z" fill="url(#pg)"/><path d="'+line+'" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>'}
+  return '<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><path class="pf" d="'+line+'L'+w+','+h+'L0,'+h+'Z" fill="url(#pg)"/><path class="pl" d="'+line+'" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>'}
 /* mini mapa real de la salida: teselas oscuras + ruta, en un canvas (se dibuja al aparecer en pantalla y queda en memoria) */
 const miniC={};
 async function miniMap(pts,W,H,pB,many,light){const S=2,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d'),L_=many?pts.map(t=>thinIdx(t.length,400).map(i=>t[i])):[thinIdx(pts.length,600).map(i=>pts[i])],P=L_.flat();
@@ -3551,7 +3553,7 @@ async function miniMap(pts,W,H,pB,many,light){const S=2,cv=document.createElemen
   const dot=(p,col)=>{c.beginPath();c.arc(p[0],p[1],7,0,7);c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke()};dot(Q[Q.length-1],'#d7263d');dot(Q[0],'#2f9e5b');
   return cv.toDataURL('image/jpeg',.82)}
 const miniIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const el=e.target;miniIO.unobserve(el);const id=el.dataset.mm,r=load().find(x=>x.id===id);if(!r)return;
-  const W=el.classList.contains('prt')?96:Math.max(240,Math.round(el.clientWidth)||320),H=el.clientHeight||170,th=el.classList.contains('prt'),key=id+':'+W+(th?'L'+(r.track||[]).length:'');try{const u=miniC[key]||(miniC[key]=await miniMap(actOf(r).pts,W,H,th?0:40,false,th));const im=el.querySelector('img');im.src=u;im.hidden=false;el.querySelector('.trk')&&el.querySelector('.trk').remove()}catch(err){}}),{rootMargin:'200px'}):null;
+  const W=el.classList.contains('prt')?96:Math.max(240,Math.round(el.clientWidth)||320),H=el.clientHeight||170,th=el.classList.contains('prt'),lt=th||document.documentElement.classList.contains('light'),key=id+':'+W+(th?'L'+(r.track||[]).length:lt?'l':'d');try{const u=miniC[key]||(miniC[key]=await miniMap(actOf(r).pts,W,H,th?0:40,false,lt));const im=el.querySelector('img');im.src=u;im.hidden=false;el.querySelector('.trk')&&el.querySelector('.trk').remove()}catch(err){}}),{rootMargin:'200px'}):null;
 function rideDate(r){return r.date?parseYmd(r.date):null}
 /* fotos tomadas durante la salida (por hora) */
 function ridePhotos(r){const A=r.act;if(!A||!A.pts||A.pts.length<2||!PHOTOS.length)return [];const t0=A.pts[0][3],t1=A.pts[A.pts.length-1][3];return PHOTOS.filter(p=>p.rid===r.id||(!p.rid&&p.t>=t0-60&&p.t<=t1+60))}
@@ -3568,7 +3570,7 @@ function renderTimeline(){
       </div><div class="tlmap" data-mm="${esc(r.id)}"><img alt="" hidden>${`<div class="trk">${trackSvg(a.pts,320,170,null,'')}</div>`}<svg class="prof" viewBox="0 0 320 170" preserveAspectRatio="none" aria-hidden="true">${profOverlay(a.pts,r.samples,320,170,52)}</svg>${(()=>{const es=a.pts.map(p=>p[2]).filter(v=>v!=null);return es.length?`<span class="pmax">▲ ${Math.round(Math.max(...es))} m</span>`:''})()}</div><div class="tlb">${ph.length?`<div class="tlph" data-ph="${esc(r.id)}">${ph.slice(0,4).map(p=>`<span data-pid="${esc(p.id)}"></span>`).join('')}${ph.length>4?`<em>+${ph.length-4}</em>`:''}</div>`:''}
       <div class="a tla" hidden>${A?`<button data-f3="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg> Ver en 3D</button><button data-pf="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Fotos</button><button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></div></li>`}
   ul.innerHTML=html;
-  ul.querySelectorAll('.tlmap[data-mm]').forEach(el=>{const u=miniC[el.dataset.mm+':'+Math.max(240,Math.round(el.clientWidth)||320)];if(u){const im=el.querySelector('img');im.src=u;im.hidden=false}else if(miniIO)miniIO.observe(el)});
+  ul.querySelectorAll('.tlmap[data-mm]').forEach(el=>{const u=miniC[el.dataset.mm+':'+Math.max(240,Math.round(el.clientWidth)||320)+(document.documentElement.classList.contains('light')?'l':'d')];if(u){const im=el.querySelector('img');im.src=u;im.hidden=false}else if(miniIO)miniIO.observe(el)});
   ul.querySelectorAll('.tlph span[data-pid]').forEach(async s=>{const u=await photoSrc(s.dataset.pid);if(u)s.style.backgroundImage=`url(${u})`;s.onclick=()=>openPhoto(s.dataset.pid)})}
 function renderSummary(){
   const done=load().filter(r=>r.done),A=done.map(actOf),tot=A.reduce((s,a)=>({km:s.km+a.km,up:s.up+a.up,mov:s.mov+a.mov}),{km:0,up:0,mov:0});
