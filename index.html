@@ -602,6 +602,7 @@ html.native .web-only{display:none}
   <a class="btn pri" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sSms">SMS</a><a class="btn" id="sTel">Llamar</a>
   <a class="btn red" href="tel:131">Llamar 131 · SAMU (ambulancia)</a><a class="btn" href="tel:133">Llamar 133 · Carabineros</a>
   <button id="sosClose" style="width:100%;margin-top:10px">Cerrar</button></div></div>
+<div class="sheet rvs" id="rv" hidden><div class="sbox"><div class="shead"><h3 id="rvT"></h3><button id="rvClose">Cerrar</button></div><p class="note" id="rvM" style="margin:0 0 10px"></p><div id="rvMap" class="rvmap" role="img" aria-label="Mapa de la ruta recorrida"></div><button class="pri" id="rvEdit" style="width:100%;margin-top:12px"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar como ruta nueva</button><p class="note">Abre Planificar con este recorrido como base. La salida terminada no cambia.</p></div></div>
 <div class="sheet" id="anl" hidden><div class="sbox"><div class="shead"><h3 id="anT"></h3><div style="display:flex;gap:6px"><button id="anStrava" class="strava">Subir a Strava</button><button id="anClose">Cerrar</button></div></div><div id="anBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -830,6 +831,8 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
  body[data-tab=mine] .top,body[data-tab=set] .top{padding-top:calc(14px + var(--sat))}
  .subnav{top:var(--sat)}}
 .shead{padding-top:calc(12px + var(--sat))}
+/* ver ruta de una salida terminada: solo el mapa */
+.rvmap{height:min(64vh,560px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
 /* Sobre el mapa de navegación y en el video 3D el fondo siempre es oscuro: letras e íconos blancos también en modo claro */
 body.nav .navbot button,body.nav .nnorth,body.nav .nnorth svg.ic,.nfold,.fly .flybar button{color:#fff!important}
 .nfold{background:rgba(13,15,19,.72)!important;border-color:rgba(255,255,255,.22)!important}
@@ -1432,6 +1435,23 @@ $('#bSave').onclick=()=>{
 };
 function resetPlan(){editId=null;routeMode='best';origRoute=null;try{rmCurUpd()}catch(e){}shWhen=null;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fTime').value='08:00';wxWhenTx();weather();$('#planT').textContent='Guardar ruta';$('#fName').value='';$('#fNotes').value='';hist=[];run++;wps=[];track=[];seg=[];samples=[];imported=false;drawMarkers();paint();saveDraft()}
 $('#bNew').onclick=()=>editId?$('#ebCancel').click():resetPlan();
+/* «Ver ruta» de una salida terminada: solo muestra el recorrido; editar crea una ruta nueva a partir de él */
+let rvMap=null,rvLy=null,rvId=null;
+function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
+  const A=r.act,P=(A&&A.pts&&A.pts.length>1?A.pts:r.track||[]).map(p=>[p[0],p[1]]);if(P.length<2){toast('Esta salida no tiene recorrido');return}
+  $('#rvT').textContent=r.name;$('#rvM').textContent=A?`${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ↑${A.up} m`:`${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m`;
+  $('#rv').hidden=false;$('#rv').scrollTop=0;
+  if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false)}
+  const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
+  if(rvLy)rvLy.remove();const tl=thinIdx(P.length,1500).map(i=>P[i]);
+  rvLy=L.layerGroup([L.polyline(tl,{color:'#000',weight:8,opacity:.35}),L.polyline(tl,{color:'#ff7a1a',weight:5}),
+    L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(P[P.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(rvMap);
+  requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
+$('#rvClose').onclick=()=>{$('#rv').hidden=true};
+$('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=true;if(!r)return;
+  openRide(rvId);editId=null;$('#fName').value='Nueva desde '+r.name;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fNotes').value='';saveDraft();
+  toast('Ruta nueva a partir de «'+r.name+'». Guárdala con «Guardar»; la salida terminada no cambia.');
+  setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},250)};
 function openRide(id){
   const r=load().find(x=>x.id===id);if(!r)return;
   editId=r.id;$('#planT').textContent='Editando: '+r.name;
@@ -1461,13 +1481,13 @@ function renderRides(){
     const h=hours((+r.km||0)*1000,+r.up||0,sp,r.spd),A=r.act;
     return `<li class="${!showDone&&r.id===nextId?'next':''}"><div class="d">${d?`<small>${dia[d.getDay()]}</small><b>${d.getDate()}</b><small>${mes[d.getMonth()]}</small>`:'<small>sin</small><b>–</b><small>fecha</small>'}</div>
     <div><div class="t">${esc(r.name)}</div><div class="m">${A?`Real: ${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ${A.moving?nf(A.dist/A.moving*3.6,1):'0'} km/h · ↑${A.up} m`:`${SPORTS[sp].n} · ${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}`}${r.time&&r.date?' · '+esc(r.time):''}</div>${!r.done&&r.notes?`<div class="m nt">${ic('edit')} ${esc(r.notes)}</div>`:''}
-    <div class="a">${r.done?'':`<button data-p="${esc(r.id)}" class="${r.date?'':'pri'}"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> ${r.date?'Cambiar fecha':'Programar'}</button>`}<button data-o="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar</button>${r.done?'':`<button data-sh="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> Compartir</button>`}${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
+    <div class="a">${r.done?'':`<button data-p="${esc(r.id)}" class="${r.date?'':'pri'}"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> ${r.date?'Cambiar fecha':'Programar'}</button>`}${r.done?`<button data-vr="${esc(r.id)}">Ver ruta</button>`:`<button data-o="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar</button>`}${r.done?'':`<button data-sh="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> Compartir</button>`}${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
   if(showDone)ul.insertAdjacentHTML('afterbegin',totals(done));
 }
 $('#rides').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p)openProg(b.dataset.p);
-  if(b.dataset.o)openRide(b.dataset.o);if(b.dataset.sh){shareRide(b.dataset.sh);return}if(b.dataset.f3){flyFit();openFly(b.dataset.f3)}if(b.dataset.pf){photoRide=b.dataset.pf;$('#phRideFile').click()}
+  if(b.dataset.o)openRide(b.dataset.o);if(b.dataset.vr)viewRide(b.dataset.vr);if(b.dataset.sh){shareRide(b.dataset.sh);return}if(b.dataset.f3){flyFit();openFly(b.dataset.f3)}if(b.dataset.pf){photoRide=b.dataset.pf;$('#phRideFile').click()}
   if(b.dataset.a)openAnalysis(b.dataset.a);
   if(b.dataset.s)toStrava(b.dataset.s);
   if(b.dataset.g){const r=load().find(x=>x.id===b.dataset.g);if(r&&r.act)shareGpx(r.name,r.act.pts)}
@@ -3334,7 +3354,7 @@ function renderTimeline(){
     html+=`<li class="tle"><div class="tlc"><div class="tlb tlh"><small>${d?dia[d.getDay()]+' '+d.getDate()+' '+MESL[d.getMonth()].slice(0,3)+(r.time?' · '+esc(r.time):''):'sin fecha'} · ${SPORTS[sp].n}</small><div class="t">${esc(r.name)}</div>
       <div class="tlk"><span><i>Distancia</i>${nf(a.km,1)} km</span><span><i>Tiempo</i>${a.mov?fmtDur(a.mov):'–'}</span><span><i>Vel. media</i>${a.spd?nf(a.spd,1)+' km/h':'–'}</span><span><i>Subida</i>${Math.round(a.up)} m</span></div>
       </div><div class="tlmap" data-mm="${esc(r.id)}"><img alt="" hidden>${`<div class="trk">${trackSvg(a.pts,320,170,null,'')}</div>`}<svg class="prof" viewBox="0 0 320 170" preserveAspectRatio="none" aria-hidden="true">${profOverlay(a.pts,r.samples,320,170,52)}</svg>${(()=>{const es=a.pts.map(p=>p[2]).filter(v=>v!=null);return es.length?`<span class="pmax">▲ ${Math.round(Math.max(...es))} m</span>`:''})()}</div><div class="tlb">${ph.length?`<div class="tlph" data-ph="${esc(r.id)}">${ph.slice(0,4).map(p=>`<span data-pid="${esc(p.id)}"></span>`).join('')}${ph.length>4?`<em>+${ph.length-4}</em>`:''}</div>`:''}
-      <div class="a">${A?`<button data-f3="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg> Ver en 3D</button><button data-pf="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Fotos</button><button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-o="${esc(r.id)}">Ver ruta</button><button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></div></li>`}
+      <div class="a">${A?`<button data-f3="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg> Ver en 3D</button><button data-pf="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Fotos</button><button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-vr="${esc(r.id)}">Ver ruta</button><button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></div></li>`}
   ul.innerHTML=html;
   ul.querySelectorAll('.tlmap[data-mm]').forEach(el=>{const u=miniC[el.dataset.mm+':'+Math.max(240,Math.round(el.clientWidth)||320)];if(u){const im=el.querySelector('img');im.src=u;im.hidden=false}else if(miniIO)miniIO.observe(el)});
   ul.querySelectorAll('.tlph span[data-pid]').forEach(async s=>{const u=await photoSrc(s.dataset.pid);if(u)s.style.backgroundImage=`url(${u})`;s.onclick=()=>openPhoto(s.dataset.pid)})}
