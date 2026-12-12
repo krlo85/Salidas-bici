@@ -233,7 +233,6 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
     <button class="nnorth nleft nopt" id="nOpt" aria-label="Opciones del mapa" aria-expanded="false"><svg class="ic" aria-hidden="true" style="width:24px;height:24px;color:#fff"><use href="#i-menu"/></svg></button>
 <button class="nnorth ncam nrm nleft ngrp" id="nLay" aria-label="Tipo de mapa"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
-<button class="nnorth ncam nrm nleft ngrp n3d" id="n3d" aria-label="Vista 3D">3D</button>
 <button class="nnorth ncam nrm nleft ngrp" id="nGoHome" aria-label="Volver a casa por la mejor ruta"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></button>
 <button class="nnorth ncam nrm nleft ngrp" id="nRm" aria-label="Cambiar la ruta desde aquí: menos desnivel, tranquila, más corta…"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
 <button class="nnorth ncam nleft ngrp" id="nCam" aria-label="Tomar una foto en este punto de la ruta"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
@@ -808,11 +807,9 @@ body.nav:not(.saver) .navbot small{color:#e8ecf1}
 
 /* grupo de opciones al navegar: oculto hasta tocar «Opciones» */
 body.nav .nnorth.ngrp{display:none}body.nav.navopt .nnorth.ngrp{display:grid;place-items:center;animation:tin .18s ease-out both}
-.n3d{font:800 15px/1 Satoshi,sans-serif;color:#fff}.n3d.on,.nopt[aria-expanded=true]{border-color:#ff7a1a!important;box-shadow:0 0 0 2px rgba(255,122,26,.45)!important}
+.nopt[aria-expanded=true]{border-color:#ff7a1a!important;box-shadow:0 0 0 2px rgba(255,122,26,.45)!important}
 /* tipo de mapa también al navegar */
 body.nav .lpick:not([hidden]){display:block!important;z-index:1600}
-/* vista 3D: el mapa inclinado deja ver más hacia adelante */
-body.v3d .mapcol{perspective:none}body.v3d #map{transform-origin:50% 50%}
 
 /* «Opciones» y «Mapa» alineados arriba, mismo tamaño */
 .lbtn{width:64px!important;height:auto!important;min-height:50px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px!important;border-radius:14px!important;font-size:11px;line-height:1.1;font-weight:600;color:var(--ink)}.lbtn svg{width:22px;height:22px}
@@ -1055,7 +1052,7 @@ $('#rmList').addEventListener('click',e=>{const b=e.target.closest('.rmo');if(!b
 let rmApply=null;
 /* ---- botones del mapa al navegar: un botón «Opciones» los despliega y se ocultan solos; la brújula queda siempre a la vista ---- */
 let navOptT=null;
-const NAVOPT=['#nGoHome','#nRm','#nCam','#nLay','#n3d'];
+const NAVOPT=['#nGoHome','#nRm','#nCam','#nLay'];
 function navOptSet(on){document.body.classList.toggle('navopt',on);const b=$('#nOpt');if(b){b.setAttribute('aria-expanded',String(on));b.innerHTML=ic(on?'x':'menu')}
   clearTimeout(navOptT);if(on)navOptT=setTimeout(()=>navOptSet(false),7000);placeNorth()}
 $('#nOpt').onclick=()=>navOptSet(!document.body.classList.contains('navopt'));
@@ -1063,13 +1060,7 @@ $('#nOpt').onclick=()=>navOptSet(!document.body.classList.contains('navopt'));
 NAVOPT.forEach(s=>$(s).addEventListener('click',()=>{if(document.body.classList.contains('navopt')){clearTimeout(navOptT);navOptT=setTimeout(()=>navOptSet(false),7000)}},true));
 /* tipo de mapa durante la navegación */
 $('#nLay').onclick=()=>{const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
-/* vista 3D: el mapa se inclina y gira según tu avance (como el modo 3D de Strava o Garmin) */
-const V3K='salidas-bici-3d';const v3dOn=()=>{try{return localStorage.getItem(V3K)==='1'}catch(e){return false}};
-function v3dApply(on){document.body.classList.toggle('v3d',on);$('#n3d').classList.toggle('on',on);
-  if(on){if(!rot.on){rotSetup(true);rotTo(nav&&nav.hdg||0)}else{rotSetup(true);$('#map').style.transform=rotTf(rot.ang)}}
-  else{rotSetup(headUp());if(headUp())rotTo(nav&&nav.hdg||0)}
-  if(nav&&nav.last&&nav.follow)setTimeout(()=>followTo(nav.last.p,true),80)}
-$('#n3d').onclick=()=>{const on=!v3dOn();try{localStorage.setItem(V3K,on?'1':'0')}catch(e){}v3dApply(on);toast(on?'Vista 3D: el mapa se inclina y sigue tu dirección':'Vista 2D')};
+
 $('#rmClose').onclick=()=>$('#mRm').hidden=true;$('#nRm').onclick=()=>openRmodes(false);$('#bRm').onclick=()=>openRmodes(true);
 function rmCurUpd(){const c=$('#rmCur');if(c)c.innerHTML=rIco(routeMode)+'<span>'+RMODES[routeMode].n+'</span>';const o=$('#rmOrigP');if(o)o.hidden=!origRoute;const o2=$('#rmOrig');if(o2)o2.hidden=!origRoute}
 /* «volver a la ruta original»: la ruta tal como estaba antes de cambiar el criterio, en cualquier momento (también navegando) */
@@ -1766,7 +1757,7 @@ function startNav(forceFree){
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
-  audioOn();dayMap(true);wake();updNav();mapProfUpd();drawClimbHL();setTimeout(()=>{if(!nav)return;if(v3dOn()){document.body.classList.add('v3d');$('#n3d').classList.add('on');rotSetup(true);rotTo(nav.hdg||0);$('#map').style.transform=rotTf(rot.ang)}else rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
+  audioOn();dayMap(true);wake();updNav();mapProfUpd();drawClimbHL();setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
 }
 /* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
 let mapBefore=null;
@@ -1784,7 +1775,7 @@ function stopNav(){
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
   nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   if(rec&&rec.dist>=200)askSaveAct(rec);
-  if(rot.on)rotSetup(false);document.body.classList.remove('nav','saver','v3d','navopt');$('#lpick').hidden=true;needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
+  if(rot.on)rotSetup(false);document.body.classList.remove('nav','saver','navopt');$('#lpick').hidden=true;needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
 }
 function onPos(lat,lng,spd,hdg,sim,alt){
   if(!nav||(nav.sim&&!sim))return;
@@ -2268,7 +2259,7 @@ let rot={on:false,ang:0};
 const headUp=()=>{try{return localStorage.getItem(ROTK)==='avance'}catch(e){return false}};
 function rotSetup(on){
   const el=$('#map'),col=$('.mapcol');
-  if(on){const w=col.clientWidth,h=col.clientHeight,D=Math.ceil(Math.hypot(w,h)*(document.body.classList.contains('v3d')?1.9:1));
+  if(on){const w=col.clientWidth,h=col.clientHeight,D=Math.ceil(Math.hypot(w,h));
     Object.assign(el.style,{left:((w-D)/2)+'px',top:((h-D)/2)+'px',width:D+'px',height:D+'px',right:'auto',bottom:'auto'});document.body.classList.add('rot')}
   else{['left','top','width','height','right','bottom','transform'].forEach(k=>el.style[k]='');document.body.classList.remove('rot');rot.ang=0}
   rot.on=on;map.invalidateSize({pan:false});northUpd()}
@@ -2276,12 +2267,12 @@ function rotSetup(on){
 function rotTo(hdg){
   if(!rot.on||hdg==null||isNaN(hdg))return;let t=-hdg;while(t-rot.ang>180)t-=360;while(t-rot.ang<-180)t+=360;
   if(Math.abs(t-rot.ang)<3)return;rot.ang=t;$('#map').style.transform=rotTf(t);northUpd()}
-const rotTf=t=>document.body.classList.contains('v3d')?`perspective(1100px) rotateX(52deg) rotate(${t}deg)`:`rotate(${t}deg)`;
+const rotTf=t=>`rotate(${t}deg)`;
 function northUpd(){const b=$('#nNorth');if(!b)return;b.querySelector('svg').style.transform=`rotate(${rot.on?rot.ang:0}deg)`;
   b.setAttribute('aria-label',rot.on?'Mapa en dirección de avance. Toca para poner el norte arriba':'Mapa con el norte arriba. Toca para girar según tu dirección');b.classList.toggle('on',rot.on)}
 function placeNorth(){const b=$('#nNorth');if(!b||!nav)return;const col=$('.mapcol').getBoundingClientRect();
-  let top=12;if(innerWidth<=900){const bt=['#navTop','#cPro'].map(s=>$(s)).filter(e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0).map(e=>e.getBoundingClientRect().bottom);top=Math.max(12,(bt.length?Math.max(...bt):col.top)-col.top+10)}b.style.top=top+'px';$('#nOpt').style.top=top+'px';['#nGoHome','#nRm','#nCam','#nLay','#n3d'].forEach((s,i)=>{const e=$(s);if(e)e.style.top=(top+62*(i+1))+'px'})}
-$('#nNorth').onclick=()=>{if(!nav)return;const on=!rot.on;if(!on&&document.body.classList.contains('v3d')){try{localStorage.setItem('salidas-bici-3d','0')}catch(e){}document.body.classList.remove('v3d');$('#n3d').classList.remove('on')}try{localStorage.setItem(ROTK,on?'avance':'norte')}catch(e){}rotSetup(on);if(on)rotTo(nav.hdg||0);
+  let top=12;if(innerWidth<=900){const bt=['#navTop','#cPro'].map(s=>$(s)).filter(e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0).map(e=>e.getBoundingClientRect().bottom);top=Math.max(12,(bt.length?Math.max(...bt):col.top)-col.top+10)}b.style.top=top+'px';$('#nOpt').style.top=top+'px';['#nGoHome','#nRm','#nCam','#nLay'].forEach((s,i)=>{const e=$(s);if(e)e.style.top=(top+62*(i+1))+'px'})}
+$('#nNorth').onclick=()=>{if(!nav)return;const on=!rot.on;try{localStorage.setItem(ROTK,on?'avance':'norte')}catch(e){}rotSetup(on);if(on)rotTo(nav.hdg||0);
   toast(on?'El mapa gira según tu dirección de avance':'Norte arriba');if(nav.last&&nav.follow)setTimeout(()=>followTo(nav.last.p,true),60)};
 
 function followTo(P,sim){
