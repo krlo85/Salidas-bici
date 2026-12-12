@@ -1297,6 +1297,11 @@ function smoothE(s,hw){const e=s.map(p=>p.e);let j0=0;for(let i=0;i<s.length;i++
 /* ---------- cifras ---------- */
 /* subida y bajada con el mismo umbral que la grabación en ruta (3 m), para que "Plan vs. real" sea comparable */
 const GAIN_TH=3;
+/* subida y bajada de una salida grabada con la altura del GPS suavizada (el ruido de unos metros ya no suma subidas falsas) */
+function gpsGain(pts){if(!pts||pts.length<3||pts.filter(p=>p[2]!=null).length<pts.length*.6)return null;const S=rideS(pts);return gainOf(S.map(p=>p.e),GAIN_TH)}
+/* una vez: recalcula la subida de las salidas ya guardadas */
+function upMigrate(){let ch=false;const all=RIDES.map(r=>{const A=r.act;if(!r.done||!A||!A.pts||A.upv===2)return r;const g=gpsGain(A.pts);if(!g)return {...r,act:{...A,upv:2}};ch=true;const up=Math.round(g.up);
+  return {...r,act:{...A,up,upRaw:A.upRaw??A.up,upv:2},...(r.imported?{up}:{})}});if(ch||all.some((r,i)=>r!==RIDES[i]))store(all)}
 function gainOf(e,th){let up=0,dn=0,ref=null;for(const v of e){if(v==null)continue;if(ref==null){ref=v;continue}const d=v-ref;if(d>=th){up+=d;ref=v}else if(-d>=th){dn-=d;ref=v}}return {up,dn}}
 function stats(){
   const D=samples.length?samples[samples.length-1].d:0;let up=0,dn=0,mx=null;
@@ -2251,11 +2256,11 @@ $('#mGpx').onclick=()=>{const a=pendingAct;if(a)shareGpx(($('#fName').value.trim
 $('#mSave').onclick=async()=>{
   const a=pendingAct;if(!a)return;
   const all=load(),pts=a.pts.length>2500?thinIdx(a.pts.length,2500).map(i=>a.pts[i]):a.pts;
-  const act={dist:Math.round(a.dist),moving:Math.round(a.moving),elapsed:Math.round((a.endT-a.startT)/1000),up:Math.round(a.up),max:Math.round(a.max*36)/10,start:a.startT,wk:a.wk||null,hrAvg:a.hrN?Math.round(a.hrS/a.hrN):null,hrMax:a.hrM||null,cadAvg:a.cdN?Math.round(a.cdS/a.cdN):null,pwAvg:a.pwN?Math.round(a.pwS/a.pwN):null,pwMax:a.pwM||null,pts};
+  const act={dist:Math.round(a.dist),moving:Math.round(a.moving),elapsed:Math.round((a.endT-a.startT)/1000),up:Math.round(a.up),max:Math.round(a.max*36)/10,start:a.startT,wk:a.wk||null,hrAvg:a.hrN?Math.round(a.hrS/a.hrN):null,hrMax:a.hrM||null,cadAvg:a.cdN?Math.round(a.cdS/a.cdN):null,pwAvg:a.pwN?Math.round(a.pwS/a.pwN):null,pwMax:a.pwM||null,pts,upv:2};{const g=gpsGain(pts);if(g)act.up=Math.round(g.up)}
   const d=new Date(a.startT);let r=a.planId&&all.find(x=>x.id===a.planId&&!x.done);
   if(r){r={...r};all[all.findIndex(x=>x.id===r.id)]=r;act.plan={km:+r.km||0,up:+r.up||0,h:hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)};r.done=true;r.act=act;r.date=ymd(d);r.time=pad(d.getHours())+':'+pad(d.getMinutes())}
   else{r={id:Date.now().toString(36),name:($('#fName').value.trim()||'Salida')+' '+d.getDate()+'/'+(d.getMonth()+1),date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),
-    spd:+$('#fSpd').value||SPORTS[sport].v,notes:'',sport,done:true,wps:[],imported:true,track:pts.map(p=>[p[0],p[1],p[2]]),seg:[],samples:[],km:a.dist/1000,up:a.up,act};all.push(r)}
+    spd:+$('#fSpd').value||SPORTS[sport].v,notes:'',sport,done:true,wps:[],imported:true,track:pts.map(p=>[p[0],p[1],p[2]]),seg:[],samples:[],km:a.dist/1000,up:act.up,act};all.push(r)}
   if(!await storeNow(all)){$('#mGpx').hidden=false;$('#mActTxt').textContent='No se pudo guardar en el teléfono. Descarga el GPX para no perder la salida y libera espacio.';return}
   $('#mAct').hidden=true;$('#mGpx').hidden=true;pendingAct=null;
   {renderRides();buildPace();renderPace();checkGoals();lastSavedRide=r.id;$('#mDoneT').textContent=a.planId?'¡Ruta completada!':'Salida guardada';$('#mDone').hidden=false}
@@ -3742,7 +3747,7 @@ $('#pgWx').addEventListener('click',e=>{if(e.target.closest('#pgBest')){e.target
 
 /* ---------- inicio ---------- */
 (async()=>{
-await initDB();photosLoad();
+await initDB();upMigrate();photosLoad();
 $('#fDate').value=ymd(new Date(Date.now()+864e5));wxWhenTx();
 renderSports();drawMarkers();paint();renderRides();
 try{const d=JSON.parse(localStorage.getItem(LSD));
