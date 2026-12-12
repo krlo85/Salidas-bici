@@ -505,7 +505,7 @@ html.native .web-only{display:none}
 </section>
 <section class="pane" id="tab-set" hidden>
   <p class="grp">Tú</p>
-  <div class="card"><h3>Perfil del ciclista</h3>
+  <div class="card fold" id="cPerf"><h3 class="foldh" tabindex="0" role="button" aria-expanded="false">Perfil del ciclista<small class="fsum"></small></h3>
     <div class="row"><div><label for="pfMax">FC máxima</label><input id="pfMax" type="number" inputmode="numeric" min="120" max="230" placeholder="190"></div><div><label for="pfRest">FC en reposo</label><input id="pfRest" type="number" inputmode="numeric" min="30" max="100" placeholder="60"></div></div>
     <div id="pfZones" style="margin-top:12px"></div>
     <p class="note">Zonas de pulso según % de tu FC máxima. Se usan en la navegación y en el análisis de cada salida.</p>
@@ -2559,8 +2559,8 @@ function renderPOI(){const el=$('#poiBox');if(!el)return;
   $('#poiShow').onchange=e=>{try{localStorage.setItem('salidas-bici-poi',e.target.checked?'1':'0')}catch(err){}drawPOI()}}
 /* desplegar Terreno y Viento y clima; el resumen se arma con las primeras cifras de la tarjeta */
 document.querySelectorAll('.fold').forEach(c=>{const hd=c.querySelector('.foldh'),tg=()=>{const on=!c.classList.contains('open');c.classList.toggle('open',on);hd.setAttribute('aria-expanded',String(on))};hd.onclick=tg;hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
-  const sum=()=>{let t='';if(c.id==='cTer'){const tx=e=>[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' ');const li=[...c.querySelectorAll('.leg li')].slice(0,2).map(tx);t=li.join(' · ')}else{const ns=[...c.querySelectorAll('.num')].slice(0,3).map(n=>{const lb=n.parentElement.querySelector('small');return (lb?lb.textContent.trim().replace(/^./,m=>m.toUpperCase()).replace(/^(\S+)(.*)$/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y)+' ':'')+n.textContent.replace(/\s+/g,' ').trim()});t=ns.join(' · ')}const f=c.querySelector('.fsum');if(f.textContent!==t)f.textContent=t};
-  new MutationObserver(sum).observe(c,{childList:true,subtree:true,characterData:true});sum()});
+  const sum=()=>{let t='';if(c.id==='cPerf'){const v=id=>{const e=$(id);return e?(e.value||e.placeholder):''};t='FC máx. '+v('#pfMax')+' · reposo '+v('#pfRest')+' · '+($('#paceOn')&&$('#paceOn').checked?'ritmo propio activado':'ritmo de referencia')}else if(c.id==='cTer'){const tx=e=>[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' ');const li=[...c.querySelectorAll('.leg li')].slice(0,2).map(tx);t=li.join(' · ')}else{const ns=[...c.querySelectorAll('.num')].slice(0,3).map(n=>{const lb=n.parentElement.querySelector('small');return (lb?lb.textContent.trim().replace(/^./,m=>m.toUpperCase()).replace(/^(\S+)(.*)$/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y)+' ':'')+n.textContent.replace(/\s+/g,' ').trim()});t=ns.join(' · ')}const f=c.querySelector('.fsum');if(f.textContent!==t)f.textContent=t};
+  new MutationObserver(sum).observe(c,{childList:true,subtree:true,characterData:true});c.addEventListener('input',sum);c.addEventListener('change',sum);sum()});
 $('#poiBox').addEventListener('click',e=>{const b=e.target.closest('.poik');if(b){const p=pois.find(x=>x.d==+b.dataset.d);if(p){if(!poiOn()){localStorage.setItem('salidas-bici-poi','1');drawPOI();renderPOI()}map.setView([p.lat,p.lng],16)}return}
   if(e.target.closest('[data-act=poi]')){poiKey='';routePOI()}});
 $('#food').addEventListener('click',e=>{if(e.target.closest('button[data-act=water]')){waterKey='';routeWater()}});
