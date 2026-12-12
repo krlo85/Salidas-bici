@@ -1,0 +1,72 @@
+/* BiciCleteam · análisis de una salida y series procesadas (rideS)
+   Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
+/* ---------- análisis de la salida ---------- */
+/* pendiente en un punto: subida/bajada en ±40 m alrededor (la misma en el mapa y en el gráfico) */
+function gradeAt(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
+function anlChart(el,S,key,col,unit,dec){
+  const pts=S.filter(p=>p[key]!=null);if(pts.length<2){el.closest('.ch').hidden=true;return}
+  const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,D=S[S.length-1].d||1;
+  let lo=Math.min(...pts.map(p=>p[key])),hi=Math.max(...pts.map(p=>p[key]));if(hi-lo<1)hi=lo+1;const pd=(hi-lo)*.08;lo=Math.max(0,lo-pd);hi+=pd;
+  const x=d=>L0+(W-L0-R0)*d/D,y=v=>T0+(H-T0-B0)*(1-(v-lo)/(hi-lo));
+  let o='';for(let i=0;i<=2;i++){const v=lo+(hi-lo)*i/2,yy=y(v);o+=`<line x1="${L0}" x2="${W-R0}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L0-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(v)}</text>`}
+  const km=D/1000,stp=[1,2,5,10,20,50].find(v=>km/v<=6)||100;for(let k=0;k<=km;k+=stp)o+=`<text x="${x(k*1000)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--mute)">${k}${k?' km':''}</text>`;
+  const ln=pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p[key]).toFixed(1)).join('');
+  /* desnivel: relleno pintado por pendiente (verde <3 %, amarillo 3–6, naranjo 6–9, rojo >9), como Komoot */
+  if(key==='e'){const G=pts.map((p,i)=>gradeAt(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
+    o+=`<path d="${ln}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`}
+  else o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="${col}" opacity=".18"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+  el.innerHTML=o;
+  const vals=pts.map(p=>p[key]),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const sm=el.closest('.ch').querySelector('small'),txt=`prom. ${nf(avg,dec)} · máx. ${nf(Math.max(...vals),dec)} ${unit}`;sm.textContent=txt;
+  /* deslizar sobre el gráfico: muestra el valor en ese punto (y lo marca en el mapa de «Ver ruta») */
+  el.style.touchAction='pan-y';el.insertAdjacentHTML('beforeend',`<g class="cur" visibility="hidden"><line y1="${T0}" y2="${H-B0}" stroke="var(--ink)" stroke-opacity=".5"/><circle r="4" fill="${col}" stroke="#fff" stroke-width="2"/></g>`);
+  const g=el.querySelector('.cur'),gl=g.querySelector('line'),gc=g.querySelector('circle');
+  const mv=e=>{const rc=el.getBoundingClientRect(),d=Math.max(0,Math.min(D,(e.clientX-rc.left-L0)/(W-L0-R0)*D));let lo2=0,hi2=pts.length-1;while(hi2-lo2>1){const m=(lo2+hi2)>>1;if(pts[m].d<d)lo2=m;else hi2=m}const p=d-pts[lo2].d<pts[hi2].d-d?pts[lo2]:pts[hi2];
+    const X=x(p.d);gl.setAttribute('x1',X);gl.setAttribute('x2',X);gc.setAttribute('cx',X);gc.setAttribute('cy',y(p[key]));g.setAttribute('visibility','visible');
+    const gi=key==='e'?gradeAt(pts,pts.indexOf(p)):null;sm.textContent=`${nf(p[key],dec)} ${unit}${gi!=null?' · pendiente '+(gi<0?'−':'')+nf(Math.abs(gi),1)+' %':''} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
+  el._showD=d0=>{const rc=el.getBoundingClientRect();mv({clientX:rc.left+L0+(W-L0-R0)*d0/D})};
+  el.onpointerdown=el.onpointermove=mv;el.onpointerleave=el.onpointercancel=()=>{g.setAttribute('visibility','hidden');sm.textContent=txt;if(anlScrub)anlScrub(null)};
+}
+let anlScrub=null,rvS=null;
+/* serie de puntos de una salida grabada: distancia, altura suavizada, velocidad, pulso… */
+/* pico de altura: un punto que se aleja más de 25 m de la mediana de sus vecinos (±5 puntos) con una pendiente
+   implícita sobre 40 % no es terreno real (error del GPS o del barómetro): en la serie procesada queda sin altura */
+function despike(S){let n=0;const E=S.map(p=>p.e);for(let i=0;i<S.length;i++){if(E[i]==null)continue;const nb=[];for(let j=Math.max(0,i-5);j<=Math.min(S.length-1,i+5);j++)if(j!==i&&E[j]!=null)nb.push(E[j]);if(nb.length<4)continue;
+  nb.sort((a,b)=>a-b);const m=nb[nb.length>>1],dd=Math.max(5,(S[Math.min(S.length-1,i+5)].d-S[Math.max(0,i-5)].d)/2);if(Math.abs(E[i]-m)>25&&Math.abs(E[i]-m)/dd>.4){S[i].e=null;n++}}return n}
+function rideS(P){
+  const S=[];let d=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st}S.push({d,lat:P[i][0],lng:P[i][1],e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
+  S.spikes=despike(S);if(S.length>2)smoothE(S,Math.min(150,Math.max(60,S[S.length-1].d/40)));
+  for(let i=0;i<S.length;i++){let a=i,b=i;while(a>0&&S[i].t-S[a-1].t<=15)a--;while(b<S.length-1&&S[b+1].t-S[i].t<=15)b++;const dt=S[b].t-S[a].t;const v=dt>0?(S[b].d-S[a].d)/dt*3.6:null;S[i].v=v!=null&&v<90?v:null}
+  return S}
+/* calorías estimadas: con potencia, por el trabajo mecánico (eficiencia 24 %); si no, MET según la velocidad media y tu peso. null sin peso o sin tiempo */
+function rideKcal(A){if(!A||!A.moving)return null;if(A.pwAvg)return Math.round(A.pwAvg*A.moving/1000/.24/4.184);if(!prof.kg)return null;const v=A.dist/A.moving*3.6,met=v<16?4:v<19?6:v<22?8:v<25?10:12;return Math.round(met*prof.kg*A.moving/3600)}
+function openAnalysis(id,box){
+  const r=load().find(x=>x.id===id);if(!r||!r.act)return;const A=r.act,P=A.pts||[];
+  const S=rideS(P);
+  const sp=[];for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],dt=b.t-a.t,ds=b.d-a.d,k=Math.floor(a.d/1000);
+    if(!sp[k])sp[k]={k,dist:0,t:0,up:0,hr:0,hn:0};const s=sp[k];s.dist+=ds;if(dt>0&&dt<=15&&ds/dt>=0.8)s.t+=dt;
+    if(a.e!=null&&b.e!=null&&b.e>a.e)s.up+=b.e-a.e;if(b.hr){s.hr+=b.hr;s.hn++}}
+  const hasHr=sp.some(s=>s&&s.hn);
+  const kp=[['Distancia',nf(A.dist/1000,2)+' km'],['En movimiento',fmtDur(A.moving)],['Tiempo total',fmtDur(A.elapsed||A.moving)],['Vel. promedio',(A.moving?nf(A.dist/A.moving*3.6,1):'0')+' km/h'],['Vel. máxima',nf(A.max||0,1)+' km/h'],['Subida',A.up+' m']];
+  if(A.wk)kp.push(['Entrenamiento',A.wk]);
+  if(A.hrAvg)kp.push(['Pulso prom. / máx.',A.hrAvg+' / '+A.hrMax+' ppm']);if(A.cadAvg)kp.push(['Cadencia prom.',A.cadAvg+' rpm']);
+  /* calorías estimadas con tu peso (MET según la velocidad media; con potencia, por el trabajo mecánico) */
+  {const kc=rideKcal(A);if(kc)kp.push(['Calorías aprox.',kc.toLocaleString('es-CL')+' kcal'])}
+  if(prof.kg&&A.pwAvg)kp.push(['Potencia / peso',nf(A.pwAvg/prof.kg,2)+' W/kg']);if(A.pwAvg)kp.push(['Potencia prom. / máx.',A.pwAvg+' / '+A.pwMax+' W']);
+  let h=`<div class="kpis">${kp.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`;
+  if(A.plan){const pl=A.plan,rv=A.moving/3600,row=(n,p,v,f)=>`<tr><td>${n}</td><td>${p}</td><td>${v}</td><td>${f}</td></tr>`,df=(a,b,u,n)=>{const x=b-a;return (x>=0?'+':'−')+nf(Math.abs(x),n)+u};
+    h+=`<h3>Planificado vs. real</h3><div class="scroll"><table class="tb"><thead><tr><th></th><th>Plan</th><th>Real</th><th>Dif.</th></tr></thead><tbody>
+    ${row('Distancia',nf(pl.km,1)+' km',nf(A.dist/1000,1)+' km',df(pl.km,A.dist/1000,' km',1))}
+    ${row('Duración',fmtDur(pl.h*3600),fmtDur(A.moving),df(pl.h*60,rv*60,' min',0))}
+    ${row('Subida',Math.round(pl.up)+' m',A.up+' m',df(pl.up,A.up,' m',0))}
+    ${row('Vel. prom.',pl.h?nf(pl.km/pl.h,1)+' km/h':'–',rv?nf(A.dist/1000/rv,1)+' km/h':'–',pl.h&&rv?df(pl.km/pl.h,A.dist/1000/rv,' km/h',1):'–')}</tbody></table></div>`}
+  const ch=[['e','Elevación','#ff7a1a','m',0],['v','Velocidad','#3fb6ff','km/h',1],['hr','Pulso','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
+  h+=ch.map(([k,n])=>`<div class="ch"><div class="chh"><b>${n}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join('');
+  {const Z=zoneTimes(P);if(Z.zh)h+=zoneBars(Z.zh,'Tiempo en zonas de pulso',Z.none);if(Z.zp)h+=zoneBars(Z.zp,'Tiempo en zonas de potencia');if(!Z.zh&&!Z.zp&&(A.hrAvg||A.pwAvg))h+='<p class="note">Configura tu FC máxima en Ajustes para ver el tiempo en zonas de pulso.</p>'}
+  h+=`<h3>Parciales por kilómetro</h3><div class="scroll"><table class="tb"><thead><tr><th>Km</th><th>Tiempo</th><th>km/h</th><th>↑ m</th>${hasHr?'<th>ppm</th>':''}</tr></thead><tbody>${sp.filter(Boolean).map(s=>`<tr><td>${s.dist<950?nf(s.k+s.dist/1000,1):s.k+1}</td><td>${s.t?Math.floor(s.t/60)+':'+pad(Math.round(s.t%60)):'–'}</td><td>${s.t?nf(s.dist/s.t*3.6,1):'–'}</td><td>${Math.round(s.up)}</td>${hasHr?`<td>${s.hn?Math.round(s.hr/s.hn):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+  if(box){rvS=S;box.innerHTML=h;requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart(box.querySelector(`svg[data-k="${k}"]`),S,k,c,u,dec)));return}
+  anlId=id;$('#anT').textContent=r.name;$('#anBody').innerHTML=h;$('#anl').hidden=false;$('#anl').scrollTop=0;
+  requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart($(`#anBody svg[data-k="${k}"]`),S,k,c,u,dec)));
+}
+$('#anClose').onclick=()=>$('#anl').hidden=true;
+let anlId=null;$('#anStrava').onclick=()=>{if(anlId)toStrava(anlId)};

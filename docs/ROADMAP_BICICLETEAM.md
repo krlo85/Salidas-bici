@@ -128,6 +128,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 11 | Integración avanzada con Strava | **Publicado sin efecto** 2026-12-12 · **bloqueado**: crear la app de la API de Strava exige suscripción pagada y el usuario no la tiene; sin `STRAVA_CLIENT_ID`/`STRAVA_WORKER` la app usa el método manual (GPX) y no hace solicitudes a Strava | Conexión OAuth (leer y subir), importar, exportar eligiendo salidas, sincronización automática y manual, sin duplicados (id de Strava + hora y distancia), cambios en Strava sin sobrescribir, errores con reintentos, límites de la API, panel con estado y cifras, historial. Detalle en `docs/STRAVA.md` | Publicar el Worker actualizado y completar `STRAVA_CLIENT_ID`/`STRAVA_WORKER`; probar con una cuenta real; Android sigue con el método manual |
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
 | — | Rediseño visual integral UI/UX (etapa final) | **Publicado** (app-v61), pendiente de validar en el teléfono | Sistema de diseño (tokens en `<style id="ds">`), Inicio, barra inferior de 5 secciones, historial con búsqueda y destacadas, contraste para sol en el ciclocomputador, gráficos y ventanas unificados (ver `docs/DISENO.md`) | Validar en Android; ver pendientes en §4 |
+| — | Modularización integral (arquitectura) | **Etapas 1–4/8 hechas, 3 parcial, 5 y 9 pendientes** (rama `claude/modular`, publicada en app-v62) | 34 módulos JS y 9 hojas CSS por dominio; `tools/build.js` arma un `index.html` idéntico al original; capa de datos de salidas en `js/database/rides-store.js`; pruebas en `tests/` (ver `docs/ARCHITECTURE.md`, `MIGRATION_PLAN.md`) | Repositorio de preferencias, eventos entre módulos, deduplicar CSS |
 
 ---
 
@@ -197,6 +198,19 @@ calendario chocaba con el estilo de las listas desplegables.
   normalmente no está disponible en el WebView de Android; el bloqueo táctil no cubre los botones
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
+
+### 2026-12-12 — Modularización integral, etapas 1 a 4–8 (rama `claude/modular`)
+
+- **Archivos creados**: `js/**` (34 módulos), `css/**` (9 hojas), `tools/build.js`, `tests/run.sh`, `tests/e2e/*.js` (14 pruebas),
+  `docs/ARCHITECTURE.md`, `docs/MODULES.md`, `docs/DEPENDENCIES.md`, `docs/MIGRATION_PLAN.md`, `docs/TESTING.md`, `.gitignore`.
+- **Archivos modificados**: `index.html` (ahora plantilla de 380 líneas), `.github/workflows/pages.yml` y `android.yml` (arman con
+  `node tools/build.js`; Android también se dispara con cambios en `js/`, `css/`, `tools/`).
+- **Eliminados**: ninguno. Ninguna función eliminada ni cambiada; solo movida de lugar.
+- **Datos**: sin migraciones ni cambios de esquema.
+- **Verificación**: el `index.html` armado es idéntico al anterior salvo comentarios; 14 pruebas de regresión OK, 0 errores de JavaScript.
+- **Problemas detectados**: cargar los módulos como archivos separados permite que se ejecuten temporizadores entre ellos («weather is
+  not defined», «renderHome is not defined»); se resolvió uniendo los módulos al armar. 58 dependencias mutuas entre módulos (pendiente).
+- **Riesgos pendientes**: APK real no probada (el código es el mismo); CI depende de Node para armar.
 
 ### 2026-12-12 — Rediseño visual integral UI/UX (rama `claude/rediseno`)
 
@@ -544,6 +558,9 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Zonas: avisos en ruta visuales por defecto (sonido opcional), máx. cada 2 min (intensidad alta cada 10); el ciclocomputador usa estos avisos y no los suyos | no distraer; no duplicar configuración |
 | 2026-12-12 | Rendimiento: velocidad media general = Σ distancia / Σ tiempo en movimiento; «media por salida» = promedio de las medias; la máxima es instantánea y se rotula así | no confundir máximos, promedios y acumulados |
 | 2026-12-12 | Rendimiento: diferencias absolutas y %; con período anterior en 0 se muestra «nuevo», sin dividir | evitar división por cero |
+| 2026-12-12 | Arquitectura: el código fuente vive en `js/` y `css/` por dominio; la app publicada se arma con `tools/build.js` en un solo script con el bloque original | conservar ámbito y orden de ejecución idénticos (archivos separados ejecutan temporizadores entre módulos) |
+| 2026-12-12 | Datos: solo `js/database/rides-store.js` abre IndexedDB; el resto usa `load`/`store`/`storeNow` | acceso centralizado |
+| 2026-12-12 | Pruebas: `bash tests/run.sh` antes de publicar cualquier cambio | evitar regresiones |
 | 2026-12-12 | Diseño: tokens centralizados en `<style id="ds">` aplicados encima de los estilos existentes (sin reescribirlos); modo claro y oscuro con los mismos tokens | consistencia sin riesgo de regresión |
 | 2026-12-12 | Navegación: barra inferior de 5 secciones (Inicio, Planificar, Navegar, Salidas, Ajustes); los módulos de análisis se abren desde Inicio y desde sus pantallas, no como pestañas | evitar menús largos |
 | 2026-12-12 | Inicio es la pantalla de arranque, salvo ruta en edición, navegación activa o enlace compartido | no interrumpir lo que el usuario estaba haciendo |
@@ -563,6 +580,8 @@ aquí, con su motivo, sin borrar la anterior.**
 ---
 
 ## 8. Reglas de actualización
+
+- Desde la modularización: editar `js/` y `css/` (no el `index.html` armado), y ejecutar `bash tests/run.sh` antes de publicar.
 
 Cada vez que se trabaje en un módulo:
 

@@ -1,0 +1,11 @@
+const OUT=require('path').join(__dirname,'..','out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/_test.html');await p.waitForTimeout(1000);await p.evaluate(async()=>{localStorage.removeItem('salidas-bici-casa');await __t.storeNow([])});await p.reload();await p.waitForTimeout(1000);
+await p.click('#bGo');await p.waitForTimeout(500);
+await p.evaluate(()=>{for(let i=0;i<15;i++)__t.onPos(-33.43+i*20/111320,-70.65,6,0,false,500)});await p.waitForTimeout(300);
+await p.click('#nMore');console.log('Más:',await p.evaluate(()=>[...document.querySelectorAll('#nMoreBox button')].filter(b=>!b.hidden).map(b=>b.textContent.trim()).join(' | ')));await p.click('#nMore');
+console.log('texto arriba:',await p.textContent('#nL3'));
+await p.click('#nOpt');await p.waitForTimeout(200);await p.click('#nGoHome');await p.waitForTimeout(400);
+console.log('🏠 sin casa: toast',await p.textContent('.toast'),'| destino',await p.evaluate(()=>__t.wps.map(w=>w.name).join(' → ')),'| diálogo casa abierto',await p.isVisible('#mHome'));
+console.log('ERRORES',JSON.stringify(errs));await b.close()})();

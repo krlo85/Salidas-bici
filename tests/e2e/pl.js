@@ -1,0 +1,13 @@
+const OUT=require('path').join(__dirname,'..','out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(()=>{localStorage.setItem('salidas-bici-tema','claro')});
+await p.goto('http://localhost:8765/_test.html');await p.waitForTimeout(1200);
+await p.evaluate(()=>{const mk=(id,name,km,up,sport,date,amp)=>{const tr=[],sm=[];for(let i=0;i<200;i++){const t=i/199;const la=-33.43+t*0.05*km/20+0.01*Math.sin(t*7),ln=-70.65+t*0.08*km/20,e=600+amp*Math.sin(t*3.1);tr.push([la,ln,e]);sm.push({d:t*km*1000,lat:la,lng:ln,e})}return {id,name,date,time:date?'08:00':'',sport,spd:25,notes:'',done:false,wps:[],imported:false,track:tr,seg:[],samples:sm,km,up}};
+__t.store([mk('a','Ruta Lo Vásquez',173,2630,'ruta','2026-12-20',600),mk('b','De Polpaico a Cumbre Cuesta Chacabuco',75.2,740,'gravel','',250),mk('c','Vuelta corta',22,120,'ruta','2026-12-14',40),mk('d','Brevet 200 km vuelta a Chacabuco',213,1740,'mtb','',500)]);__t.renderRides()});
+await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(700);await p.screenshot({path:OUT+'pl1.png'});
+await p.fill('#plQ','chaca');await p.waitForTimeout(300);console.log('filtro',await p.textContent('#plCnt'));await p.fill('#plQ','');
+await p.click('.pr .tlmore');await p.waitForTimeout(300);await p.screenshot({path:OUT+'pl2.png'});await p.keyboard.press('Escape');
+await p.screenshot({path:OUT+'pl1.png'});await p.click('.pr .t');await p.waitForTimeout(1200);await p.screenshot({path:OUT+'pl3.png'});
+await p.click('#rvMore');await p.waitForTimeout(300);await p.screenshot({path:OUT+'pl4.png'});await p.keyboard.press('Escape');await p.click('#rvBack');await p.waitForTimeout(300);console.log('closed',await p.evaluate(()=>document.querySelector('#rv').hidden));
+await b.close()})();

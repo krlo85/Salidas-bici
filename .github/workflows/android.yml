@@ -2,7 +2,7 @@ name: App Android
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'manifest.json', 'icon-*.png', 'vendor/**', 'android/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'js/**', 'css/**', 'tools/**', 'manifest.json', 'icon-*.png', 'vendor/**', 'android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,7 +39,8 @@ jobs:
       - name: Copiar la app web al APK
         run: |
           mkdir -p android/www
-          cp index.html manifest.json icon-*.png android/www/
+          node tools/build.js android/www/index.html
+          cp manifest.json icon-*.png android/www/
           cp -r vendor android/www/
           V=${GITHUB_SHA::8}
           sed -i "s/__APPV__/$V/" android/www/index.html

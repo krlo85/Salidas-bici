@@ -1,0 +1,47 @@
+/* BiciCleteam · tiempos personalizados (ritmo propio)
+   Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
+/* ================= tiempos personalizados ================= */
+const MK='salidas-bici-ritmo';let paceOn=true;try{paceOn=localStorage.getItem(MK)!=='0'}catch(e){}
+const GB=[-99,-6,-3,-1,1,3,5,7,9,12,99],GBL=['Bajada fuerte (< −6 %)','Bajada (−6 a −3 %)','Bajada suave','Plano (±1 %)','Subida 1–3 %','Subida 3–5 %','Subida 5–7 %','Subida 7–9 %','Subida 9–12 %','Subida > 12 %'];
+let paceModel=null;
+/* ritmo aprendido por tipo de salida (k) o de todas tus salidas ('*'); se guarda en memoria hasta que grabes otra */
+let paceCache={};
+function buildPace(){paceCache={};paceModel=paceFor(sport)||paceFor('*');secKey='';if(typeof renderSports==='function'&&$('#sports').children.length)renderSports()}
+function paceFor(k){if(k in paceCache)return paceCache[k];
+  const rides=load().filter(r=>r.act&&r.act.pts&&r.act.pts.length>30&&r.act.pts.filter(p=>p[2]!=null).length>r.act.pts.length*.6);
+  const use=k==='*'?rides:rides.filter(r=>(SPORTS[r.sport]?r.sport:'ruta')===k),bins=GB.slice(0,-1).map(()=>[]);let km=0;
+  for(const r of use){const P=r.act.pts;let i0=0,dist=0,mov=0;
+    for(let i=1;i<P.length;i++){const ds=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);
+      if(dt>15){i0=i;dist=0;mov=0;continue}if(dt>0&&ds/dt>=0.8&&ds/dt<25){dist+=ds;mov+=dt}
+      if(dist>=150){const e0=P[i0][2],e1=P[i][2];if(e0!=null&&e1!=null&&mov>=5){const g=(e1-e0)/dist*100,b=GB.findIndex((x,j)=>g>=x&&g<GB[j+1]);if(b>=0)bins[b].push(dist/mov);km+=dist/1000}i0=i;dist=0;mov=0}}}
+  const med=a=>{if(a.length<4)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+  const v=bins.map(med);return paceCache[k]=km>=40&&v[3]!=null?{v,km:Math.round(km),n:use.length}:null;
+}
+function paceV(g){
+  const flat=Math.max(5,+$('#fSpd').value||SPORTS[sport].v)/3.6,cl=SPORTS[sport].cl;
+  const def=g>0?1/(1/flat+(g/100)*3600/cl):Math.min(flat*1.35,flat*(1-g/100*2.5));
+  if(!paceOn||!paceModel)return def;
+  const b=GB.findIndex((x,j)=>g>=x&&g<GB[j+1]),v=paceModel.v[b];
+  return v!=null?v:def*(paceModel.v[3]/flat);
+}
+let secKey='',secArr=null;
+function secCumArr(){
+  if(samples.length<2||samples.some(p=>p.e==null))return null;
+  const k=[samples.length,samples[samples.length-1].d.toFixed(0),samples[1].e,sport,$('#fSpd').value,paceOn,paceModel?paceModel.km:0].join(':');if(k===secKey)return secArr;secKey=k;
+  const e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-2),i+3);return a.reduce((x,y)=>x+y.e,0)/a.length}),out=[0];
+  for(let i=1;i<samples.length;i++){const L=samples[i].d-samples[i-1].d,g=L>0?(e[i]-e[i-1])/L*100:0;out.push(out[i-1]+L/paceV(g))}
+  return secArr=out;
+}
+function secAt(d){const a=secCumArr();
+  if(!a){const S=stats();return S.D?hours(S.D,S.up,sport,+$('#fSpd').value)*3600*Math.max(0,Math.min(1,d/S.D)):0}
+  const n=samples.length,D=samples[n-1].d||1,i=Math.max(0,Math.min(n-2,Math.floor(d/D*(n-1)))),f=(d-samples[i].d)/Math.max(1,samples[i+1].d-samples[i].d);
+  return a[i]+(a[i+1]-a[i])*Math.max(0,Math.min(1,f))}
+function planHours(S){S=S||stats();if(!S.D)return 0;const a=secCumArr();return a?a[a.length-1]/3600:hours(S.D,S.up,sport,+$('#fSpd').value)}
+function renderPace(){
+  $('#paceOn').checked=paceOn;const el=$('#paceTbl'),flat=Math.max(5,+$('#fSpd').value||SPORTS[sport].v);
+  if(!paceModel){el.innerHTML='<p class="note" style="margin:0">Aún no hay suficientes salidas grabadas (se necesitan unos 40 km con GPS). Mientras tanto se usa la velocidad media de la ruta.</p>';return}
+  el.innerHTML=`<p class="note" style="margin:0 0 6px">Aprendido de ${paceModel.n} ${paceModel.n===1?'salida':'salidas'} (${paceModel.km} km analizados).</p><table class="tb zt"><thead><tr><th>Terreno</th><th>Tu velocidad</th></tr></thead><tbody>${GBL.map((l,i)=>`<tr><td>${l}</td><td>${paceModel.v[i]!=null?nf(paceModel.v[i]*3.6,1)+' km/h':'<span style="color:var(--mute)">sin datos</span>'}</td></tr>`).join('')}</tbody></table>`;
+}
+$('#paceOn').onchange=e=>{paceOn=e.target.checked;try{localStorage.setItem(MK,paceOn?'1':'0')}catch(x){}secKey='';renderSports();wxKey='';paint()};
+function paceNote(){const el=$('#paceNote');if(!el)return;el.textContent=!stats().D?'':paceModel&&paceOn?`Duración según tu ritmo real (aprendido de ${paceModel.n} ${paceModel.n===1?'salida':'salidas'}).`:'Duración estimada con la velocidad media. Graba salidas y la app aprenderá tu ritmo real.'}
+

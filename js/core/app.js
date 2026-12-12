@@ -1,0 +1,25 @@
+/* BiciCleteam · núcleo: utilidades, estado compartido y referencias del DOM
+   Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
+const ic=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)};
+const LS='salidas-bici-v1',LSD='salidas-bici-borrador';
+/* App Android (Capacitor): usa funciones nativas cuando están disponibles */
+const CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()),NP=CAP?window.Capacitor.Plugins:null;
+if(CAP)document.documentElement.classList.add('native');
+/* dirección pública de la app: los links compartidos desde la app Android deben abrir la web, no https://localhost */
+const WEB_URL='https://krlo85.github.io/Salidas-bici/';
+const ROUTE='#e8572a';
+const BIKE='<svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="7" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13l5-8h7l4 8M12 5l5 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+const SPORTS={
+ ruta:{n:'Ruta',v:25,m:1,cl:800,p:['fastbike']},
+ gravel:{n:'Gravel',v:18,m:1.4,cl:650,p:['gravel','quaelnix-gravel','trekking']},
+ mtb:{n:'MTB',v:13,m:2,cl:500,p:['mtb','trekking']}};
+const SURF={asf:{n:'Asfalto',c:'#4a5561'},ado:{n:'Adoquín',c:'#9c7a63'},rip:{n:'Ripio / grava',c:'#d1a85a'},tie:{n:'Tierra',c:'#8b5a2b'},sd:{n:'Sin dato',c:'#bcc3c9'}};
+const WAY={cic:{n:'Ciclovía',c:'#2f9e5b'},calle:{n:'Calle',c:'#7b8a99'},ppal:{n:'Calle principal',c:'#e0a100'},carr:{n:'Carretera',c:'#d7263d'},hue:{n:'Camino rural',c:'#a87b3f'},sen:{n:'Sendero',c:'#5d8a3a'},otro:{n:'Otro',c:'#bcc3c9'}};
+const GC=g=>g<3?'#2f9e5b':g<6?'#d9a400':g<9?'#ef7d1a':'#d7263d';
+

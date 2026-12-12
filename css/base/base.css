@@ -1,0 +1,19 @@
+/* VOICE: amable y outdoor, como un planificador de rutas de montaña
+   IDEA: el mapa manda; un panel tipo ficha de tour con cifras grandes
+   PICTURE: mapa a pantalla completa con la ruta coloreable por pendiente o superficie
+   COLOUR and TYPE: verde bosque y lima sobre blanco, ruta naranja; Satoshi redondeada
+   LAYOUT: panel 420px a la izquierda + mapa; en teléfono mapa arriba y ficha deslizante debajo */
+:root{--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));color-scheme:dark;--bg:#0b0d10;--card:#15181d;--card2:#1d2128;--ink:#f3f5f8;--mute:#8e97a6;--line:#262b34;--pri:#ff8a2a;--pri-bg:#ff7a1a;--on-pri:#170a00;--lime:#ffb066;--soft:#ff7a1a1f;--route:#ff6a13;--ok:#3ccf7a;--num:Satoshi,system-ui,sans-serif}
+
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Satoshi,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{min-width:0;overflow:hidden;text-overflow:ellipsis;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap;font-weight:600;font-size:15px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button.pri{background:var(--pri-bg);border-color:var(--pri-bg);color:#fff}
+input,textarea{width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+h3{font-size:17px;margin:0 0 8px;font-weight:800}
+.num{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

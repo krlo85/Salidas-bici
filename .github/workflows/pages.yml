@@ -23,7 +23,8 @@ jobs:
       - name: Armar el sitio y marcar versión
         run: |
           mkdir -p _site
-          cp index.html sw.js manifest.json icon-*.png _site/
+          node tools/build.js _site/index.html
+          cp sw.js manifest.json icon-*.png _site/
           if [ -d vendor ]; then cp -r vendor _site/; fi
           V=${GITHUB_SHA::8}
           sed -i "s/__APPV__/$V/" _site/index.html
