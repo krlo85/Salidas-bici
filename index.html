@@ -832,7 +832,9 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
  .subnav{top:var(--sat)}}
 .shead{padding-top:calc(12px + var(--sat))}
 /* ver ruta de una salida terminada: solo el mapa */
-.tlc[data-card],.rides li[data-card]{cursor:pointer}.rvn{display:flex;align-items:center;gap:4px;min-width:0;flex:1}.rvren{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute)}#rvIn{flex:1;min-width:0;font-size:18px;font-weight:800;min-height:44px}.rvn[data-ed] h3,.rvn[data-ed] .rvren{display:none}.rvp{display:grid;grid-template-columns:repeat(2,minmax(84px,auto));gap:6px 14px;font-size:13px;white-space:nowrap}.rvp small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase}.rvp b{font-size:16px}.rvpop .leaflet-popup-content{margin:8px 12px}.rvmap{position:relative;z-index:0;isolation:isolate;height:min(44vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
+.tlc[data-card],.rides li[data-card]{cursor:pointer}.rvn{display:flex;align-items:center;gap:4px;min-width:0;flex:1}.rvren{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute)}#rvIn{flex:1;min-width:0;font-size:18px;font-weight:800;min-height:44px}.rvn[data-ed] h3,.rvn[data-ed] .rvren{display:none}.rvp{display:grid;grid-template-columns:repeat(2,minmax(84px,auto));gap:6px 14px;font-size:13px;white-space:nowrap}.rvp small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase}.rvp b{font-size:16px}.rvpop .leaflet-popup-content{margin:8px 12px}.rvs .shead{z-index:3}.rvs .shead::after{content:"";position:absolute;left:-16px;right:-16px;top:0;bottom:0;background:var(--bg);z-index:-1}
+/* el mapa queda fijo arriba al bajar por las cifras y gráficos, para ver dónde está el punto que tocas en el perfil */
+.rvmap{position:sticky;top:var(--rvtop,64px);z-index:2;isolation:isolate;height:min(36vh,330px);box-shadow:0 8px 16px -8px #0006;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
 /* Sobre el mapa de navegación y en el video 3D el fondo siempre es oscuro: letras e íconos blancos también en modo claro */
 body.nav .navbot button,body.nav .nnorth,body.nav .nnorth svg.ic,.nfold,.fly .flybar button{color:#fff!important}
 .nfold{background:rgba(13,15,19,.72)!important;border-color:rgba(255,255,255,.22)!important}
@@ -1441,7 +1443,7 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const A=r.act,P=(A&&A.pts&&A.pts.length>1?A.pts:r.track||[]).map(p=>[p[0],p[1]]);if(P.length<2){toast('Esta salida no tiene recorrido');return}
   $('#rvT').textContent=r.name;const dd=r.date?new Date(r.date+'T12:00'):null;
   $('#rvM').textContent=(dd?dd.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}):'')+(r.time?' · '+r.time:'');
-  $('#rv').hidden=false;$('#rv').scrollTop=0;
+  $('#rv').hidden=false;$('#rv').scrollTop=0;$('#rv').style.setProperty('--rvtop',$('#rv .shead').offsetHeight+'px');
   if(A&&A.pts&&A.pts.length>1)openAnalysis(id,$('#rvBody'));else $('#rvBody').innerHTML=`<div class="kpis"><div><small>Distancia</small><b>${nf(+r.km||0,1)} km</b></div><div><small>Subida</small><b>${Math.round(r.up||0)} m</b></div></div>`;
   if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false)}
   const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
