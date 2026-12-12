@@ -825,6 +825,13 @@ body:not(.editing) #sgSal{display:none}
 /* ⚙ Ajustes: solo en Salidas (y en Ajustes para volver), fijo arriba a la derecha en el teléfono */
 body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 @media(max-width:900px){body[data-tab=mine] #bSet,body[data-tab=set] #bSet{position:fixed;top:calc(10px + var(--sat));right:12px;z-index:1300;box-shadow:0 4px 14px #0006}}
+/* Sobre el mapa de navegación y en el video 3D el fondo siempre es oscuro: letras e íconos blancos también en modo claro */
+body.nav .navbot button,body.nav .nnorth,body.nav .nnorth svg.ic,.nfold,.fly .flybar button{color:#fff!important}
+.nfold{background:rgba(13,15,19,.72)!important;border-color:rgba(255,255,255,.22)!important}
+body.nav:not(.saver) .nmore button{background:rgba(13,15,19,.62)!important;border:1px solid rgba(255,255,255,.16)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fly .flybar button:not(.pri){background:rgba(13,15,19,.62)!important;border-color:rgba(255,255,255,.28)!important}
+.fly .flybar button.pri{color:var(--on-pri)!important}
+.fly .flybar button:disabled{opacity:.55}.fly.rec #flyRec{color:#fff!important}
 </style>
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <script>
