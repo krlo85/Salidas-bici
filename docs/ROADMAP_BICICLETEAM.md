@@ -93,6 +93,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, CICLOCOMPUTADOR.md, R
 | Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
 | Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
 | Seguridad | SOS (`showSos`), Sígueme en vivo, grupo en vivo |
+| Perfil altimétrico | `alAnalyze`, `alRes`, `alSectors`, `alDescents`, `alMaxG`, `alOpen`, `alDraw`, `alCursor`, `alMapInit`, `alSelShow`, `alCompare`; `despike` en `rideS` |
 | Subidas | `findClimbsIn` (detector común), `clDetect`, `clForRide`, `clAll`, `clSame`, `clGroups`, `clOpen`, `clHist`, `clCompare`; caché IndexedDB `subidas` |
 | Strava | `stSync`, `stImport`, `stExport`, `stApi`, `stToken`, `stFetch`, `stRender`, `SY` (`salidas-bici-strava-sync`); Worker `strava-worker/worker.js` |
 | Ciclocomputador | `ccOpen`, `ccTick`, `ccPause`, `ccLock`, `CC_PROF`, `ccCfg` |
@@ -117,7 +118,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 2 | Zonas cardíacas | Base: **Publicado** | FC máxima y en reposo en el perfil (`pfZones`), zonas de pulso y potencia (`zoneTimes`, `zoneBars`), tiempo en zonas en el Análisis y en la vista de la salida; sensor Bluetooth de pulso | Validar en el teléfono con pulsómetro real; definir mejoras (zonas por umbral, alertas en ruta, etc.) |
 | 3 | Panel de rendimiento | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Sección Salidas → Rendimiento: 8 indicadores, 6 filtros, comparación con el período anterior, 5 gráficos, récords, calendario, metas de horas. Cálculos en `docs/RENDIMIENTO.md` | Validar con las salidas reales del usuario en el teléfono; medir rendimiento con cientos de salidas |
 | 4 | Análisis avanzado de subidas | **En pruebas** (rama `claude/subidas`, sin publicar) · antes: base Publicado | Base anterior + subidas en salidas grabadas con tiempo en movimiento, velocidad, VAM, pulso, cadencia y potencia; umbrales configurables; 5 niveles de dificultad (índice configurable); ficha con mapa, perfil y sensores; segmentos repetidos, récords, filtros y comparador; resultados en IndexedDB con versión del algoritmo. Detalle en `docs/SUBIDAS.md` | Validar con salidas reales en el teléfono; nombres de subidas |
-| 5 | Perfil altimétrico avanzado | Base: **Publicado** · avanzado: **Pendiente** | Perfil suavizado, pintado por pendiente, pendiente en cada punto igual en mapa y gráfico, deslizar sincronizado con el mapa, pantalla completa con desnivel/velocidad/pulso/cadencia | Definir el alcance avanzado |
+| 5 | Perfil altimétrico avanzado | **En pruebas** (rama `claude/perfil`, sin publicar) · antes: base Publicado | Pantalla «Análisis altimétrico» (salidas y rutas): estadísticas completas, perfil interactivo pintado por 6 categorías, selección de tramo, mapa sincronizado en ambos sentidos, distribución por pendiente, tramos, subidas (módulo 4) y bajadas, comparación de perfiles con distancia normalizada opcional; filtro de picos y sin alturas inventadas. Detalle en `docs/PERFIL.md` | Validar en el teléfono con salidas reales |
 | 6 | Comparador de salidas | Base parcial: **Publicado** · comparador: **Pendiente** | «Planificado vs. real» en el Análisis; competir contra el récord en la misma ruta (fantasma) | Comparar dos o más salidas entre sí |
 | 7 | Carga de entrenamiento y fatiga | **En análisis** | Existe `rideLoad(r)` (carga por potencia, por pulso o estimada), pero **no se usa en ninguna pantalla** (código huérfano, ya sin uso en `main`). FTP desactivado (`prof.ftp=0`) | Decidir modelo (carga aguda/crónica, forma), pantalla y uso de `rideLoad` |
 | 8 | Alimentación e hidratación inteligente | Base: **Publicado** · inteligente: **Pendiente** | Recordatorios de comer y de beber por tiempo, aviso de comer ~25 min antes de subidas largas, fuentes de agua en la ruta, calorías estimadas en el Análisis | Recomendaciones según duración, clima y desnivel |
@@ -194,6 +195,26 @@ calendario chocaba con el estilo de las listas desplegables.
   normalmente no está disponible en el WebView de Android; el bloqueo táctil no cubre los botones
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
+
+### 2026-12-12 — Módulo 5: Perfil altimétrico avanzado (rama `claude/perfil`, sin publicar)
+
+- Estado: *Base publicada / avanzado pendiente → En análisis → En desarrollo → Implementado → En pruebas*.
+- **Archivos**: `index.html`, `docs/PERFIL.md` (nuevo), este documento.
+- **Funciones nuevas**: `despike`, `alK`, `alSrc`, `alRes`, `alMaxG`, `alSectors`, `alDescents`, `alAnalyze`,
+  `alOpen`, `alRender`, `alList`, `alDraw`, `alAt`, `alCursor`, `alMapInit`, `alSelShow`, `alCmpPick`,
+  `alCompare`, `alAtIn`.
+- **Funciones modificadas**: `smoothE` (**ya no rellena alturas** donde no las hay), `rideS` (descarta
+  picos de altura en la serie procesada), `rvBuild` (botón «Análisis altimétrico completo»), Planificar
+  (botón «Análisis altimétrico»); `CL_V` del módulo 4 pasa a 2 (recalcula las subidas guardadas).
+- **Estructuras de datos**: ninguna nueva persistente (caché en memoria de las últimas 12 salidas). Las
+  salidas y sus puntos no cambian.
+- **Dependencias nuevas**: ninguna. **Migraciones**: ninguna (el cambio de `CL_V` recalcula la caché de
+  subidas al abrirla).
+- **Problemas detectados y corregidos**: el suavizado inventaba alturas en los huecos; no había filtro de
+  picos; con ruido, un plano se partía en «plano / descenso» (se agregó un margen de −0,5 % y la
+  reclasificación por pendiente media del tramo).
+- **Pendientes**: las 6 categorías de este módulo conviven con los colores `GC` (3 / 6 / 9 %) del mapa de
+  Planificar y la navegación, que no se cambiaron.
 
 ### 2026-12-12 — Módulo 4: Análisis avanzado de subidas (rama `claude/subidas`, sin publicar)
 
@@ -325,6 +346,7 @@ teléfono Android real.
 | 2026-12-12 | Módulo 11 Strava | **Worker** en Node con Strava simulado: rutas permitidas, rutas bloqueadas (404), parámetros filtrados, encabezados de límite reenviados, sin secreto ni correo en respuestas, otro origen rechazado. **App** en Playwright con Worker y OAuth simulados: (1-2) conexión OAuth con permisos `activity:read_all,activity:write`; (3) token vencido → renovación, y 401 → renueva una vez y reintenta; (4) importación de 1 salida con todos sus campos, carrera a pie omitida, salida local igual enlazada sin duplicar; (5) exportación elegida: una subida y otra «duplicada» enlazada, `external_id` y tipo correctos; (6) sin duplicados al importar o exportar de nuevo, importadas no se suben de vuelta; (7) automática no repite antes de 30 min y dos sincronizaciones simultáneas son una sola; (8) «Sincronizar ahora»; (9) sin internet: error claro, reintento programado; (10) «Reintentar» al volver: subida correcta; (11) 429: se detiene y no hace más solicitudes; (12) salida histórica intacta; cambio de nombre en Strava detectado sin sobrescribir y aplicado con «Aplicar»; historial filtrado; respaldo y historial sin tokens; desconectar revoca y conserva los enlaces; sin configurar no hace solicitudes | OK (simulado) | Corregidos en la prueba: textos de botones cortados. 0 errores de JavaScript | **No probado**: (13) Android (usa el método manual) | OK (Chromium) | OK: ciclocomputador, Rendimiento, menú ⋮, Planificadas, botón 🏠 | Salidas existentes sin cambios salvo el enlace `act.strava` |
 | 2026-12-12 | Módulo 11 Strava (pruebas reales) | **No realizadas**: no hay credenciales de Strava ni Worker publicado, y este entorno no tiene acceso a strava.com. Pendiente con una cuenta real: conexión, renovación del token, importación, exportación, límites y revocación | — | — | — | — | — | — |
 | 2026-12-12 | Módulo 4 subidas | Playwright con 3 salidas sintéticas (ruido de altura ±3 m, un salto de GPS de 500 m, ondulaciones de ±8 m). (1-2) detecta la subida corta (1,4 km, +77 m) y la larga (9,29 km, +662 m), y no las ondulaciones; (3-4) desnivel y pendiente media 7,1 % frente a lo esperado (≈ 9,3 km, ≈ 650 m, 7 %), máxima 11 % (rampa de 300 m al 12 % suavizada); (5) VAM 759 m/h frente a ≈ 746 esperado; tiempo 3.137 s frente a 3.136; (6) salto de GPS sin subidas falsas; umbral de largo 1.500 m → queda solo la larga; (7) análisis de las 3 salidas guardadas; (8) comparación: mismo segmento reconocido, y aviso al sumar una subida distinta; (9) récords y subidas repetidas (A y B juntas, C aparte); (10) reprocesar no duplica (5 → 5) y las salidas quedan idénticas; (11) ficha con perfil pintado por pendiente (4 colores), gráficos de sensores, mapa con la subida resaltada y ventanita «ver subida» en la vista; navegación ‹ › entre subidas; detector de Planificar con los mismos resultados | OK | Corregido: la ficha quedaba detrás del historial. 0 errores de JavaScript | **No probado** en Android | OK (Chromium) | OK: ciclocomputador, Rendimiento, menú ⋮, Planificadas, botón 🏠 | Salidas sin cambios; resultados en una clave aparte |
+| 2026-12-12 | Módulo 5 perfil | Playwright con salidas sintéticas de pendientes conocidas (ruido ±2 m, 2 picos de +80 m), una con 15 % de puntos sin altura, una sin altura y una de 20.000 puntos. (1) ruta planificada: alturas de la ruta, subida estimada, bajada detectada; (2) actividad histórica; (3) desnivel +365 / −175 m frente a +370 / −180 esperado, picos descartados; (4) subida 4,5 km +364 m; (5) bajada 2.975 m −174 m −5,9 % 249 s frente a ≈3.000 m, −180, −6 %, 250 s; (6) tramos exactos al perfil diseñado (plano · 4 % · 10 % · 13,4 % · −5,7 % · plano) y distribución por categoría; (7) punto del perfil: km, altura, pendiente y categoría; (8) perfil → marcador en el mapa y mapa → perfil (tocar el km 3,50 ubica el km 3,55); selección de tramo y de bajada; subida → ficha del módulo 4; (9) hueco de 1,6 km sin altura sin rellenar (puntos originales intactos) y aviso en la salida sin altura; (10) 20.000 puntos en 108 ms, caché 0 ms; (11) comparación superpuesta, tabla, diferencia de altitud y distancia normalizada | OK | Corregidos: plano partido por el ruido, alturas inventadas por el suavizado, etiqueta del eje cortada. 0 errores de JavaScript | **No probado** en Android | OK (Chromium) | OK: subidas (mismas cifras con el filtro nuevo), ciclocomputador, Rendimiento, menú ⋮, Planificadas, 🏠, arrastre en el mapa | Puntos originales sin cambios |
 | 2026-12-12 | Subida recalculada (migración) | Salida plana con ruido simulado, guardada y recargada | OK: 382 m → 3 m, `upRaw` y `upv` guardados | — | No probado | OK | — | Migración probada con dato simulado |
 | 2026-12-12 | Vista de ruta/salida, Planificadas, Cronología (cambios del día) | Capturas y recorridos con Playwright en cada cambio | OK | Los corregidos quedan en §4 | No probado por Claude; el usuario revisó pantallas en su teléfono durante la sesión, pero sin una validación formal registrada | OK | Parcial | — |
 
@@ -338,6 +360,7 @@ teléfono Android real.
 | 7 Carga y fatiga | 2 (zonas), 3 (rendimiento) | la carga usa pulso/zonas; se muestra junto a la evolución |
 | 4 Subidas avanzado | 5 (perfil) | ambos usan la misma serie suavizada (`rideS`, `smoothE`, `gradeAt`) |
 | 4 Subidas avanzado | 3 (rendimiento) | se abre desde Rendimiento; comparte el criterio de salidas hechas |
+| 5 Perfil avanzado | 4 (subidas) | usa `clForRide`/`clOpen` para las subidas y `findClimbsIn` para las bajadas; cambia la serie procesada que también usa el 4 (`CL_V` = 2) |
 | 6 Comparador | 3, 5 | reutiliza los resúmenes de `perfActs` y los gráficos del perfil |
 | 8 Alimentación inteligente | 4, 7 | ajusta según subidas y esfuerzo previsto |
 | 9 Brevet | 4, 5, 8, 10 | planificar controles, comida y ritmo, y ejecutarlo en el ciclocomputador |
@@ -389,6 +412,11 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Subidas: tiempo en movimiento dentro de la subida; VAM solo con ≥ 1 min y ≥ 15 m; en rutas planificadas, tiempos marcados como estimados | diferenciar medido de estimado |
 | 2026-12-12 | Subidas: mismo segmento = inicio y final ≤ 150 m, largo ±15 %, desnivel ±25 % | no juntar recorridos distintos |
 | 2026-12-12 | Subidas: resultados derivados en IndexedDB (`subidas`) con firma de algoritmo y umbrales; las salidas nunca se modifican | recalcular sin duplicar |
+| 2026-12-12 | Perfil: serie remuestreada cada 25 m, independiente de los puntos originales; sin altura medida a menos de 150 m, el punto queda sin altura (hueco), nunca se interpola sobre huecos largos | no inventar alturas |
+| 2026-12-12 | Perfil: `smoothE` ya no rellena puntos sin altura; `despike` descarta picos (> 25 m de la mediana de ±5 vecinos y > 40 % implícito) | calidad de datos (afecta también al módulo 4) |
+| 2026-12-12 | Perfil: 6 categorías de pendiente (< 0, 0–2, 2–5, 5–8, 8–12, > 12 %) con margen de −0,5 % para el plano; los colores `GC` del resto de la app no se cambian | pedido del usuario; no romper otras pantallas |
+| 2026-12-12 | Perfil: bajadas con el mismo detector de subidas aplicado a la ruta al revés | no duplicar algoritmos |
+| 2026-12-12 | Perfil: comparación con distancia real (hasta el largo de la más corta) o normalizada (%) solo a pedido, y dicho en pantalla | evitar comparaciones engañosas |
 
 ---
 
