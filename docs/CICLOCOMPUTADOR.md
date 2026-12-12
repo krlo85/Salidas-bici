@@ -7,7 +7,7 @@ Pantalla de datos grande y oscura para usar mientras se pedalea. Se abre:
 - durante cualquier navegación o grabación con **Más → Ciclocomputador**,
 - o sola al empezar, si se activa en **Ajustes → Configuración → Ciclocomputador**.
 
-«Mapa» vuelve a la navegación sin detener nada.
+«Mapa» (abajo) o el botón naranjo con ícono de mapa, en el mismo lugar del que lo abrió, vuelve a la navegación sin detener nada.
 
 ## Arquitectura
 

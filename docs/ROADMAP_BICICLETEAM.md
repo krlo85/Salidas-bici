@@ -201,6 +201,10 @@ calendario chocaba con el estilo de las listas desplegables.
   ubica bajo la brújula. Se mantiene la opción en Más. Sin cambios de datos ni dependencias.
 - **Pruebas**: Playwright: visible al navegar sin abrir «Opciones», un toque abre el ciclocomputador,
   «Mapa» vuelve y el botón sigue visible; 0 errores de JavaScript. No probado en Android.
+- Además, dentro del ciclocomputador, el mismo botón redondo naranjo (`#ccMapR`, ícono de mapa) en el
+  mismo lugar vuelve al mapa: tocar el mismo punto alterna entre mapa y ciclocomputador. Con el
+  bloqueo táctil activo no responde. Probado con Playwright (misma posición 323,213; alterna en
+  ambos sentidos; bloqueado no cierra; 0 errores). No probado en Android.
 
 ### 2026-12-12 — Publicación del Módulo 10
 
