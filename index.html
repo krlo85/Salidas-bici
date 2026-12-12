@@ -209,6 +209,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <button id="bUndo" class="planonly" aria-label="Deshacer el último punto"><i aria-hidden="true">↶</i>Deshacer</button>
     <button id="bLoc" aria-label="Ir a mi ubicación"><i aria-hidden="true">◎</i>Ubicación</button>
     <button id="bClear" class="planonly" aria-label="Limpiar la ruta"><i aria-hidden="true">✕</i>Limpiar</button>
+    <button id="bHome" class="planonly" aria-label="Agregar el retorno a mi casa (mantén presionado para cambiarla)"><i aria-hidden="true">🏠</i>Casa</button>
     <button id="bRevMap" class="planonly" aria-label="Invertir el sentido de la ruta"><i aria-hidden="true">⇄</i>Invertir</button>
   </div>
   <button class="lbtn" id="bLayers" aria-label="Tipo de mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg></button>
@@ -502,6 +503,7 @@ html.native .web-only{display:none}
   <p class="grp">Configuración</p>
   <div class="card setlist">
     <details class="srow" id="rowSens"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span><span class="stx"><b>Sensores Bluetooth</b><small id="ssSens"></small></span></summary><div class="sbody"><div id="sensList"></div><p class="note" id="sensNote"></p></div></details>
+    <details class="srow" id="rowHome"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="stx"><b>Mi casa</b><small id="ssHome"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Con tu casa guardada, el botón 🏠 Casa del mapa agrega el retorno al final de la ruta (o el inicio, si el mapa está vacío).</p><div class="row"><button id="hmGps2">◎ Usar mi ubicación actual</button><button id="hmMap2">Elegir en el mapa</button></div><button id="hmDel" style="width:100%;margin-top:8px" hidden>Borrar mi casa</button></div></details>
     <details class="srow" id="rowSos"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></span><span class="stx"><b>Seguridad</b><small id="ssSos"></small></span></summary><div class="sbody"><label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
     <label for="sosTel">Teléfono (con código de país)</label><input id="sosTel" type="tel" placeholder="+56 9 1234 5678" autocomplete="off">
     <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
@@ -555,6 +557,7 @@ html.native .web-only{display:none}
 <div class="modal" id="mPhoto" hidden><div class="box"><img id="phImg" class="cardimg" alt="Foto de la ruta"><p class="note" id="phTxt" style="margin:8px 0"></p><div class="row"><button id="phDel">Borrar foto</button><button class="pri" id="phClose">Cerrar</button></div></div></div>
 <div class="modal" id="mLive" hidden><div class="box"><h3>📡 Sígueme en vivo</h3><p class="note" id="lvStat"></p><button class="pri" id="lvOn" style="width:100%">Compartir mi ubicación</button><button class="pri" id="lvShare" style="width:100%" hidden>Enviar el link por WhatsApp</button><button id="lvCopy" style="width:100%;margin-top:8px" hidden>Copiar link</button><button id="lvOff" style="width:100%;margin-top:8px" hidden>Dejar de compartir</button><p class="note" style="margin:8px 0 0">Si tienes un contacto de emergencia en Ajustes, el link se le envía a esa persona. Tu ubicación va cifrada: solo la ve quien tiene el link.</p><button id="lvClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="lvcard" id="lvCard" hidden><div id="lvInfo"></div><div class="row" style="margin-top:8px"><button id="lvCenter" hidden>◎ Ver al ciclista</button><button id="lvApp">Abrir BiciCleteam</button></div></div>
+<div class="modal" id="mHome" hidden><div class="box"><h3>🏠 Mi casa</h3><p class="note">Guárdala una vez y el botón Casa agregará el retorno a tus rutas con un toque.</p><button class="pri" id="hmGps" style="width:100%">◎ Estoy en mi casa: usar mi ubicación</button><button id="hmMap" style="width:100%;margin-top:8px">Elegir en el mapa</button><button id="hmClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="modal" id="mCard" hidden><div class="box"><h3>Imagen de la ruta</h3><p class="note" id="cardWait">Dibujando el mapa y el perfil…</p><img id="cardImg" class="cardimg" alt="Vista previa de la imagen de la ruta" hidden><button class="pri" id="cardGo" style="width:100%;margin-top:10px" disabled>Compartir imagen</button><p class="note" style="margin:6px 0 0">Va con el link de la ruta como texto, listo para WhatsApp.</p><button id="cardClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="modal" id="mAct" hidden><div class="box"><h3>¿Guardar la actividad?</h3><p id="mActTxt"></p><div class="row"><button class="pri" id="mSave">Guardar</button><button id="mDiscard">Descartar</button></div><button id="mGpx" hidden style="width:100%;margin-top:8px">Descargar GPX de la salida</button></div></div>
 <div class="modal" id="mSos" hidden><div class="box"><h3>Emergencia</h3><p id="sosTxt"></p>
@@ -600,6 +603,7 @@ body.viewer .side,body.viewer .bnav,body.viewer .tools,body.viewer .lbtn,body.vi
 #lvInfo b{font-size:19px;display:block}#lvInfo small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.lvw{color:#ffb4a0!important}
 .lvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}.lvg span{font:700 26px "Barlow Condensed",Figtree,sans-serif}.lvg i{display:block;font:600 12px Figtree,sans-serif;font-style:normal;color:var(--mute)}
 .lvme{width:34px;height:34px;border-radius:50%;background:#ff6a00;border:4px solid #fff;box-shadow:0 0 0 6px #ff6a0040,0 3px 10px #000a}
+.homem{width:26px;height:26px;border-radius:50%;background:#15181d;border:2px solid #fff;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0008}
 .phm{width:46px;height:46px;border-radius:12px;border:3px solid #fff;background:#222 center/cover;box-shadow:0 3px 10px #000a}
 .fly{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}.fly[hidden]{display:none}
 .flystage{position:relative;width:720px;height:1280px;flex:none;transform-origin:center center}
@@ -804,7 +808,7 @@ async function pump(){
 /* inicio y destino se ponen con un toque; con la ruta ya armada, un toque pregunta antes de agregar (evita paradas por accidente al mover el mapa) y mantener presionado agrega directo */
 const addAt=ll=>{const w={lat:ll.lat,lng:ll.lng,name:''};setWps([...wps,w]);nameWp(w)};
 const canAdd=()=>{if(Date.now()<noClickUntil)return false;if(!$('#lpick').hidden){$('#lpick').hidden=true;return false}if(nav||curTab!=='plan')return false;if(imported){toast('Ruta importada: usa “Limpiar” para dibujar una nueva');return false}return true};
-map.on('click',e=>{if(!canAdd())return;if(wps.length<2)return addAt(e.latlng);
+map.on('click',e=>{if(homePick&&curTab==='plan'&&!nav){homePick=false;homeSet(e.latlng.lat,e.latlng.lng);return}if(!canAdd())return;if(wps.length<2)return addAt(e.latlng);
   const d=document.createElement('div');d.className='cpop';const b=document.createElement('button');b.className='pri';b.textContent='+ Agregar destino aquí';b.onclick=()=>{map.closePopup();addAt(e.latlng)};d.append(b);
   L.popup({closeButton:false,offset:[0,-2],className:'addpop'}).setLatLng(e.latlng).setContent(d).openOn(map)});
 map.on('contextmenu',e=>{if(canAdd())addAt(e.latlng)});
@@ -813,6 +817,28 @@ $('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');const
 $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(++run);return}if(wps.length<2)return;setWps(wps.slice().reverse())};
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
 $('#bRevMap').onclick=()=>{if(track.length<2)return toast('Primero arma la ruta');$('#bRev').click();toast('Ruta invertida: las flechas muestran el nuevo sentido')};
+/* ---- Mi casa: un toque para agregar el retorno a casa (o empezar en casa) ---- */
+const HOMEK='salidas-bici-casa';let homePick=false;const homeLayer=L.layerGroup().addTo(map);
+const homeGet=()=>{try{const h=JSON.parse(localStorage.getItem(HOMEK)||'null');return h&&isFinite(h.lat)&&isFinite(h.lng)?h:null}catch(e){return null}};
+function homeDraw(){homeLayer.clearLayers();const h=homeGet();
+  if(h)L.marker([h.lat,h.lng],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:'<div class="homem">🏠</div>'})}).addTo(homeLayer);
+  const st=$('#ssHome');if(st)st.textContent=h?'Guardada · el botón 🏠 del mapa agrega el retorno':'Sin guardar';const d=$('#hmDel');if(d)d.hidden=!h}
+function homeSet(lat,lng){const h={lat:+lat.toFixed(6),lng:+lng.toFixed(6),name:''};try{localStorage.setItem(HOMEK,JSON.stringify(h))}catch(e){}homeDraw();toast('🏠 Casa guardada: ahora el botón Casa agrega el retorno')}
+function homeUseGps(){if(!navigator.geolocation)return toast('Ubicación no disponible');toast('Buscando tu ubicación…');
+  navigator.geolocation.getCurrentPosition(p=>{homeSet(p.coords.latitude,p.coords.longitude);$('#mHome').hidden=true},e=>toast(e.code===1?'Activa el permiso de ubicación para BiciCleteam':'No se pudo obtener tu ubicación'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+function homePickStart(){homePick=true;$('#mHome').hidden=true;showTab('plan');toast('Toca el mapa donde está tu casa')}
+let homeLong=false;
+$('#bHome').onclick=()=>{if(homeLong){homeLong=false;return}
+  const h=homeGet();if(!h){$('#mHome').hidden=false;return}
+  const w={lat:h.lat,lng:h.lng,name:'Casa'},last=wps[wps.length-1];
+  if(!wps.length){setWps([w]);toast('🏠 Inicio en tu casa: toca el mapa para el destino');return}
+  if(last&&hav([last.lat,last.lng],[h.lat,h.lng])<40)return toast('La ruta ya termina en tu casa');
+  setWps([...wps,w]);toast('🏠 Retorno a casa agregado')};
+/* mantener presionado el botón Casa: cambiarla */
+{let t=null;const b=$('#bHome');b.addEventListener('pointerdown',()=>{t=setTimeout(()=>{t=null;homeLong=true;$('#mHome').hidden=false},700)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(t){clearTimeout(t);t=null}}))}
+$('#hmGps').onclick=$('#hmGps2').onclick=homeUseGps;$('#hmMap').onclick=$('#hmMap2').onclick=homePickStart;$('#hmClose').onclick=()=>$('#mHome').hidden=true;
+$('#hmDel').onclick=()=>{try{localStorage.removeItem(HOMEK)}catch(e){}homeDraw();toast('Casa borrada')};
+homeDraw();
 $('#bClear').onclick=()=>{imported=false;setWps([])};
 /* ---- Mi ubicación: punto azul con círculo de precisión; afina la lectura hasta ~20 s ---- */
 let locDot=null,locAcc=null,locWatch=null,locTimer=null,locBest=null;
@@ -964,7 +990,7 @@ function paint(){
 }
 function renderRoute(){
   {const n=$('#bNav');if(n)n.textContent=track.length<2?'● Comenzar a grabar (sin ruta)':'▶ Navegar esta ruta';const f=$('#bFree');if(f)f.hidden=track.length<2}
-  routeG.clearLayers();setTimeout(()=>{try{drawPhotos()}catch(e){}},0);if(track.length<2)return;
+  routeG.clearLayers();setTimeout(()=>{try{drawPhotos()}catch(e){}},0);if(track.length<2){try{arrowG.clearLayers()}catch(e){}return}
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:10,opacity:.9}).addTo(routeG);
   const cols=segColors();
@@ -2103,7 +2129,7 @@ function drawCols(){}
 function buildBackup(){const o={app:'salidas-bici',v:1,fecha:new Date().toISOString(),data:{}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('salidas-bici')&&k!==COLC&&k!==GDK)o.data[k]=localStorage.getItem(k)}}catch(e){}
   o.data[LS]=JSON.stringify(RIDES);return o}
-const BK_KEYS=['salidas-bici-sos','salidas-bici-comer','salidas-bici-capa','salidas-bici-pantallas','salidas-bici-tonos','salidas-bici-dia','salidas-bici-cpro','salidas-bici-trafico','salidas-bici-perfil','salidas-bici-ritmo','salidas-bici-metas','salidas-bici-nombre'];
+const BK_KEYS=['salidas-bici-casa','salidas-bici-sos','salidas-bici-comer','salidas-bici-capa','salidas-bici-pantallas','salidas-bici-tonos','salidas-bici-dia','salidas-bici-cpro','salidas-bici-trafico','salidas-bici-perfil','salidas-bici-ritmo','salidas-bici-metas','salidas-bici-nombre'];
 function importBackup(o){if(!o||o.app!=='salidas-bici'||!o.data)throw new Error('formato');
   const cur=load(),inc=JSON.parse(o.data[LS]||'[]'),ids=new Set(cur.map(r=>r.id));let n=0;inc.forEach(r=>{if(!ids.has(r.id)){cur.push(r);n++}});store(cur);
   const cd=JSON.parse(o.data[COLK]||'{}');Object.entries(cd).forEach(([id,v])=>{if(!colDone[id])colDone[id]=v;else{const rs=new Set(colDone[id].asc.map(a=>a.rid+a.date));(v.asc||[]).forEach(a=>{if(!rs.has(a.rid+a.date))colDone[id].asc.push(a)})}});saveDone();
