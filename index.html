@@ -503,10 +503,12 @@ html.native .web-only{display:none}
 @media(max-width:900px){.tools{gap:5px}.tools button{min-height:44px}.hint{top:12px;bottom:auto;max-width:calc(100% - 172px)}}
 .upd{position:fixed;z-index:1900;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);min-height:48px;padding:0 18px;border-radius:999px;background:var(--pri-bg);border:0;color:var(--on-pri);font-weight:800;box-shadow:0 6px 18px #0008}body.nav .upd{display:none}body.nav .toast{bottom:auto;top:200px}
 </style>
+<section class="pane" id="tab-home" hidden><div id="homeB"></div></section>
 <section class="pane" id="tab-mine" hidden>
   <div class="seg" role="group" aria-label="Ver"><button id="segP" aria-pressed="true">Planificadas</button><button id="segH" aria-pressed="false">Cronología</button><button id="segG" aria-pressed="false">Rendimiento</button></div>
   <div class="plh" id="plHead"><div class="plq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="plQ" type="search" placeholder="Buscar por nombre" aria-label="Buscar ruta por nombre" autocomplete="off"></div>
   <div class="plf"><select id="plSp" aria-label="Deporte"><option value="">Todos los deportes</option><option value="ruta">Ruta</option><option value="gravel">Gravel</option><option value="mtb">MTB</option></select><button id="plDt" aria-pressed="false">Con fecha</button><button id="plNd" aria-pressed="false">Sin fecha</button></div><p class="plc" id="plCnt"></p></div>
+  <div class="tlf" id="tlHead" hidden><div class="plq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tlQ" type="search" placeholder="Buscar salida" aria-label="Buscar salida por nombre" autocomplete="off"></div><select id="tlSp" class="sel" aria-label="Filtrar salidas"><option value="">Todas</option><option value="star">🏆 Destacadas</option><option value="ruta">Ruta</option><option value="gravel">Gravel</option><option value="mtb">MTB</option></select></div>
   <ul class="rides" id="rides"></ul>
   <div id="formBox" hidden></div>
 </section>
@@ -559,9 +561,11 @@ html.native .web-only{display:none}
 </aside>
 </div>
 <nav class="bnav" id="bnav" aria-label="Secciones">
+  <button data-tab="home"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><span>Inicio</span></button>
   <button data-tab="plan" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span>Planificar</span></button>
   <button class="go" id="bGo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></span><span>Navegar</span></button>
   <button data-tab="mine"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b id="cnt"></b></span><span>Salidas</span></button>
+  <button data-tab="set"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 3a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 3h4l.3-3a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z"/></svg></span><span>Ajustes</span></button>
 </nav>
 <div class="modal" id="mProg" hidden><div class="box"><h3 id="pgT">Programar salida</h3><p id="pgS" style="margin:2px 0 10px"></p>
   <label for="pgName">Nombre</label><input id="pgName" placeholder="Ej.: Vuelta al cerro">
@@ -1032,6 +1036,84 @@ body.nav:not(.saver) .nmore button{background:rgba(13,15,19,.62)!important;borde
 .fly .flybar button:not(.pri){background:rgba(13,15,19,.62)!important;border-color:rgba(255,255,255,.28)!important}
 .fly .flybar button.pri{color:var(--on-pri)!important}
 .fly .flybar button:disabled{opacity:.55}.fly.rec #flyRec{color:#fff!important}
+</style>
+<style id="ds">
+/* ===== Sistema de diseño BiciCleteam (rediseño integral) =====
+   Tokens únicos para todas las pantallas. Se aplican encima de los estilos existentes sin cambiar su estructura. */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r1:8px;--r2:12px;--r3:18px;--r4:24px;
+  --fs-xs:12px;--fs-s:13.5px;--fs-m:15px;--fs-l:18px;--fs-xl:24px;--fs-num:30px;
+  --sh1:0 1px 2px #0007,0 1px 0 #ffffff08 inset;--sh2:0 10px 30px #000a;--ease:cubic-bezier(.2,.8,.2,1);
+  --st-ok:#3ccf7a;--st-warn:#f2b33d;--st-bad:#ff6b5d;--st-info:#5aa9ff;
+  --ch-1:#ff7a1a;--ch-2:#338ced;--ch-3:#00a888;--ch-4:#d28e05;--ch-grid:var(--line);--ch-axis:var(--mute)}
+html.light{--sh1:0 1px 2px #1118270d,0 2px 8px #11182710;--sh2:0 12px 32px #11182726;--st-ok:#1f8f4e;--st-warn:#b7791f;--st-bad:#c62828;--st-info:#1f6fd1;
+  --ch-1:#ff6a00;--ch-2:#257de0;--ch-3:#00b894;--ch-4:#f2a600}
+/* tarjetas, títulos y textos */
+.card{border-radius:var(--r3);box-shadow:var(--sh1)}
+html.light .card{background:var(--card)}
+.card h3{letter-spacing:-.01em}
+.note{line-height:1.45}
+/* botones: estados y microinteracciones discretas */
+button,.btn{transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease),box-shadow .15s var(--ease)}
+.card button:active:not(:disabled),.row button:active:not(:disabled),.seg button:active,.clfl button:active,.esg button:active,.bnav button:active,.hq button:active,.hgo:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:var(--r2)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focus,textarea:focus{border-color:var(--pri)!important;outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent)}
+/* ventanas y hojas: entrada suave */
+@keyframes dsUp{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes dsIn{from{opacity:0}to{opacity:1}}
+.modal:not([hidden]){animation:dsIn .16s var(--ease)}.modal:not([hidden]) .box{animation:dsUp .22s var(--ease);box-shadow:var(--sh2)}
+.sheet:not([hidden]) .sbox{animation:dsIn .18s var(--ease)}
+.toast{border-radius:var(--r2);box-shadow:var(--sh2);font-weight:600;background:#14181f;border:1px solid #ffffff14}
+html.light .toast{background:#15181d}
+/* estados vacíos */
+.rides .none{text-align:center;padding:28px 18px;border:1px dashed var(--line);border-radius:var(--r3);background:var(--card);margin:8px 0;font-size:var(--fs-s);line-height:1.5}
+.rvnone{border-radius:var(--r3)}
+/* gráficos: misma tipografía y colores en todos los módulos */
+.pcfig svg text,.cmfig svg text,#trAC svg text,.anl svg text,.hzw svg text,#alB svg text,#clhB svg text,#rvBody svg text{font-family:var(--num);font-variant-numeric:tabular-nums}
+.pcfig svg line,.cmfig svg line{shape-rendering:crispEdges}
+.zdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 2px;vertical-align:baseline}
+/* navegación inferior con 5 secciones */
+.bnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.bnav button{font-size:11.5px}
+.bnav button[aria-current=page]{color:var(--pri)}
+.bnav button[aria-current=page] .ic{background:var(--soft);border-radius:999px}
+.bnav button .ic{display:grid;place-items:center;width:46px;height:28px;transition:background-color .2s var(--ease)}
+.bnav .go .ic{width:54px;height:54px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== Inicio ===== */
+body[data-tab=home]:not(.nav) .mapcol{display:none}
+body[data-tab=home] .side{margin-top:0;border-radius:0;box-shadow:none}body[data-tab=home] .side::before{display:none}
+@media(min-width:901px){body[data-tab=home]:not(.nav) .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"side"}body[data-tab=home]:not(.nav) .side{border-right:0}
+ body[data-tab=home]:not(.nav) #tab-home,body[data-tab=home]:not(.nav) .top{max-width:1040px;margin-left:auto;margin-right:auto;width:100%}body[data-tab=home]:not(.nav) .bnav{right:0;width:auto}
+ #homeB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}#homeB>.hhead,#homeB>.hempty{grid-column:1/-1}}
+#homeB{padding-bottom:calc(90px + var(--sab))}#homeB .card{margin-bottom:12px}
+.hhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 14px}.hhead small{color:var(--mute);font-size:var(--fs-s);text-transform:capitalize}.hhead h2{margin:2px 0 0;font-size:var(--fs-xl);letter-spacing:-.02em}
+.hgo{flex:none;display:flex;gap:6px;align-items:center;background:var(--pri-bg)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:0 16px!important;min-height:44px;font-weight:700;box-shadow:0 6px 18px color-mix(in srgb,var(--pri-bg) 40%,transparent)}.hgo svg{width:18px;height:18px;fill:#fff;stroke:#fff}
+.hlast{display:flex;gap:12px;align-items:stretch;cursor:pointer}.hlt{flex:1;min-width:0}.hlt small,.hnext small{color:var(--mute);font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.hlt h3,.hnext h3{margin:3px 0 8px;font-size:var(--fs-l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hst{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-s);color:var(--mute)}.hst b{font:700 20px/1.1 var(--num);color:var(--ink)}
+.hmap{flex:none;width:110px;height:110px;border-radius:var(--r2);background:var(--card2);display:grid;place-items:center;overflow:hidden}.hmap svg{width:100%;height:100%}
+.hsec{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.hsec h3{margin:0 0 8px}.hsec small{color:var(--mute);font-size:var(--fs-xs)}
+.hkp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hkp>div{background:var(--card2);border-radius:var(--r2);padding:10px 12px}.hkp small{display:block;color:var(--mute);font-size:var(--fs-xs);font-weight:700}.hkp b{display:block;font:700 24px/1.15 var(--num);margin:2px 0}.hkp b i{font-style:normal;font-size:13px;color:var(--mute);font-weight:600}
+.hdl{font-size:12px;font-weight:700;color:var(--mute)}.hdl.up{color:var(--st-ok)}.hdl.dn{color:var(--st-bad)}
+.hq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hq button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;padding:10px 4px;white-space:normal;text-align:center;font-size:12px;line-height:1.2;border-radius:var(--r2);background:var(--card2)!important;border:1px solid transparent!important}
+.hq button span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--pri)}.hq svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hcar,.hnext,.hsync{cursor:pointer}.hsync p{margin:4px 0;display:flex;gap:8px;align-items:center;font-size:var(--fs-s)}.sdot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mute)}.sdot.ok{background:var(--st-ok)}
+.hempty{text-align:center}.hei{font-size:40px}
+.hhead small{text-transform:none;display:block}@media(max-width:380px){.hmap{width:80px;height:80px}.hst b{font-size:18px}.hkp b{font-size:21px}}.hhead small::first-letter{text-transform:uppercase}
+@media(max-width:600px){.hhead h2{font-size:21px}.hgo{padding:0 14px!important}}
+@media(min-width:901px){#homeB{align-items:start}}
+.hnext>h3::before,.trst>h3::before,.hlast h3::before{display:none!important}
+.seg button{font-size:14px;padding:0 6px;text-overflow:clip}
+#bSet{display:none}
+/* ===== Historial ===== */
+.tlb .hrc{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;font-weight:700;color:#e5484d;margin-left:6px}
+.tlbadge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--pri);margin:4px 4px 0 0}
+.tlf{display:flex;gap:8px;align-items:center;margin:8px 0 4px}.tlf .plq{flex:1;margin:0}.tlf select{flex:none;width:auto}
+/* ===== Ciclocomputador: contraste para sol directo ===== */
+.cc.sun{background:#fff;color:#000}.cc.sun .cct{background:#fff;border:2px solid #000}.cc.sun .cct small,.cc.sun .cct .num small{color:#222}.cc.sun .cct .na{color:#444}
+.cc.sun .ccb button{background:#f1f1f1!important;border:2px solid #000!important;color:#000!important}.cc.sun .ccb .ccbig{background:#ff6a00!important;color:#000!important;border-color:#000!important}.cc.sun .ccb .ccbig.on{background:#1f8f4e!important;color:#fff!important}.cc.sun .ccb .ccend{background:#fff!important;color:#b00!important;border-color:#b00!important}
+.cc.sun .ccbat,.cc.sun .ccclk{color:#222}.cc.sun .ccgps{color:#0a7a35}.cc.sun .ccprof{background:#fff!important;color:#000!important;border:2px solid #000!important}.cc.sun .cct.alrt{background:#ffd5cf;border-color:#c00}
 </style>
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <script>
@@ -1824,8 +1906,10 @@ $('#rides').addEventListener('click',e=>{
     store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
 });
 let curTab='plan',prevTab='plan',needFit=false;
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, cronología y resumen'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';if(t==='mine'&&document.body.dataset.seg==='prog')renderPerf();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={home:['Inicio','Tu actividad y tus accesos'],plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, cronología y resumen'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-home').hidden=t!=='home';if(t==='home')renderHome();if(t==='mine'&&document.body.dataset.seg==='prog')renderPerf();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
 $('#bSet').onclick=()=>showTab(curTab==='set'?prevTab:'set');
+/* al abrir la app se muestra Inicio, salvo que haya una ruta a medio armar o se esté navegando */
+{const link=/^#(r|live)=/.test(location.hash)||/[?&]state=bct-strava/.test(location.search);setTimeout(()=>{if(!link&&curTab==='plan'&&!nav&&!wps.length)showTab('home')},0)}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
   showTab(b.dataset.tab)});
@@ -2560,7 +2644,7 @@ const ccList=()=>(ccCfg.prof==='custom'?ccCfg.custom:CC_PROF[ccCfg.prof].f).map(
 let ccT=null,ccAl={};
 function ccOpen(){if(!nav)return;{const b=$('#nCcB'),r=b&&b.getBoundingClientRect();if(r&&r.height)$('#ccMapR').style.top=Math.round(r.top)+'px'}$('#cc').hidden=false;document.body.classList.add('ccon');$('#nMoreBox').hidden=true;ccBuild();ccTick();clearInterval(ccT);ccT=setInterval(ccTick,1000);wake()}
 function ccClose(){$('#cc').hidden=true;document.body.classList.remove('ccon');ccLock(false);clearInterval(ccT);ccT=null;$('#mCcEnd').hidden=true;if(nav)setTimeout(()=>map.invalidateSize(),60)}
-function ccBuild(){const L=ccList(),g=$('#ccG');g.className='ccg'+(ccCfg.cols?' c'+ccCfg.cols:'')+(ccCfg.size==='g'?' big':'');
+function ccBuild(){const L=ccList(),g=$('#ccG');$('#cc').classList.toggle('sun',ccCfg.sun==='s');g.className='ccg'+(ccCfg.cols?' c'+ccCfg.cols:'')+(ccCfg.size==='g'?' big':'');
   g.innerHTML=L.map(x=>`<div class="cct${x.xl?' xl':''}" data-k="${x.k}"><small>${FIELDS[x.k].n}</small><span class="num"></span></div>`).join('');$('#ccProf').textContent=CC_PROF[ccCfg.prof].n+' ▾'}
 function ccTick(){if(!nav||$('#cc').hidden)return;const r=nav.rec,now=Date.now();
   $('#ccG').querySelectorAll('.cct').forEach(t=>{const F=FIELDS[t.dataset.k];let v='–';try{v=F.f()}catch(e){}const n=t.querySelector('.num');if(n.innerHTML!==v)n.innerHTML=v;const c=F.c?F.c():'';n.style.color=c||''});
@@ -2595,12 +2679,13 @@ function renderCcCfg(){const box=$('#ccCfg');if(!box)return;const opt=(o,v)=>o.m
     <p class="note">Básico: velocidad, distancia y tiempo · Entrenamiento: velocidad, pulso, cadencia y potencia · Montaña: pendiente, altura, desnivel y velocidad · Completo: todo. En la pantalla, toca el nombre del perfil para cambiarlo.</p>
     <div class="cccu"${ccCfg.prof==='custom'?'':' hidden'}><h4 class="sub">Tus indicadores (en orden)</h4><ul class="ccul">${cu||'<li class="none">Agrega indicadores abajo.</li>'}</ul><div class="row"><select id="ccAdd" class="sel" style="flex:1 1 160px">${add}</select><button id="ccAddB" style="flex:0 0 auto">Agregar</button></div></div>
     <div class="row" style="margin-top:10px"><div><label for="ccC">Columnas</label><select id="ccC" class="sel" style="width:100%">${opt([[0,'Automático'],[2,'2'],[3,'3'],[4,'4']],ccCfg.cols)}</select></div><div><label for="ccS">Números</label><select id="ccS" class="sel" style="width:100%">${opt([['n','Normales'],['g','Más grandes']],ccCfg.size)}</select></div></div>
+    <label for="ccSun" style="margin-top:10px">Contraste</label><select id="ccSun" class="sel" style="width:100%">${opt([['n','Oscuro (noche y sombra)'],['s','Sol directo (fondo blanco, números negros)']],ccCfg.sun||'n')}</select>
     <div class="row"><div><label for="ccU">Unidades</label><select id="ccU" class="sel" style="width:100%">${opt([['km','km, km/h, m'],['mi','millas, mph, pies']],units)}</select></div></div>
     <label class="lsw"><span>Abrir al empezar a navegar o grabar<small>Si no, se abre con el botón naranjo bajo la brújula</small></span><input type="checkbox" id="ccAuto"${ccCfg.auto?' checked':''}></label>
     <h4 class="sub">Alertas visuales</h4><div class="row"><div><label for="ccAV">Velocidad sobre (${uSU()})</label><input id="ccAV" type="number" min="0" max="120" inputmode="numeric" value="${ccCfg.aV||''}" placeholder="Sin alerta"></div></div>
     <p class="note">La alerta de velocidad marca el indicador en rojo y vibra como máximo una vez por minuto. Los avisos de pulso se configuran en Ajustes → Perfil del ciclista → Zonas cardíacas.</p>`;ccSum()}
 $('#ccCfg').addEventListener('change',e=>{const id=e.target.id;
-  if(id==='ccP'){ccCfg.prof=e.target.value}else if(id==='ccC'){ccCfg.cols=+e.target.value}else if(id==='ccS'){ccCfg.size=e.target.value}else if(id==='ccAuto'){ccCfg.auto=e.target.checked}
+  if(id==='ccP'){ccCfg.prof=e.target.value}else if(id==='ccC'){ccCfg.cols=+e.target.value}else if(id==='ccS'){ccCfg.size=e.target.value}else if(id==='ccSun'){ccCfg.sun=e.target.value}else if(id==='ccAuto'){ccCfg.auto=e.target.checked}
   else if(id==='ccAV'){ccCfg.aV=Math.max(0,+e.target.value||0)}else if(id==='ccAZ'){ccCfg.aZ=+e.target.value}
   else if(id==='ccU'){units=e.target.value==='mi'?'mi':'km';try{localStorage.setItem(UNK,units)}catch(_){}}else return;
   ccSave();renderCcCfg();if(nav){ccBuild();ccTick();renderFields()}});
@@ -4140,6 +4225,42 @@ function perfCal(box,acts,R){if(!box)return;const T=ymd(new Date()),byD={};acts.
     pd.hidden=false;pd.innerHTML=`<b>${d.getDate()} de ${MESL[d.getMonth()]} de ${d.getFullYear()}</b>`+(L.length?L.map(a=>`<button class="rec" data-tl="${esc(a.id)}"><span>${ic('play')}</span><span><b>${esc(a.name)}</b><em>${nf(a.dist/1000,1)} km · ${fmtHrs(a.mov)} · ↑${Math.round(a.up)} m${a.ok?'':' · sin datos suficientes'}</em></span></button>`).join(''):'<p class="note" style="margin:4px 0 0">Sin salidas este día.</p>')}}
 $('#formBox').addEventListener('click',e=>{if(e.target.closest('#pTr')){trOpen();return}if(e.target.closest('#pCmp')){cmOpen();return}if(e.target.closest('#pClimbs')){clHist();return}if(e.target.closest('#pfClr')){perfF.f={};try{localStorage.setItem(PERF_K,JSON.stringify(perfF))}catch(_){}renderPerf();return}{const k=e.target.closest('[data-pk]');if(k){perfList(k.dataset.pk);return}}{const c=e.target.closest('[data-clo2]');if(c){const [rid,i]=c.dataset.clo2.split('|');clOpen(rid,+i);return}}const b=e.target.closest('[data-pf]');if(!b)return;perfF.p=b.dataset.pf;try{localStorage.setItem(PERF_K,JSON.stringify(perfF))}catch(_){}renderPerf()});
 $('#formBox').addEventListener('change',e=>{const ff=e.target.dataset.pff;if(ff){perfF.f=perfF.f||{};perfF.f[ff]=e.target.type==='checkbox'?e.target.checked:e.target.value;try{localStorage.setItem(PERF_K,JSON.stringify(perfF))}catch(_){}renderPerf();return}if(e.target.id!=='pfA'&&e.target.id!=='pfB')return;perfF.a=$('#pfA').value;perfF.b=$('#pfB').value;if(perfF.a&&perfF.b&&perfF.a>perfF.b)return toast('La fecha «Desde» debe ser anterior a «Hasta»');try{localStorage.setItem(PERF_K,JSON.stringify(perfF))}catch(_){}renderPerf()});
+/* ===== Inicio (rediseño): resumen de tu actividad y accesos a cada módulo. Solo lee datos de las funciones existentes ===== */
+function renderHome(){const box=$('#homeB');if(!box)return;let H='';
+  const S=(()=>{try{return perfActs().acts.filter(a=>a.ok)}catch(e){return []}})(),T=parseYmd(ymd(new Date())),d28=ymd(addD(T,-27)),p28=ymd(addD(T,-55)),hr=new Date().getHours();
+  const cur=perfSum(S.filter(a=>a.date>=d28)),prv=perfSum(S.filter(a=>a.date>=p28&&a.date<d28)),dl=(c,p,f)=>p?`<span class="hdl ${c>=p?'up':'dn'}">${c>=p?'▲':'▼'} ${Math.round(Math.abs(c-p)/p*100)} %</span>`:c?'<span class="hdl">nuevo</span>':'';
+  const nm=(()=>{try{return localStorage.getItem('salidas-bici-nombre')||''}catch(e){return ''}})();
+  H+=`<header class="hhead"><div><small>${T.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</small><h2>${hr<12?'Buenos días':hr<20?'Buenas tardes':'Buenas noches'}${nm?', '+esc(nm.split(' ')[0]):''}</h2></div>
+    <button class="hgo" data-h="go">${I_GO} Grabar salida</button></header>`;
+  if(!S.length)H+=`<div class="card hempty"><div class="hei">🚴</div><h3>Empieza tu historial</h3><p class="note">Graba tu primera salida con <b>Grabar salida</b>, o importa un GPX desde Planificar. Aquí verás tu última salida, tu evolución y tu estado de carga.</p></div>`;
+  else{const a=S[S.length-1],r=load().find(x=>x.id===a.id)||{},A=actOf(r),d=parseYmd(a.date),hrA=a.hrAvg;
+    H+=`<div class="card hlast" data-h="ride:${esc(a.id)}" role="button" tabindex="0"><div class="hlt"><small>Última salida · ${d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})}</small><h3>${esc(a.name)}</h3>
+      <div class="hst"><span><b>${nf(a.dist/1000,1)}</b> km</span><span><b>${fmtDur(a.mov)}</b></span><span><b>${a.mov?nf(a.dist/a.mov*3.6,1):'–'}</b> km/h</span><span><b>${Math.round(a.up)}</b> m ↑</span>${hrA?`<span><b>${Math.round(hrA)}</b> ppm</span>`:''}</div></div>
+      <div class="hmap">${trackSvg(A.pts,110,110,null,'')}</div></div>`}
+  if(S.length){H+=`<div class="card"><div class="hsec"><h3>Últimas 4 semanas</h3><small>frente a las 4 anteriores</small></div><div class="hkp">
+      <div><small>Distancia</small><b>${nf(cur.km,cur.km<100?1:0)} <i>km</i></b>${dl(cur.km,prv.km)}</div><div><small>Tiempo</small><b>${fmtHrs(cur.mov)}</b>${dl(cur.mov,prv.mov)}</div>
+      <div><small>Vel. media</small><b>${cur.v!=null?nf(cur.v,1):'–'} <i>km/h</i></b>${cur.v!=null&&prv.v!=null?dl(cur.v,prv.v):''}</div><div><small>Desnivel</small><b>${Math.round(cur.up).toLocaleString('es-CL')} <i>m</i></b>${dl(cur.up,prv.up)}</div></div>
+      <div class="hsec" style="margin-top:12px"><small>km por semana</small></div><div class="pcfig" id="hW"></div></div>`;
+    try{const X=trState(),lv=TR_LV[X.level];H+=`<div class="card trst hcar" style="--lv:${lv[1]}" data-h="tr" role="button" tabindex="0"><h3><i class="trdot"></i>Carga y fatiga: ${lv[0]}</h3><p class="note" style="margin:0">${esc(X.sig[0]?X.sig[0].t:X.recs[0])}</p></div>`}catch(e){}}
+  {const nx=load().filter(r=>!r.done&&r.date&&r.date>=ymd(T)).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')))[0];
+   if(nx){const d=parseYmd(nx.date);H+=`<div class="card hnext" data-h="plan:${esc(nx.id)}" role="button" tabindex="0"><small>Próxima salida</small><h3>${esc(nx.name)}</h3><p class="note" style="margin:0">${d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}${nx.time?' · '+esc(nx.time):''} · ${nf(+nx.km||0,1)} km · ↑${Math.round(+nx.up||0)} m</p></div>`}}
+  const Q=[['go','Grabar','<path d="M12 3l7 17-7-4-7 4z"/>'],['plan','Planificar','<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'],['hist','Historial','<path d="M4 6h16M4 12h16M4 18h10"/>'],['perf','Rendimiento','<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>'],
+    ['climb','Subidas','<path d="M3 19l6-8 4 4 8-10"/><path d="M15 5h6v6"/>'],['alt','Perfil altimétrico','<path d="M2 19l5-7 4 4 5-8 6 11z"/>'],['hz','Zonas cardíacas','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],['cmp','Comparar salidas','<path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/>'],
+    ['tr','Carga y fatiga','<path d="M3 12h4l3-7 4 14 3-7h4"/>'],['food','Comer y beber','<path d="M8 3v8a3 3 0 0 0 6 0V3M11 3v18M18 3c-2 2-2 6 0 8v10"/>'],['set','Ajustes','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
+  H+=`<div class="card"><div class="hsec"><h3>Accesos</h3></div><div class="hq">${Q.map(([k,n,ic])=>`<button data-h="${k}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span>${n}</button>`).join('')}</div></div>`;
+  {let last='';try{last=localStorage.getItem(GDK+'-ultimo')||''}catch(e){}const bk=gdOn()&&last?'Respaldo en Drive: '+new Date(last).toLocaleDateString('es-CL'):gdOn()?'Respaldo en Drive activado, aún sin copia':'Sin respaldo automático · actívalo en Ajustes → Respaldo';
+   const sv=stOk()&&stGet()?'Strava conectado':'Strava: subida manual con GPX';
+   H+=`<div class="card hsync" data-h="set" role="button" tabindex="0"><div class="hsec"><h3>Sincronización</h3></div><p><i class="sdot ${gdOn()&&last?'ok':'off'}"></i>${bk}</p><p><i class="sdot ${stOk()&&stGet()?'ok':'off'}"></i>${sv}</p><p class="note" style="margin:4px 0 0">${load().filter(r=>r.done).length} salidas guardadas en este teléfono</p></div>`}
+  box.innerHTML=H;
+  if(S.length)requestAnimationFrame(()=>{const W_=weeksIn(ymd(addD(T,-7*7)),ymd(addD(T,1)));perfCol($('#hW'),W_.map(w=>{const e=ymd(addD(parseYmd(w),7)),k=S.filter(a=>a.date>=w&&a.date<e).reduce((x,a)=>x+a.dist/1000,0),d=parseYmd(w);return {l:d.getDate()+'/'+(d.getMonth()+1),v:k,now:ymd(T)>=w&&ymd(T)<e,tip:`Semana del ${d.getDate()}/${d.getMonth()+1}: ${nf(k,1)} km`}}),'km',1)})}
+const I_GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg>';
+$('#homeB').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const [k,id]=b.dataset.h.split(/:(.*)/);
+  const seg=x=>{showTab('mine');$(x).click()};
+  if(k==='go')openGo();else if(k==='plan'&&id){viewRide(id)}else if(k==='plan')showTab('plan');else if(k==='ride')viewRide(id);else if(k==='hist')seg('#segH');else if(k==='perf')seg('#segG');
+  else if(k==='climb')clHist();else if(k==='hz')hzOpen();else if(k==='cmp')cmOpen();else if(k==='tr')trOpen();else if(k==='set')showTab('set');
+  else if(k==='food'){showTab('set');const t=$('#cNavS');if(t){if(t.classList.contains('fold')&&!t.classList.contains('open'))t.querySelector('.foldh').click();setTimeout(()=>($('#fDrink')||t).scrollIntoView({block:'center',behavior:'smooth'}),120)}}
+  else if(k==='alt'){const a=(perfActs().acts.filter(x=>x.ok&&x.hasEl!==undefined)).slice(-1)[0];if(a)alOpen(a.id);else toast('Aún no hay salidas con altura para analizar')}});
+$('#homeB').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-h][role=button]')){e.preventDefault();e.target.click()}});
 /* ===== Carga de entrenamiento y fatiga (módulo 7) — docs/CARGA.md =====
    Dos métodos que NUNCA se suman entre sí:
    · sRPE  = minutos en movimiento × esfuerzo percibido (1–10). Necesita el RPE que anota el ciclista.
@@ -4605,7 +4726,7 @@ $('#clh').addEventListener('change',e=>{const t=e.target;if(t.dataset.cls){t.che
 /* Salidas y Progreso juntos: tres segmentos en la misma sección */
 function setSeg(which){showDone=which==='H';const g=which==='G';
   [['#segP','P'],['#segH','H'],['#segG','G']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===which));
-  $('#rides').hidden=g;$('#formBox').hidden=!g;$('#plHead').hidden=which!=='P';if(g){document.body.dataset.seg='prog';renderPerf();const sm=$('#sumMap');if(sm){const tr=load().filter(r=>r.done).map(r=>actOf(r).pts).filter(p=>p.length>1),key=tr.length+':'+tr.reduce((s,p)=>s+p.length,0);(miniC['all'+key]?Promise.resolve(miniC['all'+key]):miniMap(tr,640,320,0,true).then(u=>miniC['all'+key]=u)).then(u=>{const el=$('#sumMap');if(el&&u)el.innerHTML='<img alt="Mapa con todas tus salidas" src="'+u+'">'}).catch(()=>{})}}else{delete document.body.dataset.seg;renderRides()}
+  $('#rides').hidden=g;$('#formBox').hidden=!g;$('#plHead').hidden=which!=='P';$('#tlHead').hidden=which!=='H';if(g){document.body.dataset.seg='prog';renderPerf();const sm=$('#sumMap');if(sm){const tr=load().filter(r=>r.done).map(r=>actOf(r).pts).filter(p=>p.length>1),key=tr.length+':'+tr.reduce((s,p)=>s+p.length,0);(miniC['all'+key]?Promise.resolve(miniC['all'+key]):miniMap(tr,640,320,0,true).then(u=>miniC['all'+key]=u)).then(u=>{const el=$('#sumMap');if(el&&u)el.innerHTML='<img alt="Mapa con todas tus salidas" src="'+u+'">'}).catch(()=>{})}}else{delete document.body.dataset.seg;renderRides()}
   setTimeout(()=>{map.invalidateSize();mapProfUpd()},60)}
 /* ---- Cronología y Resumen (como el perfil de Komoot) ---- */
 const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -4647,14 +4768,19 @@ function rideDate(r){return r.date?parseYmd(r.date):null}
 /* fotos tomadas durante la salida (por hora) */
 function ridePhotos(r){const A=r.act;if(!A||!A.pts||A.pts.length<2||!PHOTOS.length)return [];const t0=A.pts[0][3],t1=A.pts[A.pts.length-1][3];return PHOTOS.filter(p=>p.rid===r.id||(!p.rid&&p.t>=t0-60&&p.t<=t1+60))}
 function renderTimeline(){
-  const ul=$('#rides'),done=load().filter(r=>r.done).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));
-  if(!done.length){ul.innerHTML='<li class="none">Tu cronología está vacía: cada salida que termines o grabes aparece aquí, con su mapa y sus datos.</li>';return}
+  const ul=$('#rides'),all=load().filter(r=>r.done).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));
+  if(!all.length){ul.innerHTML='<li class="none">Tu cronología está vacía: cada salida que termines o grabes aparece aquí, con su mapa y sus datos.</li>';return}
+  /* destacadas: récords personales (más larga, más desnivel, más rápida, más larga en tiempo) calculados con perfActs */
+  const BD={};try{const S=perfActs().acts.filter(a=>a.ok);const top=(f,n)=>{const x=S.reduce((b,a)=>f(a)>(b?f(b):-1)?a:b,null);if(x&&f(x)>0)(BD[x.id]=BD[x.id]||[]).push(n)};top(a=>a.dist,'🏆 Más larga');top(a=>a.up,'⛰ Más desnivel');top(a=>a.mov>=1200?a.dist/a.mov:0,'⚡ Más rápida');top(a=>a.mov,'⏱ Más tiempo')}catch(e){}
+  const q=(($('#tlQ')||{}).value||'').trim().toLowerCase(),fs=($('#tlSp')||{}).value||'';
+  const done=all.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!fs||(fs==='star'?BD[r.id]:(SPORTS[r.sport]?r.sport:'ruta')===fs)));
+  if(!done.length){ul.innerHTML='<li class="none">Ninguna salida coincide con la búsqueda.</li>';return}
   const dia=['dom','lun','mar','mié','jue','vie','sáb'];let html='',cur='';
   for(const r of done){const d=rideDate(r),key=d?d.getFullYear()+'-'+d.getMonth():'x';
     if(key!==cur){cur=key;const same=done.filter(x=>{const dd=rideDate(x);return (dd?dd.getFullYear()+'-'+dd.getMonth():'x')===key}),km=same.reduce((s,x)=>s+actOf(x).km,0),up=same.reduce((s,x)=>s+actOf(x).up,0);
       html+=`<li class="tlm"><b>${d?MESL[d.getMonth()].replace(/^./,c=>c.toUpperCase())+' '+d.getFullYear():'Sin fecha'}</b><small>${same.length} ${same.length===1?'salida':'salidas'} · ${nf(km,km<100?1:0)} km · ↑${Math.round(up).toLocaleString('es-CL')} m</small></li>`}
     const a=actOf(r),A=r.act,sp=SPORTS[r.sport]?r.sport:'ruta',ph=ridePhotos(r);
-    html+=`<li class="tle"><div class="tlc" data-card="${esc(r.id)}" role="button" tabindex="0" aria-label="Ver la salida ${esc(r.name)}"><div class="tlb tlh"><button class="tlmore" data-menu="${esc(r.id)}" aria-label="Opciones de la salida" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button><small>${d?dia[d.getDay()]+' '+d.getDate()+' '+MESL[d.getMonth()].slice(0,3)+(r.time?' · '+esc(r.time):''):'sin fecha'} · ${SPORTS[sp].n}</small><div class="t">${esc(r.name)}</div>
+    html+=`<li class="tle"><div class="tlc" data-card="${esc(r.id)}" role="button" tabindex="0" aria-label="Ver la salida ${esc(r.name)}"><div class="tlb tlh"><button class="tlmore" data-menu="${esc(r.id)}" aria-label="Opciones de la salida" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button><small>${d?dia[d.getDay()]+' '+d.getDate()+' '+MESL[d.getMonth()].slice(0,3)+(r.time?' · '+esc(r.time):''):'sin fecha'} · ${SPORTS[sp].n}${(()=>{const h=A&&A.pts?perfDer(r).hrAvg:null;return h?`<span class="hrc" title="Pulso medio">♥ ${Math.round(h)} ppm</span>`:''})()}</small><div class="t">${esc(r.name)}</div>${BD[r.id]?BD[r.id].map(x=>`<span class="tlbadge">${x}</span>`).join(''):''}
       <div class="tlk"><span><i>Distancia</i>${nf(a.km,1)} km</span><span><i>Tiempo</i>${a.mov?fmtDur(a.mov):'–'}</span><span><i>Vel. media</i>${a.spd?nf(a.spd,1)+' km/h':'–'}</span><span><i>Subida</i>${Math.round(a.up)} m</span></div>
       </div><div class="tlmap" data-mm="${esc(r.id)}"><img alt="" hidden>${`<div class="trk">${trackSvg(a.pts,320,170,null,'')}</div>`}<svg class="prof" viewBox="0 0 320 170" preserveAspectRatio="none" aria-hidden="true">${profOverlay(a.pts,r.samples,320,170,52)}</svg>${(()=>{const es=a.pts.map(p=>p[2]).filter(v=>v!=null);return es.length?`<span class="pmax">▲ ${Math.round(Math.max(...es))} m</span>`:''})()}</div><div class="tlb">${ph.length?`<div class="tlph" data-ph="${esc(r.id)}">${ph.slice(0,4).map(p=>`<span data-pid="${esc(p.id)}"></span>`).join('')}${ph.length>4?`<em>+${ph.length-4}</em>`:''}</div>`:''}
       <div class="a tla" hidden>${A?`<button data-f3="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg> Ver en 3D</button><button data-pf="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Fotos</button><button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></div></li>`}
@@ -4662,7 +4788,7 @@ function renderTimeline(){
   ul.querySelectorAll('.tlmap[data-mm]').forEach(el=>{const u=miniC[el.dataset.mm+':'+Math.max(240,Math.round(el.clientWidth)||320)+(document.documentElement.classList.contains('light')?'l':'d')];if(u){const im=el.querySelector('img');im.src=u;im.hidden=false}else if(miniIO)miniIO.observe(el)});
   ul.querySelectorAll('.tlph span[data-pid]').forEach(async s=>{const u=await photoSrc(s.dataset.pid);if(u)s.style.backgroundImage=`url(${u})`;s.onclick=()=>openPhoto(s.dataset.pid)})}
 $('#formBox').addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(!b)return;viewRide(b.dataset.tl)});
-$('#plQ').addEventListener('input',renderRides);$('#plSp').onchange=renderRides;
+$('#plQ').addEventListener('input',renderRides);$('#tlQ').addEventListener('input',renderRides);$('#tlSp').onchange=renderRides;$('#plSp').onchange=renderRides;
 [['#plDt','#plNd'],['#plNd','#plDt']].forEach(([a,b])=>$(a).onclick=()=>{const on=$(a).getAttribute('aria-pressed')!=='true';$(a).setAttribute('aria-pressed',String(on));if(on)$(b).setAttribute('aria-pressed','false');renderRides()});
 $('#segP').onclick=()=>setSeg('P');$('#segH').onclick=()=>setSeg('H');$('#segG').onclick=()=>setSeg('G');
 
