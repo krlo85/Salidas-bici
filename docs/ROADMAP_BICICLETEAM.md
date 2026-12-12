@@ -200,6 +200,16 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Perfil altimétrico sin mapa, con hoja de ruta; avisos que se cierran con un toque (rama `claude/roadbook`)
+
+- **Pedido del usuario**: en «Análisis altimétrico completo» quitar el mapa (ocupaba espacio y, al intentar bajar la página, el mapa se movía
+  y no dejaba desplazarse) y mostrar la información como hoja de ruta. El mapa de la ficha de **subidas** se mantiene (el usuario lo pidió).
+- **Cambios**: `js/elevation/profile.js` — sin `#alM` (la función `alMapInit` queda sin uso); la pestaña «Tramos» pasa a «Hoja de ruta»:
+  Inicio (km y altura) → cada tramo por pendiente (tipo, distancia, inclinación media, desnivel +/−, tiempo si existe) → Término; tocar un
+  tramo lo marca en el perfil. `js/core/app.js` — el aviso dura 2,3 s (antes 2,8) y se cierra con un toque.
+- **Pruebas**: `tests/e2e/alt.js` actualizado (sin mapa, hoja de ruta con inicio, término y tramos; tocar un tramo lo selecciona);
+  validación completa 41 OK + 14 regresión. No probado en el teléfono.
+
 ### 2026-12-12 — Aviso (toast) ilegible: rectángulo negro al tocar botones (rama `claude/aviso`)
 
 - **Problema informado** (captura): al tocar botones aparecía un rectángulo negro casi sin texto, sobre la barra inferior.

@@ -44,7 +44,7 @@ function alAnalyze(r){const sm=r.samples||[],key=r.id+':'+(r.act&&r.act.pts?r.ac
     sect:alSectors(R),desc:alDescents(R),climbs:clForRide(r)};alC.set(key,o);if(alC.size>12)alC.delete(alC.keys().next().value);return o}
 /* ---- pantalla ---- */
 let alCur=null,alMap=null,alMk=null,alSelLy=null,alSel=null,alSelMode=false,alCmp=null,alNorm=false;
-function alOpen(id){const r=id&&id.samples?id:load().find(x=>x.id===id);if(!r)return;const A=alAnalyze(r);alCur={r,A};alSel=null;alSelMode=false;alCmp=null;alNorm=false;
+function alOpen(id){const r=id&&id.samples?id:load().find(x=>x.id===id);if(!r)return;const A=alAnalyze(r);alCur={r,A};if(alMap){try{alMap.remove()}catch(_){}}alMap=null;alSelLy=null;alSel=null;alSelMode=false;alCmp=null;alNorm=false;
   $('#alT').textContent='Perfil altimétrico';$('#alS').textContent=r.name||'Ruta actual';$('#alw').hidden=false;$('#alw').scrollTop=0;alRender()}
 function alRender(){const {r,A}=alCur,b=$('#alB');
   if(A.none){b.innerHTML=`<div class="rvnone">⛰<p>${A.src.meas?'Esta salida':'Esta ruta'} no tiene datos de altura suficientes.<small>No se inventan alturas: el perfil y el análisis aparecen cuando la salida o la ruta traen altura.</small></p></div>`;return}
@@ -55,15 +55,16 @@ function alRender(){const {r,A}=alCur,b=$('#alB');
     <div class="card alc"><div class="alch"><b id="alRd">Desliza sobre el perfil</b><button id="alSelB" aria-pressed="${alSelMode}">${alSelMode?'Toca inicio y fin…':'Seleccionar tramo'}</button></div><div class="alfig" id="alFig"></div>
       <div class="alleg">${AL_CL.map((c,i)=>`<span><i style="background:${c[1]}"></i>${AL_RG[i]}</span>`).join('')}</div></div>
     <div id="alSelBox"></div>
-    <div class="clmap" id="alM"></div>
     <div class="card"><h3>Distancia por pendiente</h3><div class="aldist">${A.byK.map((v,i)=>v?`<i style="width:${v/A.D*100}%;background:${AL_CL[i][1]}" title="${AL_CL[i][0]}"></i>`:'').join('')}</div>
       <ul class="alkl">${A.byK.map((v,i)=>`<li><i style="background:${AL_CL[i][1]}"></i><span>${AL_CL[i][0]} <small>${AL_RG[i]}</small></span><b>${km(v)}</b><em>${Math.round(v/A.D*100)} %</em></li>`).join('')}</ul></div>
-    <div class="seg alseg"><button data-alt="t" aria-pressed="true">Tramos (${A.sect.length})</button><button data-alt="c" aria-pressed="false">Subidas (${A.climbs.length})</button><button data-alt="d" aria-pressed="false">Bajadas (${A.desc.length})</button></div>
+    <div class="seg alseg"><button data-alt="t" aria-pressed="true">Hoja de ruta</button><button data-alt="c" aria-pressed="false">Subidas (${A.climbs.length})</button><button data-alt="d" aria-pressed="false">Bajadas (${A.desc.length})</button></div>
     <div id="alList"></div>
     <div class="card"><h3>Comparar perfiles</h3><div id="alCmpB">${alCmpPick()}</div><div id="alCmpR"></div></div>`;
-  alList('t');requestAnimationFrame(()=>{alDraw();alMapInit()})}
+  alList('t');requestAnimationFrame(()=>alDraw())}
 function alList(w){const {A}=alCur,km=v=>nf(v/1000,1),box=$('#alList');document.querySelectorAll('.alseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.alt===w)));
-  if(w==='t')box.innerHTML=`<ul class="alli">${A.sect.map((t,i)=>`<li><button data-als="${t.s}|${t.e}"><i style="background:${t.k<0?'#5b6372':AL_CL[t.k][1]}"></i><span><b>${t.k<0?'Sin datos de altura':AL_CL[t.k][0]} · ${fmtKm(t.len)}${t.avg!=null?' al '+(t.avg<0?'−':'')+nf(Math.abs(t.avg),1)+' %':''}</b><small>km ${km(t.s)}–${km(t.e)} · +${Math.round(t.up)} / −${Math.round(t.dn)} m${t.dur?' · '+fmtDur(t.dur):''}</small></span></button></li>`).join('')}</ul>`;
+  /* hoja de ruta: inicio → tramos por pendiente (tipo, distancia, inclinación, desnivel) → término, con km y altura en cada punto */
+  if(w==='t'){const R=A.R,eAt=d=>{const p=alAt(d);return p&&p.e!=null?Math.round(p.e)+' m':'—'},pt=(cls,tit,d)=>`<li class="rbp ${cls}"><i></i><span><b>${tit}</b><small>km ${km(d)} · ${eAt(d)}</small></span></li>`;
+    box.innerHTML=`<ol class="rb">${pt('ini','Inicio',0)}${A.sect.map((t,i)=>`<li class="rbt"><button data-als="${t.s}|${t.e}" style="--c:${t.k<0?'#5b6372':AL_CL[t.k][1]}"><span class="rbbar"></span><span><b>${t.k<0?'Sin datos de altura':AL_CL[t.k][0]} · ${fmtKm(t.len)}${t.avg!=null?` · <em>${(t.avg<0?'−':'')+nf(Math.abs(t.avg),1)} %</em>`:''}</b><small>+${Math.round(t.up)} / −${Math.round(t.dn)} m${t.dur?' · '+fmtDur(t.dur):''}</small></span></button></li>${i<A.sect.length-1?pt('mid','',t.e):''}`).join('')}${pt('fin','Término',A.D)}</ol><p class="note">Toca un tramo para marcarlo en el perfil.</p>`}
   else if(w==='c')box.innerHTML=A.climbs.length?`<ul class="alli">${A.climbs.map((c,i)=>`<li><button data-alc="${i}"><i style="background:${CL_C[c.k]}"></i><span><b>Subida ${c.n} · ${CL_N[c.k]} · ${fmtKm(c.len)} al ${nf(c.avg,1)} %</b><small>km ${km(c.s)}–${km(c.e)} · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} %${c.t?' · '+(c.est?'~':'')+fmtDur(c.t):''}${c.vam?' · '+(c.est?'~':'')+c.vam+' m/h':''}</small></span></button></li>`).join('')}</ul><p class="note">Toca una subida para ver su ficha (módulo de subidas).</p>`:'<p class="note">Sin subidas que superen los mínimos del detector.</p>';
   else box.innerHTML=A.desc.length?`<ul class="alli">${A.desc.map(c=>`<li><button data-als="${c.s}|${c.e}"><i style="background:#3f8fd6"></i><span><b>Bajada ${c.n} · ${fmtKm(c.len)} al −${nf(Math.abs(c.avg),1)} %</b><small>km ${km(c.s)}–${km(c.e)} · −${Math.round(c.drop)} m · máx. −${Math.round(Math.abs(c.max))} %${c.dur?' · '+fmtDur(c.dur):''}</small></span></button></li>`).join('')}</ul>`:'<p class="note">Sin bajadas que superen los mínimos del detector.</p>'}
 /* gráfico: área pintada por tramo de pendiente; huecos sin altura quedan vacíos; se dibujan como máximo ~1.200 puntos */

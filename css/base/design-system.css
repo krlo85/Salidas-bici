@@ -26,6 +26,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focu
 .sheet:not([hidden]) .sbox{animation:dsIn .18s var(--ease)}
 .toast{border-radius:var(--r2);box-shadow:var(--sh2);font-weight:600;background:#14181f;color:#fff;border:1px solid #ffffff14;bottom:calc(104px + var(--sab))}
 html.light .toast{background:#15181d;color:#fff}
+.toast.on{pointer-events:auto;cursor:pointer}
 /* estados vacíos */
 .rides .none{text-align:center;padding:28px 18px;border:1px dashed var(--line);border-radius:var(--r3);background:var(--card);margin:8px 0;font-size:var(--fs-s);line-height:1.5}
 .rvnone{border-radius:var(--r3)}
@@ -74,3 +75,12 @@ body[data-tab=home] .side{margin-top:0;border-radius:0;box-shadow:none}body[data
 .cc.sun{background:#fff;color:#000}.cc.sun .cct{background:#fff;border:2px solid #000}.cc.sun .cct small,.cc.sun .cct .num small{color:#222}.cc.sun .cct .na{color:#444}
 .cc.sun .ccb button{background:#f1f1f1!important;border:2px solid #000!important;color:#000!important}.cc.sun .ccb .ccbig{background:#ff6a00!important;color:#000!important;border-color:#000!important}.cc.sun .ccb .ccbig.on{background:#1f8f4e!important;color:#fff!important}.cc.sun .ccb .ccend{background:#fff!important;color:#b00!important;border-color:#b00!important}
 .cc.sun .ccbat,.cc.sun .ccclk{color:#222}.cc.sun .ccgps{color:#0a7a35}.cc.sun .ccprof{background:#fff!important;color:#000!important;border:2px solid #000!important}.cc.sun .cct.alrt{background:#ffd5cf;border-color:#c00}
+
+/* perfil altimétrico: hoja de ruta (inicio → tramos → término) */
+.rb{list-style:none;margin:6px 0 0;padding:0;position:relative}
+.rbp{display:flex;gap:10px;align-items:center;min-height:34px}.rbp>i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--card);border:3px solid var(--mute);margin-left:5px}
+.rbp.ini>i{border-color:#2f9e5b;background:#2f9e5b}.rbp.fin>i{border-color:#d7263d;background:#d7263d}.rbp.mid>i{width:10px;height:10px;margin-left:7px;border-width:2px}
+.rbp b{font-size:14px}.rbp.mid b{display:none}.rbp small{display:block;color:var(--mute);font-size:12.5px}
+.rbt button{display:flex;gap:12px;align-items:stretch;width:100%;min-height:52px;padding:0;background:none!important;border:0!important;text-align:left;white-space:normal}
+.rbt .rbbar{width:6px;margin-left:9px;border-radius:3px;background:var(--c);flex:none}
+.rbt button>span:last-child{padding:6px 0}.rbt b{font-size:14px;font-weight:600}.rbt em{font-style:normal;font-weight:800;color:var(--c)}.rbt small{display:block;color:var(--mute);font-size:12.5px}

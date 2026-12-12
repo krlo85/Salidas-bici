@@ -36,16 +36,11 @@ await p.click('#alwBack');
 // 2,7,8 actividad histórica, puntos y mapa
 await p.evaluate(()=>__t.alOpen('P'));await p.waitForTimeout(1500);await p.screenshot({path:OUT+'al1.png'});
 const fig=await p.$('#alFig');const bb=await fig.boundingBox();await p.mouse.move(bb.x+42+(bb.width-50)*(7000/12500),bb.y+100);await p.waitForTimeout(200);
-console.log('7 punto del perfil:',await p.textContent('#alRd'),'| 8 marcador en el mapa:',await p.evaluate(()=>{const m=document.querySelectorAll('#alM path.leaflet-interactive');return m.length}),'capas');
-const mk=await p.evaluate(()=>{const R=__t.alCur.A.R,pt=R[Math.round(3500/25)];return [pt.lat,pt.lng]});
-const pos=await p.evaluate(([la,ln])=>{const m=document.querySelector('#alM');return null},mk);
-await p.evaluate(([la,ln])=>{const map=window.__alMapRef},mk);
-// tocar el mapa en el km 3,5 (punto calculado en pantalla)
-const xy=await p.evaluate(([la,ln])=>{const el=document.querySelector('#alM'),r=el.getBoundingClientRect();const lf=[...document.querySelectorAll('#alM .leaflet-interactive')];return {r:[r.x,r.y,r.width,r.height]}},mk);
-await p.evaluate(()=>{document.querySelector('#alM').scrollIntoView({block:'center'})});await p.waitForTimeout(300);
-const pt=await p.evaluate(()=>{const R=__t.alCur.A.R,q=R[140],el=document.querySelector('#alM');const path=[...el.querySelectorAll('path.leaflet-interactive')];const svg=el.querySelector('svg');const m=svg.getScreenCTM();/* proyección vía Leaflet */return null});
-const cp=await p.evaluate(()=>{const R=__t.alCur.A.R,q=R[140],c=__t.alMap.latLngToContainerPoint([q.lat,q.lng]),r=document.querySelector('#alM').getBoundingClientRect();return [r.x+c.x,r.y+c.y,q.d]});
-await p.mouse.click(cp[0]+2,cp[1]);await p.waitForTimeout(300);console.log('8 tocar el mapa en el km',(cp[2]/1000).toFixed(2),'→ perfil:',await p.textContent('#alRd'),'| cursor visible',await p.evaluate(()=>document.querySelector('#alFig .alcur').getAttribute('visibility')));
+console.log('7 punto del perfil:',await p.textContent('#alRd'));
+// 8 sin mapa (pedido del usuario): hoja de ruta inicio → tramos → término; tocar un tramo lo marca en el perfil
+const rb=await p.evaluate(()=>({mapa:!!document.querySelector('#alM'),ini:document.querySelector('.rb .rbp.ini')?.innerText.replace(/\n/g,' '),fin:document.querySelector('.rb .rbp.fin')?.innerText.replace(/\n/g,' '),tramos:document.querySelectorAll('.rb .rbt').length,primero:document.querySelector('.rb .rbt')?.innerText.replace(/\n/g,' ')}));
+console.log('8 hoja de ruta:',JSON.stringify(rb));if(rb.mapa||!rb.ini||!rb.fin||rb.tramos<3)throw new Error('hoja de ruta incompleta o mapa presente');
+await p.click('.rb .rbt button');await p.waitForTimeout(300);console.log('8 tramo tocado →',await p.evaluate(()=>(document.querySelector('.alselc')||{}).innerText||'').then(x=>x.replace(/\n/g,' ').slice(0,60)));
 await p.screenshot({path:OUT+'al2.png'});
 // seleccionar tramo
 await p.evaluate(()=>document.querySelector('#alFig').scrollIntoView({block:'center'}));await p.click('#alSelB');const bb2=await (await p.$('#alFig')).boundingBox();
