@@ -193,6 +193,14 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Módulo 10: se quita «Ciclocomputador» del menú Más (rama `claude/quitar-cc-mas`)
+
+- Pedido del usuario: el acceso queda solo en el botón naranjo bajo la brújula (y en Navegar →
+  Ciclocomputador, y «Abrir al empezar»). **Archivos**: `index.html` (botón `#nCc` y su manejador),
+  `docs/CICLOCOMPUTADOR.md`. Sin cambios de datos ni dependencias.
+- Decisión que reemplaza a la anterior: el ciclocomputador ya **no** está en Más (antes sí, ver la
+  entrada del módulo 10).
+
 ### 2026-12-12 — Módulo 10: botón de acceso directo (rama `claude/cc-boton`)
 
 - Publicado con autorización del usuario (rama subida y pasada a `main`, APK nuevo). Pendiente de validar en el teléfono.

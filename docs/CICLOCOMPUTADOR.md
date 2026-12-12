@@ -4,7 +4,6 @@ Pantalla de datos grande y oscura para usar mientras se pedalea. Se abre:
 
 - con el **botón naranjo redondo bajo la brújula**, siempre visible al navegar o grabar (un toque),
 - desde **Navegar → Ciclocomputador** (graba sin ruta y abre la pantalla),
-- durante cualquier navegación o grabación con **Más → Ciclocomputador**,
 - o sola al empezar, si se activa en **Ajustes → Configuración → Ciclocomputador**.
 
 «Mapa» (abajo) o el botón naranjo con ícono de mapa, en el mismo lugar del que lo abrió, vuelve a la navegación sin detener nada.
@@ -85,4 +84,4 @@ REC / PAUSA / DETENIDO (pausa automática al estar quieto), señal GPS (verde; �
 - Con la pantalla del teléfono apagada, la grabación sigue como antes (servicio en segundo plano en
   Android); la pantalla del ciclocomputador se pone al día al volver a encenderla.
 - Si no hay ninguna ruta guardada ni dibujada, «Navegar» empieza a grabar sin mostrar el menú (como
-  antes); en ese caso se abre con Más → Ciclocomputador o con «Abrir al empezar».
+  antes); en ese caso se abre con el botón naranjo bajo la brújula o con «Abrir al empezar».

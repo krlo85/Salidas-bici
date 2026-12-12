@@ -245,7 +245,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"></div>
     <div class="b"><button id="nBack" class="pri wide" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> Volver a la ruta</button><button id="nCenter"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg> Centrar</button><button id="nMore" aria-expanded="false" aria-controls="nMoreBox">Más ▾</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg> Terminar</button></div>
-    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nCc">Ciclocomputador</button><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
+    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
   </div>
 </div>
 
@@ -2506,7 +2506,7 @@ $('#ccLock').onclick=()=>ccLock(true);$('#ccMap').onclick=ccClose;$('#ccMapR').o
 $('#ccProf').onclick=()=>{const k=Object.keys(CC_PROF).filter(k=>k!=='custom'||ccCfg.custom.length),i=k.indexOf(ccCfg.prof);ccCfg.prof=k[(i+1)%k.length];ccSave();ccBuild();ccTick();renderCcCfg()};
 $('#ccEnd').onclick=()=>{if(!nav)return;const r=nav.rec;$('#ccEndTx').textContent=`${nf(r.dist/1000,2)} km · ${fmtDur(r.moving)} en movimiento. Después podrás guardar o descartar la salida.`;$('#mCcEnd').hidden=false};
 $('#ccEndNo').onclick=()=>$('#mCcEnd').hidden=true;$('#ccEndOk').onclick=()=>{$('#mCcEnd').hidden=true;ccClose();stopNav()};
-$('#nCc').onclick=()=>{$('#nMoreBox').hidden=true;ccOpen()};$('#nCcB').onclick=ccOpen;
+$('#nCcB').onclick=ccOpen;
 $('#goCc').onclick=()=>{$('#mGo').hidden=true;startNav(true);setTimeout(ccOpen,150)};
 /* ajustes del ciclocomputador */
 function ccSum(){const e=$('#ssCc');if(e)e.textContent=`Perfil ${CC_PROF[ccCfg.prof].n.toLowerCase()} · ${units==='mi'?'millas':'kilómetros'}`}
@@ -2518,7 +2518,7 @@ function renderCcCfg(){const box=$('#ccCfg');if(!box)return;const opt=(o,v)=>o.m
     <div class="cccu"${ccCfg.prof==='custom'?'':' hidden'}><h4 class="sub">Tus indicadores (en orden)</h4><ul class="ccul">${cu||'<li class="none">Agrega indicadores abajo.</li>'}</ul><div class="row"><select id="ccAdd" class="sel" style="flex:1 1 160px">${add}</select><button id="ccAddB" style="flex:0 0 auto">Agregar</button></div></div>
     <div class="row" style="margin-top:10px"><div><label for="ccC">Columnas</label><select id="ccC" class="sel" style="width:100%">${opt([[0,'Automático'],[2,'2'],[3,'3'],[4,'4']],ccCfg.cols)}</select></div><div><label for="ccS">Números</label><select id="ccS" class="sel" style="width:100%">${opt([['n','Normales'],['g','Más grandes']],ccCfg.size)}</select></div></div>
     <div class="row"><div><label for="ccU">Unidades</label><select id="ccU" class="sel" style="width:100%">${opt([['km','km, km/h, m'],['mi','millas, mph, pies']],units)}</select></div></div>
-    <label class="lsw"><span>Abrir al empezar a navegar o grabar<small>Si no, se abre desde Navegar → Más → Ciclocomputador</small></span><input type="checkbox" id="ccAuto"${ccCfg.auto?' checked':''}></label>
+    <label class="lsw"><span>Abrir al empezar a navegar o grabar<small>Si no, se abre con el botón naranjo bajo la brújula</small></span><input type="checkbox" id="ccAuto"${ccCfg.auto?' checked':''}></label>
     <h4 class="sub">Alertas visuales</h4><div class="row"><div><label for="ccAV">Velocidad sobre (${uSU()})</label><input id="ccAV" type="number" min="0" max="120" inputmode="numeric" value="${ccCfg.aV||''}" placeholder="Sin alerta"></div><div><label for="ccAZ">Pulso desde la zona</label><select id="ccAZ" class="sel" style="width:100%">${opt([[0,'Sin alerta'],[3,'Z3 tempo'],[4,'Z4 umbral'],[5,'Z5 máximo']],ccCfg.aZ)}</select></div></div>
     <p class="note">Las alertas marcan el indicador en rojo y vibran como máximo una vez por minuto. La zona de pulso usa la FC máxima de tu perfil.</p>`;ccSum()}
 $('#ccCfg').addEventListener('change',e=>{const id=e.target.id;
