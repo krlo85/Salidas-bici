@@ -1,6 +1,6 @@
 const OUT=require('path').join(__dirname,'..','out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');
-(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).join(' < ')));
 await p.goto('http://localhost:8765/_test.html');await p.waitForTimeout(1000);await p.evaluate(async()=>{localStorage.removeItem('salidas-bici-casa');await __t.storeNow([])});await p.reload();await p.waitForTimeout(1000);
 await p.click('#bGo');await p.waitForTimeout(500);
 await p.evaluate(()=>{for(let i=0;i<15;i++)__t.onPos(-33.43+i*20/111320,-70.65,6,0,false,500)});await p.waitForTimeout(300);

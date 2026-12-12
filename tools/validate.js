@@ -27,7 +27,7 @@ const srv=cp.spawn('python3',['-m','http.server','8765'],{cwd:root,stdio:'ignore
  catch(e){paso('Pruebas unitarias, de integración y de GPS',false,e.message)}
  if(!rapido){const L=fs.readdirSync(path.join(root,'tests','e2e')).filter(x=>x.endsWith('.js')).map(x=>x.replace(/\.js$/,'')).sort();
    for(const t of L){let o='';try{o=cp.execSync(`timeout 300 node tests/e2e/${t}.js`,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']})}catch(e){o=(e.stdout||'')+(e.stderr||'')+' Error'}
-     const fail=/Error|ERRORES \["|errores \["/.test(o);R.regresion.push({prueba:t,ok:!fail,det:fail?(o.split('\n').find(l=>/Error|ERRORES|errores/.test(l))||'').slice(0,200):''});console.log(`${fail?'✗':'✓'} regresión ${t}`)}
+     const fail=/Error|ERRORES \["|errores \["/.test(o);R.regresion.push({prueba:t,ok:!fail,det:fail?(o.split('\n').find(l=>/Error|ERRORES|errores/.test(l))||'').slice(0,200):''});console.log(`${fail?'✗':'✓'} regresión ${t}`);if(fail)console.log(o.split('\n').filter(l=>/Error|ERRORES|errores|at /.test(l)).slice(0,8).join('\n'))}
    const f=R.regresion.filter(r=>!r.ok);paso('Regresión de pantallas y flujos (e2e)',!f.length,`${R.regresion.length-f.length} de ${R.regresion.length}`)}
  else paso('Regresión de pantallas y flujos (e2e)',true,'omitida (--rapido)');
  srv.kill();fin();process.exit(R.pasos.every(p=>p.ok)?0:1)})();

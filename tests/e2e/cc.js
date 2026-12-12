@@ -1,7 +1,7 @@
 const OUT=require('path').join(__dirname,'..','out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();
-p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::|ERR_/.test(m.text()))errs.push('console: '+m.text())});
+p.on('pageerror',e=>errs.push(e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).join(' < ')));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::|ERR_/.test(m.text()))errs.push('console: '+m.text())});
 await p.addInitScript(()=>{const real=Date.now.bind(Date);window.__off=0;Date.now=()=>real()+window.__off;localStorage.setItem('salidas-bici-tema','claro')});
 await p.goto('http://localhost:8765/_test.html');await p.waitForTimeout(1200);
 await p.evaluate(async()=>{await __t.storeNow([{id:'pr',name:'Ruta guardada',date:'',time:'',sport:'ruta',done:false,km:5,up:10,wps:[],track:[[-33.4,-70.6,500],[-33.41,-70.61,505]],samples:[]}])});await p.reload();await p.waitForTimeout(1200);
