@@ -27,7 +27,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Satoshi,system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
-button{min-height:48px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap;font-weight:600}
+button{min-width:0;overflow:hidden;text-overflow:ellipsis;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap;font-weight:600;font-size:15px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 button.pri{background:var(--pri-bg);border-color:var(--pri-bg);color:#fff}
 input,textarea{width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
@@ -261,7 +261,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 .wpl .nm{font-size:15px;line-height:1.25;overflow-wrap:anywhere}.wpl .nm small{display:block;color:var(--mute);font-size:13px}
 .wpl .ac{display:flex;gap:2px}.wpl .ac button{min-height:48px;width:44px;padding:0;border:0;background:none;color:var(--mute);font-size:16px}
 .wpl .empty{display:block;color:var(--mute);font-size:15px}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}.savrow>#bNew{flex:0 0 auto;padding:0 18px}
 .res{list-style:none;margin:6px 0 0;padding:0}
 .res li button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;min-height:42px;font-size:14px;font-weight:400;background:none;padding:6px 4px}
 </style>
@@ -431,9 +431,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="card" id="secSal"><h3 id="planT">Guardar ruta</h3>
     <label for="fName">Nombre</label><input id="fName" placeholder="Ej.: Vuelta al cerro">
     <textarea id="fNotes" hidden></textarea><input id="fDate" type="date" hidden><input id="fTime" type="time" value="08:00" hidden>
-    <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Guardar y programar</button><button id="bNew">Nueva</button></div>
-    <button id="bShare" style="width:100%;margin-top:8px">Compartir · GPX · grupo en vivo</button>
-    <button id="bOff" style="width:100%;margin-top:8px">⤓ Guardar mapa para usar sin señal</button>
+    <div class="row savrow" style="margin-top:12px"><button class="pri" id="bSave">Guardar y programar</button><button id="bNew">Nueva</button></div>
+    <div class="row" style="margin-top:8px"><button id="bShare" aria-label="Compartir, GPX y grupo en vivo">↗ Compartir</button><button id="bOff" aria-label="Guardar mapa para usar sin señal">⤓ Mapa sin señal</button></div>
     <p class="note"><span id="salNote">Al guardar eliges el día y la hora y ves si el clima conviene. Queda en <b>Salidas › Planificadas</b>, donde puedes editarla.</span></p>
   </div>
   <div class="card" id="secWx"><h3>Viento y clima en la ruta</h3>
@@ -519,7 +518,7 @@ html.native .web-only{display:none}
   <p class="grp">Configuración</p>
   <div class="card setlist">
     <details class="srow" id="rowSens"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span><span class="stx"><b>Sensores Bluetooth</b><small id="ssSens"></small></span></summary><div class="sbody"><div id="sensList"></div><p class="note" id="sensNote"></p></div></details>
-    <details class="srow" id="rowHome"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="stx"><b>Mi casa</b><small id="ssHome"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Con tu casa guardada, el botón 🏠 Casa del mapa agrega el retorno al final de la ruta (o el inicio, si el mapa está vacío).</p><div class="row"><button id="hmGps2">◎ Usar mi ubicación actual</button><button id="hmMap2">Elegir en el mapa</button></div><button id="hmDel" style="width:100%;margin-top:8px" hidden>Borrar mi casa</button></div></details>
+    <details class="srow" id="rowHome"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="stx"><b>Mi casa</b><small id="ssHome"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Con tu casa guardada, el botón 🏠 Casa del mapa agrega el retorno al final de la ruta (o el inicio, si el mapa está vacío).</p><div class="row"><button id="hmGps2" aria-label="Usar mi ubicación actual como casa">◎ Mi ubicación</button><button id="hmMap2" aria-label="Elegir la casa en el mapa">Elegir en el mapa</button></div><button id="hmDel" style="width:100%;margin-top:8px" hidden>Borrar mi casa</button></div></details>
     <details class="srow" id="rowSos"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></span><span class="stx"><b>Seguridad</b><small id="ssSos"></small></span></summary><div class="sbody"><label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
     <label for="sosTel">Teléfono (con código de país)</label><input id="sosTel" type="tel" placeholder="+56 9 1234 5678" autocomplete="off">
     <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
@@ -593,9 +592,9 @@ h3{font-size:18px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:
 h4.sub{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin:18px 0 6px;font-weight:800}
 .grp{margin:10px 2px -4px;font:800 12px/1 Satoshi,sans-serif;text-transform:uppercase;letter-spacing:1.4px;color:var(--pri)}
 .card{background:linear-gradient(180deg,#181b21,#14171c);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 1px 0 #ffffff08 inset}
-button{background:var(--card2);border-color:#2c323c;color:var(--ink)}
+button{background:transparent;border-color:#2c323c;color:var(--ink)}button:hover{background:#ffffff0a}
 button:active{transform:scale(.98)}
-button.pri,.btn.pri:not(#shWa){background:linear-gradient(180deg,#ff8a2a,#ff6a00);border-color:#ff7a1a;color:var(--on-pri);font-weight:800;box-shadow:0 6px 18px #ff6a0033}
+button.pri,.btn.pri:not(#shWa){background:#ff6a00;border-color:#ff6a00;color:var(--on-pri);font-weight:700;box-shadow:none}button.pri:hover{background:#ff7a1a}
 input,textarea,.sel,select{background:#0f1215!important;border-color:#2a303a!important;color:var(--ink)}
 input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outline:none}
 #map{background:#1a1d22}
@@ -1341,7 +1340,7 @@ async function offlineSave(){
     try{if(await ca.match(u)){ok++;continue}const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;await ca.put(u,r);ok++}catch(e){fail++}
     b.textContent=`Guardando mapa… ${Math.round((ok+fail)/list.length*100)} %`}};
   await Promise.all([work(),work(),work(),work()]);
-  b.disabled=false;b.textContent='⤓ Guardar mapa para usar sin señal';
+  b.disabled=false;b.textContent='⤓ Mapa sin señal';
   toast(fail?`Mapa guardado con ${fail} teselas faltantes: vuelve a intentarlo con señal`:`Mapa “${baseName}” guardado hasta zoom ${z1}: sirve sin señal`);offlineInfo()}
 async function offlineInfo(){const el=$('#offInfo');if(!el||!('caches' in window))return;try{const n=(await (await caches.open(TCACHE)).keys()).length;
   const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
