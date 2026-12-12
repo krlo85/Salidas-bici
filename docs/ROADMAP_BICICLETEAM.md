@@ -200,6 +200,17 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Perfil: el punto no aparecía en el mapa al arrastrar el dedo (rama `claude/perfil-cursor`)
+
+- **Problema informado** (captura): en la vista a pantalla completa, al mover el dedo sobre el perfil de desnivel no se veía la ubicación
+  en el mapa; en la captura los textos de los ejes quedaban seleccionados.
+- **Causa**: en el teléfono, mantener el dedo seleccionaba texto y un pequeño desvío vertical hacía que el navegador cancelara el arrastre
+  (el gráfico permitía desplazar la página en vertical); además, al soltar el dedo el punto se borraba del mapa.
+- **Corrección**: `js/activities/analysis.js` (el gráfico captura el dedo; al soltar, el punto queda en el mapa; con ratón se oculta al
+  salir) y `css/modules/features.css` (sin selección de texto en los gráficos; en pantalla completa el gráfico no desplaza la página).
+- **Pruebas**: `tests/integration/perfil-cursor.test.js` con toque simulado y desvío vertical (falla con el código anterior, pasa con el
+  nuevo); validación completa 39 OK + 14 regresión. No probado en el teléfono.
+
 ### 2026-12-12 — Vuelta al mapa anterior y clima en rutas planificadas (rama `claude/mapa-anterior`)
 
 - **Mapa**: a pedido del usuario se deshace OpenFreeMap (commit de reversión, sin borrar historia; publicado en app-v66). Con el mapa

@@ -1,0 +1,13 @@
+/* Arrastrar el dedo sobre el perfil (pantalla completa) mueve el punto en el mapa; toque simulado con CDP */
+const open=async p=>{await p.evaluate(async()=>{const tr=[];for(let i=0;i<300;i++){const f=i/299;tr.push([-33.44+f*0.1,-70.65+f*0.25,500+Math.sin(f*Math.PI)*1300])}const sm=tr.map((q,i)=>({d:i*84000/299,e:q[2],lat:q[0],lng:q[1]}));
+  await __t.storeNow([{id:'r1',name:'Farellones',date:'',time:'',sport:'ruta',done:false,km:84,up:1410,wps:[],track:tr,seg:[],samples:sm}]);__t.viewRide('r1')});await p.waitForTimeout(1200);await p.click('#rvFull');await p.waitForTimeout(600)};
+const dot=p=>p.evaluate(()=>{let v=null;__t.rvMap.eachLayer(l=>{if(l.getLatLng&&l.options&&l.options.radius&&l.options.color!=='#fff'&&!l.options.interactive===false)v=l.getLatLng().lat});const c=[];__t.rvMap.eachLayer(l=>{if(l.getLatLng&&l.options&&l.options.radius)c.push(+l.getLatLng().lat.toFixed(4))});return c});
+module.exports=[
+ {name:'perfil a pantalla completa: arrastre con el dedo (con desvío vertical) mueve el punto y queda al soltar',run:async(p,t)=>{await open(p);
+   const bb=await (await p.$('#rvChart')).boundingBox();t.ok(bb&&bb.width>100,'gráfico visible');const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+   const base=(await dot(p)).length,y=bb.y+bb.height/2;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bb.x+bb.width*0.1,y}]});
+   for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:bb.x+bb.width*(0.1+i*0.03),y:y+i*2}]});await p.waitForTimeout(25)}
+   const mid=await dot(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200);const after=await dot(p);
+   t.eq(mid.length,base+1,0,'aparece el punto al arrastrar');t.ok(mid[mid.length-1]>-33.44&&mid[mid.length-1]<-33.38,'punto cerca del 40 %: '+mid[mid.length-1]);t.eq(after.length,base+1,0,'el punto queda al soltar');
+   t.eq(await p.evaluate(()=>String(getSelection())),'',0,'sin texto seleccionado')}},
+];
