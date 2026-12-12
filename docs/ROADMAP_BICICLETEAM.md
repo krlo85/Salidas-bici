@@ -93,6 +93,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, CICLOCOMPUTADOR.md, R
 | Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
 | Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
 | Seguridad | SOS (`showSos`), Sígueme en vivo, grupo en vivo |
+| Subidas | `findClimbsIn` (detector común), `clDetect`, `clForRide`, `clAll`, `clSame`, `clGroups`, `clOpen`, `clHist`, `clCompare`; caché IndexedDB `subidas` |
 | Strava | `stSync`, `stImport`, `stExport`, `stApi`, `stToken`, `stFetch`, `stRender`, `SY` (`salidas-bici-strava-sync`); Worker `strava-worker/worker.js` |
 | Ciclocomputador | `ccOpen`, `ccTick`, `ccPause`, `ccLock`, `CC_PROF`, `ccCfg` |
 
@@ -115,7 +116,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 1 | Respaldo automático y recuperación | Base: **Publicado** · Drive: **Implementado, no operativo** | Exportar/importar archivo JSON (`buildBackup`, `importBackup`; une salidas por `id`, sin sobrescribir ajustes existentes); código de respaldo automático en Google Drive | Configurar `GDRIVE_CLIENT_ID`; `importBackup` no restaura la clave `salidas-bici-rendimiento` (no está en `BK_KEYS`); unir salidas por `id` puede duplicar la misma salida restaurada desde otro teléfono |
 | 2 | Zonas cardíacas | Base: **Publicado** | FC máxima y en reposo en el perfil (`pfZones`), zonas de pulso y potencia (`zoneTimes`, `zoneBars`), tiempo en zonas en el Análisis y en la vista de la salida; sensor Bluetooth de pulso | Validar en el teléfono con pulsómetro real; definir mejoras (zonas por umbral, alertas en ruta, etc.) |
 | 3 | Panel de rendimiento | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Sección Salidas → Rendimiento: 8 indicadores, 6 filtros, comparación con el período anterior, 5 gráficos, récords, calendario, metas de horas. Cálculos en `docs/RENDIMIENTO.md` | Validar con las salidas reales del usuario en el teléfono; medir rendimiento con cientos de salidas |
-| 4 | Análisis avanzado de subidas | Base: **Publicado** · avanzado: **Pendiente** | Detección automática de subidas (≥500 m y ≥3 %), categoría, detalle por tramos, vista de subida tipo ClimbPro, récords por subida, puertos con nombre de OSM, aviso de comer antes de subir | Definir qué es «avanzado» (VAM, potencia estimada, comparación entre intentos, etc.) |
+| 4 | Análisis avanzado de subidas | **En pruebas** (rama `claude/subidas`, sin publicar) · antes: base Publicado | Base anterior + subidas en salidas grabadas con tiempo en movimiento, velocidad, VAM, pulso, cadencia y potencia; umbrales configurables; 5 niveles de dificultad (índice configurable); ficha con mapa, perfil y sensores; segmentos repetidos, récords, filtros y comparador; resultados en IndexedDB con versión del algoritmo. Detalle en `docs/SUBIDAS.md` | Validar con salidas reales en el teléfono; nombres de subidas |
 | 5 | Perfil altimétrico avanzado | Base: **Publicado** · avanzado: **Pendiente** | Perfil suavizado, pintado por pendiente, pendiente en cada punto igual en mapa y gráfico, deslizar sincronizado con el mapa, pantalla completa con desnivel/velocidad/pulso/cadencia | Definir el alcance avanzado |
 | 6 | Comparador de salidas | Base parcial: **Publicado** · comparador: **Pendiente** | «Planificado vs. real» en el Análisis; competir contra el récord en la misma ruta (fantasma) | Comparar dos o más salidas entre sí |
 | 7 | Carga de entrenamiento y fatiga | **En análisis** | Existe `rideLoad(r)` (carga por potencia, por pulso o estimada), pero **no se usa en ninguna pantalla** (código huérfano, ya sin uso en `main`). FTP desactivado (`prof.ftp=0`) | Decidir modelo (carga aguda/crónica, forma), pantalla y uso de `rideLoad` |
@@ -193,6 +194,27 @@ calendario chocaba con el estilo de las listas desplegables.
   normalmente no está disponible en el WebView de Android; el bloqueo táctil no cubre los botones
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
+
+### 2026-12-12 — Módulo 4: Análisis avanzado de subidas (rama `claude/subidas`, sin publicar)
+
+- Estado: *Base publicada / avanzado pendiente → En análisis → En desarrollo → Implementado → En pruebas*.
+- **Archivos**: `index.html`, `docs/SUBIDAS.md` (nuevo), este documento.
+- **Funciones modificadas**: `findClimbsIn` (umbrales `minLen`/`minGain` opcionales, por defecto los de
+  siempre: idénticos resultados en Planificar; pendiente máxima con tope de 35 %), `rvBuild` (pestaña y
+  sección Subidas), mapa de la vista (subidas resaltadas; la ventanita ofrece abrir la subida), `renderPerf`
+  (tarjeta «Subidas»), inicio (`clLoad`).
+- **Funciones nuevas**: `clIndex`, `clClass`, `clSeries`, `clDetect`, `clLoad`, `clSave`, `clForRide`,
+  `clAll`, `clSame`, `clGroups`, `clOpen`, `clSegLines`, `clSameIn`, `clEvo`, `clClose`, `clHist`,
+  `clHistRender`, `clCfgHtml`, `clCompare`.
+- **Estructuras de datos**: IndexedDB clave nueva `subidas` (resultados derivados por salida, con firma de
+  algoritmo y umbrales); `localStorage` `salidas-bici-subidas` (ajustes). **Las salidas no cambian.**
+- **Dependencias nuevas**: ninguna. **Migraciones**: ninguna (se calcula al abrir; `CL_V` fuerza
+  recálculo si cambia el algoritmo).
+- **Problemas detectados y corregidos en la prueba**: la ficha quedaba detrás del historial al abrirla
+  desde ahí (nivel de capa).
+- **Pendientes**: las subidas no tienen nombre; rampas de menos de 200 m se ven suavizadas; la velocidad
+  máxima puede incluir unos segundos antes del inicio; `salidas-bici-subidas` no se restaura desde un
+  respaldo (se recalcula, impacto nulo).
 
 ### 2026-12-12 — Módulo 11: bloqueado por la suscripción de Strava
 
@@ -302,6 +324,7 @@ teléfono Android real.
 | 2026-12-12 | Módulo 10 ciclocomputador | Playwright con GPS simulado y reloj controlado: (1) inicio desde Navegar → Ciclocomputador; (2) velocidad 18 km/h a 5 m/s; (3) distancia 290 m en 60 s; (4) tiempo total y en movimiento; (5) pausa: no suma distancia, tiempo ni puntos, y al reanudar no salta; (6) terminar pide confirmación, «Seguir pedaleando» no termina, se guarda con `elapsed` 107 s y `moving` 73 s; (7) altura, subida 12 m (umbral 6 m), pendiente 6 %; (8) sin sensores muestra «sin sensor»; (9) cambio de perfiles; (10) personalización (quitar, agregar, ordenar, tamaño, columnas, unidades); (11) preferencias iguales tras recargar; (12) sin GPS 20 s → aviso, y se quita al volver; bloqueo táctil tapa los botones y se desbloquea manteniendo presionado; vista horizontal; millas; alerta de velocidad (36 > 30 km/h); lectura errónea de 80 m/s ignorada | OK | Corregidos en la prueba: recuadros encimados en el perfil Completo, avisos tapando datos. **0 errores de JavaScript** | **No probado**: (13) teléfono bloqueado o pantalla apagada, (14) Android, sensores reales, batería | OK (Chromium) | OK: Rendimiento, vista de ruta, menú ⋮, Planificadas, arrastre en el mapa | El formato de las salidas guardadas no cambia; la salida grabada en la prueba se guardó con el formato de siempre |
 | 2026-12-12 | Módulo 11 Strava | **Worker** en Node con Strava simulado: rutas permitidas, rutas bloqueadas (404), parámetros filtrados, encabezados de límite reenviados, sin secreto ni correo en respuestas, otro origen rechazado. **App** en Playwright con Worker y OAuth simulados: (1-2) conexión OAuth con permisos `activity:read_all,activity:write`; (3) token vencido → renovación, y 401 → renueva una vez y reintenta; (4) importación de 1 salida con todos sus campos, carrera a pie omitida, salida local igual enlazada sin duplicar; (5) exportación elegida: una subida y otra «duplicada» enlazada, `external_id` y tipo correctos; (6) sin duplicados al importar o exportar de nuevo, importadas no se suben de vuelta; (7) automática no repite antes de 30 min y dos sincronizaciones simultáneas son una sola; (8) «Sincronizar ahora»; (9) sin internet: error claro, reintento programado; (10) «Reintentar» al volver: subida correcta; (11) 429: se detiene y no hace más solicitudes; (12) salida histórica intacta; cambio de nombre en Strava detectado sin sobrescribir y aplicado con «Aplicar»; historial filtrado; respaldo y historial sin tokens; desconectar revoca y conserva los enlaces; sin configurar no hace solicitudes | OK (simulado) | Corregidos en la prueba: textos de botones cortados. 0 errores de JavaScript | **No probado**: (13) Android (usa el método manual) | OK (Chromium) | OK: ciclocomputador, Rendimiento, menú ⋮, Planificadas, botón 🏠 | Salidas existentes sin cambios salvo el enlace `act.strava` |
 | 2026-12-12 | Módulo 11 Strava (pruebas reales) | **No realizadas**: no hay credenciales de Strava ni Worker publicado, y este entorno no tiene acceso a strava.com. Pendiente con una cuenta real: conexión, renovación del token, importación, exportación, límites y revocación | — | — | — | — | — | — |
+| 2026-12-12 | Módulo 4 subidas | Playwright con 3 salidas sintéticas (ruido de altura ±3 m, un salto de GPS de 500 m, ondulaciones de ±8 m). (1-2) detecta la subida corta (1,4 km, +77 m) y la larga (9,29 km, +662 m), y no las ondulaciones; (3-4) desnivel y pendiente media 7,1 % frente a lo esperado (≈ 9,3 km, ≈ 650 m, 7 %), máxima 11 % (rampa de 300 m al 12 % suavizada); (5) VAM 759 m/h frente a ≈ 746 esperado; tiempo 3.137 s frente a 3.136; (6) salto de GPS sin subidas falsas; umbral de largo 1.500 m → queda solo la larga; (7) análisis de las 3 salidas guardadas; (8) comparación: mismo segmento reconocido, y aviso al sumar una subida distinta; (9) récords y subidas repetidas (A y B juntas, C aparte); (10) reprocesar no duplica (5 → 5) y las salidas quedan idénticas; (11) ficha con perfil pintado por pendiente (4 colores), gráficos de sensores, mapa con la subida resaltada y ventanita «ver subida» en la vista; navegación ‹ › entre subidas; detector de Planificar con los mismos resultados | OK | Corregido: la ficha quedaba detrás del historial. 0 errores de JavaScript | **No probado** en Android | OK (Chromium) | OK: ciclocomputador, Rendimiento, menú ⋮, Planificadas, botón 🏠 | Salidas sin cambios; resultados en una clave aparte |
 | 2026-12-12 | Subida recalculada (migración) | Salida plana con ruido simulado, guardada y recargada | OK: 382 m → 3 m, `upRaw` y `upv` guardados | — | No probado | OK | — | Migración probada con dato simulado |
 | 2026-12-12 | Vista de ruta/salida, Planificadas, Cronología (cambios del día) | Capturas y recorridos con Playwright en cada cambio | OK | Los corregidos quedan en §4 | No probado por Claude; el usuario revisó pantallas en su teléfono durante la sesión, pero sin una validación formal registrada | OK | Parcial | — |
 
@@ -314,6 +337,7 @@ teléfono Android real.
 | 3 Panel de rendimiento | 1 (respaldo) | proteger el historial antes de que se vuelva valioso |
 | 7 Carga y fatiga | 2 (zonas), 3 (rendimiento) | la carga usa pulso/zonas; se muestra junto a la evolución |
 | 4 Subidas avanzado | 5 (perfil) | ambos usan la misma serie suavizada (`rideS`, `smoothE`, `gradeAt`) |
+| 4 Subidas avanzado | 3 (rendimiento) | se abre desde Rendimiento; comparte el criterio de salidas hechas |
 | 6 Comparador | 3, 5 | reutiliza los resúmenes de `perfActs` y los gráficos del perfil |
 | 8 Alimentación inteligente | 4, 7 | ajusta según subidas y esfuerzo previsto |
 | 9 Brevet | 4, 5, 8, 10 | planificar controles, comida y ritmo, y ejecutarlo en el ciclocomputador |
@@ -360,6 +384,11 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Strava: tope propio de 60 solicitudes/15 min y 500/día, una sola sincronización a la vez, automática como máximo cada 30 min, reintentos con espera creciente (máx. 5) | límites de la API |
 | 2026-12-12 | Strava: subida automática desactivada por defecto y solo para salidas grabadas después de activarla | no publicar salidas sin consentimiento |
 | 2026-12-12 | Strava: sin suscripción del usuario, se mantiene el método manual (GPX); no buscar otras vías de acceso a la API | requisito de Strava desde junio 2026 |
+| 2026-12-12 | Subidas: un solo detector (`findClimbsIn`) para rutas planificadas y salidas grabadas; umbrales por defecto 500 m y 15 m (iguales a los anteriores) | no duplicar algoritmos |
+| 2026-12-12 | Subidas: dificultad por índice = desnivel²/(10·distancia) + 0,1·(máx − 12 %) + (cima − 1.000)/1.000; 5 niveles con límites 1 · 2,5 · 5 · 8, configurables | considerar juntos distancia, pendiente y desnivel |
+| 2026-12-12 | Subidas: tiempo en movimiento dentro de la subida; VAM solo con ≥ 1 min y ≥ 15 m; en rutas planificadas, tiempos marcados como estimados | diferenciar medido de estimado |
+| 2026-12-12 | Subidas: mismo segmento = inicio y final ≤ 150 m, largo ±15 %, desnivel ±25 % | no juntar recorridos distintos |
+| 2026-12-12 | Subidas: resultados derivados en IndexedDB (`subidas`) con firma de algoritmo y umbrales; las salidas nunca se modifican | recalcular sin duplicar |
 
 ---
 
