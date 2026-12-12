@@ -230,7 +230,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <button class="mpshow" id="mpShow" hidden>▴ Perfil</button>
   <div class="hint" id="hint">Toca el mapa para poner el inicio</div>
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
-    <button class="nnorth ncam" id="nCam" aria-label="Tomar una foto en este punto de la ruta">📷</button><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+    <button class="nnorth ncam nrm" id="nRm" aria-label="Cambiar la ruta desde aquí: menos desnivel, tranquila, más corta…">⚙</button>
+<button class="nnorth ncam" id="nCam" aria-label="Tomar una foto en este punto de la ruta">📷</button><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <button class="nnorth" id="nNorth" aria-label="Orientación del mapa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l5 13h-10z" fill="#ff4d3d"/><path d="M16 29l-5-13h10z" fill="#c3c9d3"/><text x="16" y="13.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">N</text></svg></button>
     <div class="cpro" id="cPro" hidden role="status" aria-label="Vista de subida (toca para ocultar)"><div class="cph"><b id="cpN"></b><span id="cpS"></span></div><div class="cpk"><div><small>Faltan</small><span class="num" id="cpL"></span></div><div><small>Por subir</small><span class="num" id="cpU"></span></div><div><small>Este tramo</small><span class="num" id="cpG"></span></div></div><svg id="cpSvg" preserveAspectRatio="none"></svg><p id="cpNx"></p></div>
     <div class="navbot" id="navBot"><button class="nfold" id="nFold" aria-label="Achicar o agrandar los datos" aria-expanded="true">▾</button>
@@ -351,6 +352,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div class="sports" id="sports" role="group" aria-label="Tipo de salida"></div>
     <p class="note" id="spNote" style="margin:6px 2px 0"></p>
     <label class="lsw" id="lowRow"><span>Evitar tráfico<small>Prefiere calles tranquilas y ciclovías; la ruta puede alargarse un poco</small></span><input type="checkbox" id="lowTr"></label>
+  <button id="bRm" class="rmbtn"><span>⭐ Opciones de ruta<small>Compara la mejor, menos desnivel, tranquila, panorámica, más corta y técnica</small></span><em id="rmCur">⭐ Mejor ruta</em></button>
+  <button id="rmOrigP" style="width:100%;margin-top:6px" hidden>↩ Volver a la ruta original</button>
   </div>
   <div class="card">
     <h3>Recorrido</h3>
@@ -581,6 +584,8 @@ html.native .web-only{display:none}
 <div class="campanel" id="camPanel" hidden><video id="camVid" playsinline muted></video><div class="camflash" id="camFlash"></div><div class="cambar"><button id="camX" aria-label="Cerrar la cámara">✕</button><button class="camshot" id="camShot" aria-label="Tomar foto"></button><span id="camCount"></span></div></div>
 <input type="file" id="phRideFile" accept="image/*" multiple hidden>
 <div class="modal" id="mDone" hidden><div class="box"><h3 id="mDoneT">Salida guardada</h3><p class="note">Quedó en <b>Salidas › Cronología</b>. ¿Le agregas fotos o la ves en 3D?</p><div class="row"><button id="mdPh">📷 Agregar fotos</button><button class="pri" id="md3d">🎬 Ver en 3D</button></div><button id="mdClose" style="width:100%;margin-top:8px">Listo</button></div></div>
+<div class="modal" id="mRm" hidden><div class="box"><h3 id="rmT">Cambiar la ruta desde aquí</h3><p class="note" id="rmNow" style="margin:0 0 6px"></p><button id="rmOrig" class="pri" style="width:100%;margin:0 0 8px" hidden>↩ Volver a la ruta original</button>
+<label class="lsw" id="rmLowRow"><span>Evitar tráfico<small>La «Mejor ruta» prefiere calles tranquilas y ciclovías</small></span><input type="checkbox" id="rmLow"></label><div id="rmList" class="rml"></div><p class="note" id="rmFoot" style="margin:8px 0 0"></p><button id="rmClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="modal" id="mCard" hidden><div class="box"><h3>Imagen de la ruta</h3><p class="note" id="cardWait">Dibujando el mapa y el perfil…</p><img id="cardImg" class="cardimg" alt="Vista previa de la imagen de la ruta" hidden><button class="pri" id="cardGo" style="width:100%;margin-top:10px" disabled>Compartir imagen</button><p class="note" style="margin:6px 0 0">Va con el link de la ruta como texto, listo para WhatsApp.</p><button id="cardClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
 <div class="modal" id="mAct" hidden><div class="box"><h3>¿Guardar la actividad?</h3><p id="mActTxt"></p><div class="row"><button class="pri" id="mSave">Guardar</button><button id="mDiscard">Descartar</button></div><button id="mGpx" hidden style="width:100%;margin-top:8px">Descargar GPX de la salida</button></div></div>
 <div class="modal" id="mSos" hidden><div class="box"><h3>Emergencia</h3><p id="sosTxt"></p>
@@ -627,6 +632,8 @@ body.viewer .side,body.viewer .bnav,body.viewer .tools,body.viewer .lbtn,body.vi
 #lvInfo b{font-size:19px;display:block}#lvInfo small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.lvw{color:#ffb4a0!important}
 .lvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}.lvg span{font:700 26px Satoshi,sans-serif}.lvg i{display:block;font:600 12px Satoshi,sans-serif;font-style:normal;color:var(--mute)}
 .lvme{width:34px;height:34px;border-radius:50%;background:#ff6a00;border:4px solid #fff;box-shadow:0 0 0 6px #ff6a0040,0 3px 10px #000a}
+.rml{display:grid;gap:6px}.rmo{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;min-height:60px;padding:8px 12px;white-space:normal;font-weight:400}.rmo.on{border-color:var(--pri-bg);background:var(--soft)}.rmo:disabled{opacity:.6}.rme{font-size:22px}.rmo b{display:block;font-size:15px}.rmo small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}.rmo em{font-style:normal;text-align:right;font-size:13px;line-height:1.3;white-space:nowrap}.rmo em b{font-size:15px}
+.nrm{font-size:22px;color:#fff}.rmbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;margin-top:8px;white-space:normal}.rmbtn span{flex:1;font-weight:700}.rmbtn small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;line-height:1.3}.rmbtn em{font-style:normal;font-size:13px;color:var(--pri);white-space:nowrap}
 .campanel{position:fixed;z-index:1500;left:10px;right:10px;top:calc(10px + var(--sat));height:min(62vh,560px);max-width:560px;margin:0 auto;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 10px 40px #000c;border:1px solid #2a303a}.campanel[hidden]{display:none}
 #camVid{width:100%;height:100%;object-fit:cover}.camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.camflash.on{animation:camfl .35s ease-out}@keyframes camfl{0%{opacity:.85}100%{opacity:0}}
 .cambar{position:absolute;left:0;right:0;bottom:14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}.cambar #camX{justify-self:start;width:52px;height:52px;border-radius:50%;padding:0;background:#000a;border-color:#fff4;color:#fff;font-size:20px}
@@ -915,6 +922,51 @@ homeDraw();
 function toolsSet(on){$('#tools').classList.toggle('open',on);const b=$('#bTools');b.setAttribute('aria-expanded',String(on));b.setAttribute('aria-label',on?'Ocultar las herramientas del mapa':'Mostrar las herramientas del mapa');b.querySelector('i').textContent=on?'«':'☰';try{localStorage.setItem('salidas-bici-herramientas',on?'1':'0')}catch(e){}}
 $('#bTools').onclick=()=>toolsSet(!$('#tools').classList.contains('open'));toolsSet(localStorage.getItem('salidas-bici-herramientas')==='1');
 L.DomEvent&&L.DomEvent.disableClickPropagation($('#tools'));
+/* ---- ⚙ cambiar la ruta en vivo durante la navegación: desde donde vas, con otro criterio ---- */
+const RMODES={best:{n:'Mejor ruta',e:'⭐',d:'La recomendada para tu tipo de bici'},flat:{n:'Menos desnivel',e:'📉',d:'La alternativa con menos metros de subida'},
+  quiet:{n:'Tranquila',e:'🌳',d:'Calles con poco tráfico y ciclovías'},scenic:{n:'Panorámica',e:'🏞️',d:'Rutas ciclistas y caminos con vista, aunque sea más larga'},
+  short:{n:'Más corta',e:'📏',d:'La menor distancia, aunque suba más'},tech:{n:'Técnica',e:'🪨',d:'Tierra, ripio y senderos'}};
+const rmProfiles=m=>m==='quiet'?['fastbike-verylowtraffic','fastbike-lowtraffic','safety']:m==='scenic'?['trekking']:m==='short'?['shortest']:m==='tech'?['mtb','gravel']:(lowTr&&sport==='ruta'?['fastbike-lowtraffic','safety',...SPORTS[sport].p]:SPORTS[sport].p);
+let routeMode='best';
+async function brouterTry(ll,p,alt){try{const r=await fetch(`https://brouter.de/brouter?lonlats=${ll}&profile=${p}&alternativeidx=${alt||0}&format=geojson`);if(!r.ok)return null;const j=await r.json(),f=j.features&&j.features[0];if(!f)return null;
+  return {f,km:+f.properties['track-length']/1000,up:+f.properties['filtered ascend']||0,p}}catch(e){return null}}
+/* devuelve el geojson de la ruta para ese criterio; «menos desnivel» compara alternativas y se queda con la que sube menos */
+async function rmRoute(ll,mode){
+  if(mode==='flat'){const c=(await Promise.all([0,1,2,3].map(a=>brouterTry(ll,SPORTS[sport].p[0],a)).concat([brouterTry(ll,'trekking'),brouterTry(ll,'safety')]))).filter(Boolean);
+    return c.length?c.sort((a,b)=>a.up-b.up||a.km-b.km)[0]:null}
+  for(const p of rmProfiles(mode)){const r=await brouterTry(ll,p);if(r)return r}return null}
+/* puntos que faltan: tu posición y las paradas que aún no pasas */
+function rmRest(){if(!nav||!nav.last)return null;const rest=wps.filter((w,i)=>nav.wpD&&nav.wpD[i]>nav.d+50);if(!rest.length&&wps.length)rest.push(wps[wps.length-1]);
+  return [{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},...rest]}
+let rmPlan=false;
+async function openRmodes(plan){plan=plan===true;rmPlan=plan;let pts,leftKm;
+  if(plan){if(wps.length<2)return toast('Marca al menos el inicio y el destino');if(imported)return toast('Esta ruta viene de un GPX: no se puede recalcular');pts=wps.slice();leftKm=stats().D/1000;
+    $('#rmT').textContent='Opciones de ruta';$('#rmNow').textContent=`Tu ruta: ${nf(leftKm,1)} km · criterio: ${RMODES[routeMode].n}`;$('#rmFoot').textContent='Elige una y la ruta se recalcula con ese criterio, pasando por tus paradas.'}
+  else{if(!nav||nav.free||track.length<2)return toast('Disponible cuando navegas una ruta');if(imported)return toast('Esta ruta viene de un GPX: no se puede recalcular');
+    pts=rmRest();if(!pts)return toast('Esperando señal GPS…');const D=nav.cum[nav.cum.length-1];leftKm=Math.max(0,(D-nav.d)/1000);
+    $('#rmT').textContent='Cambiar la ruta desde aquí';$('#rmNow').textContent=`Ahora te faltan ${nf(leftKm,1)} km · criterio: ${RMODES[routeMode].n}`;$('#rmFoot').textContent='Se recalcula desde tu posición hasta el final, pasando por las paradas que te faltan.'}
+  $('#rmLowRow').hidden=sport!=='ruta';$('#rmOrig').hidden=!origRoute;$('#rmLow').checked=lowTr;
+  const ll=pts.map(w=>w.lng.toFixed(6)+','+w.lat.toFixed(6)).join('|'),box=$('#rmList');
+  box.innerHTML=Object.entries(RMODES).map(([k,m])=>`<button class="rmo${k===routeMode?' on':''}" data-m="${k}" disabled><span class="rme">${m.e}</span><span><b>${m.n}</b><small>${m.d}</small></span><em id="rmr-${k}">calculando…</em></button>`).join('');
+  $('#mRm').hidden=false;rmPts=pts;rmRes={};
+  await Promise.all(Object.keys(RMODES).map(async k=>{const r=await rmRoute(ll,k),el=$('#rmr-'+k),b=box.querySelector(`[data-m="${k}"]`);if(!el)return;
+    if(!r){el.textContent='no disponible';return}rmRes[k]=r;const dk=r.km-leftKm;el.innerHTML=`<b>${nf(r.km,1)} km</b> ↑${Math.round(r.up)} m<br><small>${Math.abs(dk)<.1?'igual':(dk>0?'+':'−')+nf(Math.abs(dk),1)+' km'}</small>`;b.disabled=false}));}
+let rmPts=null,rmRes={};
+$('#rmList').addEventListener('click',e=>{const b=e.target.closest('.rmo');if(!b||b.disabled)return;const k=b.dataset.m,r=rmRes[k];if(!r)return;
+  rmKeepOrig();
+  if(rmPlan){routeMode=k;rmApply=r;$('#mRm').hidden=true;rmCurUpd();recompute();toast(`${RMODES[k].e} ${RMODES[k].n}: ${nf(r.km,1)} km · ↑${Math.round(r.up)} m`);return}
+  if(!nav)return;routeMode=k;rmCurUpd();$('#mRm').hidden=true;nav.rerouting=true;rmApply=r;setWps(rmPts.slice());toast(`${RMODES[k].e} Ruta cambiada: ${RMODES[k].n} · ${nf(r.km,1)} km · ↑${Math.round(r.up)} m`);try{say&&say('Ruta cambiada: '+RMODES[k].n)}catch(x){}});
+let rmApply=null;
+$('#rmClose').onclick=()=>$('#mRm').hidden=true;$('#nRm').onclick=()=>openRmodes(false);$('#bRm').onclick=()=>openRmodes(true);
+function rmCurUpd(){const c=$('#rmCur');if(c)c.textContent=RMODES[routeMode].e+' '+RMODES[routeMode].n;const o=$('#rmOrigP');if(o)o.hidden=!origRoute;const o2=$('#rmOrig');if(o2)o2.hidden=!origRoute}
+/* «volver a la ruta original»: la ruta tal como estaba antes de cambiar el criterio, en cualquier momento (también navegando) */
+let origRoute=null;
+function rmKeepOrig(){if(origRoute||track.length<2)return;origRoute={wps:wps.map(w=>({...w})),track:track.map(p=>p.slice()),seg:seg.slice(),segRaw:segRaw.slice(),src,mode:routeMode}}
+function rmRestore(){const o=origRoute;if(!o)return;origRoute=null;$('#mRm').hidden=true;routeMode=o.mode;wps=o.wps;track=o.track;seg=o.seg;segRaw=o.segRaw;src=o.src;imported=false;hist.push(wps.slice());
+  if(nav)nav.rerouting=true;drawMarkers();buildSamples(++run);rmCurUpd();saveDraft();toast('↩ Volviste a la ruta original');try{nav&&say&&say('Volviste a la ruta original')}catch(e){}}
+$('#rmOrig').onclick=rmRestore;$('#rmOrigP').onclick=rmRestore;
+/* «Evitar tráfico» también en el panel: es el mismo ajuste de Planificar */
+$('#rmLow').onchange=e=>{lowTr=e.target.checked;$('#lowTr').checked=lowTr;try{localStorage.setItem('salidas-bici-trafico',lowTr?'1':'0')}catch(x){}openRmodes(rmPlan)};
 $('#bClear').onclick=()=>{imported=false;setWps([])};
 /* ---- Mi ubicación: punto azul con círculo de precisión; afina la lectura hasta ~20 s ---- */
 let locDot=null,locAcc=null,locWatch=null,locTimer=null,locBest=null;
@@ -980,6 +1032,9 @@ function parseBrouter(f){
   return {t,s,g,src:'brouter'};
 }
 async function viaBrouter(){
+  /* criterio elegido en ⚙ durante la navegación: se usa la ruta ya calculada o se pide con ese criterio */
+  if(rmApply){const f=rmApply.f;rmApply=null;return parseBrouter(f)}
+  if(routeMode&&routeMode!=='best'){const r=await rmRoute(wps.map(w=>w.lng.toFixed(6)+','+w.lat.toFixed(6)).join('|'),routeMode);if(r)return parseBrouter(r.f)}
   /* "Evitar tráfico" (como el ruteo por popularidad de Komoot o el heatmap de Strava, pero gratis): perfiles BRouter de poco tráfico */
   const low=lowTr&&sport==='ruta',pk=sport+(low?'-low':''),list=low?['fastbike-lowtraffic','safety',...SPORTS[sport].p]:SPORTS[sport].p;
   const cand=okProf[pk]?[okProf[pk]]:list;
@@ -1235,7 +1290,7 @@ $('#bSave').onclick=()=>{
     /* guardar y programar en un solo paso: se abre el mismo diálogo de Salidas › Programar */
     if(prev){toast('Cambios guardados');resetPlan();showTab('mine')}else if(r.done)toast('Guardada');else openProg(r.id,true)}
 };
-function resetPlan(){editId=null;shWhen=null;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fTime').value='08:00';wxWhenTx();weather();$('#planT').textContent='Guardar ruta';$('#fName').value='';$('#fNotes').value='';hist=[];run++;wps=[];track=[];seg=[];samples=[];imported=false;drawMarkers();paint();saveDraft()}
+function resetPlan(){editId=null;routeMode='best';origRoute=null;try{rmCurUpd()}catch(e){}shWhen=null;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fTime').value='08:00';wxWhenTx();weather();$('#planT').textContent='Guardar ruta';$('#fName').value='';$('#fNotes').value='';hist=[];run++;wps=[];track=[];seg=[];samples=[];imported=false;drawMarkers();paint();saveDraft()}
 $('#bNew').onclick=()=>editId?$('#ebCancel').click():resetPlan();
 function openRide(id){
   const r=load().find(x=>x.id===id);if(!r)return;
@@ -2073,7 +2128,7 @@ function rotTo(hdg){
 function northUpd(){const b=$('#nNorth');if(!b)return;b.querySelector('svg').style.transform=`rotate(${rot.on?rot.ang:0}deg)`;
   b.setAttribute('aria-label',rot.on?'Mapa en dirección de avance. Toca para poner el norte arriba':'Mapa con el norte arriba. Toca para girar según tu dirección');b.classList.toggle('on',rot.on)}
 function placeNorth(){const b=$('#nNorth');if(!b||!nav)return;const col=$('.mapcol').getBoundingClientRect();
-  let top=12;if(innerWidth<=900){const T=($('#cPro').hidden?$('#navTop'):$('#cPro')).getBoundingClientRect();top=Math.max(12,T.bottom-col.top+10)}b.style.top=top+'px';$('#nCam').style.top=(top+62)+'px'}
+  let top=12;if(innerWidth<=900){const T=($('#cPro').hidden?$('#navTop'):$('#cPro')).getBoundingClientRect();top=Math.max(12,T.bottom-col.top+10)}b.style.top=top+'px';$('#nCam').style.top=(top+62)+'px';$('#nRm').style.top=(top+124)+'px'}
 $('#nNorth').onclick=()=>{if(!nav)return;const on=!rot.on;try{localStorage.setItem(ROTK,on?'avance':'norte')}catch(e){}rotSetup(on);if(on)rotTo(nav.hdg||0);
   toast(on?'El mapa gira según tu dirección de avance':'Norte arriba');if(nav.last&&nav.follow)setTimeout(()=>followTo(nav.last.p,true),60)};
 
