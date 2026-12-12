@@ -182,7 +182,10 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
 .gdot{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800}
 .glist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.glist small{display:block;color:var(--mute);font-size:13px}
 .poim{width:30px;height:30px;border-radius:50%;background:#15181d;border:2px solid #fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px #0008}
-.poil{list-style:none;margin:0 0 8px;padding:0}.poil li{padding:6px 0;border-bottom:1px solid var(--line)}.poil b{display:block;font-size:15px;margin-bottom:4px}.poil span{display:flex;flex-wrap:wrap;gap:6px}.poik{min-height:36px;padding:0 10px;font-size:13px}
+.poil{list-style:none;margin:0 0 8px;padding:0}.poil li{padding:6px 0;border-bottom:1px solid var(--line)}/* tarjetas desplegables: cerradas muestran el título y un resumen de una línea */
+.fold:not(.open)>:not(.foldh){display:none!important}.foldh{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0!important;min-height:36px;flex-wrap:wrap}.foldh::after{content:"›";margin-left:auto;color:var(--mute);font-size:22px;transition:transform .2s}.fold.open .foldh::after{transform:rotate(90deg)}.fold.open .foldh{margin-bottom:10px!important}
+.fsum{flex-basis:100%;order:3;font-size:13px;font-weight:600;color:var(--mute)}.fold.open .fsum{display:none}
+.poid summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}.poid summary::-webkit-details-marker{display:none}.poid summary b{flex:1;font-size:15px}.poid summary em{font-style:normal;color:var(--mute);font-weight:700}.poid summary::after{content:"›";color:var(--mute);font-size:20px;transition:transform .2s}.poid[open] summary::after{transform:rotate(90deg)}.poid span{padding:2px 0 8px}.poil span{display:flex;flex-wrap:wrap;gap:6px}.poik{min-height:36px;padding:0 10px;font-size:13px}
 .wd{width:16px;height:16px;background:#1a73e8;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 3px #0006}
 .wx{grid-template-columns:repeat(3,minmax(0,1fr))}.wx small{overflow-wrap:anywhere}
 .wh{font-size:16px;margin:14px 0 4px}.wroute{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.wroute>div{flex:0 0 112px;scroll-snap-align:start;background:var(--bg);border-radius:12px;padding:8px 10px;line-height:1.3}.wroute small{display:block;font-size:12px;color:var(--mute)}.wroute .num{display:block;font-size:22px}
@@ -417,8 +420,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div id="poiBox"></div>
     <p class="note">Se detectan solas: tramos de 500 m o más al 3 % o más. Categoría según largo × pendiente, como en las carreras.</p>
   </div>
-  <div class="card">
-    <h3>Terreno</h3><h4 class="sub" style="margin-top:0">Superficie</h4><div class="bar" id="barS"></div><ul class="leg" id="legS"></ul>
+  <div class="card fold" id="cTer">
+    <h3 class="foldh" tabindex="0" role="button" aria-expanded="false">Terreno<small class="fsum"></small></h3><h4 class="sub" style="margin-top:0">Superficie</h4><div class="bar" id="barS"></div><ul class="leg" id="legS"></ul>
     <h4 class="sub">Tipo de vía</h4><div class="bar" id="barW"></div><ul class="leg" id="legW"></ul>
     <p class="note" id="surfNote" style="margin-top:0">Aparece cuando calculas una ruta.</p>
   </div>
@@ -435,7 +438,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div class="row"><button id="bShare" aria-label="Compartir, GPX y grupo en vivo">↗ Compartir</button><button id="bOff" aria-label="Guardar mapa para usar sin señal">⤓ Mapa sin señal</button></div>
     <p class="note"><span id="salNote">Link para WhatsApp, imagen, video 3D, GPX/FIT para el ciclocomputador y grupo en vivo. Para guardar la ruta usa <b>Guardar</b>, arriba.</span></p>
   </div>
-  <div class="card" id="secWx"><h3>Viento y clima en la ruta</h3>
+  <div class="card fold" id="secWx"><h3 class="foldh" tabindex="0" role="button" aria-expanded="false">Viento y clima en la ruta<small class="fsum"></small></h3>
     <p class="note" id="wxWhen" style="margin:0 0 10px"></p>
     <div id="wx" class="note" style="margin:0">Marca el inicio de la ruta.</div><p class="note" id="sun"></p></div>
 </section>
@@ -2371,10 +2374,14 @@ function renderPOI(){const el=$('#poiBox');if(!el)return;
   if(track.length<2){el.innerHTML='';return}
   if(poiSt==='load'){el.innerHTML='<p class="note">Buscando cafés, talleres y miradores en la ruta…</p>';return}
   if(poiSt==='err'){el.innerHTML='<p class="note">No se pudieron buscar los puntos de interés. <button class="lnk" data-act="poi">Reintentar</button></p>';return}
-  const g=Object.keys(POIT).map(ty=>{const L_=pois.filter(p=>p.ty===ty);return L_.length?`<li><b>${POIT[ty].e} ${POIT[ty].n} (${L_.length})</b><span>${L_.slice(0,12).map(p=>`<button class="poik" data-d="${p.d}" title="${esc(p.name)}">km ${nf(p.d/1000,1)}</button>`).join('')}${L_.length>12?' …':''}</span></li>`:''}).join('');
+  const g=Object.keys(POIT).map(ty=>{const L_=pois.filter(p=>p.ty===ty);return L_.length?`<li><details class="poid"><summary><b>${POIT[ty].e} ${POIT[ty].n}</b><em>${L_.length}</em></summary><span>${L_.map(p=>`<button class="poik" data-d="${p.d}" title="${esc(p.name)}">km ${nf(p.d/1000,1)}${p.name?` · ${esc(p.name.slice(0,22))}`:''}</button>`).join('')}</span></details></li>`:''}).join('');
   el.innerHTML=`<h4 class="sub" style="margin:14px 0 6px">En la ruta</h4>${g?`<ul class="poil">${g}</ul>`:'<p class="note">No hay cafés, talleres ni miradores registrados en OpenStreetMap cerca de esta ruta.</p>'}
     <label class="lsw"><span>Mostrar en el mapa</span><input type="checkbox" id="poiShow"${poiOn()?' checked':''}></label>`;
   $('#poiShow').onchange=e=>{try{localStorage.setItem('salidas-bici-poi',e.target.checked?'1':'0')}catch(err){}drawPOI()}}
+/* desplegar Terreno y Viento y clima; el resumen se arma con las primeras cifras de la tarjeta */
+document.querySelectorAll('.fold').forEach(c=>{const hd=c.querySelector('.foldh'),tg=()=>{const on=!c.classList.contains('open');c.classList.toggle('open',on);hd.setAttribute('aria-expanded',String(on))};hd.onclick=tg;hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
+  const sum=()=>{let t='';if(c.id==='cTer'){const tx=e=>[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' ');const li=[...c.querySelectorAll('.leg li')].slice(0,2).map(tx);t=li.join(' · ')}else{const ns=[...c.querySelectorAll('.num')].slice(0,3).map(n=>{const lb=n.parentElement.querySelector('small');return (lb?lb.textContent.trim().replace(/^./,m=>m.toUpperCase()).replace(/^(\S+)(.*)$/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y)+' ':'')+n.textContent.replace(/\s+/g,' ').trim()});t=ns.join(' · ')}const f=c.querySelector('.fsum');if(f.textContent!==t)f.textContent=t};
+  new MutationObserver(sum).observe(c,{childList:true,subtree:true,characterData:true});sum()});
 $('#poiBox').addEventListener('click',e=>{const b=e.target.closest('.poik');if(b){const p=pois.find(x=>x.d==+b.dataset.d);if(p){if(!poiOn()){localStorage.setItem('salidas-bici-poi','1');drawPOI();renderPOI()}map.setView([p.lat,p.lng],16)}return}
   if(e.target.closest('[data-act=poi]')){poiKey='';routePOI()}});
 $('#food').addEventListener('click',e=>{if(e.target.closest('button[data-act=water]')){waterKey='';routeWater()}});
