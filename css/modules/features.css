@@ -408,3 +408,5 @@ body.nav:not(.saver) .nmore button{background:rgba(13,15,19,.62)!important;borde
 .fly .flybar button:not(.pri){background:rgba(13,15,19,.62)!important;border-color:rgba(255,255,255,.28)!important}
 .fly .flybar button.pri{color:var(--on-pri)!important}
 .fly .flybar button:disabled{opacity:.55}.fly.rec #flyRec{color:#fff!important}
+
+.trch{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.trch b{font-size:16px}.trch button{min-width:44px;min-height:40px;padding:0;font-size:22px;line-height:1;border-radius:12px}.trcw i.pad{border:0;background:none}.trcw i.hoy{outline:2px solid var(--pri);outline-offset:-2px;font-weight:700}.trcs{margin:8px 0 0}

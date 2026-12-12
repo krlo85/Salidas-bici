@@ -200,6 +200,14 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Carga y fatiga: calendario por mes (rama `claude/calendario`)
+
+- Pedido del usuario: el calendario de «Carga y fatiga» muestra un mes a la vez, con ‹ › para recorrer desde la primera salida hasta
+  el mes actual, el día de hoy marcado y el resumen del mes (salidas, carga, días sin dato y días de descanso).
+- **Archivos**: `js/training/load.js` (`trCalDraw`, `trCalM`), `css/modules/features.css`, `tests/integration/datos.test.js`.
+- **Pruebas**: diciembre 2026 con 4 salidas y 8 días de descanso, noviembre 5 salidas y 25 de descanso, octubre (primer mes) sin ‹;
+  validación rápida 34 OK, regresión tr, tr2, ui y perf OK. Android no probado.
+
 ### 2026-12-12 — Módulo 27: sistema de pruebas, control de versiones y calidad (rama `claude/calidad`)
 
 - **Creados**: `tests/lib/harness.js`, `tests/unit/calculos.test.js`, `tests/integration/datos.test.js`, `tests/gps/grabacion.test.js`,

@@ -106,9 +106,24 @@ function trCharts(X,a0,T){const m=X.m,u=TR_M[m].u,D=X.D,days=[];for(let d=new Da
     el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Carga aguda y crónica">${o}${ln('c','#9aa3ab',true)}${ln('a',PERF_C)}</svg><p class="note"><span class="zdot" style="background:${PERF_C}"></span>Aguda (7 días) · <span class="zdot" style="background:#9aa3ab"></span>Crónica (promedio semanal de 28 días)</p>`}}
   /* RPE por salida */
   {const R=X.S.filter(a=>a.date>=ymd(a0)&&a.L.esf&&a.L.esf.rpe);const el=$('#trR');if(!R.length)el.innerHTML='<p class="note">Sin RPE anotado en este período.</p>';else perfCol(el,R.map(a=>({l:a.date.slice(8)+'/'+(+a.date.slice(5,7)),v:a.L.esf.rpe,tip:`${a.date.split('-').reverse().join('/')} · ${esc(a.name)}: RPE ${a.L.esf.rpe} (${RPE_L[a.L.esf.rpe]})`})),'',R.length>16?3:1)}
-  /* calendario de las últimas 12 semanas (o del período, si es menor) */
-  {const st=addD(T,-((T.getDay()+6)%7)-7*(Math.min(12,Math.ceil(days.length/7))-1)),mx=Math.max(1,...Object.values(D).map(x=>x.v));let o='<div class="trcw">'+['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')+'</div>';
-   for(let w=new Date(st);w<=T;w=addD(w,7)){o+='<div class="trcw">';for(let i=0;i<7;i++){const d=addD(w,i),x=D[ymd(d)],fut=d>T;o+=`<i class="${fut?'fut':x?(x.v?'':'nd'):'rest'}" style="${x&&x.v?`background:color-mix(in srgb,${PERF_C} ${Math.round(25+75*x.v/mx)}%,transparent)`:''}" title="${dl(d)}: ${x?(x.v?Math.round(x.v)+' '+u:'salida sin dato'):fut?'':'descanso'}">${d.getDate()}</i>`}o+='</div>'}$('#trCal').innerHTML=o}}
+  trCalDraw(X)}
+/* calendario por mes: un mes a la vez, con ‹ › para recorrer desde la primera salida hasta el mes actual */
+let trCalM=null;
+function trCalDraw(X){const el=$('#trCal');if(!el)return;X=X||trState();const D=X.D,u=TR_M[X.m].u,T=parseYmd(ymd(new Date())),cur=new Date(T.getFullYear(),T.getMonth(),1);
+  const first=X.first?parseYmd(X.first):cur,f0=new Date(first.getFullYear(),first.getMonth(),1);
+  if(!trCalM||trCalM>cur)trCalM=cur;if(trCalM<f0)trCalM=f0;
+  const y=trCalM.getFullYear(),mo=trCalM.getMonth(),nd=new Date(y,mo+1,0).getDate(),lead=(new Date(y,mo,1).getDay()+6)%7;
+  let mx=1,sv=0,n=0,act=0,miss=0;for(let d=1;d<=nd;d++){const x=D[ymd(new Date(y,mo,d))];if(x){mx=Math.max(mx,x.v);sv+=x.v;n+=x.n;act++;miss+=x.miss}}
+  const past=+trCalM===+cur?T.getDate():nd,rest=past-act;
+  let o=`<div class="trch"><button data-trm="-1" aria-label="Mes anterior"${+trCalM<=+f0?' disabled':''}>‹</button><b>${MESL[mo].replace(/^./,c=>c.toUpperCase())} ${y}</b><button data-trm="1" aria-label="Mes siguiente"${+trCalM>=+cur?' disabled':''}>›</button></div>`;
+  o+='<div class="trcw">'+['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')+'</div><div class="trcw">';
+  for(let i=0;i<lead;i++)o+='<i class="pad"></i>';
+  for(let d=1;d<=nd;d++){const dt=new Date(y,mo,d),x=D[ymd(dt)],fut=dt>T,today=+dt===+T;
+    o+=`<i class="${fut?'fut':x?(x.v?'':'nd'):'rest'}${today?' hoy':''}" style="${x&&x.v?`background:color-mix(in srgb,${PERF_C} ${Math.round(25+75*x.v/mx)}%,transparent)`:''}" title="${d}/${mo+1}: ${x?(x.v?Math.round(x.v)+' '+u:'salida sin dato'):fut?'':'descanso'}">${d}</i>`;
+    if((lead+d)%7===0&&d<nd)o+='</div><div class="trcw">'}
+  o+='</div>';
+  o+=`<p class="note trcs">${n?`${n} ${n===1?'salida':'salidas'} · ${Math.round(sv)} ${u}${miss?` · ${miss} sin dato`:''} · ${rest} ${rest===1?'día':'días'} de descanso`:'Sin salidas este mes'}</p>`;
+  el.innerHTML=o}
 /* registro de esfuerzo percibido (opcional, editable; no toca los datos grabados) */
 let esId=null;
 function esOpen(id){const r=load().find(x=>x.id===id);if(!r)return;esId=id;const e=r.esf||{};$('#esT').textContent=r.name;
@@ -125,7 +140,7 @@ $('#esw').addEventListener('click',async e=>{const b=e.target.closest('[data-esv
   if(e.target.closest('#esDel')){await esPut(esId,null);$('#esw').hidden=true;toast('Registro borrado');return}
   if(e.target.closest('#eswBack'))$('#esw').hidden=true});
 $('#trwBack').onclick=()=>$('#trw').hidden=true;
-$('#trw').addEventListener('click',e=>{const c=e.target.closest('[data-trc]');if(c){const [k,v]=c.dataset.trc.split(':');trCfg[k]=v;trSave();trRender();return}const f=e.target.closest('[data-esf]');if(f)esOpen(f.dataset.esf)});
+$('#trw').addEventListener('click',e=>{const mb=e.target.closest('[data-trm]');if(mb){trCalM=new Date(trCalM.getFullYear(),trCalM.getMonth()+(+mb.dataset.trm),1);trCalDraw();return}const c=e.target.closest('[data-trc]');if(c){const [k,v]=c.dataset.trc.split(':');trCfg[k]=v;trSave();trRender();return}const f=e.target.closest('[data-esf]');if(f)esOpen(f.dataset.esf)});
 /* registro rápido al guardar una salida */
 $('#mDone').addEventListener('click',async e=>{const b=e.target.closest('[data-mdr]');if(b&&lastSavedRide){const v=+b.dataset.mdr,r=load().find(x=>x.id===lastSavedRide);await esPut(lastSavedRide,{...(r&&r.esf||{}),rpe:v});$('#mDone').querySelectorAll('[data-mdr]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#mdRl').textContent=RPE_L[v]+' · guardado';return}
   if(e.target.closest('#mdEsf')&&lastSavedRide){$('#mDone').hidden=true;esOpen(lastSavedRide)}});

@@ -29,6 +29,10 @@ module.exports=[
    const r=await p.evaluate(()=>({n:__t.track.length,name:document.querySelector('#fName').value}));t.eq(r.n,40,0,'puntos');t.eq(r.name,'Ruta GPX')}},
  {name:'salida → rendimiento, subidas, comparador y carga',run:async(p,t)=>{await seed(p);const r=await p.evaluate(()=>{const A=__t.perfActs();const rb=__t.load().find(x=>x.id==='b');return {acts:A.acts.length,cl:__t.clForRide(rb).length,cmp:!!__t.cmMetrics(rb).dist,load:__t.trLoad(__t.load().find(x=>x.id==='a')).rpe,st:__t.trState().level}});
    t.eq(r.acts,3,0,'salidas hechas (sin la planificada)');t.ok(r.cl>=1,'subida detectada');t.ok(r.cmp,'comparador');t.eq(r.load,375,0,'carga sRPE');t.ok(!!r.st,'estado de fatiga')}},
+ {name:'carga y fatiga: calendario por mes con navegación',run:async(p,t)=>{await seed(p);await p.evaluate(()=>__t.trOpen());await p.waitForTimeout(500);
+   const st=()=>p.evaluate(()=>({mes:document.querySelector('.trch b').textContent,dias:document.querySelectorAll('#trCal .trcw:not(:first-of-type) i:not(.pad)').length,sig:document.querySelector('[data-trm="1"]').disabled}));
+   const T=new Date(),M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];const a=await st();
+   t.eq(a.mes,M[T.getMonth()]+' '+T.getFullYear(),0,'mes actual');t.eq(a.dias,new Date(T.getFullYear(),T.getMonth()+1,0).getDate(),0,'días del mes');t.ok(a.sig,'no avanza más allá del mes actual')}},
  {name:'navegación entre pantallas sin errores',run:async(p,t)=>{await seed(p);for(const tab of ['home','plan','mine','set','home']){await p.click(`.bnav [data-tab=${tab}]`);await p.waitForTimeout(250);t.eq(await p.evaluate(()=>document.body.dataset.tab),tab)}
    for(const s of ['#segP','#segH','#segG']){await p.click('.bnav [data-tab=mine]');await p.click(s);await p.waitForTimeout(250)}
    for(const f of ['hzOpen','cmOpen','trOpen','clHist']){await p.evaluate(f=>__t[f](),f);await p.waitForTimeout(300);t.ok(await p.evaluate(()=>!!document.querySelector('.sheet:not([hidden])')),f+' abre');await p.evaluate(()=>document.querySelectorAll('.sheet').forEach(x=>x.hidden=true))}}},
