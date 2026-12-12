@@ -32,7 +32,7 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   $('#rv').hidden=false;$('#rv').scrollTop=0;rvBuild(r);
   if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false);const fb=document.createElement('button');fb.id='rvFull';fb.className='rvic rvfx';fb.setAttribute('aria-label','Mapa a pantalla completa');fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';fb.onclick=e=>{e.stopPropagation();rvFull(!$('#rv').classList.contains('full'))};['pointerdown','mousedown','touchstart','dblclick'].forEach(t=>fb.addEventListener(t,e=>e.stopPropagation()));rvMap.getContainer().append(fb)}
   $('#rv').classList.remove('full');
-  const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=baseLayer(baseName);rvMap._bl.addTo(rvMap);rvMap._base=baseName}
+  const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
   if(rvLy)rvLy.remove();const tl=thinIdx(P.length,1500).map(i=>P[i]);
   rvClim=clForRide(r);const climbLines=rvClim.flatMap(c=>{const sg=(rvS||[]).filter(p=>p.e!=null&&p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);return sg.length>1?[L.polyline(sg,{color:CL_C[c.k],weight:8,opacity:.9})]:[]});
   rvLy=L.layerGroup([L.polyline(tl,{color:'#000',weight:8,opacity:.35}),L.polyline(tl,{color:'#ff7a1a',weight:5}),...climbLines,

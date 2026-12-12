@@ -4,9 +4,7 @@
 | Dependencia | Dónde | Uso |
 |---|---|---|
 | Leaflet | `vendor/leaflet` | mapas |
-| MapLibre 5.24.1 | `vendor/maplibre` | mapas vectoriales («Calles», «Oscuro», miniaturas) y vuelo 3D |
-| maplibre-gl-leaflet 0.1.4 (ISC) | `vendor/maplibre-gl-leaflet` | dibuja MapLibre dentro del mapa Leaflet |
-| OpenFreeMap (`tiles.openfreemap.org`, sin clave) | red | estilos `liberty` (Calles) y `dark` (Oscuro); si no responde se usa OpenStreetMap en imágenes |
+| MapLibre | `vendor/maplibre` (carga diferida) | vuelo 3D |
 | OpenStreetMap / teselas | red | mapa base |
 | BRouter | red (`brouter.de`) | ruteo |
 | Open-Meteo y otros | red | clima, aire, elevación |

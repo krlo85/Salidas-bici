@@ -69,7 +69,7 @@ function cmConclude(R,M,sim){const out=[],A=M[0],tagI=i=>`<b class="cmtag" style
     if(A.pw&&m.pw&&Math.abs(m.pw-A.pw)>=10)P(`Potencia media ${m.pw>A.pw?'mayor':'menor'}: ${m.pw>A.pw?'+':'−'}${Math.round(Math.abs(m.pw-A.pw))} W.`)});
   if(!out.length)out.push({t:'Sin diferencias claras que los datos permitan atribuir a tu rendimiento.',k:''});
   out.push({t:'BiciCleteam no registra viento, temperatura ni tráfico de cada salida: considéralos antes de sacar conclusiones.',k:'cmcw'});return out}
-function cmMapInit(R){if(cmMap){try{cmMap.remove()}catch(_){}}const el=$('#cmMap');if(!el)return;cmMap=L.map('cmMap',{zoomControl:false,attributionControl:true});cmMap.attributionControl.setPrefix(false);baseLayer(baseName).addTo(cmMap);
+function cmMapInit(R){if(cmMap){try{cmMap.remove()}catch(_){}}const el=$('#cmMap');if(!el)return;cmMap=L.map('cmMap',{zoomControl:false,attributionControl:true});cmMap.attributionControl.setPrefix(false);{const ly=layers[baseName];tileLayer(ly._url,{...ly.options}).addTo(cmMap)}
   const b=L.latLngBounds([]);cmMk=R.map((r,i)=>{const P=(r.act.pts||[]).filter(p=>p[0]!=null);if(P.length<2)return null;const T=thinIdx(P.length,700).map(k=>[P[k][0],P[k][1]]);L.polyline(T,{color:'#fff',weight:8,opacity:.6}).addTo(cmMap);L.polyline(T,{color:cmCol(i),weight:4,opacity:.95}).addTo(cmMap);T.forEach(p=>b.extend(p));
     return L.marker(T[0],{icon:L.divIcon({className:'',html:`<b class="cmtag cmmk" style="background:${cmCol(i)}">${CM_L[i]}</b>`,iconSize:[22,22],iconAnchor:[11,11]})})});
   cmMap.invalidateSize();if(b.isValid())cmMap.fitBounds(b,{padding:[20,20]});else el.innerHTML='<p class="note" style="padding:12px">Estas salidas no tienen recorrido GPS.</p>'}

@@ -91,7 +91,7 @@ function alCursor(d){const p=alAt(d),g=$('#alFig .alcur');if(!p||!g||!alGeo)retu
   $('#alRd').innerHTML=`km ${nf(p.d/1000,2)} · ${p.e!=null?Math.round(p.e)+' m':'sin altura'}${p.g!=null?` · <span style="color:${AL_CL[alK(p.g)][1]}">${(p.g<0?'−':'')+nf(Math.abs(p.g),1)} % ${AL_CL[alK(p.g)][0].toLowerCase()}</span>`:''}`;
   if(alMap&&p.lat!=null){alMk.setLatLng([p.lat,p.lng]).addTo(alMap)}}
 function alMapInit(){const {A}=alCur,R=A.R;if(alMap){try{alMap.remove()}catch(_){}}alMap=L.map('alM',{zoomControl:false,attributionControl:true});alMap.attributionControl.setPrefix(false);
-  baseLayer(baseName).addTo(alMap);
+  {const ly=layers[baseName];tileLayer(ly._url,{...ly.options}).addTo(alMap)}
   A.sect.forEach(t=>{const P=[];for(let i=t.i;i<=t.j;i+=2)P.push([R[i].lat,R[i].lng]);P.push([R[t.j].lat,R[t.j].lng]);L.polyline(P,{color:t.k<0?'#5b6372':AL_CL[t.k][1],weight:5,opacity:.95}).addTo(alMap)});
   alMk=L.circleMarker([R[0].lat,R[0].lng],{radius:7,color:'#fff',weight:3,fillColor:'#f26b0f',fillOpacity:1});alSelLy=L.layerGroup().addTo(alMap);
   alMap.on('click',e=>{const c=alMap.latLngToContainerPoint(e.latlng);let bi=0,bd=1e9;for(let i=0;i<R.length;i+=2){const q=alMap.latLngToContainerPoint([R[i].lat,R[i].lng]),dd=(q.x-c.x)**2+(q.y-c.y)**2;if(dd<bd){bd=dd;bi=i}}if(bd<45*45)alCursor(R[bi].d)});
