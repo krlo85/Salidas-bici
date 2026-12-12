@@ -871,6 +871,8 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 .rvph2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.rvph2 button{aspect-ratio:1;min-height:0;padding:0;border-radius:10px;border:0;background:#222 center/cover}
 .rvadd{width:100%}.rvsec .zb,.rvsec h3:not(.rvsh2){margin-top:16px}.rvnone{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px;font-size:22px;color:var(--mute)}.rvnone p{margin:0;font-size:15px;color:var(--ink)}.rvnone small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
 #rv.full .rvsh,#rv.full .rvpa,#rv.full .rvthumb{visibility:hidden}#rv.full .rvfx{bottom:calc(var(--rvph,300px) + 16px)}
+/* botón Navegar de la barra de abajo: el círculo sobresale y la regla general de botones (overflow:hidden) lo recortaba */
+.bnav button{overflow:visible!important}
 /* rutas guardadas (Planificadas) */
 .plh{display:flex;flex-direction:column;gap:10px}.plh[hidden]{display:none}
 .plq{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px}.plq svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}.plq input,html.light .plq input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;min-height:48px;font-size:16px;padding:0;outline:none}
