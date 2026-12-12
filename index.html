@@ -1512,7 +1512,7 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const pick=(c,far)=>{const S=rvS;if(!S||!S.length)return null;let bi=-1,bd=1e9;
     for(let i=0;i<S.length;i++){const q=rvMap.latLngToContainerPoint([S[i].lat,S[i].lng]),dd=(q.x-c.x)**2+(q.y-c.y)**2;if(dd<bd){bd=dd;bi=i}}
     return bi<0||(!far&&bd>40*40)?null:bi};
-  const show=bi=>{const S=rvS,p=S[bi];let a=bi,b=bi;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;const gr=S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null;
+  const show=bi=>{const S=rvS,p=S[bi];const gr=gradeAt(S,bi);
     const row=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,html=`<div class="rvp">${row('Km',nf(p.d/1000,2))}${p.e!=null?row('Altura',Math.round(p.e)+' m'):''}${gr!=null?row('Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'):''}${p.v!=null?row('Velocidad',nf(p.v,1)+' km/h'):''}${p.hr?row('Pulso',p.hr+' ppm'):''}</div>`;
     if(rvPop&&rvMap.hasLayer(rvPop))rvPop.setLatLng([p.lat,p.lng]).setContent(html);else rvPop=L.popup({closeButton:false,autoPan:false,offset:[0,-8],className:'rvpop'}).setLatLng([p.lat,p.lng]).setContent(html).openOn(rvMap);
     const sv=anlScrub;anlScrub=null;$('#rv').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});anlScrub=sv;cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
@@ -1576,7 +1576,7 @@ function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=
   const sel=$('#rvSel');sel.innerHTML=ks.map(([k,n])=>`<option value="${k}"${k===rvK?' selected':''}>${n}</option>`).join('');$('#rvPrev').disabled=$('#rvNext').disabled=ks.length<2;
   const [k,n,c,u,dec]=ks.find(x=>x[0]===rvK),r=load().find(x=>x.id===rvId)||{},A=r.act,D=S[S.length-1].d||0;
   const up=A?A.up:Math.round(+r.up||0),tm=A?fmtDur(A.moving):fmtH(hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)),vals=S.map(p=>p[k]).filter(v=>v!=null),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
-  $('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`+(k==='e'?`<span>${ic('climb')} ${up} m</span><span>∠ ~${nf(D?up/D*100:0,1)} %</span>`:`<span>⌀ ${nf(avg,dec)} ${u}</span>`);
+  $('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`+(k==='e'?`<span>${ic('climb')} ${up} m</span><span>∠ prom. ~${nf(D?up/D*100:0,1)} %</span>`:`<span>⌀ ${nf(avg,dec)} ${u}</span>`);
   const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
   const nd=$('#rvNoData');if(nd)nd.remove();
   if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`;el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
@@ -2504,6 +2504,8 @@ function followTo(P,sim){
 }$('#bSos').onclick=openSos;$('#sosClose').onclick=()=>$('#mSos').hidden=true;
 
 /* ---------- análisis de la salida ---------- */
+/* pendiente en un punto: subida/bajada en ±40 m alrededor (la misma en el mapa y en el gráfico) */
+function gradeAt(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
 function anlChart(el,S,key,col,unit,dec){
   const pts=S.filter(p=>p[key]!=null);if(pts.length<2){el.closest('.ch').hidden=true;return}
   const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,D=S[S.length-1].d||1;
@@ -2512,7 +2514,10 @@ function anlChart(el,S,key,col,unit,dec){
   let o='';for(let i=0;i<=2;i++){const v=lo+(hi-lo)*i/2,yy=y(v);o+=`<line x1="${L0}" x2="${W-R0}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L0-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(v)}</text>`}
   const km=D/1000,stp=[1,2,5,10,20,50].find(v=>km/v<=6)||100;for(let k=0;k<=km;k+=stp)o+=`<text x="${x(k*1000)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--mute)">${k}${k?' km':''}</text>`;
   const ln=pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p[key]).toFixed(1)).join('');
-  o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="${col}" opacity=".18"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+  /* desnivel: relleno pintado por pendiente (verde <3 %, amarillo 3–6, naranjo 6–9, rojo >9), como Komoot */
+  if(key==='e'){const G=pts.map((p,i)=>gradeAt(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
+    o+=`<path d="${ln}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`}
+  else o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="${col}" opacity=".18"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
   el.innerHTML=o;
   const vals=pts.map(p=>p[key]),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
   const sm=el.closest('.ch').querySelector('small'),txt=`prom. ${nf(avg,dec)} · máx. ${nf(Math.max(...vals),dec)} ${unit}`;sm.textContent=txt;
@@ -2521,7 +2526,7 @@ function anlChart(el,S,key,col,unit,dec){
   const g=el.querySelector('.cur'),gl=g.querySelector('line'),gc=g.querySelector('circle');
   const mv=e=>{const rc=el.getBoundingClientRect(),d=Math.max(0,Math.min(D,(e.clientX-rc.left-L0)/(W-L0-R0)*D));let lo2=0,hi2=pts.length-1;while(hi2-lo2>1){const m=(lo2+hi2)>>1;if(pts[m].d<d)lo2=m;else hi2=m}const p=d-pts[lo2].d<pts[hi2].d-d?pts[lo2]:pts[hi2];
     const X=x(p.d);gl.setAttribute('x1',X);gl.setAttribute('x2',X);gc.setAttribute('cx',X);gc.setAttribute('cy',y(p[key]));g.setAttribute('visibility','visible');
-    sm.textContent=`${nf(p[key],dec)} ${unit} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
+    const gi=key==='e'?gradeAt(pts,pts.indexOf(p)):null;sm.textContent=`${nf(p[key],dec)} ${unit}${gi!=null?' · pendiente '+(gi<0?'−':'')+nf(Math.abs(gi),1)+' %':''} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
   el._showD=d0=>{const rc=el.getBoundingClientRect();mv({clientX:rc.left+L0+(W-L0-R0)*d0/D})};
   el.onpointerdown=el.onpointermove=mv;el.onpointerleave=el.onpointercancel=()=>{g.setAttribute('visibility','hidden');sm.textContent=txt;if(anlScrub)anlScrub(null)};
 }
