@@ -1506,16 +1506,16 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   rvLy=L.layerGroup([L.polyline(tl,{color:'#000',weight:8,opacity:.35}),L.polyline(tl,{color:'#ff7a1a',weight:5}),
     L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(P[P.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(rvMap);
   const cm=L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
-  anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();return}cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
+  anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();rvMap.closePopup();return}const S=rvS||[];let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m].d<p.d)lo=m;else hi=m}const bi=S.length?(p.d-S[lo].d<=S[hi].d-p.d?lo:hi):-1;if(bi>=0&&rvMap._show)rvMap._show(bi,true);else cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   /* tocar la ruta en el mapa: altura, pendiente y velocidad en ese punto, y el mismo punto marcado en el perfil */
   /* tocar la ruta en el mapa: altura, pendiente y velocidad en ese punto; arrastrando sobre la ruta el punto azul corre por ella (el mapa no se mueve) */
   const pick=(c,far)=>{const S=rvS;if(!S||!S.length)return null;let bi=-1,bd=1e9;
     for(let i=0;i<S.length;i++){const q=rvMap.latLngToContainerPoint([S[i].lat,S[i].lng]),dd=(q.x-c.x)**2+(q.y-c.y)**2;if(dd<bd){bd=dd;bi=i}}
     return bi<0||(!far&&bd>40*40)?null:bi};
-  const show=bi=>{const S=rvS,p=S[bi];const gr=gradeAt(S,bi);
-    const row=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,html=`<div class="rvp">${row('Km',nf(p.d/1000,2))}${p.e!=null?row('Altura',Math.round(p.e)+' m'):''}${gr!=null?row('Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'):''}${p.v!=null?row('Velocidad',nf(p.v,1)+' km/h'):''}${p.hr?row('Pulso',p.hr+' ppm'):''}</div>`;
+  const show=(bi,fromChart)=>{const S=rvS,p=S[bi];const gr=gradeAt(S,bi);
+    const row=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,html=`<div class="rvp">${row('Km',nf(p.d/1000,2))}${p.e!=null?row('Altura',Math.round(p.e)+' m'):''}${gr!=null?row('Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'):''}${p.v!=null?row('Velocidad',nf(p.v,1)+' km/h'):''}${p.hr?row('Pulso',Math.round(p.hr)+' ppm'):''}${p.cad?row('Cadencia',Math.round(p.cad)+' rpm'):''}</div>`;
     if(rvPop&&rvMap.hasLayer(rvPop))rvPop.setLatLng([p.lat,p.lng]).setContent(html);else rvPop=L.popup({closeButton:false,autoPan:false,offset:[0,-8],className:'rvpop'}).setLatLng([p.lat,p.lng]).setContent(html).openOn(rvMap);
-    const sv=anlScrub;anlScrub=null;$('#rv').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});anlScrub=sv;cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
+    if(!fromChart){const sv=anlScrub;anlScrub=null;$('#rv').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});anlScrub=sv}cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   rvMap._pick=pick;rvMap._show=show;rvMap._cm=cm;
   if(!rvMap._drag){rvMap._drag=1;const box=rvMap.getContainer();let on=false;
     const pt=e=>{const r=box.getBoundingClientRect();return L.point(e.clientX-r.left,e.clientY-r.top)};
