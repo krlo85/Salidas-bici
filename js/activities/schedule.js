@@ -36,6 +36,18 @@ function pgScore(F,i,n){const H=F.H,ix=[...Array(n).keys()].map(k=>Math.min(H.ti
   return {sc,T,Tx,Tn,R,W,uv,pm,dir:H.wind_direction_10m[ix[0]]}}
 function pgDur(r){const v=+$('#pgV').value||r.spd;return Math.max(.5,hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',v))}
 function progWx(){clearTimeout(pgWxT);pgWxT=setTimeout(progWxRun,250)}
+/* resumen del clima de una ruta para una fecha y hora (lo usan «Programar salida» y la vista de la ruta planificada) */
+function wxPlanHtml(F,date,time,dur){
+  const n=Math.max(1,Math.ceil(dur)),[H,M]=time.split(':').map(Number),i=F.H.time.indexOf(`${date}T${pad(H)}:00`);
+  if(i<0)return null;
+    const x=pgScore(F,i,n),[lab,col]=scLab(x.sc),dep=parseYmd(date);dep.setHours(H,M,0,0);const end=new Date(dep.getTime()+dur*36e5);
+    const sun=sunTimes(parseYmd(date),F.st[0],F.st[1]),dark=sun&&(dep<new Date(sun.rise.getTime()-15*60000)||end>sun.set);
+    const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(x.dir/45)%8],[pl,pc]=pmCat(x.pm);
+    const why=[];if(x.R>=40)why.push(`lluvia ${Math.round(x.R)} %`);if(x.W>=20)why.push(`viento fuerte (${Math.round(x.W)} km/h)`);if(x.Tx>=30)why.push(`calor (${Math.round(x.Tx)}°)`);if(x.Tn<=5)why.push(`frío (${Math.round(x.Tn)}°)`);if(x.uv>=8)why.push(`UV ${Math.round(x.uv)}`);if(x.pm!=null&&x.pm>=50)why.push('mala calidad del aire');if(dark)why.push('terminarías sin luz de día');
+  const h=`<div class="pwh"><span class="cn" style="background:${col}">${Math.max(0,Math.round(x.sc))}</span><div><b style="color:${col}">${dark&&x.sc>=50?'Ojo con la luz':lab+' fecha para salir'}</b><small>${hmT(dep)} a ${hmT(end)} aprox. · ${why.length?why.join(' · '):'sin problemas de clima'}</small></div></div>
+      <div class="wx"><div><small>Temp.</small><span class="num">${Math.round(x.Tn)===Math.round(x.Tx)?Math.round(x.Tx):Math.round(x.Tn)+"–"+Math.round(x.Tx)}°</span></div><div><small>Lluvia</small><span class="num">${Math.round(x.R)}%</span></div><div><small>Viento ${dir}</small><span class="num">${Math.round(x.W)}<small> km/h</small></span></div></div>
+      <p class="note" style="margin:6px 0 0">${x.pm!=null?`Aire <b style="color:${pc}">${pl.toLowerCase()}</b> · `:''}UV ${Math.round(x.uv)}${sun?` · luz de ${hmT(sun.rise)} a ${hmT(sun.set)}`:''} · Open-Meteo</p>`;
+  return {h,sc:x.sc,dark}}
 async function progWxRun(){
   const box=$('#pgWx'),r=load().find(x=>x.id===progId);if(!r||$('#mProg').hidden)return;
   const date=$('#pgD').value,time=$('#pgH').value||'08:00';
@@ -46,15 +58,10 @@ async function progWxRun(){
   if(days<0){box.innerHTML='<p class="note">Esa fecha ya pasó.</p>';return}
   box.innerHTML='<p class="note">Consultando el clima…</p>';
   try{const F=await pgForecast(r);if(!F)throw 0;if(r.id!==progId)return;
-    const dur=pgDur(r),n=Math.max(1,Math.ceil(dur)),[H,M]=time.split(':').map(Number),i=F.H.time.indexOf(`${date}T${pad(H)}:00`);
-    if(i<0){box.innerHTML='<p class="note">No hay pronóstico para esa hora.</p>';return}
-    const x=pgScore(F,i,n),[lab,col]=scLab(x.sc),dep=parseYmd(date);dep.setHours(H,M,0,0);const end=new Date(dep.getTime()+dur*36e5);
-    const sun=sunTimes(parseYmd(date),F.st[0],F.st[1]),dark=sun&&(dep<new Date(sun.rise.getTime()-15*60000)||end>sun.set);
-    const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(x.dir/45)%8],[pl,pc]=pmCat(x.pm);
-    const why=[];if(x.R>=40)why.push(`lluvia ${Math.round(x.R)} %`);if(x.W>=20)why.push(`viento fuerte (${Math.round(x.W)} km/h)`);if(x.Tx>=30)why.push(`calor (${Math.round(x.Tx)}°)`);if(x.Tn<=5)why.push(`frío (${Math.round(x.Tn)}°)`);if(x.uv>=8)why.push(`UV ${Math.round(x.uv)}`);if(x.pm!=null&&x.pm>=50)why.push('mala calidad del aire');if(dark)why.push('terminarías sin luz de día');
-    box.innerHTML=`<div class="pwh"><span class="cn" style="background:${col}">${Math.max(0,Math.round(x.sc))}</span><div><b style="color:${col}">${dark&&x.sc>=50?'Ojo con la luz':lab+' fecha para salir'}</b><small>${hmT(dep)} a ${hmT(end)} aprox. · ${why.length?why.join(' · '):'sin problemas de clima'}</small></div></div>
-      <div class="wx"><div><small>Temp.</small><span class="num">${Math.round(x.Tn)===Math.round(x.Tx)?Math.round(x.Tx):Math.round(x.Tn)+"–"+Math.round(x.Tx)}°</span></div><div><small>Lluvia</small><span class="num">${Math.round(x.R)}%</span></div><div><small>Viento ${dir}</small><span class="num">${Math.round(x.W)}<small> km/h</small></span></div></div>
-      <p class="note" style="margin:6px 0 0">${x.pm!=null?`Aire <b style="color:${pc}">${pl.toLowerCase()}</b> · `:''}UV ${Math.round(x.uv)}${sun?` · luz de ${hmT(sun.rise)} a ${hmT(sun.set)}`:''} · Open-Meteo</p>
+    const dur=pgDur(r),W=wxPlanHtml(F,date,time,dur);
+    if(!W){box.innerHTML='<p class="note">No hay pronóstico para esa hora.</p>';return}
+    const x={sc:W.sc},dark=W.dark;
+    box.innerHTML=W.h+`
       ${x.sc<70||dark?'<button id="pgBest" class="alt" style="width:100%;margin-top:8px">Proponer una fecha mejor</button>':'<button id="pgBest" style="width:100%;margin-top:8px">Ver otras buenas fechas</button>'}<ul class="climbs" id="pgBestL"></ul>`;
   }catch(e){box.innerHTML='<p class="note">No se pudo consultar el clima (¿sin conexión?).</p>'}
 }

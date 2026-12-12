@@ -200,6 +200,17 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Vuelta al mapa anterior y clima en rutas planificadas (rama `claude/mapa-anterior`)
+
+- **Mapa**: a pedido del usuario se deshace OpenFreeMap (commit de reversión, sin borrar historia; publicado en app-v66). Con el mapa
+  vectorial, editar, compartir e importar rutas fallaban: la capa no declaraba límites de zoom y, con el mapa oculto, la vista de Leaflet
+  quedaba en NaN. La corrección quedó guardada en la rama `claude/ofm-fix` para retomarla más adelante.
+- **Clima**: desde la vista estilo Komoot, abrir una ruta planificada con fecha ya no mostraba el clima. Se agrega la sección «Clima»
+  (pestaña propia) con el mismo resumen de «Programar salida» (`wxPlanHtml`, compartido; `rvWxFill` en `js/activities/rides.js`),
+  aviso si la fecha está a más de 16 días o ya pasó, y botón «Cambiar fecha u hora».
+- **Pruebas**: `tests/integration/clima.test.js` con pronóstico simulado (vista, más de 16 días, Programar salida); se repone la
+  preparación por caso del arnés. Validación completa: 38 OK, 0 fallidas, 4 pendientes + 14 regresión. Android no probado.
+
 ### 2026-12-12 — Corrección: borrar salidas y rutas no funcionaba (rama `claude/borrar`)
 
 - **Problema informado por el usuario**: no se podían borrar salidas hechas ni rutas planificadas, y los datos no cambiaban.
