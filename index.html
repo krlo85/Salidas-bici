@@ -343,10 +343,6 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 
 <section class="pane" id="tab-plan">
   <div class="card shb" id="shBanner" hidden></div>
-  <div class="card" id="grpCard" hidden><h3>Grupo en vivo</h3><p class="note" id="grpStat" style="margin:0 0 6px"></p><ul class="climbs glist" id="grpList"></ul>
-    <div class="row" style="margin-top:8px;align-items:center"><label for="grpGap" style="margin:0;flex:1 1 140px">Avisar si alguien se separa más de</label><select id="grpGap" class="sel" style="flex:0 0 110px"><option value="500">500 m</option><option value="1000" selected>1 km</option><option value="2000">2 km</option><option value="5000">5 km</option></select></div>
-    <button id="grpLeave" style="width:100%;margin-top:8px">Salir del grupo</button>
-    <p class="note">Las posiciones viajan cifradas por un servidor público gratuito; solo quien tiene el link del grupo puede verlas. Se comparten mientras la app está abierta.</p></div>
   <div class="rsum" id="rSum" hidden><button class="rsl" id="rsGo" aria-label="Ver perfil y subidas"><b class="num" id="rsT">–</b><span id="rsM"></span></button><button class="pri" id="rsSave">Guardar</button></div>
   <div class="editbar" id="editBar" hidden><span><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editando <b id="ebName"></b><small>Usa «Guardar cambios», arriba, para guardar sobre esta ruta.</small></span><div class="row"><button id="ebCancel">Cancelar edición</button></div></div>
   <div class="subnav" role="group" aria-label="Partes de la planificación"><button data-go="secRuta" aria-pressed="true">Ruta</button><button data-go="secRes" aria-pressed="false">Perfil y subidas</button><button data-go="secSal" aria-pressed="false" id="sgSal">Guardar</button></div>
@@ -527,6 +523,13 @@ html.native .web-only{display:none}
   <div class="card setlist">
     <details class="srow" id="rowTheme"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></span><span class="stx"><b>Apariencia</b><small id="ssTheme"></small></span></summary><div class="sbody"><div class="seg" role="group" aria-label="Modo de la app" id="themeSeg"><button data-t="auto" aria-label="Automático">Auto</button><button data-t="claro">Claro</button><button data-t="oscuro">Oscuro</button></div><p class="note">Auto sigue el modo de tu teléfono. Al navegar, los paneles siguen oscuros para leerse bien al sol.</p></div></details>
     <details class="srow" id="rowPg"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M12 4v16"/></svg></span><span class="stx"><b>Pantallas de datos</b><small id="ssPg">Qué cifras ves al navegar</small></span></summary><div class="sbody"><div id="pgCfg"></div><button id="pgReset" style="width:100%;margin-top:10px">Restablecer pantallas</button><p class="note">Durante la navegación, toca los datos para pasar de una pantalla a otra. Con 2 campos las cifras son más grandes.</p></div></details>
+    <details class="srow" id="rowGrp"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.4-.3 4.1 1.3 4.5 4.3"/></svg></span><span class="stx"><b>Grupo en vivo</b><small id="ssGrp"></small></span></summary><div class="sbody">
+      <div id="grpNone"><p class="note" style="margin-top:0">Cada uno ve en el mapa dónde vienen los demás y la app avisa si alguien se queda atrás. Arma la ruta, invita con el link y tus amigos tocan «Unirme al grupo en vivo».</p><button id="grpInvite" class="pri" style="width:100%">Invitar al grupo con mi ruta</button></div>
+      <div id="grpCard" hidden><p class="note" id="grpStat" style="margin:0 0 6px"></p><ul class="climbs glist" id="grpList"></ul>
+    <div class="row" style="margin-top:8px;align-items:center"><label for="grpGap" style="margin:0;flex:1 1 140px">Avisar si alguien se separa más de</label><select id="grpGap" class="sel" style="flex:0 0 110px"><option value="500">500 m</option><option value="1000" selected>1 km</option><option value="2000">2 km</option><option value="5000">5 km</option></select></div>
+    <div class="row" style="margin-top:8px"><button id="grpMore">Invitar a más</button><button id="grpLeave">Salir del grupo</button></div>
+    <p class="note">Las posiciones viajan cifradas por un servidor público gratuito; solo quien tiene el link del grupo puede verlas. Se comparten mientras la app está abierta.</p></div>
+    </div></details>
     <details class="srow" id="rowSens"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span><span class="stx"><b>Sensores Bluetooth</b><small id="ssSens"></small></span></summary><div class="sbody"><div id="sensList"></div><p class="note" id="sensNote"></p></div></details>
     <details class="srow" id="rowHome"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="stx"><b>Mi casa</b><small id="ssHome"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Con tu casa guardada, el botón <svg class="ic" aria-hidden="true"><use href="#i-home"/></svg> Casa del mapa agrega el retorno al final de la ruta (o el inicio, si el mapa está vacío).</p><div class="row"><button id="hmGps2" aria-label="Usar mi ubicación actual como casa"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg> Mi ubicación</button><button id="hmMap2" aria-label="Elegir la casa en el mapa">Elegir en el mapa</button></div><button id="hmDel" style="width:100%;margin-top:8px" hidden>Borrar mi casa</button></div></details>
     <details class="srow" id="rowSos"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></span><span class="stx"><b>Seguridad</b><small id="ssSos"></small></span></summary><div class="sbody"><label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
@@ -3049,7 +3052,8 @@ function relOf(m){
 }
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?`hace ${s} s`:`hace ${Math.round(s/60)} min`};
 function renderGrp(){
-  const card=$('#grpCard');if(!grp){card.hidden=true;grpLayer.clearLayers();return}
+  const card=$('#grpCard'),ss=$('#ssGrp'),gn=$('#grpNone');if(gn)gn.hidden=!!grp;if(ss)if(ss){const n=grp?Object.keys(grp.members).length+1:0;ss.textContent=grp?(n>1?'En grupo · '+n+' ciclistas':'En grupo · solo tú por ahora')+' · eres '+grp.name:'No estás en un grupo'}
+  if(!grp){card.hidden=true;grpLayer.clearLayers();return}
   card.hidden=false;const now=Date.now();
   Object.keys(grp.members).forEach(p=>{if(now-grp.members[p].rx>30*60000)delete grp.members[p]});
   const ms=Object.values(grp.members);
@@ -3134,6 +3138,9 @@ function lvRender(){
 $('#lvCenter').onclick=()=>{if(lview&&lview.me)map.setView([lview.me.la,lview.me.lo],15)};
 $('#lvApp').onclick=()=>{location.hash='';location.reload()};
 $('#grpLeave').onclick=()=>leaveGroup(false);
+$('#grpMore').onclick=()=>$('#grpInvite').click();
+$('#grpInvite').onclick=()=>{if(track.length<2){toast('Primero arma la ruta en Planificar: el link del grupo la incluye');return}$('#bShare').click();setTimeout(()=>{const g=$('#shGroup');if(g&&!g.checked){g.checked=true;g.dispatchEvent(new Event('change'))}},50)};
+renderGrp();
 $('#grpGap').onchange=()=>{try{localStorage.setItem('salidas-bici-grupo-dist',$('#grpGap').value)}catch(e){}};
 try{const v=localStorage.getItem('salidas-bici-grupo-dist');if(v)$('#grpGap').value=v}catch(e){}
 setInterval(()=>{if(grp)renderGrp()},15000);
