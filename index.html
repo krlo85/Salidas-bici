@@ -832,7 +832,7 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
  .subnav{top:var(--sat)}}
 .shead{padding-top:calc(12px + var(--sat))}
 /* ver ruta de una salida terminada: solo el mapa */
-.tlc[data-card],.rides li[data-card]{cursor:pointer}.rvn{display:flex;align-items:center;gap:4px;min-width:0;flex:1}.rvren{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute)}#rvIn{flex:1;min-width:0;font-size:18px;font-weight:800;min-height:44px}.rvn[data-ed] h3,.rvn[data-ed] .rvren{display:none}.rvmap{height:min(44vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
+.tlc[data-card],.rides li[data-card]{cursor:pointer}.rvn{display:flex;align-items:center;gap:4px;min-width:0;flex:1}.rvren{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute)}#rvIn{flex:1;min-width:0;font-size:18px;font-weight:800;min-height:44px}.rvn[data-ed] h3,.rvn[data-ed] .rvren{display:none}.rvp{display:grid;grid-template-columns:repeat(2,minmax(84px,auto));gap:6px 14px;font-size:13px;white-space:nowrap}.rvp small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase}.rvp b{font-size:16px}.rvpop .leaflet-popup-content{margin:8px 12px}.rvmap{position:relative;z-index:0;isolation:isolate;height:min(44vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
 /* Sobre el mapa de navegación y en el video 3D el fondo siempre es oscuro: letras e íconos blancos también en modo claro */
 body.nav .navbot button,body.nav .nnorth,body.nav .nnorth svg.ic,.nfold,.fly .flybar button{color:#fff!important}
 .nfold{background:rgba(13,15,19,.72)!important;border-color:rgba(255,255,255,.22)!important}
@@ -1450,6 +1450,14 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
     L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(P[P.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(rvMap);
   const cm=L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
   anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();return}cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
+  /* tocar la ruta en el mapa: altura, pendiente y velocidad en ese punto, y el mismo punto marcado en el perfil */
+  rvMap.off('click');rvMap.on('click',e=>{const S=rvS;if(!S||!S.length)return;const c=rvMap.latLngToContainerPoint(e.latlng);let bi=-1,bd=1e9;
+    for(let i=0;i<S.length;i++){const q=rvMap.latLngToContainerPoint([S[i].lat,S[i].lng]),dd=(q.x-c.x)**2+(q.y-c.y)**2;if(dd<bd){bd=dd;bi=i}}
+    if(bi<0||bd>36*36){rvMap.closePopup();cm.remove();return}const p=S[bi];
+    let a=bi,b=bi;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;const gr=S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null;
+    const row=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
+    L.popup({closeButton:false,offset:[0,-6],className:'rvpop'}).setLatLng([p.lat,p.lng]).setContent(`<div class="rvp">${row('Km',nf(p.d/1000,2))}${p.e!=null?row('Altura',Math.round(p.e)+' m'):''}${gr!=null?row('Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'):''}${p.v!=null?row('Velocidad',nf(p.v,1)+' km/h'):''}${p.hr?row('Pulso',p.hr+' ppm'):''}</div>`).openOn(rvMap);
+    $('#rvBody').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});cm.setLatLng([p.lat,p.lng]).addTo(rvMap)});
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
 $('#rvClose').onclick=()=>{rvSaveName();$('#rv').hidden=true};
 /* cambiar el nombre de una salida ya hecha */
@@ -2348,9 +2356,10 @@ function anlChart(el,S,key,col,unit,dec){
   const mv=e=>{const rc=el.getBoundingClientRect(),d=Math.max(0,Math.min(D,(e.clientX-rc.left-L0)/(W-L0-R0)*D));let lo2=0,hi2=pts.length-1;while(hi2-lo2>1){const m=(lo2+hi2)>>1;if(pts[m].d<d)lo2=m;else hi2=m}const p=d-pts[lo2].d<pts[hi2].d-d?pts[lo2]:pts[hi2];
     const X=x(p.d);gl.setAttribute('x1',X);gl.setAttribute('x2',X);gc.setAttribute('cx',X);gc.setAttribute('cy',y(p[key]));g.setAttribute('visibility','visible');
     sm.textContent=`${nf(p[key],dec)} ${unit} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
+  el._showD=d0=>{const rc=el.getBoundingClientRect();mv({clientX:rc.left+L0+(W-L0-R0)*d0/D})};
   el.onpointerdown=el.onpointermove=mv;el.onpointerleave=el.onpointercancel=()=>{g.setAttribute('visibility','hidden');sm.textContent=txt;if(anlScrub)anlScrub(null)};
 }
-let anlScrub=null;
+let anlScrub=null,rvS=null;
 function openAnalysis(id,box){
   const r=load().find(x=>x.id===id);if(!r||!r.act)return;const A=r.act,P=A.pts||[];
   const S=[];let d=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st}S.push({d,lat:P[i][0],lng:P[i][1],e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
@@ -2377,7 +2386,7 @@ function openAnalysis(id,box){
   h+=ch.map(([k,n])=>`<div class="ch"><div class="chh"><b>${n}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join('');
   {const Z=zoneTimes(P);if(Z.zh)h+=zoneBars(Z.zh,'Tiempo en zonas de pulso');if(Z.zp)h+=zoneBars(Z.zp,'Tiempo en zonas de potencia');if(!Z.zh&&!Z.zp&&(A.hrAvg||A.pwAvg))h+='<p class="note">Configura tu FC máxima en Ajustes para ver el tiempo en zonas de pulso.</p>'}
   h+=`<h3>Parciales por kilómetro</h3><div class="scroll"><table class="tb"><thead><tr><th>Km</th><th>Tiempo</th><th>km/h</th><th>↑ m</th>${hasHr?'<th>ppm</th>':''}</tr></thead><tbody>${sp.filter(Boolean).map(s=>`<tr><td>${s.dist<950?nf(s.k+s.dist/1000,1):s.k+1}</td><td>${s.t?Math.floor(s.t/60)+':'+pad(Math.round(s.t%60)):'–'}</td><td>${s.t?nf(s.dist/s.t*3.6,1):'–'}</td><td>${Math.round(s.up)}</td>${hasHr?`<td>${s.hn?Math.round(s.hr/s.hn):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
-  if(box){box.innerHTML=h;requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart(box.querySelector(`svg[data-k="${k}"]`),S,k,c,u,dec)));return}
+  if(box){rvS=S;box.innerHTML=h;requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart(box.querySelector(`svg[data-k="${k}"]`),S,k,c,u,dec)));return}
   anlId=id;$('#anT').textContent=r.name;$('#anBody').innerHTML=h;$('#anl').hidden=false;$('#anl').scrollTop=0;
   requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart($(`#anBody svg[data-k="${k}"]`),S,k,c,u,dec)));
 }
