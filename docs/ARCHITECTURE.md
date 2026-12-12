@@ -47,17 +47,28 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
 | Interfaz | `ui/home`, `map/map`, `cycling-computer/cc`, css/ | pantallas, mapa y estilos |
 
 ### Almacenamiento (sin cambios de esquema)
-- **IndexedDB** `bicicleteam` v1, almacén `kv`: `rides` (salidas), `photos` (índice), `photo:<id>` (imágenes), `subidas` (caché del módulo 4).
-  Solo `js/database/rides-store.js` abre la base.
+- **IndexedDB** `bicicleteam` v1, almacén `kv`: `rides` (salidas), `photos` (índice), `photo:<id>` (imágenes), `subidas` (caché del módulo 4),
+  `rec:meta` y `rec:c:<n>` (grabación en curso protegida, AUD-01; claves nuevas en el mismo almacén, sin subir la versión de la base).
+  Solo `js/database/rides-store.js` abre la base (`IDB.get/set/setMany/keys`; `del` en `activities/photos`).
+- **Guardado confirmado (AUD-02)**: `storeNow(lista)` y `store(lista)` devuelven una promesa `true/false` que se cumple cuando IndexedDB
+  confirmó la transacción (`oncomplete`, durabilidad `strict` donde existe); las escrituras van en cola, en orden. `storeNow` solo cambia la
+  memoria si se guardó; `store` la cambia al instante y, si falla, la deja pendiente (`storeDirty`) y reintenta (`storeRetry`) en la próxima
+  escritura o al pasar la app a segundo plano. Para avisar «guardado» hay que esperar: `if(await store(x))`. Crear algo nuevo: `storeNow`.
 - **localStorage**, prefijo `salidas-bici-` (preferencias): tema, perfil, zonas, carga, rendimiento, ciclocomputador, pantallas,
   casa, sos, metas, ritmo, drive, strava, strava-sync, grupo, envivo, borrador, subidas, unidades, orientación, poi, etc.
   (`salidas-bici-v1` es el formato antiguo de salidas: se migra a IndexedDB al arrancar).
-- **Respaldo**: `buildBackup`/`importBackup` (`backup/backup`) incluyen las salidas y las preferencias.
+- **Respaldo (AUD-03, formato v2)**: `buildBackup` (asíncrona) incluye las salidas, todas las claves `salidas-bici-*` salvo secretos,
+  sesiones y cachés (`BK_SKIP`), el índice de fotos (con `rid` = salida) y las imágenes en base64, versión, fecha y verificación (`sum`,
+  SHA-256 o FNV-1a). `bkCheck` valida todo antes de escribir; `importBackup` (asíncrona) agrega lo que falta sin duplicar ni pisar;
+  `bkRestoreUi` muestra el resumen y pregunta antes de reemplazar ajustes distintos. Los respaldos v1 se siguen leyendo.
 
 ### Motor único de grabación
 La posición GPS (Capacitor BackgroundGeolocation o `navigator.geolocation`) entra por `onPos` en `navigation/nav`, que filtra,
 calcula distancia, velocidad, tiempos, desnivel y pendiente, y agrega pulso/cadencia/potencia de `sensors/ble`. El ciclocomputador,
 los avisos de zonas y las pantallas de datos **solo leen** ese estado (`nav`); no hay otra grabación.
+`navigation/rec-store` (AUD-01) copia `nav.rec` a IndexedDB cada 15 puntos o 10 s y al pasar a segundo plano (bloques de 500 puntos +
+contadores en una sola transacción). Al abrir la app, `recCheck` ofrece continuar, finalizar o descartar una grabación interrumpida; la copia
+se borra solo cuando la salida quedó guardada (o se descarta) y nunca aparece como salida terminada.
 
 ## Limitaciones conocidas
 - Los módulos siguen compartiendo un ámbito común y se llaman directamente: hay **55 pares de módulos con dependencia mutua**

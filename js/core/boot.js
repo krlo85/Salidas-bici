@@ -11,6 +11,7 @@ try{const d=JSON.parse(localStorage.getItem(LSD));
   if(d&&d.wps&&d.wps.length){wps=d.wps.map(normW);drawMarkers();recompute();map.fitBounds(L.latLngBounds(wps.map(w=>[w.lat,w.lng])),{padding:[40,40],maxZoom:15});wps.forEach(nameWp)}
 }catch(e){}
 buildPace();renderPace();checkGoals();
+try{await recCheck()}catch(e){console.warn('recuperar grabación',e)}
 readShared();
 try{const g=JSON.parse(localStorage.getItem(GK));if(g&&g.id)joinGroup(g.id,g.k,g.name,g.pid,g.color)}catch(e){}
 })();

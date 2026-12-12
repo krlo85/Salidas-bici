@@ -85,13 +85,13 @@ async function stImport(manual){if(!stCan('read'))throw new StErr('scope');let n
       const sn=ex.act.stSnap;if(sn&&(sn.name!==a.name||sn.type!==ty)){SY.mods[ex.id]={name:a.name,type:ty,at:Date.now()};sySave()}continue}
     if(!ST_BIKE.test(ty||'')){sk++;continue}
     const d=stFindDup(all,a);
-    if(d){const i=all.findIndex(x=>x.id===d.id);all[i]={...d,act:{...d.act,strava:a.id}};await storeNow(all);stMark(d.id,{sid:a.id,dir:'link',st:'ok',err:'',n:1});syLog('vincular',d,true,'Misma salida que en Strava (hora y distancia): quedó enlazada, sin duplicar');lk++}
-    else{if(n>=max)break;try{const r=await stImportOne(a);const cur=load();if(!cur.some(x=>x.id===r.id)){cur.push(r);await storeNow(cur);stMark(r.id,{sid:a.id,dir:'in',st:'ok',err:'',n:1});syLog('importar',r,true,'Importada desde Strava');n++}}
+    if(d){const i=all.findIndex(x=>x.id===d.id);all[i]={...d,act:{...d.act,strava:a.id}};if(!await storeNow(all))throw new Error('No se pudo guardar en el teléfono');stMark(d.id,{sid:a.id,dir:'link',st:'ok',err:'',n:1});syLog('vincular',d,true,'Misma salida que en Strava (hora y distancia): quedó enlazada, sin duplicar');lk++}
+    else{if(n>=max)break;try{const r=await stImportOne(a);const cur=load();if(!cur.some(x=>x.id===r.id)){cur.push(r);if(!await storeNow(cur))throw new Error('No se pudo guardar en el teléfono');stMark(r.id,{sid:a.id,dir:'in',st:'ok',err:'',n:1});syLog('importar',r,true,'Importada desde Strava');n++}}
       catch(e){syLog('importar',{id:'strava-'+a.id,name:a.name},false,e.message);throw e}}
     SY.lastIn=Math.max(SY.lastIn||0,Math.floor(Date.parse(a.start_date)/1000));sySave()}
   return {n,lk,sk}}
-function stApplyMod(id){const m=SY.mods[id],all=load(),i=all.findIndex(x=>x.id===id);if(!m||i<0)return;const r=all[i];
-  all[i]={...r,name:m.name||r.name,sport:stLocalSport(m.type),act:{...r.act,stSnap:{...(r.act.stSnap||{}),name:m.name,type:m.type}}};store(all);delete SY.mods[id];syLog('actualizar',all[i],true,'Se aplicaron el nombre y el tipo de Strava');renderRides();stRender()}
+async function stApplyMod(id){const m=SY.mods[id],all=load(),i=all.findIndex(x=>x.id===id);if(!m||i<0)return;const r=all[i];
+  all[i]={...r,name:m.name||r.name,sport:stLocalSport(m.type),act:{...r.act,stSnap:{...(r.act.stSnap||{}),name:m.name,type:m.type}}};if(!await store(all))return;delete SY.mods[id];syLog('actualizar',all[i],true,'Se aplicaron el nombre y el tipo de Strava');renderRides();stRender()}
 /* ---- sincronizar: una sola a la vez; automática como máximo cada 30 min ---- */
 let stBusy=null;
 function stSync(o={}){if(stBusy)return stBusy;if(!stOk()||!stGet())return Promise.resolve();if(o.auto&&Date.now()-(SY.last||0)<18e5)return Promise.resolve();if(o.auto&&!navigator.onLine)return Promise.resolve();

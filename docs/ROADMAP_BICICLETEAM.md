@@ -220,6 +220,37 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-12 — Auditoría técnica: AUD-01, AUD-02 y AUD-03 (rama `claude/aud-01-02-03`, **sin publicar**, pendiente de revisión)
+
+- **AUD-01 · Protección de grabaciones GPS (P0)**. Nuevo `js/navigation/rec-store.js`: mientras se graba, `nav.rec` (puntos con
+  lat, lng, altura, hora, pulso, cadencia, potencia; distancia, tiempo en movimiento, subida/bajada, máximos, sumas de sensores, pausa,
+  vuelta, comida/bebida y contexto) se copia a IndexedDB cada 15 puntos o 10 s y al pasar a segundo plano: claves `rec:meta` y
+  `rec:c:<n>` (bloques de 500 puntos) en **una** transacción, de modo que nunca quedan puntos a medias ni repetidos. Al abrir la app,
+  «Grabación interrumpida» ofrece **Continuar** (sigue grabando la misma salida, marcada `recovered`; el tramo hecho con la app cerrada no se une),
+  **Finalizar** (la guarda) o **Descartar grabación** (con confirmación). La copia se borra solo cuando IndexedDB confirmó la salida o el usuario la
+  descarta; si la salida ya estaba guardada (mismo `act.recId`) no se ofrece ni se duplica. Con una interrumpida pendiente, «Grabar» no la
+  pisa. Si no se puede escribir (sin espacio) avisa una vez y sigue grabando en memoria. Cambios: `nav.js` (`recTick` en `record`,
+  guarda en `startNav`, `stopNav`, `#mSave` guarda `recId`/`recovered` y recién entonces borra la copia, `#mDiscard`), `boot.js`
+  (`recCheck`), `index.html` (ventana `#mRec` y el módulo nuevo). Se mantiene: menos de 200 m no se ofrece guardar (y ahora se borra la copia).
+- **AUD-02 · Confirmación real de guardado (P1)**. `rides-store.js`: escrituras en cola y en orden; `storeNow`/`store` devuelven
+  `true/false` cuando IndexedDB confirmó (`oncomplete`, durabilidad `strict` donde existe), con motivo legible (sin espacio / no respondió).
+  `store` deja los cambios en memoria si falla y reintenta (`storeRetry`, también al pasar a segundo plano). Llamadores que avisaban
+  «guardado» sin esperar ahora esperan: guardar ruta (usa `storeNow`: si falla, la ruta sigue en Planificar y no se duplica al reintentar —
+  error encontrado por la prueba), programar, descripción, nombre (vista y Cronología), aplicar cambios de Strava; importación de Strava
+  ya no registra «importada» si no se guardó. `IDB.setMany` y `IDB.keys` nuevos (misma base, sin cambio de esquema).
+- **AUD-03 · Respaldo integral (P1)**. `backup.js`, formato **v2**: salidas, todas las claves `salidas-bici-*` del teléfono (perfil, zonas,
+  rendimiento, ciclocomputador, unidades, metas, carga, pantallas, preferencias…) salvo secretos/sesiones/cachés (Strava, Drive, grupo,
+  en vivo, caché de puertos), índice de fotos con su `rid` y las imágenes, versión, fecha, `appv`, cuenta y verificación SHA-256 (o FNV-1a).
+  Restauración: valida todo antes de escribir (formato, versión futura, salidas sin id, verificación, fotos), muestra un resumen y pregunta
+  antes de reemplazar ajustes distintos; agrega salidas y fotos que faltan sin duplicar ni pisar; fotos primero (si falta espacio, ninguna
+  salida a medias y el reintento completa sin duplicar). Respaldos v1 siguen funcionando; una app antigua que abra un v2 recupera salidas y
+  ajustes. Exportar e importar muestran avance con fotos y no bloquean entre foto y foto. Drive usa el mismo formato (sigue sin habilitar).
+- **Pruebas**: nuevas `tests/gps/recuperacion.test.js` (9), `tests/integration/guardado.test.js` (7), `tests/integration/respaldo.test.js` (7);
+  todas fallan con el código de `main` y pasan con el nuevo. Ajustadas a la API asíncrona: 4 de `tests/integration/datos.test.js`.
+  Validación completa (`node tools/validate.js`): 64 OK, 0 fallidas, 3 pendientes; regresión 14 de 15 en la primera pasada — `tr` usaba
+  el respaldo de forma síncrona; ajustada a `await` y repetida: OK (mismo resultado: 38 registros recuperados). 0 errores de JavaScript. **No probado en Android real** (cierre forzado, segundo plano, respaldo grande en el teléfono).
+- Sin dependencias nuevas, sin cambio de versión de IndexedDB, sin borrar datos de usuarios. `main` no se modificó.
+
 ### 2026-12-12 — Vista de salida/ruta: sin globo sobre el mapa; sus datos van en el perfil (rama `claude/perfil-sin-globo`)
 
 - **Pedido del usuario** (captura): quitar el diálogo flotante («⛰ Subida 2: Fácil · ver», Km, Altura, Pendiente) que tapaba la ruta
@@ -558,6 +589,7 @@ teléfono Android real.
 
 | Fecha | Módulo / cambio | Pruebas ejecutadas | Resultado | Errores encontrados | Android | Web | Regresión | Datos históricos |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-12 | AUD-01/02/03 (grabación protegida, guardado confirmado, respaldo integral) | `tests/gps/recuperacion` (9: copia durante la grabación, cerrar/abrir → continuar sin duplicar, finalizar, ya guardada no se ofrece, «Grabar» no pisa, descartar con confirmación, sin espacio, < 200 m, cierre sin aviso), `tests/integration/guardado` (7: confirmación leída del disco, orden, fallas con `storeNow`/`store`, reintento, guardar ruta y descripción sin falso «guardado»), `tests/integration/respaldo` (7: contenido, instalación limpia → restaurar por la interfaz con fotos y relaciones idénticas, sin duplicar ni pisar, cancelar, dañados/cortados/modificados/futuros, v1, sin espacio al restaurar fotos). Todas fallan con `main` | OK: 64 OK, 0 fallidas, 3 pendientes; e2e 15/15 | Encontrados y corregidos: ruta nueva duplicada al reintentar un guardado fallido; botones de la ventana cortados en 390 px | **No probado** | OK (Chromium) | OK: boot, alt, cc, cl, cmp2, home, hz, menu, perf, pl, rvinfo, tr, tr2, ui, ui3 | Sin cambios de esquema; respaldos v1 siguen restaurándose |
 | 2026-12-12 | Vista de salida: sin globo en el mapa | `tests/e2e/rvinfo.js`: tocar ruta y deslizar perfil sin globo; línea bajo el perfil con subida y datos; «ver» abre la ficha | OK | Con ratón la línea se borraba al salir del gráfico: corregido | **No probado** | OK (Chromium) | OK: cl, alt, ui, ui3, menu; validación rápida 41 OK | Sin cambios |
 | 2026-12-12 | Panel de rendimiento | 13 salidas simuladas (una duplicada, una vacía, una planificada, antiguas sin `elapsed` ni `max`); filtros Semana, Mes, 90 días, Año, Todo y Rango; cifras revisadas a mano (semana 87 km +8,8 %, mes 187 km +87 %); gráficos, valor al tocar, calendario, récords, meta de horas; modo claro y oscuro; sin salidas | OK | Corregidos durante la prueba: grabación vacía contaba como salida, filtro elegido poco legible en modo claro, etiquetas de los ejes, línea de velocidad cortada, clase `sel`, color de días vacíos. **0 errores de JavaScript** al final | **No probado** en teléfono | OK (Chromium) | OK: vista de ruta, menú ⋮, Planificadas y arrastre en el mapa | Probado con salidas simuladas en formato antiguo; **no** con las salidas reales del usuario |
 | 2026-12-12 | Módulo 10 ciclocomputador | Playwright con GPS simulado y reloj controlado: (1) inicio desde Navegar → Ciclocomputador; (2) velocidad 18 km/h a 5 m/s; (3) distancia 290 m en 60 s; (4) tiempo total y en movimiento; (5) pausa: no suma distancia, tiempo ni puntos, y al reanudar no salta; (6) terminar pide confirmación, «Seguir pedaleando» no termina, se guarda con `elapsed` 107 s y `moving` 73 s; (7) altura, subida 12 m (umbral 6 m), pendiente 6 %; (8) sin sensores muestra «sin sensor»; (9) cambio de perfiles; (10) personalización (quitar, agregar, ordenar, tamaño, columnas, unidades); (11) preferencias iguales tras recargar; (12) sin GPS 20 s → aviso, y se quita al volver; bloqueo táctil tapa los botones y se desbloquea manteniendo presionado; vista horizontal; millas; alerta de velocidad (36 > 30 km/h); lectura errónea de 80 m/s ignorada | OK | Corregidos en la prueba: recuadros encimados en el perfil Completo, avisos tapando datos. **0 errores de JavaScript** | **No probado**: (13) teléfono bloqueado o pantalla apagada, (14) Android, sensores reales, batería | OK (Chromium) | OK: Rendimiento, vista de ruta, menú ⋮, Planificadas, arrastre en el mapa | El formato de las salidas guardadas no cambia; la salida grabada en la prueba se guardó con el formato de siempre |
@@ -671,6 +703,9 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Comparador: conclusiones por reglas con umbrales (≥ 3 % velocidad, ≥ 3 ppm, ≥ 1 min, ≥ 10 W); con recorridos distintos se dice que la diferencia puede deberse al trazado, y siempre se advierte que no hay datos de viento, temperatura ni tráfico | no inventar conclusiones |
 | 2026-12-12 | Comparador: colores A/B/C/D validados para daltonismo y contraste (claro `#257de0,#f47230,#00b894,#f2a600`; oscuro `#338ced,#e76624,#00a888,#d28e05`) | legibilidad |
 | 2026-12-12 | Rendimiento: métricas derivadas por salida en caché en memoria (`perfDer`), calculadas desde los puntos originales; sin puntos, los resúmenes guardados | no recalcular ni tocar el historial |
+| 2026-12-12 | Grabación en curso protegida en IndexedDB (`rec:meta` + bloques `rec:c:<n>` de 500 puntos, una transacción), cada 15 puntos / 10 s y al pasar a segundo plano; se borra solo tras guardar (confirmado) o descartar | AUD-01: no perder la salida si la app se cierra; sin duplicar puntos ni crear salidas incompletas |
+| 2026-12-12 | `store`/`storeNow` devuelven la confirmación de IndexedDB (cola en orden); `storeNow` para crear, `store` para editar (pendiente + reintento si falla) | AUD-02: no avisar «guardado» sin que lo esté; no duplicar al reintentar |
+| 2026-12-12 | Respaldo v2 con fotos, verificación y validación previa; ajustes distintos solo se reemplazan si el usuario acepta | AUD-03: respaldo restaurable y sin sobrescribir sin aviso |
 
 ---
 

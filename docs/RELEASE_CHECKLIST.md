@@ -27,6 +27,9 @@ Una APK **no** está validada solo porque compiló (nivel 4). En el roadmap: «P
 - [ ] Instalar la APK encima de la anterior: las salidas y ajustes siguen ahí.
 - [ ] Grabar una salida corta real: distancia, tiempo, velocidad, pausa, terminar, guardar.
 - [ ] Con pantalla apagada 5 minutos: la grabación continúa.
+- [ ] AUD-01: grabando, cerrar la app a la fuerza (Ajustes → Apps → Forzar detención) y abrirla: aparece «Grabación interrumpida»;
+      «Continuar grabando» sigue con los mismos km; terminar y guardar deja **una** salida con todo el recorrido.
+- [ ] AUD-03: Exportar respaldo con fotos, instalar en otro teléfono (o borrar datos de la app), Importar: salidas, fotos y ajustes vuelven.
 - [ ] Pulsómetro / cadencia / potencia Bluetooth, si tienes.
 - [ ] Mapas, planificar una ruta (BRouter) y navegarla.
 - [ ] Exportar GPX y abrirlo en otra app; respaldo y restauración.

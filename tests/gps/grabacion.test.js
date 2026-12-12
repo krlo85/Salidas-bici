@@ -24,6 +24,6 @@ module.exports=[
    const s=await p.evaluate(()=>{const L=__t.load();const x=L[0];return {n:L.length,dist:x&&x.act.dist,mov:x&&x.act.moving,pts:x&&x.act.pts.length,perf:__t.perfActs().acts.length}});
    t.eq(s.n,1,0,'salidas guardadas');t.eq(s.dist,Math.round(r.dist),1,'distancia guardada');t.eq(s.perf,1,0,'aparece en estadísticas');
    await p.evaluate(()=>{__t.showTab('mine');document.querySelector('#segH').click()});await p.waitForTimeout(400);t.eq(await p.evaluate(()=>document.querySelectorAll('.tlc').length),1,0,'aparece en el historial')}},
- {name:'recuperación de la grabación tras cerrar la app',run:async(p,t)=>t.skip('BiciCleteam no guarda la grabación en curso: si la app se cierra durante una salida, se pierde (pendiente de desarrollo)')},
+ /* la recuperación de la grabación tras cerrar la app (AUD-01) está en tests/gps/recuperacion.test.js */
  {name:'GPS real, segundo plano y pantalla apagada en Android',run:async(p,t)=>t.skip('requiere teléfono real: prueba manual pendiente (docs/RELEASE_CHECKLIST.md)')},
 ];

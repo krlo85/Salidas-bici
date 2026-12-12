@@ -13,8 +13,8 @@
 | Nivel | Carpeta | Qué prueba |
 |---|---|---|
 | Unitarias | `tests/unit/` | distancia, desnivel (+/−), velocidad, pendiente (planificada y de salidas), zonas (% FC máx., Karvonen, bordes, tiempo por zona), calorías, rendimiento, carga sRPE, subidas, GPX/TCX/FIT |
-| Integración | `tests/integration/` | guardar/consultar, editar sin tocar la grabación, borrado con confirmación, respaldo → restauración, sin duplicados, respaldos inválidos y antiguos, GPX → Planificar, salida → rendimiento/subidas/comparador/carga, navegación entre pantallas |
-| GPS simulado | `tests/gps/` | inicio, distancia, tiempo en movimiento, velocidad, coordenadas inválidas, duplicados, saltos, pérdida de señal, pausa/reanudación, terminar → guardar → historial |
+| Integración | `tests/integration/` | guardado confirmado por IndexedDB y fallas (`guardado`), respaldo integral con fotos e instalación limpia (`respaldo`), guardar/consultar, editar sin tocar la grabación, borrado con confirmación, respaldo → restauración, sin duplicados, respaldos inválidos y antiguos, GPX → Planificar, salida → rendimiento/subidas/comparador/carga, navegación entre pantallas |
+| GPS simulado | `tests/gps/` | protección y recuperación de la grabación (`recuperacion`), inicio, distancia, tiempo en movimiento, velocidad, coordenadas inválidas, duplicados, saltos, pérdida de señal, pausa/reanudación, terminar → guardar → historial |
 | Regresión (e2e) | `tests/e2e/` | 14 recorridos de pantallas y módulos (ver tabla abajo) |
 
 Arnés: `tests/lib/harness.js` — cada caso corre en un **contexto nuevo y aislado** (IndexedDB y localStorage vacíos), con el reloj
@@ -57,4 +57,5 @@ de líneas ni de ramas. Último valor: ver docs/QUALITY_REPORT.md.
 ## Pruebas que requieren un dispositivo real (pendientes, manuales)
 GPS real y en segundo plano con pantalla apagada · sensores Bluetooth reales · batería y pantalla encendida · APK instalada y
 actualización · uso sin conexión (service worker, solo HTTPS) · mapas y BRouter reales · Google Drive real · Strava (sin habilitar).
-**No existe recuperación de una grabación si la app se cierra durante la salida** (pendiente de desarrollo).
+La recuperación de una grabación interrumpida (AUD-01) se prueba con recargas simuladas (`tests/gps/recuperacion.test.js`); el cierre
+forzado real en Android queda como prueba manual (docs/RELEASE_CHECKLIST.md).

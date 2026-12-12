@@ -9,7 +9,7 @@ function saveDraft(){try{updEditUI()}catch(e){}try{localStorage.setItem(LSD,JSON
 $('#fName').addEventListener('input',saveDraft);
 const normW=w=>Array.isArray(w)?{lat:w[0],lng:w[1],name:''}:w;
 function thinIdx(n,max){if(n<=max)return [...Array(n).keys()];const o=[],s=(n-1)/(max-1);for(let i=0;i<max;i++)o.push(Math.round(i*s));return o}
-$('#bSave').onclick=()=>{
+$('#bSave').onclick=async()=>{
   if(track.length<2)return toast('Primero dibuja la ruta');
   const s=stats(),all=load(),prev=all.find(x=>x.id===editId),idx=thinIdx(track.length,3000);
   const r={id:editId||Date.now().toString(36),name:$('#fName').value.trim()||'Salida sin nombre',date:prev?prev.date||'':shWhen?shWhen.d:'',time:prev?prev.time||'':shWhen?shWhen.h:'',spd:+$('#fSpd').value||SPORTS[sport].v,notes:$('#fNotes').value,
@@ -18,7 +18,8 @@ $('#bSave').onclick=()=>{
     seg:seg.length===track.length-1?idx.slice(0,-1).map(i=>seg[i]):[],
     samples:samples.map(p=>({d:Math.round(p.d),lat:+p.lat.toFixed(5),lng:+p.lng.toFixed(5),e:p.e==null?null:Math.round(p.e*10)/10})),km:s.D/1000,up:s.up};
   const i=all.findIndex(x=>x.id===r.id);if(i>=0)all[i]=r;else all.push(r);
-  if(store(all)){editId=r.id;$('#planT').textContent='Editando: '+r.name;renderRides();saveDraft();
+  /* storeNow: si falla no queda nada a medias en memoria (la ruta sigue en Planificar y al reintentar no se duplica) */
+  if(await storeNow(all)){editId=r.id;$('#planT').textContent='Editando: '+r.name;renderRides();saveDraft();
     /* guardar y programar en un solo paso: se abre el mismo diálogo de Salidas › Programar */
     if(prev){toast('Cambios guardados');resetPlan();showTab('mine')}else if(r.done)toast('Guardada');else openProg(r.id,true)}
 };
@@ -113,7 +114,7 @@ $('#rvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]')
   if(b.dataset.sec==='ruta')$('#rv').scrollTo({top:0,behavior:'smooth'});else{const t=$('#rvs-'+b.dataset.sec);if(t)t.scrollIntoView({behavior:'smooth'})}});
 function rvDescUi(r){const n=(r.notes||'').trim(),b=$('#rvDesc');b.textContent=n||'Añadir una descripción';b.classList.toggle('has',!!n);b.hidden=false;$('#rvDescIn').hidden=true}
 $('#rvDesc').onclick=()=>{const r=load().find(x=>x.id===rvId);const t=$('#rvDescIn');t.value=(r&&r.notes)||'';$('#rvDesc').hidden=true;t.hidden=false;t.focus()};
-$('#rvDescIn').addEventListener('blur',()=>{const t=$('#rvDescIn'),all=load(),i=all.findIndex(x=>x.id===rvId);if(i<0)return;const v=t.value.trim();if(v!==(all[i].notes||'')){all[i]={...all[i],notes:v};store(all);renderRides();toast('Descripción guardada')}rvDescUi(all[i])});
+$('#rvDescIn').addEventListener('blur',async()=>{const t=$('#rvDescIn'),all=load(),i=all.findIndex(x=>x.id===rvId);if(i<0)return;const v=t.value.trim();if(v!==(all[i].notes||'')){all[i]={...all[i],notes:v};const ok=await store(all);renderRides();if(ok)toast('Descripción guardada')}rvDescUi(all[i])});
 $('#rvPhAdd').onclick=()=>$('#rvPh').click();
 $('#rvShare').onclick=()=>{const r=load().find(x=>x.id===rvId);if(!r)return;if(r.done&&r.act&&r.act.pts)shareGpx(r.name,r.act.pts);else{$('#rv').hidden=true;shareRide(r.id)}};
 /* mapa a pantalla completa con panel de gráficos abajo (como Komoot): desnivel, velocidad, pulso… */
@@ -140,9 +141,9 @@ $('#rvSel').onchange=()=>{rvK=$('#rvSel').value;rvDraw()};
 const rvStep=d=>{const ks=rvKeys(),i=ks.findIndex(c=>c[0]===rvK);rvK=ks[(i+d+ks.length)%ks.length][0];rvDraw()};$('#rvPrev').onclick=()=>rvStep(-1);$('#rvNext').onclick=()=>rvStep(1);
 $('#rvClose').onclick=()=>{rvSaveName();rvFull(false);$('#rv').hidden=true};
 /* cambiar el nombre de una salida ya hecha */
-function rvSaveName(){const box=$('.rvn');if(!box.hasAttribute('data-ed'))return;box.removeAttribute('data-ed');const inp=$('#rvIn');inp.hidden=true;
+async function rvSaveName(){const box=$('.rvn');if(!box.hasAttribute('data-ed'))return;box.removeAttribute('data-ed');const inp=$('#rvIn');inp.hidden=true;
   const v=inp.value.trim(),all=load(),i=all.findIndex(x=>x.id===rvId);if(!v||i<0||all[i].name===v)return;
-  all[i]={...all[i],name:v};store(all);$('#rvT').textContent=v;renderRides();toast('Nombre guardado')}
+  all[i]={...all[i],name:v};$('#rvT').textContent=v;const ok=await store(all);renderRides();if(ok)toast('Nombre guardado')}
 $('#rvRen').onclick=()=>{const inp=$('#rvIn');inp.value=$('#rvT').textContent;$('.rvn').setAttribute('data-ed','');inp.hidden=false;inp.focus();inp.select()};
 $('#rvIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rvSaveName()}if(e.key==='Escape'){$('#rvIn').value='';$('.rvn').removeAttribute('data-ed');$('#rvIn').hidden=true}});
 $('#rvIn').addEventListener('blur',rvSaveName);
@@ -227,7 +228,7 @@ document.addEventListener('click',e=>{if(!tlPop.hidden&&!tlPop.contains(e.target
 document.addEventListener('scroll',tlMenuClose,true);addEventListener('resize',tlMenuClose);document.addEventListener('keydown',e=>{if(e.key==='Escape')tlMenuClose()});
 function tlRename(card,id){const t=card.querySelector('.t');if(!t||t.querySelector('input'))return;const old=t.textContent,inp=document.createElement('input');inp.value=old;inp.maxLength=80;inp.setAttribute('aria-label','Nombre de la salida');inp.enterKeyHint='done';
   t.textContent='';t.append(inp);inp.focus();inp.select();let done=false;
-  const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old){const all=load(),i=all.findIndex(x=>x.id===id);if(i>=0){all[i]={...all[i],name:v};store(all);toast('Nombre guardado');if(editId===id){$('#fName').value=v;saveDraft()}}}renderRides()};
+  const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old){const all=load(),i=all.findIndex(x=>x.id===id);if(i>=0){all[i]={...all[i],name:v};store(all).then(k=>{if(k)toast('Nombre guardado')});if(editId===id){$('#fName').value=v;saveDraft()}}}renderRides()};
   inp.addEventListener('click',e=>e.stopPropagation());inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true)}if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true))}
 $('#rides').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.tlc[data-card]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();viewRide(c.dataset.card)}});
 $('#rides').addEventListener('click',e=>{

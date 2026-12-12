@@ -11,6 +11,7 @@ Orden de carga (el mismo del script original):
  7. js/climbs/route-climbs.js
  8. js/navigation/nav.js
  9. js/cycling-computer/cc.js
+ 9b. js/navigation/rec-store.js (AUD-01: grabación en curso protegida; después de nav y cc)
 10. js/sensors/ble.js
 11. js/emergency/sos.js
 12. js/navigation/orientation.js
@@ -58,7 +59,8 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `core/app` | 26 | 19 | — | $, BIKE, CAP, GC, LS, LSD, NP, ROUTE, SPORTS, SURF, WAY, WEB_URL, esc, ic … (+4) |
 | `map/map` | 279 | 94 | core/app, climbs/route-climbs, routing/route, activities/rides, navigation/nav, routing/extras, activities/pace, database/rides-store, navigation/orientation | TCACHE, baseName, cmode, cum, detachEdit, drawMarkers, editId, fmtH, fmtKm, hav, hist, hov, imported, layers … (+28) |
 | `routing/route` | 256 | 41 | map/map, core/app, climbs/route-climbs, routing/ports, routing/extras, activities/analysis, activities/pace, navigation/nav, activities/rides, database/rides-store, live/live, activities/photos | GAIN_TH, arrowG, buildSamples, difficulty, drawProfile, gainOf, gpsGain, hours, mapProfIdle, mapProfUpd, noClickUntil, paint, recompute, renderRoute … (+4) |
-| `database/rides-store` | 25 | 7 | core/app, backup/backup | IDB, RIDES, initDB, load, store, storeNow, useIDB |
+| `database/rides-store` | 45 | 12 | core/app, backup/backup | IDB (get, set, setMany, keys), RIDES, initDB, load, store, storeNow, storeRetry, storeWhy, useIDB |
+| `navigation/rec-store` | 60 | 12 | database/rides-store, navigation/nav, core/app, routing/extras | recTick, recFlush, recFlushNow, recClear, recCheck, recRead, recPend |
 | `activities/rides` | 231 | 33 | core/app, map/map, database/rides-store, activities/analysis, routing/route, climbs/climbs, navigation/nav, activities/timeline, activities/photos, activities/schedule, sensors/ble, share/share, heart-rate/zones, comparisons/compare, training/load, activities/fly3d, strava/strava, backup/backup, routing/extras, elevation/profile, integrations/files, ui/home, statistics/performance, climbs/route-climbs | curTab, needFit, normW, openRide, renderRides, resetPlan, saveDraft, shWhen, showDone, showTab, thinIdx, updEditUI, viewRide |
 | `integrations/files` | 128 | 11 | map/map, core/app, routing/extras, navigation/nav, activities/rides, climbs/route-climbs, activities/pace, routing/ports, routing/route | fileName, offlineInfo |
 | `climbs/route-climbs` | 97 | 20 | map/map, core/app, routing/extras, database/rides-store, navigation/nav, activities/pace, routing/route, routing/ports | catOf, climbHL, climbOpen, climbRec, climbSel, climbs, drawClimbHL, drawClimbIn, durV, eAtD, findClimbs, findClimbsIn, gradeAvg, meM … (+3) |

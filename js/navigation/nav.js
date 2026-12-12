@@ -55,6 +55,8 @@ function navReset(){nav.free=nav.forceFree||track.length<2;
   if(nav.free){nav.cum=[0];nav.k=0;nav.d=0;nav.off=0;nav.flags=[];nav.arrived=false;nav.tflags={};nav.nextTurn=null;nav.colList=[];nav.brev=null;nav.cflags={};nav.wflags={};nav.wpD=[];nav.ghost=null;return}
   nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;findTurns();nav.tflags={};nav.nextTurn=null;findDescCurves();nav.cflags={};nav.wflags={};if(nav.rerouting)nav.ghost=null;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
 function startNav(forceFree){
+  /* hay una grabación interrumpida sin resolver: primero se decide qué hacer con ella (no se pisa) */
+  if(recPend&&!recResume){recShow();return}
   const free=forceFree===true||track.length<2;
   nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
@@ -85,7 +87,8 @@ function stopNav(){
   const rec=nav.rec,trail=nav.trail,wasFree=nav.free;if(live)liveStop(true);document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
   nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
-  if(rec&&rec.dist>=200)askSaveAct(rec);
+  /* la grabación protegida se borra solo al guardar o descartar; un recorrido de menos de 200 m no se ofrece guardar (como antes) */
+  if(rec&&rec.dist>=200){recFlush(rec);askSaveAct(rec)}else if(rec)recClear();
   if(rot.on)rotSetup(false);document.body.classList.remove('nav','saver','navopt');$('#lpick').hidden=true;needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
 }
 function onPos(lat,lng,spd,hdg,sim,alt){
@@ -327,6 +330,7 @@ function record(P,spd,now){
   if(e!=null){if(r.eRef==null)r.eRef=e;else if(e-r.eRef>=th){r.up+=e-r.eRef;r.eRef=e}else if(r.eRef-e>=th){r.dn=(r.dn||0)+r.eRef-e;r.eRef=e}}
   if(nav.trail)nav.trail.addLatLng(P);
   r.pts.push([+P[0].toFixed(6),+P[1].toFixed(6),e==null?null:Math.round(e*10)/10,Math.round(now/1000),sv('hr'),sv('cad'),sv('pw')]);
+  recTick();
   const lap=Math.floor(r.dist/5000);
   if(lap>r.lap){r.lap=lap;const lt=r.moving-r.lapT;r.lapT=r.moving;if(lt>0)say(`Kilómetro ${lap*5}. Últimos 5 kilómetros en ${Math.round(lt/60)} minutos, promedio ${Math.round(5000/lt*3.6)} kilómetros por hora`+ghostTxt())}
   const eat=(+$('#fEat').value||0)*60;
@@ -340,18 +344,20 @@ function askSaveAct(r){
   $('#mActTxt').textContent=`${nf(r.dist/1000,2)} km · ${fmtDur(r.moving)} en movimiento · ${r.moving>0?nf(r.dist/r.moving*3.6,1):'0'} km/h promedio · ↑${Math.round(r.up)} m`;
   $('#mAct').hidden=false;
 }
-$('#mDiscard').onclick=()=>{pendingAct=null;$('#mAct').hidden=true;toast('Actividad descartada')};
+$('#mDiscard').onclick=()=>{pendingAct=null;$('#mAct').hidden=true;recClear();toast('Actividad descartada')};
 $('#mGpx').onclick=()=>{const a=pendingAct;if(a)shareGpx(($('#fName').value.trim()||'Salida')+' '+ymd(new Date(a.startT)),a.pts,true)};
 $('#mSave').onclick=async()=>{
   const a=pendingAct;if(!a)return;
   const all=load(),pts=a.pts.length>2500?thinIdx(a.pts.length,2500).map(i=>a.pts[i]):a.pts;
-  const act={dist:Math.round(a.dist),moving:Math.round(a.moving),elapsed:Math.round((a.endT-a.startT)/1000),up:Math.round(a.up),max:Math.round(a.max*36)/10,start:a.startT,wk:a.wk||null,hrAvg:a.hrN?Math.round(a.hrS/a.hrN):null,hrMax:a.hrM||null,cadAvg:a.cdN?Math.round(a.cdS/a.cdN):null,pwAvg:a.pwN?Math.round(a.pwS/a.pwN):null,pwMax:a.pwM||null,pts,upv:2};{const g=gpsGain(pts);if(g)act.up=Math.round(g.up)}
+  const act={dist:Math.round(a.dist),moving:Math.round(a.moving),elapsed:Math.round((a.endT-a.startT)/1000),up:Math.round(a.up),max:Math.round(a.max*36)/10,start:a.startT,wk:a.wk||null,hrAvg:a.hrN?Math.round(a.hrS/a.hrN):null,hrMax:a.hrM||null,cadAvg:a.cdN?Math.round(a.cdS/a.cdN):null,pwAvg:a.pwN?Math.round(a.pwS/a.pwN):null,pwMax:a.pwM||null,pts,upv:2,...(a.recId?{recId:a.recId}:{}),...(a.recovered?{recovered:true}:{})};{const g=gpsGain(pts);if(g)act.up=Math.round(g.up)}
   const d=new Date(a.startT);let r=a.planId&&all.find(x=>x.id===a.planId&&!x.done);
   if(r){r={...r};all[all.findIndex(x=>x.id===r.id)]=r;act.plan={km:+r.km||0,up:+r.up||0,h:hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)};r.done=true;r.act=act;r.date=ymd(d);r.time=pad(d.getHours())+':'+pad(d.getMinutes())}
-  else{r={id:Date.now().toString(36),name:($('#fName').value.trim()||'Salida')+' '+d.getDate()+'/'+(d.getMonth()+1),date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),
+  else{r={id:Date.now().toString(36),name:($('#fName').value.trim()||(a.ctx&&a.ctx.name)||'Salida')+' '+d.getDate()+'/'+(d.getMonth()+1),date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),
     spd:+$('#fSpd').value||SPORTS[sport].v,notes:'',sport,done:true,wps:[],imported:true,track:pts.map(p=>[p[0],p[1],p[2]]),seg:[],samples:[],km:a.dist/1000,up:act.up,act};all.push(r)}
   if(!await storeNow(all)){$('#mGpx').hidden=false;$('#mActTxt').textContent='No se pudo guardar en el teléfono. Descarga el GPX para no perder la salida y libera espacio.';return}
   $('#mAct').hidden=true;$('#mGpx').hidden=true;pendingAct=null;
+  /* IndexedDB confirmó la salida: recién ahora se borra la copia de la grabación */
+  recClear();
   {renderRides();buildPace();renderPace();checkGoals();lastSavedRide=r.id;$('#mDone').querySelectorAll('[data-mdr]').forEach(x=>x.setAttribute('aria-pressed','false'));$('#mdRl').textContent='';if(stOk()&&stGet()&&SY.cfg.autoOut&&stCan('write'))setTimeout(()=>{stMark(r.id,{dir:'out',st:'pend',n:0});stSync({manual:false,force:true})},2500);$('#mDoneT').textContent=a.planId?'¡Ruta completada!':'Salida guardada';$('#mDone').hidden=false}
 };
 function backHome(){
