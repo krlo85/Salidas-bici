@@ -869,7 +869,7 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 .rvsh2{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:0;min-height:40px;font-size:21px;font-weight:800;margin:0 0 6px;color:var(--ink)}.rvsh2 svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2}h3.rvsh2{display:block}
 .rvsec .rvch{cursor:pointer}
 .rvph2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.rvph2 button{aspect-ratio:1;min-height:0;padding:0;border-radius:10px;border:0;background:#222 center/cover}
-.rvadd{width:100%}
+.rvadd{width:100%}.rvsec .zb,.rvsec h3:not(.rvsh2){margin-top:16px}.rvnone{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px;font-size:22px;color:var(--mute)}.rvnone p{margin:0;font-size:15px;color:var(--ink)}.rvnone small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
 #rv.full .rvsh,#rv.full .rvpa,#rv.full .rvthumb{visibility:hidden}#rv.full .rvfx{bottom:calc(var(--rvph,300px) + 16px)}
 /* rutas guardadas (Planificadas) */
 .plh{display:flex;flex-direction:column;gap:10px}.plh[hidden]{display:none}
@@ -1544,7 +1544,11 @@ function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=S
   const tabs=[['ruta','Ruta']],out=[];
   if(has('e')){tabs.push(['e','Desnivel +']);out.push(sec('e','Desnivel +',chart('e')+`<div class="rvk rvk2">${k2('Ascenso',Math.round(up).toLocaleString('es-CL')+' m')}${k2('Descenso',Math.round(dn).toLocaleString('es-CL')+' m')}</div>`))}
   if(has('v')){const v=vals('v');tabs.push(['v','Velocidad']);out.push(sec('v','Velocidad',chart('v')+`<div class="rvk rvk2">${k2('Media',nf(D/(A.moving||1)*3.6,1)+' km/h')}${k2('Máxima',nf(A.vmax||Math.max(...v),1)+' km/h')}</div>`))}
-  [['hr','Pulso','ppm'],['cad','Cadencia','rpm'],['pw','Potencia','W']].forEach(([k,n,u])=>{if(has(k)){const v=vals(k);tabs.push([k,n]);out.push(sec(k,n,chart(k)+`<div class="rvk rvk2">${k2('Promedio',Math.round(avg(v))+' '+u)}${k2('Máximo',Math.round(Math.max(...v))+' '+u)}</div>`))}});
+  /* frecuencia cardíaca y cadencia siempre en las salidas hechas (con aviso si no hay sensor); potencia solo si hay datos */
+  [['hr','Frecuencia cardíaca','ppm','FC'],['cad','Cadencia','rpm','Cadencia'],['pw','Potencia','W','Potencia']].forEach(([k,n,u,tn])=>{
+    if(has(k)){const v=vals(k).filter(x=>k==='hr'||x>0);let extra='';if(k==='hr'){try{const Z=zoneTimes(A.pts);if(Z.zh)extra=zoneBars(Z.zh,'Tiempo en zonas de pulso');else extra='<p class="note">Configura tu FC máxima en Ajustes → Perfil del ciclista para ver el tiempo en cada zona.</p>'}catch(e){}}
+      tabs.push([k,tn]);out.push(sec(k,n,chart(k)+`<div class="rvk rvk2">${k2('Promedio',Math.round(avg(v))+' '+u)}${k2('Máximo',Math.round(Math.max(...v))+' '+u)}</div>`+extra))}
+    else if(done&&k!=='pw'){tabs.push([k,tn]);out.push(`<section class="rvsec" id="rvs-${k}"><h3 class="rvsh2 st">${n}</h3><div class="rvnone">${k==='hr'?'♥':'⟳'}<p>Esta salida no tiene datos de ${n.toLowerCase()}.<small>Conecta un ${k==='hr'?'pulsómetro (banda o reloj)':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth antes de salir y aparecerá aquí su perfil.</small></p></div></section>`)}});
   if(done){tabs.push(['f','Fotos']);out.push(`<section class="rvsec" id="rvs-f"><h3 class="rvsh2 st">Fotos</h3>${ph.length?`<div class="rvph2">${ph.map(p=>`<button data-pid="${esc(p.id)}" aria-label="Ver foto"></button>`).join('')}</div>`:'<p class="note" style="margin:0 0 8px">Aún no hay fotos de esta salida.</p>'}<button class="rvadd" id="rvPhIn">${ic('camera')} Añadir fotos</button></section>`);
     out.push(`<section class="rvsec"><button class="rvsh2" id="rvAnl"><span>Análisis completo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><p class="note" style="margin:0">Parciales por kilómetro, zonas de pulso y planificado vs. real.</p></section>`)}
   $('#rvTabs').innerHTML=tabs.map(([k,n],i)=>`<button role="tab" data-sec="${k}" aria-selected="${i===0}">${n}</button>`).join('');
@@ -1565,15 +1569,18 @@ $('#rvDescIn').addEventListener('blur',()=>{const t=$('#rvDescIn'),all=load(),i=
 $('#rvPhAdd').onclick=()=>$('#rvPh').click();
 $('#rvShare').onclick=()=>{const r=load().find(x=>x.id===rvId);if(!r)return;if(r.done&&r.act&&r.act.pts)shareGpx(r.name,r.act.pts);else{$('#rv').hidden=true;shareRide(r.id)}};
 /* mapa a pantalla completa con panel de gráficos abajo (como Komoot): desnivel, velocidad, pulso… */
-const RVCH=[['e','Desnivel','#ff7a1a','m',0],['v','Perfil de velocidad','#3fb6ff','km/h',1],['hr','Pulso','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
+const RVCH=[['e','Desnivel','#ff7a1a','m',0],['v','Perfil de velocidad','#3fb6ff','km/h',1],['hr','Frecuencia cardíaca','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
 let rvK='e';
-function rvKeys(){const S=rvS||[];return RVCH.filter(([k])=>S.filter(p=>p[k]!=null).length>1)}
+function rvKeys(){const S=rvS||[],r=load().find(x=>x.id===rvId),done=!!(r&&r.done&&r.act);return RVCH.filter(([k])=>S.filter(p=>p[k]!=null).length>1||(done&&(k==='hr'||k==='cad')))}
 function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=true;return}$('#rvPan').hidden=false;if(!ks.some(c=>c[0]===rvK))rvK=ks[0][0];
   const sel=$('#rvSel');sel.innerHTML=ks.map(([k,n])=>`<option value="${k}"${k===rvK?' selected':''}>${n}</option>`).join('');$('#rvPrev').disabled=$('#rvNext').disabled=ks.length<2;
   const [k,n,c,u,dec]=ks.find(x=>x[0]===rvK),r=load().find(x=>x.id===rvId)||{},A=r.act,D=S[S.length-1].d||0;
   const up=A?A.up:Math.round(+r.up||0),tm=A?fmtDur(A.moving):fmtH(hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)),vals=S.map(p=>p[k]).filter(v=>v!=null),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
   $('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`+(k==='e'?`<span>${ic('climb')} ${up} m</span><span>∠ ~${nf(D?up/D*100:0,1)} %</span>`:`<span>⌀ ${nf(avg,dec)} ${u}</span>`);
-  const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';anlChart(el,S,k,c,u,dec);
+  const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
+  const nd=$('#rvNoData');if(nd)nd.remove();
+  if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`;el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
+  anlChart(el,S,k,c,u,dec);
   /* desnivel en gris detrás de los otros gráficos */
   if(k!=='e'){const E=S.filter(p=>p.e!=null);if(E.length>1){const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,es=E.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es)+1;
     const ln=E.map((p,i)=>(i?'L':'M')+(L0+(W-L0-R0)*p.d/(D||1)).toFixed(1)+','+(T0+(H-T0-B0)*(1-(p.e-lo)/(hi-lo))).toFixed(1)).join('');el.insertAdjacentHTML('afterbegin',`<path d="${ln}" fill="none" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.6"/>`)}}
