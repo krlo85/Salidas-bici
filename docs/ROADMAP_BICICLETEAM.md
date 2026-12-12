@@ -193,6 +193,14 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Ajustes: los desplegables se cierran solos (rama `claude/quitar-cc-mas`)
+
+- Pedido del usuario. En Ajustes, las filas de Configuración (`details.srow`) y las tarjetas
+  desplegables (`.fold`: Perfil del ciclista, Navegación) se cierran tras **20 s sin tocarlas**
+  (`FOLD_MS`). El tiempo se reinicia con cada toque, cambio o tecla dentro; no se cierran mientras
+  hay un campo o una lista con el foco, ni con la app en segundo plano. Los desplegables de Planificar
+  no cambian. **Archivos**: `index.html` (`autoClose`). Sin cambios de datos ni dependencias.
+
 ### 2026-12-12 — Navegación: «Volver a la partida» se une al botón 🏠 (rama `claude/quitar-cc-mas`)
 
 - Pedido del usuario (eligió «Unir en el botón 🏠»). Se quita «Volver a la partida» del menú Más.
