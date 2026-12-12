@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>(function(){try{var t=localStorage.getItem("salidas-bici-tema")||"auto",l=t==="claro"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.classList.add("light")}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BiciCleteam</title>
@@ -519,6 +520,7 @@ html.native .web-only{display:none}
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más)</small></span><input type="checkbox" id="simOn"></label></div>
   <p class="grp">Configuración</p>
   <div class="card setlist">
+    <details class="srow" id="rowTheme"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></span><span class="stx"><b>Apariencia</b><small id="ssTheme"></small></span></summary><div class="sbody"><div class="seg" role="group" aria-label="Modo de la app" id="themeSeg"><button data-t="auto" aria-label="Automático">Auto</button><button data-t="claro">Claro</button><button data-t="oscuro">Oscuro</button></div><p class="note">Auto sigue el modo de tu teléfono. Al navegar, los paneles siguen oscuros para leerse bien al sol.</p></div></details>
     <details class="srow" id="rowPg"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M12 4v16"/></svg></span><span class="stx"><b>Pantallas de datos</b><small id="ssPg">Qué cifras ves al navegar</small></span></summary><div class="sbody"><div id="pgCfg"></div><button id="pgReset" style="width:100%;margin-top:10px">Restablecer pantallas</button><p class="note">Durante la navegación, toca los datos para pasar de una pantalla a otra. Con 2 campos las cifras son más grandes.</p></div></details>
     <details class="srow" id="rowSens"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span><span class="stx"><b>Sensores Bluetooth</b><small id="ssSens"></small></span></summary><div class="sbody"><div id="sensList"></div><p class="note" id="sensNote"></p></div></details>
     <details class="srow" id="rowHome"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="stx"><b>Mi casa</b><small id="ssHome"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Con tu casa guardada, el botón 🏠 Casa del mapa agrega el retorno al final de la ruta (o el inicio, si el mapa está vacío).</p><div class="row"><button id="hmGps2" aria-label="Usar mi ubicación actual como casa">◎ Mi ubicación</button><button id="hmMap2" aria-label="Elegir la casa en el mapa">Elegir en el mapa</button></div><button id="hmDel" style="width:100%;margin-top:8px" hidden>Borrar mi casa</button></div></details>
@@ -703,6 +705,38 @@ body.viewer .side,body.viewer .bnav,body.viewer .tools,body.viewer .lbtn,body.vi
 .kpi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi3 .num{display:block;font-size:40px;line-height:1}.kpi3 small{color:var(--mute);font-size:13px}
 .wkbars i{background:#3a414c}.wkbars i.now{background:linear-gradient(180deg,#ff9a40,#ff5a00)}
 .gbar{background:#0f1215}
+/* ===== modo claro: fondo blanco, misma marca naranja; los paneles de navegación siguen oscuros para leerse al sol ===== */
+html.light{color-scheme:light;--bg:#f3f4f6;--card:#ffffff;--card2:#eef0f3;--ink:#15181d;--mute:#5b6472;--line:#e1e4e9;--pri:#c2410c;--pri-bg:#ff6a00;--on-pri:#170a00;--lime:#c2410c;--soft:#ff6a0018}
+html.light body{background:var(--bg);color:var(--ink)}
+html.light .brand{color:var(--ink)}
+html.light .side{background:var(--bg)}
+html.light .card,html.light .rides li{background:#fff;border-color:var(--line);box-shadow:0 1px 3px #0000000d}
+html.light .rides li.tlm,html.light .rides li.tle{background:none;box-shadow:none}
+html.light .tlc{background:#fff;border-color:var(--line)}
+html.light button{border-color:#d3d8df;color:var(--ink)}html.light button:hover{background:#0000000a}
+html.light button.pri{color:var(--on-pri)}
+html.light input,html.light textarea,html.light .sel,html.light select{background:#f6f7f9!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.light .seg,html.light .tabs,html.light .sports button,html.light .mini div,html.light .wx div,html.light .wroute>div,html.light .bar,html.light .rides .d,html.light .gopt,html.light .gchip,html.light .gbar,html.light .lgen,html.light .cpt .sports button{background:#f1f3f6}
+html.light .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0000001f}
+html.light .bnav{background:#fffffff2;border-top-color:var(--line);box-shadow:0 -2px 12px #0000000f}html.light .bnav .go .ic{border-color:#fff}html.light .bnav button{color:#6b7380}
+html.light .modal .box,html.light .lpick,html.light .leaflet-popup-content-wrapper,html.light .leaflet-popup-tip{background:#fff;color:var(--ink);border-color:var(--line)}
+html.light .lhead button{background:#f1f3f6}
+html.light .tools button,html.light .lbtn,html.light .mpshow{background:#ffffffeb;border-color:#d3d8df;color:var(--ink);box-shadow:0 2px 10px #0000001f}
+html.light .hint{background:#ffffffeb;color:var(--ink);border-color:#d3d8df}
+html.light .leaflet-control-attribution{background:#ffffffc0!important;color:#444!important}html.light .leaflet-control-attribution a{color:#444!important}
+html.light .gear{background:#fff;border-color:var(--line)}
+html.light .editbar{background:#fff4ec;border-color:#ffb27a}
+html.light .lsw input{background:#c9ced6!important}
+html.light .rides li.tle::before{background:#d9dde3}html.light .rides li.tle::after{border-color:var(--bg)}
+html.light .setlist .srow{border-color:var(--line)}html.light .si{background:#fff1e8}
+html.light .poim,html.light .homem{background:#fff;color:#15181d;border-color:#15181d}
+html.light .note,html.light small{color:var(--mute)}
+html.light .hero,html.light #secRes{background:radial-gradient(120% 90% at 100% 0,#ff7a1a1f,transparent 60%),#fff}
+html.light .subnav{background:var(--bg)}
+html.light .side::before{background:#c9ced6}
+html.light .toast{box-shadow:0 6px 20px #0000002e}
+/* textos de color (puntajes, avisos) más oscuros para leerse sobre blanco */
+html.light .pwh b,html.light .crec,html.light .lvw,html.light [style*="color:#"]:not(.num):not(span.cn){filter:brightness(.62) saturate(1.3)}
 </style>
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <script>
@@ -748,6 +782,16 @@ const layers={
  'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
 let baseName='Oscuro';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v}catch(e){}
 layers[baseName].addTo(map);
+/* modo claro / oscuro */
+const THK='salidas-bici-tema',mqLight=matchMedia('(prefers-color-scheme: light)');
+function themeApply(){const t=localStorage.getItem(THK)||'auto',light=t==='claro'||(t==='auto'&&mqLight.matches);document.documentElement.classList.toggle('light',light);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f3f4f6':'#0b0d10';
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));const s=$('#ssTheme');if(s)s.textContent=(t==='auto'?'Automático · ':'')+(light?'Claro':'Oscuro');
+  /* si nunca elegiste un mapa, el mapa acompaña al modo */
+  let saved=null;try{saved=localStorage.getItem('salidas-bici-capa')}catch(e){}if(!saved&&typeof setBase==='function')setBase(light?'Calles':'Oscuro',true)}
+$('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem(THK,b.dataset.t)}catch(x){}themeApply()});
+try{mqLight.addEventListener('change',themeApply)}catch(e){}
+setTimeout(themeApply,0);
 const colLayer=L.layerGroup();
 const LDESC={'Oscuro':'Mapa oscuro','Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
