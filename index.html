@@ -336,7 +336,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <button id="grpLeave" style="width:100%;margin-top:8px">Salir del grupo</button>
     <p class="note">Las posiciones viajan cifradas por un servidor público gratuito; solo quien tiene el link del grupo puede verlas. Se comparten mientras la app está abierta.</p></div>
   <div class="rsum" id="rSum" hidden><button class="rsl" id="rsGo" aria-label="Ver perfil y subidas"><b class="num" id="rsT">–</b><span id="rsM"></span></button><button class="pri" id="rsSave">Guardar</button></div>
-  <div class="subnav" role="group" aria-label="Partes de la planificación"><button data-go="secRuta" aria-pressed="true">Ruta</button><button data-go="secRes" aria-pressed="false">Perfil y subidas</button><button data-go="secSal" aria-pressed="false">Guardar y viento</button></div>
+  <div class="editbar" id="editBar" hidden><span>✏️ Editando <b id="ebName"></b><small>Los cambios se guardan sobre esta ruta.</small></span><div class="row"><button class="pri" id="ebSave">Guardar cambios</button><button id="ebCancel">Cancelar</button></div></div>
+  <div class="subnav" role="group" aria-label="Partes de la planificación"><button data-go="secRuta" aria-pressed="true">Ruta</button><button data-go="secRes" aria-pressed="false">Perfil y subidas</button><button data-go="secSal" aria-pressed="false" id="sgSal">Guardar</button></div>
   <div class="card cpt" id="secRuta">
     <div class="sports" id="sports" role="group" aria-label="Tipo de salida"></div>
     <p class="note" id="spNote" style="margin:6px 2px 0"></p>
@@ -426,9 +427,9 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Guardar y programar</button><button id="bNew">Nueva</button></div>
     <button id="bShare" style="width:100%;margin-top:8px">Compartir · GPX · grupo en vivo</button>
     <button id="bOff" style="width:100%;margin-top:8px">⤓ Guardar mapa para usar sin señal</button>
-    <p class="note">Al guardar eliges el día y la hora y ves si el clima conviene. Queda en <b>Salidas › Planificadas</b>.</p>
+    <p class="note"><span id="salNote">Al guardar eliges el día y la hora y ves si el clima conviene. Queda en <b>Salidas › Planificadas</b>, donde puedes editarla.</span></p>
   </div>
-  <div class="card"><h3>Viento y clima en la ruta</h3>
+  <div class="card" id="secWx"><h3>Viento y clima en la ruta</h3>
     <p class="note" id="wxWhen" style="margin:0 0 10px"></p>
     <div id="wx" class="note" style="margin:0">Marca el inicio de la ruta.</div><p class="note" id="sun"></p></div>
 </section>
@@ -457,6 +458,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 body.nav .bnav{display:none}
 .side{padding-bottom:96px!important}
 .top div{display:flex;flex-direction:column;line-height:1.15}.top .brand{display:block;color:var(--ink);line-height:0;margin-bottom:3px}.top .brand svg{height:22px;width:auto}.top small{color:var(--mute);font-size:13px}
+body:not(.editing) #secWx{display:none}
+.editbar{background:#1d1408;border:1px solid #ff7a1a66;border-radius:16px;padding:12px 14px;margin:0 0 10px}.editbar span{display:block;font-size:16px}.editbar small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.editbar .row{margin-top:10px}
 .subnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:6px 0;margin:-6px 0 0;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
 .subnav button{flex:none;min-height:44px;padding:0 14px;font-size:14px;border-radius:999px}
 .subnav button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -1110,7 +1113,10 @@ async function storeNow(a){
   try{if(useIDB)await IDB.set('rides',a);else localStorage.setItem(LS,JSON.stringify(a));RIDES=a;if(typeof gdSoon==='function')gdSoon();return true}
   catch(e){toast('No se pudo guardar: el teléfono no tiene espacio para la app');return false}}
 const store=a=>{RIDES=a;storeNow(a);return true};
-function saveDraft(){try{localStorage.setItem(LSD,JSON.stringify({wps:imported?[]:wps,sport,name:$('#fName').value,edit:editId}))}catch(e){}}
+/* modo edición: solo al abrir una ruta guardada (Salidas › Editar); una ruta nueva no muestra «Editando» */
+function updEditUI(){const on=!!editId,n=$('#fName').value.trim()||'ruta';document.body.classList.toggle('editing',on);$('#editBar').hidden=!on;$('#ebName').textContent='«'+n+'»';
+  $('#planT').textContent=on?'Editando: '+n:'Guardar ruta';$('#bSave').textContent=on?'Guardar cambios':'Guardar y programar';$('#bNew').textContent=on?'Cancelar':'Nueva';$('#sgSal').textContent=on?'Guardar y viento':'Guardar';$('#salNote').hidden=on;const rs=$('#rsSave');if(rs)rs.textContent=on?'Guardar cambios':'Guardar'}
+function saveDraft(){try{updEditUI()}catch(e){}try{localStorage.setItem(LSD,JSON.stringify({wps:imported?[]:wps,sport,name:$('#fName').value,edit:editId}))}catch(e){}}
 $('#fName').addEventListener('input',saveDraft);
 const normW=w=>Array.isArray(w)?{lat:w[0],lng:w[1],name:''}:w;
 function thinIdx(n,max){if(n<=max)return [...Array(n).keys()];const o=[],s=(n-1)/(max-1);for(let i=0;i<max;i++)o.push(Math.round(i*s));return o}
@@ -1125,9 +1131,10 @@ $('#bSave').onclick=()=>{
   const i=all.findIndex(x=>x.id===r.id);if(i>=0)all[i]=r;else all.push(r);
   if(store(all)){editId=r.id;$('#planT').textContent='Editando: '+r.name;renderRides();saveDraft();
     /* guardar y programar en un solo paso: se abre el mismo diálogo de Salidas › Programar */
-    if(r.done)toast('Guardada');else openProg(r.id,true)}
+    if(prev){toast('Cambios guardados');resetPlan();showTab('mine')}else if(r.done)toast('Guardada');else openProg(r.id,true)}
 };
-$('#bNew').onclick=()=>{editId=null;shWhen=null;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fTime').value='08:00';wxWhenTx();weather();$('#planT').textContent='Guardar ruta';$('#fName').value='';$('#fNotes').value='';hist=[];run++;wps=[];track=[];seg=[];samples=[];imported=false;drawMarkers();paint();saveDraft()};
+function resetPlan(){editId=null;shWhen=null;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fTime').value='08:00';wxWhenTx();weather();$('#planT').textContent='Guardar ruta';$('#fName').value='';$('#fNotes').value='';hist=[];run++;wps=[];track=[];seg=[];samples=[];imported=false;drawMarkers();paint();saveDraft()}
+$('#bNew').onclick=()=>editId?$('#ebCancel').click():resetPlan();
 function openRide(id){
   const r=load().find(x=>x.id===id);if(!r)return;
   editId=r.id;$('#planT').textContent='Editando: '+r.name;
@@ -1157,7 +1164,7 @@ function renderRides(){
     const h=hours((+r.km||0)*1000,+r.up||0,sp,r.spd),A=r.act;
     return `<li class="${!showDone&&r.id===nextId?'next':''}"><div class="d">${d?`<small>${dia[d.getDay()]}</small><b>${d.getDate()}</b><small>${mes[d.getMonth()]}</small>`:'<small>sin</small><b>–</b><small>fecha</small>'}</div>
     <div><div class="t">${esc(r.name)}</div><div class="m">${A?`Real: ${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ${A.moving?nf(A.dist/A.moving*3.6,1):'0'} km/h · ↑${A.up} m`:`${SPORTS[sp].n} · ${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m · ${fmtH(h)}`}${r.time&&r.date?' · '+esc(r.time):''}</div>${!r.done&&r.notes?`<div class="m nt">📝 ${esc(r.notes)}</div>`:''}
-    <div class="a">${r.done?'':`<button data-p="${esc(r.id)}" class="${r.date?'':'pri'}">📅 ${r.date?'Cambiar fecha':'Programar'}</button>`}<button data-o="${esc(r.id)}">Abrir</button>${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
+    <div class="a">${r.done?'':`<button data-p="${esc(r.id)}" class="${r.date?'':'pri'}">📅 ${r.date?'Cambiar fecha':'Programar'}</button>`}<button data-o="${esc(r.id)}">✏️ Editar</button>${A?`<button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></li>`}).join('');
   if(showDone)ul.insertAdjacentHTML('afterbegin',totals(done));
 }
 $('#rides').addEventListener('click',e=>{
@@ -2687,7 +2694,7 @@ async function readShared(){
   const ps=new URLSearchParams(h),r=ps.get('r'),g=ps.get('g');
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   try{const o=JSON.parse(await unpackStr(r));
-    editId=null;$('#planT').textContent='Guardar ruta';$('#fName').value=o.n||'';if(o.d)$('#fDate').value=o.d;if(o.h)$('#fTime').value=o.h;shWhen=o.d?{d:o.d,h:o.h||'08:00'}:null;wxWhenTx();$('#fNotes').value=o.o||'';
+    editId=null;$('#fName').value=o.n||'';updEditUI();if(o.d)$('#fDate').value=o.d;if(o.h)$('#fTime').value=o.h;shWhen=o.d?{d:o.d,h:o.h||'08:00'}:null;wxWhenTx();$('#fNotes').value=o.o||'';
     if(SPORTS[o.s]){sport=o.s;$('#fSpd').value=SPORTS[sport].v;renderSports()}
     run++;hist=[];
     if(o.w){wps=o.w.map(a=>({lat:a[0],lng:a[1],name:a[2]||''}));imported=false;drawMarkers();recompute()}
@@ -2982,9 +2989,10 @@ function openProg(id,fromSave){const r=load().find(x=>x.id===id);if(!r)return;pr
 function progSave(clear){const all=load(),r=all.find(x=>x.id===progId);if(!r)return;
   if(clear){r.date='';r.time=''}else{if(!$('#pgD').value)return toast('Elige un día');r.date=$('#pgD').value;r.time=$('#pgH').value||'08:00'}
   r.notes=$('#pgN').value.trim();r.name=$('#pgName').value.trim()||r.name;const v=+$('#pgV').value;if(v>=5&&v<=50)r.spd=v;
-  if(store(all)){$('#mProg').hidden=true;if(editId===r.id){$('#fDate').value=r.date||ymd(new Date(Date.now()+864e5));$('#fTime').value=r.time||'08:00';wxWhenTx();$('#fNotes').value=r.notes;$('#fName').value=r.name;$('#planT').textContent='Editando: '+r.name;if(r.spd){$('#fSpd').value=r.spd;paint()}weather();sunInfo()}
+  if(store(all)){$('#mProg').hidden=true;if(progFromSave&&editId===r.id){progFromSave=false;resetPlan();showTab('mine');renderRides()}if(editId===r.id){$('#fDate').value=r.date||ymd(new Date(Date.now()+864e5));$('#fTime').value=r.time||'08:00';wxWhenTx();$('#fNotes').value=r.notes;$('#fName').value=r.name;$('#planT').textContent='Editando: '+r.name;if(r.spd){$('#fSpd').value=r.spd;paint()}weather();sunInfo()}
     renderRides();if(clear)toast('Fecha quitada');else{const d=parseYmd(r.date),dia=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];toast(`Programada: ${dia[d.getDay()]} ${d.getDate()} a las ${r.time}`)}}}
-$('#pgOk').onclick=()=>progSave(false);$('#pgClear').onclick=()=>progSave(true);$('#pgCancel').onclick=()=>{$('#mProg').hidden=true;if(progFromSave)toast('Guardada sin fecha en Salidas › Planificadas')};
+$('#pgOk').onclick=()=>progSave(false);$('#pgClear').onclick=()=>progSave(true);$('#pgCancel').onclick=()=>{$('#mProg').hidden=true;if(progFromSave){toast('Guardada sin fecha en Salidas › Planificadas');progFromSave=false;if(editId===progId){resetPlan();showTab('mine')}}};
+$('#ebSave').onclick=()=>$('#bSave').click();$('#ebCancel').onclick=()=>{const was=!!editId;resetPlan();if(was){showTab('mine');toast('Edición cancelada: la ruta guardada no cambió')}};
 $('#mProg').addEventListener('click',e=>{if(e.target.id==='mProg')$('#mProg').hidden=true});
 /* clima para la fecha que estás programando */
 let pgFc=null,pgFcKey='',pgWxT=0;
@@ -3054,7 +3062,7 @@ $('#fDate').value=ymd(new Date(Date.now()+864e5));wxWhenTx();
 renderSports();drawMarkers();paint();renderRides();
 try{const d=JSON.parse(localStorage.getItem(LSD));
   if(d&&SPORTS[d.sport]){sport=d.sport;$('#fSpd').value=SPORTS[sport].v;renderSports()}
-  if(d&&d.name)$('#fName').value=d.name;if(d&&d.edit&&load().some(r=>r.id===d.edit)){editId=d.edit;$('#planT').textContent='Editando: '+(d.name||'ruta')}
+  if(d&&d.name)$('#fName').value=d.name;if(d&&d.edit&&load().some(r=>r.id===d.edit)){editId=d.edit;$('#planT').textContent='Editando: '+(d.name||'ruta')}updEditUI();
   if(d&&d.wps&&d.wps.length){wps=d.wps.map(normW);drawMarkers();recompute();map.fitBounds(L.latLngBounds(wps.map(w=>[w.lat,w.lng])),{padding:[40,40],maxZoom:15});wps.forEach(nameWp)}
 }catch(e){}
 buildPace();renderPace();checkGoals();
