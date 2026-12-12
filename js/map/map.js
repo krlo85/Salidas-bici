@@ -23,15 +23,27 @@ let baseName='Oscuro';try{const v=localStorage.getItem('salidas-bici-capa');if(l
    Respaldo automático: sin señal, si MapLibre no carga o si el estilo no responde en 9 s, se usa el mapa en imágenes de siempre
    (layers[n]), que es también el que guardan los «mapas sin señal». */
 const OFM='https://tiles.openfreemap.org/styles/',VEC={'Calles':'liberty','Oscuro':'dark'},OFM_ATTR='© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © OpenStreetMap';
-const vecLib=()=>flyLib().then(()=>L.maplibreGL?0:loadScript('vendor/maplibre-gl-leaflet/leaflet-maplibre-gl.js'));
-const VecLayer=L.Layer.extend({initialize(n){this.n=n},
-  _fallback(m){if(this._m!==m||this._fb)return;clearTimeout(this._tm);if(this._gl){try{m.removeLayer(this._gl)}catch(e){}this._gl=null;this._attr(m,false)}const ly=layers[this.n];this._fb=tileLayer(ly._url,{...ly.options});this._fb.addTo(m);this._fb.bringToBack()},
+const vecLib=()=>flyLib().then(()=>L.maplibreGL?0:loadScript('vendor/maplibre-gl-leaflet/leaflet-maplibre-gl.js')).then(vecGuard);
+/* blindaje del complemento: con el mapa oculto (tamaño 0, p. ej. en Salidas) MapLibre falla al recalcular y el error cortaba la acción en curso
+   (editar, compartir, importar GPX). Sus eventos se ignoran mientras el mapa no se ve y cualquier error queda contenido. */
+function vecGuard(){const P=L.MaplibreGL&&L.MaplibreGL.prototype;if(!P||P._bct)return;P._bct=1;const ge=P.getEvents;
+  P.getEvents=function(){const ev=ge.call(this);for(const k in ev){const f=ev[k];ev[k]=function(...a){try{const s=this._map&&this._map.getSize();if(s&&(!s.x||!s.y))return;return f.apply(this,a)}catch(e){try{console.warn('mapa vectorial:',e.message)}catch(_){}}}}return ev};
+  for(const k of ['_update','_resize','_transformGL']){const f=P[k];if(typeof f==='function')P[k]=function(...a){try{const s=this._map&&this._map.getSize();if(s&&(!s.x||!s.y))return;return f.apply(this,a)}catch(e){try{console.warn('mapa vectorial:',e.message)}catch(_){}}}}}
+/* maxZoom/minZoom como el mapa de imágenes: sin ellos, con el mapa oculto Leaflet calculaba un zoom infinito y la vista quedaba en NaN */
+const VecLayer=L.Layer.extend({options:{minZoom:0,maxZoom:19},initialize(n){this.n=n},beforeAdd(m){m._addZoomLimit(this)},
+  _fallback(m){if(this._m!==m||this._fb)return;clearTimeout(this._tm);this._dropGL(m);const ly=layers[this.n];this._fb=tileLayer(ly._url,{...ly.options});this._fb.addTo(m);this._fb.bringToBack()},
+  _dropGL(m){if(!this._gl)return;try{m.removeLayer(this._gl)}catch(e){}this._gl=null;this._attr(m,false)},
+  /* la capa vectorial existe solo mientras el mapa se ve: con el mapa oculto (tamaño 0, p. ej. en Inicio o Salidas) el complemento
+     de MapLibre deja la vista de Leaflet inválida y cortaba acciones como editar, compartir o importar una ruta */
+  _sync(m){if(this._m!==m||this._fb||!L.maplibreGL)return;const s=m.getSize(),vis=s.x>0&&s.y>0;
+    if(!vis){this._dropGL(m);return}if(this._gl)return;
+    try{this._gl=L.maplibreGL({style:OFM+VEC[this.n],interactive:false}).addTo(m);this._attr(m,true);const gm=this._gl.getMaplibreMap();
+      if(!this._ok){this._tm=setTimeout(()=>this._fallback(m),9000);gm.once('load',()=>{this._ok=true;clearTimeout(this._tm)});gm.on('error',()=>{if(!gm.isStyleLoaded()&&!this._ok)this._fallback(m)})}}
+    catch(e){this._fallback(m)}},
   onAdd(m){this._m=m;if(navigator.onLine===false||!window.WebGLRenderingContext){this._fallback(m);return}
-    this._tm=setTimeout(()=>this._fallback(m),9000);
-    vecLib().then(()=>{if(this._m!==m||this._fb)return;this._gl=L.maplibreGL({style:OFM+VEC[this.n],interactive:false}).addTo(m);this._attr(m,true);const gm=this._gl.getMaplibreMap();
-      gm.once('load',()=>clearTimeout(this._tm));gm.on('error',()=>{if(!gm.isStyleLoaded())this._fallback(m)})}).catch(()=>this._fallback(m))},
+    this._sz=()=>{const z=m.getSize();clearTimeout(this._st);if(!(z.x>0&&z.y>0))this._dropGL(m);else this._st=setTimeout(()=>this._sync(m),150)};m.on('resize',this._sz);vecLib().then(()=>this._sync(m)).catch(()=>this._fallback(m))},
   _attr(m,on){const a=m.attributionControl;if(!a||!!this._at===on)return;this._at=on;on?a.addAttribution(OFM_ATTR):a.removeAttribution(OFM_ATTR)},
-  onRemove(m){clearTimeout(this._tm);if(this._gl){try{m.removeLayer(this._gl)}catch(e){}this._attr(m,false)}if(this._fb)m.removeLayer(this._fb);this._gl=this._fb=null;this._m=null},
+  onRemove(m){clearTimeout(this._tm);clearTimeout(this._st);if(this._sz)m.off('resize',this._sz);this._dropGL(m);if(this._fb)m.removeLayer(this._fb);this._fb=null;this._m=null},
   bringToBack(){if(this._fb)this._fb.bringToBack();return this}});
 /* capa base nueva para cualquier mapa (principal, vista de salida, comparador, perfil, subidas) */
 function baseLayer(n){const ly=layers[n]||layers.Calles;return VEC[n]?new VecLayer(n):tileLayer(ly._url,{...ly.options})}
