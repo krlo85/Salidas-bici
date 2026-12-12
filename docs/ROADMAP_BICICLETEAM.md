@@ -93,6 +93,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, CICLOCOMPUTADOR.md, R
 | Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
 | Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
 | Seguridad | SOS (`showSos`), Sígueme en vivo, grupo en vivo |
+| Zonas cardíacas | `hrValid`, `hzBounds`, `hrZones`, `hrZone`, `hrTimes`, `hrAgg`, `hrMaxSrc`, `hzLive`, `hzOpen`; `salidas-bici-zonas` |
 | Perfil altimétrico | `alAnalyze`, `alRes`, `alSectors`, `alDescents`, `alMaxG`, `alOpen`, `alDraw`, `alCursor`, `alMapInit`, `alSelShow`, `alCompare`; `despike` en `rideS` |
 | Subidas | `findClimbsIn` (detector común), `clDetect`, `clForRide`, `clAll`, `clSame`, `clGroups`, `clOpen`, `clHist`, `clCompare`; caché IndexedDB `subidas` |
 | Strava | `stSync`, `stImport`, `stExport`, `stApi`, `stToken`, `stFetch`, `stRender`, `SY` (`salidas-bici-strava-sync`); Worker `strava-worker/worker.js` |
@@ -115,7 +116,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | # | Módulo | Estado | Lo que existe hoy | Lo que falta (alcance aún por definir con el usuario) |
 |---|---|---|---|---|
 | 1 | Respaldo automático y recuperación | Base: **Publicado** · Drive: **Implementado, no operativo** | Exportar/importar archivo JSON (`buildBackup`, `importBackup`; une salidas por `id`, sin sobrescribir ajustes existentes); código de respaldo automático en Google Drive | Configurar `GDRIVE_CLIENT_ID`; `importBackup` no restaura la clave `salidas-bici-rendimiento` (no está en `BK_KEYS`); unir salidas por `id` puede duplicar la misma salida restaurada desde otro teléfono |
-| 2 | Zonas cardíacas | Base: **Publicado** | FC máxima y en reposo en el perfil (`pfZones`), zonas de pulso y potencia (`zoneTimes`, `zoneBars`), tiempo en zonas en el Análisis y en la vista de la salida; sensor Bluetooth de pulso | Validar en el teléfono con pulsómetro real; definir mejoras (zonas por umbral, alertas en ruta, etc.) |
+| 2 | Zonas cardíacas | **En pruebas** (rama `claude/zonas`, subida a GitHub, sin publicar) · antes: base Publicado | Fuente única (`hrZone`, `hrZones`, `hrTimes`, `hrAgg`) con 3 métodos (% FC máx., Karvonen, personalizadas) y validación; FC máx. marcada como medida/estimada/por defecto; pantalla «Zonas cardíacas» con tabla, avisos en ruta y análisis histórico con filtros, evolución y comparación; tiempo «sin datos» aparte; consumida por navegación, ciclocomputador, subidas, Rendimiento y carga. Detalle en `docs/ZONAS.md` | Validar en el teléfono con pulsómetro real |
 | 3 | Panel de rendimiento | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Sección Salidas → Rendimiento: 8 indicadores, 6 filtros, comparación con el período anterior, 5 gráficos, récords, calendario, metas de horas. Cálculos en `docs/RENDIMIENTO.md` | Validar con las salidas reales del usuario en el teléfono; medir rendimiento con cientos de salidas |
 | 4 | Análisis avanzado de subidas | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Base anterior + subidas en salidas grabadas con tiempo en movimiento, velocidad, VAM, pulso, cadencia y potencia; umbrales configurables; 5 niveles de dificultad (índice configurable); ficha con mapa, perfil y sensores; segmentos repetidos, récords, filtros y comparador; resultados en IndexedDB con versión del algoritmo. Detalle en `docs/SUBIDAS.md` | Validar con salidas reales en el teléfono; nombres de subidas |
 | 5 | Perfil altimétrico avanzado | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Pantalla «Análisis altimétrico» (salidas y rutas): estadísticas completas, perfil interactivo pintado por 6 categorías, selección de tramo, mapa sincronizado en ambos sentidos, distribución por pendiente, tramos, subidas (módulo 4) y bajadas, comparación de perfiles con distancia normalizada opcional; filtro de picos y sin alturas inventadas. Detalle en `docs/PERFIL.md` | Validar en el teléfono con salidas reales |
@@ -195,6 +196,26 @@ calendario chocaba con el estilo de las listas desplegables.
   normalmente no está disponible en el WebView de Android; el bloqueo táctil no cubre los botones
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
+
+### 2026-12-12 — Módulo 2: Zonas cardíacas (rama `claude/zonas`, sin publicar)
+
+- Estado: *Base publicada → En análisis → En desarrollo → Implementado → En pruebas*.
+- **Archivos**: `index.html`, `docs/ZONAS.md` (nuevo), este documento.
+- **Funciones nuevas**: `hrValid`, `hrMaxSrc`, `hzBounds`, `hrZones`, `hrTimes`, `hrAgg`, `hzSave`, `hzTable`,
+  `hzOpen`, `hzRender`, `hzRides`, `hzRange`, `hzBarHtml`, `hzAnalyze`, `hzCompare`, `hzLive`.
+- **Funciones modificadas**: `hrZone` (antes fórmula fija 60/70/80/90 % de la máx.; ahora según el método y
+  `null` con lecturas inválidas), `zoneTimes` (usa `hrTimes` e informa el tiempo sin datos), `zoneBars` (rangos
+  en ppm y fila «sin datos»), `renderProfile` (tabla central y acceso a la pantalla), `updData` (avisos),
+  ciclocomputador (se quita su alerta de pulso propia; usa los avisos centrales; campo nuevo «Tiempo por
+  zona»), `renderPerf` (tarjeta de zonas), ficha de subida (zona del pulso medio).
+- **Estructuras de datos**: `localStorage` `salidas-bici-zonas` (método, umbral, zonas personalizadas, avisos).
+  El perfil sigue igual (`hrMax`, `hrRest`, `hrSet`). La preferencia `aZ` del ciclocomputador queda sin uso.
+  **Las salidas no cambian.**
+- **Dependencias nuevas**: ninguna. **Migraciones**: ninguna (el método por defecto, % de FC máx. con
+  60/70/80/90 %, da las mismas zonas que antes).
+- **Problemas detectados**: la FC máxima por defecto (190, sin edad ni valor propio) no se distinguía de una
+  medida; ahora se rotula «por defecto». `salidas-bici-zonas` no está en `BK_KEYS` (se copia al respaldo pero
+  no se restaura).
 
 ### 2026-12-12 — Publicación conjunta (módulos 4, 5 y 11, y cambios acumulados)
 
@@ -356,6 +377,7 @@ teléfono Android real.
 | 2026-12-12 | Módulo 11 Strava (pruebas reales) | **No realizadas**: no hay credenciales de Strava ni Worker publicado, y este entorno no tiene acceso a strava.com. Pendiente con una cuenta real: conexión, renovación del token, importación, exportación, límites y revocación | — | — | — | — | — | — |
 | 2026-12-12 | Módulo 4 subidas | Playwright con 3 salidas sintéticas (ruido de altura ±3 m, un salto de GPS de 500 m, ondulaciones de ±8 m). (1-2) detecta la subida corta (1,4 km, +77 m) y la larga (9,29 km, +662 m), y no las ondulaciones; (3-4) desnivel y pendiente media 7,1 % frente a lo esperado (≈ 9,3 km, ≈ 650 m, 7 %), máxima 11 % (rampa de 300 m al 12 % suavizada); (5) VAM 759 m/h frente a ≈ 746 esperado; tiempo 3.137 s frente a 3.136; (6) salto de GPS sin subidas falsas; umbral de largo 1.500 m → queda solo la larga; (7) análisis de las 3 salidas guardadas; (8) comparación: mismo segmento reconocido, y aviso al sumar una subida distinta; (9) récords y subidas repetidas (A y B juntas, C aparte); (10) reprocesar no duplica (5 → 5) y las salidas quedan idénticas; (11) ficha con perfil pintado por pendiente (4 colores), gráficos de sensores, mapa con la subida resaltada y ventanita «ver subida» en la vista; navegación ‹ › entre subidas; detector de Planificar con los mismos resultados | OK | Corregido: la ficha quedaba detrás del historial. 0 errores de JavaScript | **No probado** en Android | OK (Chromium) | OK: ciclocomputador, Rendimiento, menú ⋮, Planificadas, botón 🏠 | Salidas sin cambios; resultados en una clave aparte |
 | 2026-12-12 | Módulo 5 perfil | Playwright con salidas sintéticas de pendientes conocidas (ruido ±2 m, 2 picos de +80 m), una con 15 % de puntos sin altura, una sin altura y una de 20.000 puntos. (1) ruta planificada: alturas de la ruta, subida estimada, bajada detectada; (2) actividad histórica; (3) desnivel +365 / −175 m frente a +370 / −180 esperado, picos descartados; (4) subida 4,5 km +364 m; (5) bajada 2.975 m −174 m −5,9 % 249 s frente a ≈3.000 m, −180, −6 %, 250 s; (6) tramos exactos al perfil diseñado (plano · 4 % · 10 % · 13,4 % · −5,7 % · plano) y distribución por categoría; (7) punto del perfil: km, altura, pendiente y categoría; (8) perfil → marcador en el mapa y mapa → perfil (tocar el km 3,50 ubica el km 3,55); selección de tramo y de bajada; subida → ficha del módulo 4; (9) hueco de 1,6 km sin altura sin rellenar (puntos originales intactos) y aviso en la salida sin altura; (10) 20.000 puntos en 108 ms, caché 0 ms; (11) comparación superpuesta, tabla, diferencia de altitud y distancia normalizada | OK | Corregidos: plano partido por el ruido, alturas inventadas por el suavizado, etiqueta del eje cortada. 0 errores de JavaScript | **No probado** en Android | OK (Chromium) | OK: subidas (mismas cifras con el filtro nuevo), ciclocomputador, Rendimiento, menú ⋮, Planificadas, 🏠, arrastre en el mapa | Puntos originales sin cambios |
+| 2026-12-12 | Módulo 2 zonas | Playwright con salidas sintéticas de pulso conocido (10 min a 120, 5 min a 160, 20 s a 185, 60 s sin lectura, lecturas 0 y 300, pausa de 120 s) y una sin pulso. (1) FCM/FCR desde la pantalla, guardadas tras recargar; (2) % FCM con 190: 114/133/152/171; (3) Karvonen 190/50: 134/148/162/176; (4) personalizadas 120/140/155/170 clasifican bien y las incoherentes se rechazan con su motivo; (5) límites exactos en cada borde, lecturas 25/231/nula → sin zona; (6-7) tiempos Z2 599 s, Z3 60, Z4 300, Z5 20 y sus %; (8) salida sin pulso fuera de los totales («con 2, sin 1»); (9) 80 s sin datos (60 nulos + 20 inválidos) aparte, la pausa no cuenta; (10) al cambiar a Karvonen la distribución se recalcula; (11) salidas idénticas; (12) Rendimiento (tarjeta), carga (`rideLoad` por pulso), ciclocomputador (zona), avisos: límite, no repetición antes de 2 min, pérdida del sensor a los 20 s e intensidad alta sostenida; análisis por período y por salida, comparación | OK | Corregidos: mensaje de zonas personalizadas inválidas. 0 errores de JavaScript | **No probado**: (13) Android y pulsómetro real | OK (Chromium) | OK: ciclocomputador, Rendimiento, subidas, perfil, menú ⋮, Planificadas, 🏠, arrastre | Muestras originales sin cambios |
 | 2026-12-12 | Subida recalculada (migración) | Salida plana con ruido simulado, guardada y recargada | OK: 382 m → 3 m, `upRaw` y `upv` guardados | — | No probado | OK | — | Migración probada con dato simulado |
 | 2026-12-12 | Vista de ruta/salida, Planificadas, Cronología (cambios del día) | Capturas y recorridos con Playwright en cada cambio | OK | Los corregidos quedan en §4 | No probado por Claude; el usuario revisó pantallas en su teléfono durante la sesión, pero sin una validación formal registrada | OK | Parcial | — |
 
@@ -370,6 +392,7 @@ teléfono Android real.
 | 4 Subidas avanzado | 5 (perfil) | ambos usan la misma serie suavizada (`rideS`, `smoothE`, `gradeAt`) |
 | 4 Subidas avanzado | 3 (rendimiento) | se abre desde Rendimiento; comparte el criterio de salidas hechas |
 | 5 Perfil avanzado | 4 (subidas) | usa `clForRide`/`clOpen` para las subidas y `findClimbsIn` para las bajadas; cambia la serie procesada que también usa el 4 (`CL_V` = 2) |
+| 3, 4, 6, 7, 8, 10 | 2 (zonas) | toda zona de pulso sale de `hrZone`/`hrTimes`/`hrAgg`; ninguno calcula zonas por su cuenta |
 | 6 Comparador | 3, 5 | reutiliza los resúmenes de `perfActs` y los gráficos del perfil |
 | 8 Alimentación inteligente | 4, 7 | ajusta según subidas y esfuerzo previsto |
 | 9 Brevet | 4, 5, 8, 10 | planificar controles, comida y ritmo, y ejecutarlo en el ciclocomputador |
@@ -426,6 +449,11 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Perfil: 6 categorías de pendiente (< 0, 0–2, 2–5, 5–8, 8–12, > 12 %) con margen de −0,5 % para el plano; los colores `GC` del resto de la app no se cambian | pedido del usuario; no romper otras pantallas |
 | 2026-12-12 | Perfil: bajadas con el mismo detector de subidas aplicado a la ruta al revés | no duplicar algoritmos |
 | 2026-12-12 | Perfil: comparación con distancia real (hasta el largo de la más corta) o normalizada (%) solo a pedido, y dicho en pantalla | evitar comparaciones engañosas |
+| 2026-12-12 | Zonas: una sola fuente (`hrZone`, `hrZones`, `hrTimes`, `hrAgg`); métodos % FC máx., Karvonen (reserva) y personalizadas, con 60/70/80/90 % por defecto | centralizar y no duplicar cálculos |
+| 2026-12-12 | Zonas: lecturas nulas o fuera de 30–230 ppm son «sin datos», nunca 0; tramos de más de 15 s no cuentan; el tiempo sin datos se informa aparte | calidad de datos |
+| 2026-12-12 | Zonas: los análisis se calculan siempre con la configuración vigente desde las muestras originales (sin resultados guardados) | cambiar las zonas no deja datos desfasados ni toca el historial |
+| 2026-12-12 | Zonas: la FC máxima se rotula medida, estimada (edad) o por defecto; nunca se presenta una estimación como medida | pedido del usuario |
+| 2026-12-12 | Zonas: avisos en ruta visuales por defecto (sonido opcional), máx. cada 2 min (intensidad alta cada 10); el ciclocomputador usa estos avisos y no los suyos | no distraer; no duplicar configuración |
 
 ---
 
