@@ -18,7 +18,27 @@ const layers={
  'Topográfico':tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
 let baseName='Oscuro';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v}catch(e){}
-layers[baseName].addTo(map);
+/* ---- mapas vectoriales OpenFreeMap (nítidos en cualquier pantalla, sin clave) para «Calles» y «Oscuro» ----
+   Se dibujan con MapLibre (vendor/maplibre, el mismo del vuelo 3D) mediante maplibre-gl-leaflet (vendor/maplibre-gl-leaflet).
+   Respaldo automático: sin señal, si MapLibre no carga o si el estilo no responde en 9 s, se usa el mapa en imágenes de siempre
+   (layers[n]), que es también el que guardan los «mapas sin señal». */
+const OFM='https://tiles.openfreemap.org/styles/',VEC={'Calles':'liberty','Oscuro':'dark'},OFM_ATTR='© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © OpenStreetMap';
+const vecLib=()=>flyLib().then(()=>L.maplibreGL?0:loadScript('vendor/maplibre-gl-leaflet/leaflet-maplibre-gl.js'));
+const VecLayer=L.Layer.extend({initialize(n){this.n=n},
+  _fallback(m){if(this._m!==m||this._fb)return;clearTimeout(this._tm);if(this._gl){try{m.removeLayer(this._gl)}catch(e){}this._gl=null;this._attr(m,false)}const ly=layers[this.n];this._fb=tileLayer(ly._url,{...ly.options});this._fb.addTo(m);this._fb.bringToBack()},
+  onAdd(m){this._m=m;if(navigator.onLine===false||!window.WebGLRenderingContext){this._fallback(m);return}
+    this._tm=setTimeout(()=>this._fallback(m),9000);
+    vecLib().then(()=>{if(this._m!==m||this._fb)return;this._gl=L.maplibreGL({style:OFM+VEC[this.n],interactive:false}).addTo(m);this._attr(m,true);const gm=this._gl.getMaplibreMap();
+      gm.once('load',()=>clearTimeout(this._tm));gm.on('error',()=>{if(!gm.isStyleLoaded())this._fallback(m)})}).catch(()=>this._fallback(m))},
+  _attr(m,on){const a=m.attributionControl;if(!a||!!this._at===on)return;this._at=on;on?a.addAttribution(OFM_ATTR):a.removeAttribution(OFM_ATTR)},
+  onRemove(m){clearTimeout(this._tm);if(this._gl){try{m.removeLayer(this._gl)}catch(e){}this._attr(m,false)}if(this._fb)m.removeLayer(this._fb);this._gl=this._fb=null;this._m=null},
+  bringToBack(){if(this._fb)this._fb.bringToBack();return this}});
+/* capa base nueva para cualquier mapa (principal, vista de salida, comparador, perfil, subidas) */
+function baseLayer(n){const ly=layers[n]||layers.Calles;return VEC[n]?new VecLayer(n):tileLayer(ly._url,{...ly.options})}
+let mainBase=baseLayer(baseName);setTimeout(()=>mainBase.addTo(map),0);/* después del arranque: usa loadScript (routing/extras) */
+/* al perder o recuperar la señal se cambia entre el mapa vectorial y el de imágenes */
+const baseRefresh=()=>{if(!VEC[baseName])return;try{map.removeLayer(mainBase)}catch(e){}mainBase=baseLayer(baseName);mainBase.addTo(map);mainBase.bringToBack()};
+addEventListener('offline',baseRefresh);addEventListener('online',baseRefresh);
 /* modo claro / oscuro */
 const THK='salidas-bici-tema',mqLight=matchMedia('(prefers-color-scheme: light)');
 function themeApply(){const t=localStorage.getItem(THK)||'auto',light=t==='claro'||(t==='auto'&&mqLight.matches);document.documentElement.classList.toggle('light',light);
@@ -34,7 +54,7 @@ const LDESC={'Oscuro':'Mapa oscuro','Calles':'Calles y lugares','Ciclovías':'Ci
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
 function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy"${n==='Oscuro'?' class="tdark"':''} src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');{const sw=$('#swCols');if(sw)sw.checked=map.hasLayer(colLayer)}}
-function setBase(n,temp){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();if(!temp)try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
+function setBase(n,temp){if(!layers[n]||n===baseName)return;map.removeLayer(mainBase);baseName=n;mainBase=baseLayer(n);mainBase.addTo(map);mainBase.bringToBack();if(!temp)try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
 $('#bLayers').onclick=e=>{e.stopPropagation();const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
 function cmLegend(){const k=(c,t)=>'<span><i style="background:'+c+'"></i>'+t+'</span>';$('#cmLeg').innerHTML=cmode==='pend'?k(GC(0),'menos de 3 %')+k(GC(4),'3–6 %')+k(GC(7),'6–9 %')+k(GC(10),'9 % o más'):cmode==='surf'?Object.values(SURF).map(s=>k(s.c,s.n)).join(''):cmode==='wind'?k(REL_COL.c,'en contra')+k(REL_COL.f,'a favor')+k(REL_COL.l,'lateral o suave'):'Color normal de la ruta';$('#bLayers').classList.toggle('cm',cmode!=='normal')}
 $('#lClose').onclick=()=>$('#lpick').hidden=true;

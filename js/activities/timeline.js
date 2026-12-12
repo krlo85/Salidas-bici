@@ -23,13 +23,25 @@ function profOverlay(pts,samp,w,h,ph){let E=[];
   return '<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><path class="pf" d="'+line+'L'+w+','+h+'L0,'+h+'Z" fill="url(#pg)"/><path class="pl" d="'+line+'" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>'}
 /* mini mapa real de la salida: teselas oscuras + ruta, en un canvas (se dibuja al aparecer en pantalla y queda en memoria) */
 const miniC={};
+/* fondo de las miniaturas con el mismo mapa vectorial (OpenFreeMap): un solo MapLibre oculto, una miniatura a la vez.
+   Devuelve false si no se puede (sin señal, sin WebGL, sin respuesta en 8 s) y entonces se usa el mapa en imágenes de siempre. */
+let vsMap=null,vsQ=Promise.resolve();
+function vecSnap(c,cx,cy,z,Wc,Hc,k,light){const job=vsQ.then(async()=>{if(navigator.onLine===false||!window.WebGLRenderingContext)return false;await flyLib();
+  const n=256*2**z,lng=cx/n*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*cy/n)))*180/Math.PI,st=OFM+(light?'liberty':'dark');
+  let box=$('#vsBox');if(!box){box=document.createElement('div');box.id='vsBox';box.style.cssText='position:fixed;left:-10000px;top:0;pointer-events:none';document.body.append(box)}
+  box.style.width=Math.round(Wc)+'px';box.style.height=Math.round(Hc)+'px';
+  if(!vsMap||vsMap._st!==st||vsMap._pr!==k){if(vsMap)try{vsMap.remove()}catch(e){}vsMap=new maplibregl.Map({container:box,style:st,interactive:false,attributionControl:false,preserveDrawingBuffer:true,pixelRatio:k,fadeDuration:0,center:[lng,lat],zoom:z-1});vsMap._st=st;vsMap._pr=k}
+  else{vsMap.resize();vsMap.jumpTo({center:[lng,lat],zoom:z-1})}
+  const ok=await new Promise(res=>{const t=setTimeout(()=>res(false),8000);const done=()=>{clearTimeout(t);res(true)};if(vsMap.loaded()&&vsMap.areTilesLoaded())setTimeout(()=>vsMap.loaded()?done():vsMap.once('idle',done),50);else vsMap.once('idle',done);vsMap.once('error',()=>{if(!vsMap.isStyleLoaded()){clearTimeout(t);res(false)}})});
+  if(!ok)return false;try{c.drawImage(vsMap.getCanvas(),0,0,c.canvas.width,c.canvas.height);return true}catch(e){return false}}).catch(()=>false);vsQ=job.then(()=>{},()=>{});return job}
 async function miniMap(pts,W,H,pB,many,light){const S=2,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d'),L_=many?pts.map(t=>thinIdx(t.length,400).map(i=>t[i])):[thinIdx(pts.length,600).map(i=>pts[i])],P=L_.flat();
   const pad=Math.min(14,Math.round(W*.1)),aW=W-2*pad,aH=H-pB-2*pad;let z=17,b;for(;z>=3;z--){const q=P.map(p=>wPx(p[0],p[1],z));b={x0:Math.min(...q.map(v=>v[0])),x1:Math.max(...q.map(v=>v[0])),y0:Math.min(...q.map(v=>v[1])),y1:Math.max(...q.map(v=>v[1]))};if(b.x1-b.x0<=aW&&b.y1-b.y0<=aH)break}
   /* acerca hasta 2,5× sobre el zoom elegido para que la ruta llene el recuadro */
   const f=Math.min(2.5,aW/Math.max(1,b.x1-b.x0),aH/Math.max(1,b.y1-b.y0)),k=S*f,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2+pB/2/f,toC=(x,y)=>[W*S/2+(x-cx)*k,H*S/2+(y-cy)*k];
-  c.fillStyle=light?'#eef0ea':'#1b1f25';c.fillRect(0,0,W*S,H*S);const tx0=Math.floor((cx-W/2/f)/256),tx1=Math.floor((cx+W/2/f)/256),ty0=Math.floor((cy-H/2/f)/256),ty1=Math.floor((cy+H/2/f)/256),jobs=[];
+  c.fillStyle=light?'#eef0ea':'#1b1f25';c.fillRect(0,0,W*S,H*S);
+  if(!await vecSnap(c,cx,cy,z,W/f,H/f,k,light)){const tx0=Math.floor((cx-W/2/f)/256),tx1=Math.floor((cx+W/2/f)/256),ty0=Math.floor((cy-H/2/f)/256),ty1=Math.floor((cy+H/2/f)/256),jobs=[];
   for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++)jobs.push(cardTile(z,x,y).then(im=>({im,x,y})));
-  c.filter=light?'saturate(.9)':'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)';for(const {im,x,y} of await Promise.all(jobs)){if(!im)continue;const [px,py]=toC(x*256,y*256);c.drawImage(im,px,py,256*k+1,256*k+1)}c.filter='none';
+  c.filter=light?'saturate(.9)':'invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)';for(const {im,x,y} of await Promise.all(jobs)){if(!im)continue;const [px,py]=toC(x*256,y*256);c.drawImage(im,px,py,256*k+1,256*k+1)}c.filter='none'}
   if(many){c.globalAlpha=.6;L_.forEach(t=>{const Q=t.map(p=>toC(...wPx(p[0],p[1],z)));c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=5;c.strokeStyle='#ff6a00';c.lineJoin=c.lineCap='round';c.stroke()});c.globalAlpha=1;return cv.toDataURL('image/jpeg',.85)}
   const Q=P.map(p=>toC(...wPx(p[0],p[1],z))),ln=(w,col)=>{c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.strokeStyle=col;c.lineJoin=c.lineCap='round';c.stroke()};ln(light?8:9,light?'#ffffff':'#0b0d10');ln(5,'#ff6a00');
   const dot=(p,col)=>{c.beginPath();c.arc(p[0],p[1],7,0,7);c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke()};dot(Q[Q.length-1],'#d7263d');dot(Q[0],'#2f9e5b');

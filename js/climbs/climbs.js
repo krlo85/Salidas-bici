@@ -62,7 +62,7 @@ function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;cons
   requestAnimationFrame(()=>{anlChart($('#clPr'),S2,'e','#ff7a1a','m',0);if(c.meas)['v','hr','cad','pw'].forEach(k=>{const el=$(`#clB svg[data-k="${k}"]`);if(el)anlChart(el,S2,k,{v:'#3fb6ff',hr:'#d7263d',cad:'#1a73e8',pw:'#8e44ad'}[k],{v:'km/h',hr:'ppm',cad:'rpm',pw:'W'}[k],k==='v'?1:0)});
     if(same.length>1)clEvo($('#clEv'),same);
     if(clMap){try{clMap.remove()}catch(_){}}clMap=L.map('clMap',{zoomControl:false,attributionControl:true});clMap.attributionControl.setPrefix(false);
-    {const ly=layers[baseName];tileLayer(ly._url,{...ly.options}).addTo(clMap)}const full=S.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]),sl=seg.map(p=>[p.lat,p.lng]),cm=L.circleMarker(sl[0]||[0,0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
+    baseLayer(baseName).addTo(clMap);const full=S.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]),sl=seg.map(p=>[p.lat,p.lng]),cm=L.circleMarker(sl[0]||[0,0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
     clLy=L.layerGroup([L.polyline(thinIdx(full.length,800).map(i=>full[i]),{color:'#8a94a6',weight:3,opacity:.6}),...clSegLines(seg),L.circleMarker(sl[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(sl[sl.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(clMap);
     clScrubPrev=anlScrub;anlScrub=p=>{if(!p){cm.remove();return}cm.setLatLng([p.lat,p.lng]).addTo(clMap)};
     clMap.invalidateSize();if(sl.length>1)clMap.fitBounds(L.latLngBounds(sl),{padding:[24,24]})})}

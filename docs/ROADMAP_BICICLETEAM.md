@@ -200,6 +200,20 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Mapas OpenFreeMap y miniaturas nuevas (rama `claude/openfreemap`)
+
+- Pedido del usuario: mapa de calles de mejor calidad con OpenFreeMap y miniaturas actualizadas.
+- **Cambios**: «Calles» = OpenFreeMap `liberty` y «Oscuro» = OpenFreeMap `dark`, vectoriales (nítidos en cualquier pantalla), dibujados con
+  MapLibre dentro de Leaflet (`VecLayer`, `baseLayer`, `vecLib` en `js/map/map.js`). Los mapas de la vista de salida, comparador, perfil y
+  subidas usan la misma capa. Miniaturas de Planificadas, Cronología y «Tu mapa» con el mismo mapa (`vecSnap` en `js/activities/timeline.js`).
+- **Respaldo**: sin señal, sin WebGL, si MapLibre no carga o el estilo no responde en 9 s (8 s en miniaturas) se usa el mapa de imágenes de
+  OpenStreetMap de siempre; al volver la señal, vuelve el vectorial. «Mapas sin señal» sigue guardando el mapa de imágenes.
+- **Dependencias**: `vendor/maplibre-gl-leaflet` 0.1.4 (ISC). MapLibre ya estaba en `vendor/`. **Datos**: sin cambios.
+- **Pruebas**: 5 nuevas con un estilo de prueba en lugar del servidor (el entorno no alcanza OpenFreeMap): capa vectorial activa con
+  atribución, respaldo si no responde, sin señal ↔ con señal, miniatura con el fondo del estilo, vista de salida con el mismo mapa;
+  validación completa 40 OK + 14 regresión OK. **No verificado**: el aspecto real de los estilos `liberty` y `dark` (el estilo `dark` de
+  OpenFreeMap figura como menos mantenido) ni el consumo de batería al navegar con mapa vectorial en el teléfono.
+
 ### 2026-12-12 — Corrección: borrar salidas y rutas no funcionaba (rama `claude/borrar`)
 
 - **Problema informado por el usuario**: no se podían borrar salidas hechas ni rutas planificadas, y los datos no cambiaban.
