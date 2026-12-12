@@ -233,7 +233,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
   <div class="navtop" id="navTop" role="status"><div class="turn warn" id="nCurve" hidden><b>!</b><div><span class="num" id="nCD"></span><small id="nCT"></small></div></div><div class="turn" id="nTurn" hidden><b id="nTA">↱</b><div><span class="num" id="nTD"></span><small id="nTT"></small></div></div><div class="l1" id="nL1"></div><div class="l2" id="nL2"></div><div class="l3" id="nL3"></div><svg id="nMini" preserveAspectRatio="none"></svg></div>
     <button class="nnorth nleft nopt" id="nOpt" aria-label="Opciones del mapa" aria-expanded="false"><svg class="ic" aria-hidden="true" style="width:24px;height:24px;color:#fff"><use href="#i-menu"/></svg></button>
 <button class="nnorth ncam nrm nleft ngrp" id="nLay" aria-label="Tipo de mapa"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
-<button class="nnorth ncam nrm nleft ngrp" id="nGoHome" aria-label="Volver a casa por la mejor ruta"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></button>
+<button class="nnorth ncam nrm nleft ngrp" id="nGoHome" aria-label="Volver a casa por la mejor ruta (o al punto de partida si no hay casa guardada)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></button>
 <button class="nnorth ncam nrm nleft ngrp" id="nRm" aria-label="Cambiar la ruta desde aquí: menos desnivel, tranquila, más corta…"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
 <button class="nnorth ncam nleft ngrp" id="nCam" aria-label="Tomar una foto en este punto de la ruta"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <button class="nnorth nccb" id="nCcB" aria-label="Abrir el ciclocomputador"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.3" fill="#fff"/></svg></button>
@@ -245,7 +245,7 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"></div>
     <div class="b"><button id="nBack" class="pri wide" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> Volver a la ruta</button><button id="nCenter"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg> Centrar</button><button id="nMore" aria-expanded="false" aria-controls="nMoreBox">Más ▾</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg> Terminar</button></div>
-    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
+    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nVoice">Voz: sí</button><button id="nSim" hidden>Simular</button></div>
   </div>
 </div>
 
@@ -1211,7 +1211,7 @@ function rmMaxGrade(f){const C=f.geometry&&f.geometry.coordinates||[];if(C.lengt
 /* puntaje: 1 km equivale a ~30 m de subida; cada punto de pendiente sobre 8 % pesa como 1,5 km extra */
 const homeScore=r=>r.km+r.up/30+Math.max(0,r.maxG-8)*1.5;
 async function goHome(){
-  if(!nav)return;const h=homeGet();if(!h){$('#mHome').hidden=false;return toast('Primero guarda tu casa')}
+  if(!nav)return;const h=homeGet();if(!h){toast('Sin casa guardada: te llevo al punto de partida');return backHome()}
   if(!nav.last)return toast('Esperando señal GPS…');const P=nav.last.p;if(hav(P,[h.lat,h.lng])<150)return toast('🏠 Ya estás en casa');
   const ll=P[1].toFixed(6)+','+P[0].toFixed(6)+'|'+h.lng.toFixed(6)+','+h.lat.toFixed(6);toast('🏠 Buscando la mejor vuelta a casa…');
   const tries=[...SPORTS[sport].p.slice(0,1).flatMap(p=>[0,1,2,3].map(a=>[p,a])),['trekking',0],['safety',0],['shortest',0]];
@@ -2185,7 +2185,7 @@ function updNav(){
     nav.g=g;
     $('#navTop').classList.remove('climb','off');$('#nBack').hidden=true;
     $('#nL1').textContent='Grabando · sin ruta';$('#nL2').textContent=`${fmtKm(r.dist)} · ${clockDur(r.moving)}`;
-    $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · Más → “Volver a la partida” te lleva de vuelta`;
+    $('#nL3').textContent=`${nav.alt!=null?'Altura '+Math.round(nav.alt)+' m · ':''}subida ${Math.round(r.up)} m · 🏠 te lleva de vuelta`;
     if(nav.miniK!=='free'){nav.miniK='free';drawMini(null,0)}
     $('#cPro').hidden=true;document.body.classList.remove('cpro-on');
     updData();
@@ -2341,7 +2341,7 @@ const dminOn=()=>{try{return localStorage.getItem('salidas-bici-datos-min')==='1
 function applyDmin(){const on=dminOn();document.body.classList.toggle('dmin',on);$('#nFold').textContent=on?'▴':'▾';$('#nFold').setAttribute('aria-expanded',String(!on))}
 $('#nFold').onclick=()=>{try{localStorage.setItem('salidas-bici-datos-min',dminOn()?'0':'1')}catch(e){}applyDmin();if(nav&&nav.last&&nav.follow)setTimeout(()=>followTo(nav.last.p,true),50)};
 applyDmin();
-window.addEventListener('resize',()=>{if(nav&&rot.on){rotSetup(true);$('#map').style.transform=rotTf(rot.ang)}if(nav)placeNorth();if(nav&&nav.follow&&nav.last)setTimeout(()=>followTo(nav.last.p,true),150)});$('#nHome').onclick=backHome;
+window.addEventListener('resize',()=>{if(nav&&rot.on){rotSetup(true);$('#map').style.transform=rotTf(rot.ang)}if(nav)placeNorth();if(nav&&nav.follow&&nav.last)setTimeout(()=>followTo(nav.last.p,true),150)});
 /* ---- pantallas de datos configurables (como Garmin/Wahoo): hasta 3 pantallas de 2, 4 o 6 campos ---- */
 /* unidades del ciclocomputador y de las pantallas de datos (km/h y m, o mph y pies) */
 const UNK='salidas-bici-unidades';let units='km';try{if(localStorage.getItem(UNK)==='mi')units='mi'}catch(e){}

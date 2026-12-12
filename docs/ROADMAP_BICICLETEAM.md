@@ -193,6 +193,15 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Navegación: «Volver a la partida» se une al botón 🏠 (rama `claude/quitar-cc-mas`)
+
+- Pedido del usuario (eligió «Unir en el botón 🏠»). Se quita «Volver a la partida» del menú Más.
+  El botón 🏠 (`goHome`) lleva a la casa guardada por la mejor ruta; **si no hay casa guardada, lleva
+  al punto de partida** (`backHome`, la misma función de antes, que no cambia). Antes, sin casa, abría
+  el diálogo para guardarla; la casa se sigue guardando en Ajustes → Configuración → Mi casa.
+- **Archivos**: `index.html` (botón `#nHome`, su manejador, el texto del aviso de grabación libre y la
+  etiqueta de `#nGoHome`). Sin cambios de datos ni dependencias.
+
 ### 2026-12-12 — Módulo 10: se quita «Ciclocomputador» del menú Más (rama `claude/quitar-cc-mas`)
 
 - Pedido del usuario: el acceso queda solo en el botón naranjo bajo la brújula (y en Navegar →
