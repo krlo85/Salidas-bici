@@ -93,6 +93,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, CICLOCOMPUTADOR.md, R
 | Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
 | Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
 | Seguridad | SOS (`showSos`), Sígueme en vivo, grupo en vivo |
+| Strava | `stSync`, `stImport`, `stExport`, `stApi`, `stToken`, `stFetch`, `stRender`, `SY` (`salidas-bici-strava-sync`); Worker `strava-worker/worker.js` |
 | Ciclocomputador | `ccOpen`, `ccTick`, `ccPause`, `ccLock`, `CC_PROF`, `ccCfg` |
 
 ---
@@ -121,7 +122,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 8 | Alimentación e hidratación inteligente | Base: **Publicado** · inteligente: **Pendiente** | Recordatorios de comer y de beber por tiempo, aviso de comer ~25 min antes de subidas largas, fuentes de agua en la ruta, calorías estimadas en el Análisis | Recomendaciones según duración, clima y desnivel |
 | 9 | Planificador inteligente de brevet | **Pendiente** | Nada específico (sí hay ruta, clima, agua, puntos de interés y tiempos estimados que puede reutilizar) | Todo |
 | 10 | Modo ciclocomputador profesional | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Pantalla de ciclocomputador sobre la navegación: 30 indicadores, perfiles Básico/Entrenamiento/Montaña/Completo/Personalizado, columnas, tamaño, unidades km/mi, pausa manual, bloqueo táctil, confirmación al terminar, aviso de GPS, alertas de velocidad y zona de pulso. Usa el mismo registro (`nav.rec`). Detalle en `docs/CICLOCOMPUTADOR.md` | Probar en Android: pantalla apagada, sensores reales, batería, orientación; validar con salidas reales |
-| 11 | Integración avanzada con Strava | **Implementado, no operativo** | Subida directa por la API oficial a través de `strava-worker` (el secreto vive en el Worker, no en la app); sin configurar se usa el método manual (GPX + abrir Strava) | Configurar el Worker y los IDs; definir «avanzada» (descarga de actividades, segmentos…) |
+| 11 | Integración avanzada con Strava | **En pruebas** (rama `claude/strava`, sin publicar) · **no operativo** hasta configurar el Worker | Conexión OAuth (leer y subir), importar, exportar eligiendo salidas, sincronización automática y manual, sin duplicados (id de Strava + hora y distancia), cambios en Strava sin sobrescribir, errores con reintentos, límites de la API, panel con estado y cifras, historial. Detalle en `docs/STRAVA.md` | Publicar el Worker actualizado y completar `STRAVA_CLIENT_ID`/`STRAVA_WORKER`; probar con una cuenta real; Android sigue con el método manual |
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
 
 ---
@@ -193,6 +194,37 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Módulo 11: Integración avanzada con Strava (rama `claude/strava`, sin publicar)
+
+- Estado: *Implementado, no operativo → En análisis → En desarrollo → Implementado → En pruebas*.
+  Sigue **no operativo** en producción porque `STRAVA_CLIENT_ID` y `STRAVA_WORKER` están vacíos.
+- **Archivos**: `index.html` (sección Strava reescrita sobre las mismas funciones), `strava-worker/worker.js`
+  (ampliado, no duplicado), `docs/STRAVA.md`, este documento.
+- **OAuth**: mismo flujo (código → `/token` en el Worker, renovación con `/refresh`). Cambia el permiso
+  pedido: `activity:read_all,activity:write` (antes solo `activity:write`); se guarda el `scope` aceptado.
+  Si Strava rechaza el token, se renueva una vez y se reintenta; si la renovación falla, la conexión queda
+  «vencida» y se pide «Actualizar conexión». Desconectar llama a `/deauthorize` (revoca en Strava).
+- **Worker**: nuevas rutas `GET /athlete/activities` (parámetros `after`, `before`, `page`, `per_page`
+  numéricos), `GET /activities/:id/streams` (solo `latlng, altitude, time, heartrate, cadence, watts,
+  distance`), `POST /deauthorize`; reenvía `X-RateLimit-*` y `X-ReadRateLimit-*`; del deportista solo
+  devuelve id, nombre y apellido. El secreto sigue solo en el Worker. **Hay que volver a publicarlo.**
+- **Funciones nuevas**: `stFetch`, `stApi`, `stBudget`, `stCount`, `stCan`, `stDisconnect`, `stExportOne`,
+  `stExport`, `stImport`, `stImportOne`, `stFindDup`, `stApplyMod`, `stSync`, `stStats`, `stLogHtml`,
+  `stPickRender`, `syLog`, `stMark`; clase `StErr`. **Modificadas**: `stToken`, `stUpload`, `stConnect`,
+  `stReturn`, `stRender`, `toStrava`, `buildBackup` (ya no copia los tokens), guardado de salida
+  (`#mSave`: subida automática si está activada).
+- **Estructuras de datos**: nueva clave `salidas-bici-strava-sync` (registro, historial, preferencias,
+  contadores). Salidas importadas: id `strava-<id>`, `src:'strava'`, `act.src`, `act.stSnap`, `act.upv:2`
+  (se conserva el desnivel de Strava). En `salidas-bici-strava` se agrega `scope` y `dead`. Las salidas
+  existentes no cambian salvo `act.strava` al enlazarlas o subirlas.
+- **Dependencias nuevas**: ninguna. **Migraciones**: ninguna (las conexiones antiguas, sin `scope`, se
+  tratan como «solo subir» y la app pide «Actualizar conexión» para importar).
+- **Problema de seguridad corregido**: el respaldo en archivo copiaba los tokens de Strava; ahora se excluyen.
+- **Limitaciones**: Android sigue con el método manual (el regreso de OAuth abre la web); la primera
+  importación trae como máximo las últimas 30 salidas; solo se detectan cambios de nombre y tipo hechos en
+  Strava (la API de lista no informa otras ediciones); el historial guarda las últimas 150 operaciones;
+  `salidas-bici-strava-sync` se copia al respaldo pero no se restaura (los enlaces viven en cada salida).
+
 ### 2026-12-12 — Ajustes: los desplegables se cierran solos (rama `claude/quitar-cc-mas`)
 
 - Pedido del usuario. En Ajustes, las filas de Configuración (`details.srow`) y las tarjetas
@@ -258,6 +290,8 @@ teléfono Android real.
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-12 | Panel de rendimiento | 13 salidas simuladas (una duplicada, una vacía, una planificada, antiguas sin `elapsed` ni `max`); filtros Semana, Mes, 90 días, Año, Todo y Rango; cifras revisadas a mano (semana 87 km +8,8 %, mes 187 km +87 %); gráficos, valor al tocar, calendario, récords, meta de horas; modo claro y oscuro; sin salidas | OK | Corregidos durante la prueba: grabación vacía contaba como salida, filtro elegido poco legible en modo claro, etiquetas de los ejes, línea de velocidad cortada, clase `sel`, color de días vacíos. **0 errores de JavaScript** al final | **No probado** en teléfono | OK (Chromium) | OK: vista de ruta, menú ⋮, Planificadas y arrastre en el mapa | Probado con salidas simuladas en formato antiguo; **no** con las salidas reales del usuario |
 | 2026-12-12 | Módulo 10 ciclocomputador | Playwright con GPS simulado y reloj controlado: (1) inicio desde Navegar → Ciclocomputador; (2) velocidad 18 km/h a 5 m/s; (3) distancia 290 m en 60 s; (4) tiempo total y en movimiento; (5) pausa: no suma distancia, tiempo ni puntos, y al reanudar no salta; (6) terminar pide confirmación, «Seguir pedaleando» no termina, se guarda con `elapsed` 107 s y `moving` 73 s; (7) altura, subida 12 m (umbral 6 m), pendiente 6 %; (8) sin sensores muestra «sin sensor»; (9) cambio de perfiles; (10) personalización (quitar, agregar, ordenar, tamaño, columnas, unidades); (11) preferencias iguales tras recargar; (12) sin GPS 20 s → aviso, y se quita al volver; bloqueo táctil tapa los botones y se desbloquea manteniendo presionado; vista horizontal; millas; alerta de velocidad (36 > 30 km/h); lectura errónea de 80 m/s ignorada | OK | Corregidos en la prueba: recuadros encimados en el perfil Completo, avisos tapando datos. **0 errores de JavaScript** | **No probado**: (13) teléfono bloqueado o pantalla apagada, (14) Android, sensores reales, batería | OK (Chromium) | OK: Rendimiento, vista de ruta, menú ⋮, Planificadas, arrastre en el mapa | El formato de las salidas guardadas no cambia; la salida grabada en la prueba se guardó con el formato de siempre |
+| 2026-12-12 | Módulo 11 Strava | **Worker** en Node con Strava simulado: rutas permitidas, rutas bloqueadas (404), parámetros filtrados, encabezados de límite reenviados, sin secreto ni correo en respuestas, otro origen rechazado. **App** en Playwright con Worker y OAuth simulados: (1-2) conexión OAuth con permisos `activity:read_all,activity:write`; (3) token vencido → renovación, y 401 → renueva una vez y reintenta; (4) importación de 1 salida con todos sus campos, carrera a pie omitida, salida local igual enlazada sin duplicar; (5) exportación elegida: una subida y otra «duplicada» enlazada, `external_id` y tipo correctos; (6) sin duplicados al importar o exportar de nuevo, importadas no se suben de vuelta; (7) automática no repite antes de 30 min y dos sincronizaciones simultáneas son una sola; (8) «Sincronizar ahora»; (9) sin internet: error claro, reintento programado; (10) «Reintentar» al volver: subida correcta; (11) 429: se detiene y no hace más solicitudes; (12) salida histórica intacta; cambio de nombre en Strava detectado sin sobrescribir y aplicado con «Aplicar»; historial filtrado; respaldo y historial sin tokens; desconectar revoca y conserva los enlaces; sin configurar no hace solicitudes | OK (simulado) | Corregidos en la prueba: textos de botones cortados. 0 errores de JavaScript | **No probado**: (13) Android (usa el método manual) | OK (Chromium) | OK: ciclocomputador, Rendimiento, menú ⋮, Planificadas, botón 🏠 | Salidas existentes sin cambios salvo el enlace `act.strava` |
+| 2026-12-12 | Módulo 11 Strava (pruebas reales) | **No realizadas**: no hay credenciales de Strava ni Worker publicado, y este entorno no tiene acceso a strava.com. Pendiente con una cuenta real: conexión, renovación del token, importación, exportación, límites y revocación | — | — | — | — | — | — |
 | 2026-12-12 | Subida recalculada (migración) | Salida plana con ruido simulado, guardada y recargada | OK: 382 m → 3 m, `upRaw` y `upv` guardados | — | No probado | OK | — | Migración probada con dato simulado |
 | 2026-12-12 | Vista de ruta/salida, Planificadas, Cronología (cambios del día) | Capturas y recorridos con Playwright en cada cambio | OK | Los corregidos quedan en §4 | No probado por Claude; el usuario revisó pantallas en su teléfono durante la sesión, pero sin una validación formal registrada | OK | Parcial | — |
 
@@ -276,6 +310,7 @@ teléfono Android real.
 | 10 Ciclocomputador | 2 | campos de pulso y zonas (usa `hrZone` y la FC máxima del perfil) |
 | 10 Ciclocomputador | motor de navegación y grabación | lee `nav.rec`; no tiene registro propio |
 | 11 Strava avanzado | 1 | evitar duplicados al importar (usa el criterio de duplicados de §7) |
+| 11 Strava avanzado | 3 (rendimiento) | las importadas entran al panel; `perfActs` también descarta duplicados |
 | 12 Caídas | 10 | sensores y estado de navegación |
 
 **Orden recomendado**: 1 → 2 → 3 → 5 → 4 → 7 → 6 → 8 → 10 → 9 → 11 → 12.
@@ -308,6 +343,12 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | La velocidad en pantalla es la mediana de las 3 últimas lecturas; el registro guardado no se filtra | quitar saltos visuales sin tocar la precisión de los datos |
 | 2026-12-12 | Sensores: «sin sensor» si no está emparejado, «sin señal» si no hay datos en 5 s; nunca valores inventados | pedido explícito |
 | 2026-12-12 | Unidades km/mi solo en las pantallas de datos y el ciclocomputador; el resto de la app sigue en km | no cambiar otros módulos sin necesidad |
+| 2026-12-12 | Strava: toda llamada pasa por el Worker, que solo deja pasar rutas concretas; el secreto nunca llega a la app; los tokens no van al respaldo ni a mensajes | seguridad |
+| 2026-12-12 | Strava: relación local ↔ Strava en `act.strava` de cada salida (fuente de verdad) + registro `SY.map` para estado, intentos y errores | identificadores estables, compatibles con respaldos |
+| 2026-12-12 | Strava: duplicados = mismo id de Strava, o misma salida (inicio ±2 min y distancia ±5 %, el criterio de Rendimiento) → se enlaza, nunca se duplica | coherencia con el módulo 3 |
+| 2026-12-12 | Strava: no se sobrescriben salidas por cambios en Strava sin que el usuario toque «Aplicar» (solo nombre y tipo) | política explícita de actualización |
+| 2026-12-12 | Strava: tope propio de 60 solicitudes/15 min y 500/día, una sola sincronización a la vez, automática como máximo cada 30 min, reintentos con espera creciente (máx. 5) | límites de la API |
+| 2026-12-12 | Strava: subida automática desactivada por defecto y solo para salidas grabadas después de activarla | no publicar salidas sin consentimiento |
 
 ---
 

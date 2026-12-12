@@ -4,9 +4,17 @@
 //   POST /refresh  {refresh_token}  → renueva el token de acceso
 //   POST /upload   (multipart)      → sube un GPX a Strava con el token del usuario
 //   GET  /upload/:id                → estado de la subida
+//   GET  /athlete/activities?…      → lista de actividades del usuario (importar)
+//   GET  /activities/:id/streams?…  → recorrido y sensores de una actividad (importar)
+//   POST /deauthorize               → revoca el acceso de la app (Desconectar Strava)
+// Solo se dejan pasar esas rutas; el resto de la API de Strava no es accesible por aquí.
+// Se reenvían los encabezados de límite de la API (X-RateLimit-*) para que la app no se pase.
 // Variables: STRAVA_CLIENT_ID (texto), STRAVA_CLIENT_SECRET (secreto), ALLOWED_ORIGIN (p. ej. https://krlo85.github.io)
 
 const API = 'https://www.strava.com';
+const RL = ['X-RateLimit-Limit', 'X-RateLimit-Usage', 'X-ReadRateLimit-Limit', 'X-ReadRateLimit-Usage'];
+// copia los encabezados de límite de Strava a la respuesta
+const rl = (r, h) => { const o = { ...h }; RL.forEach(k => { const v = r.headers.get(k); if (v) o[k] = v; }); return o; };
 
 function cors(env, req) {
   const origin = req.headers.get('Origin') || '';
@@ -16,6 +24,7 @@ function cors(env, req) {
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
     'Access-Control-Max-Age': '86400',
+    'Access-Control-Expose-Headers': RL.join(','),
     'Vary': 'Origin',
   };
 }
@@ -28,7 +37,7 @@ const pickTokens = j => ({
   access_token: j.access_token,
   refresh_token: j.refresh_token,
   expires_at: j.expires_at,
-  athlete: j.athlete ? { firstname: j.athlete.firstname || '' } : undefined,
+  athlete: j.athlete ? { id: j.athlete.id, firstname: j.athlete.firstname || '', lastname: j.athlete.lastname || '' } : undefined,
 });
 
 async function oauth(env, params) {
@@ -68,12 +77,29 @@ export default {
       if (!/^Bearer [\w.-]+$/.test(auth)) return json({ error: 'falta token' }, 401, h);
       if (req.method === 'POST' && url.pathname === '/upload') {
         const r = await fetch(`${API}/api/v3/uploads`, { method: 'POST', headers: { Authorization: auth }, body: await req.formData() });
-        return json(await r.json().catch(() => ({})), r.status, h);
+        return json(await r.json().catch(() => ({})), r.status, rl(r, h));
       }
       const m = url.pathname.match(/^\/upload\/(\d+)$/);
       if (req.method === 'GET' && m) {
         const r = await fetch(`${API}/api/v3/uploads/${m[1]}`, { headers: { Authorization: auth } });
-        return json(await r.json().catch(() => ({})), r.status, h);
+        return json(await r.json().catch(() => ({})), r.status, rl(r, h));
+      }
+      if (req.method === 'POST' && url.pathname === '/deauthorize') {
+        const r = await fetch(`${API}/oauth/deauthorize`, { method: 'POST', headers: { Authorization: auth } });
+        return json(r.ok ? { ok: true } : { error: 'strava' }, r.status, h);
+      }
+      // lectura: solo la lista de actividades y los datos (streams) de una actividad, con parámetros acotados
+      if (req.method === 'GET' && url.pathname === '/athlete/activities') {
+        const q = new URLSearchParams();
+        ['after', 'before', 'page', 'per_page'].forEach(k => { const v = url.searchParams.get(k); if (v && /^\d+$/.test(v)) q.set(k, v); });
+        const r = await fetch(`${API}/api/v3/athlete/activities?${q}`, { headers: { Authorization: auth } });
+        return json(await r.json().catch(() => ({})), r.status, rl(r, h));
+      }
+      const st = url.pathname.match(/^\/activities\/(\d+)\/streams$/);
+      if (req.method === 'GET' && st) {
+        const keys = (url.searchParams.get('keys') || '').split(',').filter(k => /^(latlng|altitude|time|heartrate|cadence|watts|distance)$/.test(k)).join(',');
+        const r = await fetch(`${API}/api/v3/activities/${st[1]}/streams?keys=${keys}&key_by_type=true`, { headers: { Authorization: auth } });
+        return json(await r.json().catch(() => ({})), r.status, rl(r, h));
       }
       return json({ error: 'no encontrado' }, 404, h);
     } catch (e) {
