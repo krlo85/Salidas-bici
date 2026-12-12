@@ -3289,8 +3289,12 @@ function trackSvg(pts,w,h,col,extra){if(!pts||pts.length<2)return '';const idx=t
 function profOverlay(pts,samp,w,h,ph){let E=[];
   if(pts&&pts.length>1&&pts.filter(p=>p[2]!=null).length>pts.length*.6){let d=0;E=pts.map((p,i)=>{if(i)d+=hav(pts[i-1],p);return [d,p[2]]}).filter(x=>x[1]!=null)}
   else if(samp&&samp.length>1&&samp.every(p=>p.e!=null))E=samp.map(p=>[p.d,p.e]);
-  if(E.length<2)return '';const idx=thinIdx(E.length,160),Q=idx.map(i=>E[i]),D=Q[Q.length-1][0]||1,es=Q.map(q=>q[1]),lo=Math.min(...es),rg=Math.max(30,Math.max(...es)-lo),top=h-ph;
-  const line=Q.map((q,i)=>(i?'L':'M')+(q[0]/D*w).toFixed(1)+','+(h-4-(q[1]-lo)/rg*(ph-8)).toFixed(1)).join('');
+  if(E.length<2)return '';const D0=E[E.length-1][0]||1,hw=Math.max(D0/30,60),Q=[];let j0=0;
+  /* altura del GPS suavizada: promedio ponderado en una ventana móvil por distancia (≈1/15 de la salida, mín. 120 m), para que el perfil no se vea quebrado */
+  for(let k=0;k<=90;k++){const x=k/90*D0;while(j0<E.length&&E[j0][0]<x-hw)j0++;let sw=0,se=0;for(let j=j0;j<E.length&&E[j][0]<=x+hw;j++){const wt=1-Math.abs(E[j][0]-x)/hw;if(wt>0){sw+=wt;se+=wt*E[j][1]}}if(sw)Q.push([x,se/sw])}
+  if(Q.length<2)return '';const D=D0,es=Q.map(q=>q[1]),lo=Math.min(...es),rg=Math.max(30,Math.max(...es)-lo),top=h-ph;
+  const P=Q.map(q=>[q[0]/D*w,h-4-(q[1]-lo)/rg*(ph-8)]);let line='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],mx=(a[0]+b[0])/2;line+='C'+mx.toFixed(1)+','+a[1].toFixed(1)+' '+mx.toFixed(1)+','+b[1].toFixed(1)+' '+b[0].toFixed(1)+','+b[1].toFixed(1)}
   return '<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><path d="'+line+'L'+w+','+h+'L0,'+h+'Z" fill="url(#pg)"/><path d="'+line+'" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>'}
 /* mini mapa real de la salida: teselas oscuras + ruta, en un canvas (se dibuja al aparecer en pantalla y queda en memoria) */
 const miniC={};
