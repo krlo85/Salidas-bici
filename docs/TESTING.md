@@ -1,33 +1,59 @@
 # Pruebas
 
+## Diagnóstico inicial (módulo 27)
+- **Lenguaje y herramientas**: JavaScript sin framework ni empaquetador; `tools/build.js` arma la app; Capacitor 8 para Android
+  (`android/package.json` solo tiene las dependencias de la APK). No hay `package.json` en la raíz ni dependencias web.
+- **Pruebas que existían**: 14 recorridos de regresión con Playwright (`tests/e2e/`), sin pruebas unitarias ni de integración formales,
+  sin informe ni CI de calidad.
+- **Estrategia elegida**: seguir con Playwright + Chromium (ya disponible), sin agregar dependencias a la app. Las pruebas unitarias se
+  ejecutan **dentro de la app armada** (`_test.html`) llamando a las funciones reales con datos controlados, porque el código depende del
+  navegador (IndexedDB, DOM, Leaflet).
+
+## Niveles
+| Nivel | Carpeta | Qué prueba |
+|---|---|---|
+| Unitarias | `tests/unit/` | distancia, desnivel (+/−), velocidad, pendiente (planificada y de salidas), zonas (% FC máx., Karvonen, bordes, tiempo por zona), calorías, rendimiento, carga sRPE, subidas, GPX/TCX/FIT |
+| Integración | `tests/integration/` | guardar/consultar, editar sin tocar la grabación, borrado con confirmación, respaldo → restauración, sin duplicados, respaldos inválidos y antiguos, GPX → Planificar, salida → rendimiento/subidas/comparador/carga, navegación entre pantallas |
+| GPS simulado | `tests/gps/` | inicio, distancia, tiempo en movimiento, velocidad, coordenadas inválidas, duplicados, saltos, pérdida de señal, pausa/reanudación, terminar → guardar → historial |
+| Regresión (e2e) | `tests/e2e/` | 14 recorridos de pantallas y módulos (ver tabla abajo) |
+
+Arnés: `tests/lib/harness.js` — cada caso corre en un **contexto nuevo y aislado** (IndexedDB y localStorage vacíos), con el reloj
+controlado; nunca toca datos reales. Estados: ✓ OK, ✗ falla, ○ pendiente (no automatizable o función no implementada).
+
 ## Ejecutar
 ```
-bash tests/run.sh            # todas
-bash tests/run.sh cc tr      # algunas
+bash tests/run.sh             # validación completa (= node tools/validate.js), ≈ 10–15 min
+bash tests/run.sh --rapido    # sin regresión de pantallas, ≈ 2 min
+node tests/lib/harness.js unit          # solo unitarias (también: integration, gps)
+bash tests/run.sh cc tr                 # solo esas regresiones
 ```
-Requisitos: Node y Playwright con Chromium (en el entorno de Claude Code ya están). El script arma `_test.html` (con el acceso de
-pruebas `window.__t`) y `_prod.html` (igual a producción), levanta un servidor en el puerto 8765 y ejecuta `tests/e2e/*.js`.
-Las capturas quedan en `tests/out/` (ignorada por git). Una prueba falla si hay excepciones o errores de JavaScript.
+Requisitos: Node 18+ y `playwright` con Chromium (`npm i playwright && npx playwright install chromium`); en el entorno de
+Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 
-## Pruebas disponibles (de regresión e integración, en el navegador con datos simulados)
+## Regresión e2e
 | Prueba | Cubre |
 |---|---|
-| boot | arranque de la versión de producción y de pruebas sin errores |
-| perf | panel de rendimiento: filtros, cifras, gráficos, calendario, metas |
-| hz | zonas cardíacas: métodos, límites, tiempos por zona, avisos |
-| cc | grabación GPS simulada, pausa/reanudación, terminar y guardar, ciclocomputador, sensores ausentes, preferencias |
-| cl | detección de subidas, récords, comparador de subidas |
-| alt | perfil altimétrico, sincronía mapa–perfil, 20.000 puntos |
-| menu | menú ⋮, cambiar nombre, análisis |
-| pl | rutas planificadas, buscador, filtros |
-| home | botón 🏠 (volver a casa) |
-| cmp2 | comparador de salidas y accesos |
-| tr, tr2 | carga y fatiga, registro de esfuerzo, respaldo y restauración |
-| ui, ui3 | Inicio, navegación inferior, historial, modo claro/oscuro, tamaños de pantalla, contraste del ciclocomputador |
+| boot | arranque de producción y de pruebas sin errores |
+| perf | panel de rendimiento |
+| hz | zonas cardíacas |
+| cc | grabación simulada y ciclocomputador |
+| cl / alt | subidas / perfil altimétrico |
+| menu / pl / home | menús, rutas planificadas, botón 🏠 |
+| cmp2 / tr / tr2 | comparador, carga y fatiga, respaldo |
+| ui / ui3 | Inicio, navegación, modos claro/oscuro, tamaños de pantalla |
 
-## Verificación de la modularización
-`node tools/build.js` produce un `index.html` idéntico al original (salvo comentarios de encabezado); se comprobó comparando byte a byte.
+## Cobertura
+Medida real de V8 (Chromium): porcentaje de **bytes del script principal ejecutados** durante las pruebas funcionales. No es cobertura
+de líneas ni de ramas. Último valor: ver docs/QUALITY_REPORT.md.
 
-## Lo que no se puede probar en este entorno
-APK en un teléfono Android (Capacitor, GPS real con pantalla apagada, Bluetooth, batería), service worker y uso sin conexión (requiere
-HTTPS), teselas del mapa y BRouter (red bloqueada), Strava real (sin habilitar), Google Drive real.
+## Errores encontrados por estas pruebas (corregidos)
+1. **Dos funciones `gradeAt`**: la de salidas (`gradeAt(S,i)`) reemplazaba a la de rutas planificadas (`gradeAt(d)`) al unirse el script,
+   y desde app-v50 Planificar y la navegación recibían pendiente vacía (colores por pendiente, «pendiente» del perfil, ClimbPro).
+   La de salidas pasó a llamarse `gradeAtS`.
+2. **Coordenada GPS inválida** (NaN o fuera de rango) lanzaba una excepción en `onPos`; ahora se ignora.
+3. **Metas guardadas con formato inesperado** impedían abrir la app («goals.forEach is not a function»); ahora se descartan.
+
+## Pruebas que requieren un dispositivo real (pendientes, manuales)
+GPS real y en segundo plano con pantalla apagada · sensores Bluetooth reales · batería y pantalla encendida · APK instalada y
+actualización · uso sin conexión (service worker, solo HTTPS) · mapas y BRouter reales · Google Drive real · Strava (sin habilitar).
+**No existe recuperación de una grabación si la app se cierra durante la salida** (pendiente de desarrollo).

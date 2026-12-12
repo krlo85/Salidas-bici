@@ -2,7 +2,7 @@
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
 /* ---------- análisis de la salida ---------- */
 /* pendiente en un punto: subida/bajada en ±40 m alrededor (la misma en el mapa y en el gráfico) */
-function gradeAt(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
+function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
 function anlChart(el,S,key,col,unit,dec){
   const pts=S.filter(p=>p[key]!=null);if(pts.length<2){el.closest('.ch').hidden=true;return}
   const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,D=S[S.length-1].d||1;
@@ -12,7 +12,7 @@ function anlChart(el,S,key,col,unit,dec){
   const km=D/1000,stp=[1,2,5,10,20,50].find(v=>km/v<=6)||100;for(let k=0;k<=km;k+=stp)o+=`<text x="${x(k*1000)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--mute)">${k}${k?' km':''}</text>`;
   const ln=pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p[key]).toFixed(1)).join('');
   /* desnivel: relleno pintado por pendiente (verde <3 %, amarillo 3–6, naranjo 6–9, rojo >9), como Komoot */
-  if(key==='e'){const G=pts.map((p,i)=>gradeAt(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
+  if(key==='e'){const G=pts.map((p,i)=>gradeAtS(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
     o+=`<path d="${ln}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`}
   else o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="${col}" opacity=".18"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
   el.innerHTML=o;
@@ -23,7 +23,7 @@ function anlChart(el,S,key,col,unit,dec){
   const g=el.querySelector('.cur'),gl=g.querySelector('line'),gc=g.querySelector('circle');
   const mv=e=>{const rc=el.getBoundingClientRect(),d=Math.max(0,Math.min(D,(e.clientX-rc.left-L0)/(W-L0-R0)*D));let lo2=0,hi2=pts.length-1;while(hi2-lo2>1){const m=(lo2+hi2)>>1;if(pts[m].d<d)lo2=m;else hi2=m}const p=d-pts[lo2].d<pts[hi2].d-d?pts[lo2]:pts[hi2];
     const X=x(p.d);gl.setAttribute('x1',X);gl.setAttribute('x2',X);gc.setAttribute('cx',X);gc.setAttribute('cy',y(p[key]));g.setAttribute('visibility','visible');
-    const gi=key==='e'?gradeAt(pts,pts.indexOf(p)):null;sm.textContent=`${nf(p[key],dec)} ${unit}${gi!=null?' · pendiente '+(gi<0?'−':'')+nf(Math.abs(gi),1)+' %':''} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
+    const gi=key==='e'?gradeAtS(pts,pts.indexOf(p)):null;sm.textContent=`${nf(p[key],dec)} ${unit}${gi!=null?' · pendiente '+(gi<0?'−':'')+nf(Math.abs(gi),1)+' %':''} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
   el._showD=d0=>{const rc=el.getBoundingClientRect();mv({clientX:rc.left+L0+(W-L0-R0)*d0/D})};
   el.onpointerdown=el.onpointermove=mv;el.onpointerleave=el.onpointercancel=()=>{g.setAttribute('visibility','hidden');sm.textContent=txt;if(anlScrub)anlScrub(null)};
 }

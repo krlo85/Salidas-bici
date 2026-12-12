@@ -44,7 +44,7 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const pick=(c,far)=>{const S=rvS;if(!S||!S.length)return null;let bi=-1,bd=1e9;
     for(let i=0;i<S.length;i++){const q=rvMap.latLngToContainerPoint([S[i].lat,S[i].lng]),dd=(q.x-c.x)**2+(q.y-c.y)**2;if(dd<bd){bd=dd;bi=i}}
     return bi<0||(!far&&bd>40*40)?null:bi};
-  const show=(bi,fromChart)=>{const S=rvS,p=S[bi];const gr=gradeAt(S,bi);
+  const show=(bi,fromChart)=>{const S=rvS,p=S[bi];const gr=gradeAtS(S,bi);
     const cs=(rvClim||[]).find(c=>p.d>=c.s&&p.d<=c.e);
     const row=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,html=(cs?`<button class="rvclb" data-clpop="${cs.n-1}">⛰ Subida ${cs.n}: ${CL_N[cs.k]} · ver</button>`:'')+`<div class="rvp">${row('Km',nf(p.d/1000,2))}${p.e!=null?row('Altura',Math.round(p.e)+' m'):''}${gr!=null?row('Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'):''}${p.v!=null?row('Velocidad',nf(p.v,1)+' km/h'):''}${p.hr?row('Pulso',Math.round(p.hr)+' ppm'):''}${p.cad?row('Cadencia',Math.round(p.cad)+' rpm'):''}</div>`;
     if(rvPop&&rvMap.hasLayer(rvPop))rvPop.setLatLng([p.lat,p.lng]).setContent(html);else rvPop=L.popup({closeButton:false,autoPan:false,offset:[0,-8],className:'rvpop'}).setLatLng([p.lat,p.lng]).setContent(html).openOn(rvMap);

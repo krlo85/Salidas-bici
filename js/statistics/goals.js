@@ -1,7 +1,7 @@
 /* BiciCleteam · metas y logros
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
 /* ================= metas y logros ================= */
-const GOK='salidas-bici-metas';let goals=[];try{goals=JSON.parse(localStorage.getItem(GOK)||'[]')}catch(e){}
+const GOK='salidas-bici-metas';let goals=[];try{goals=JSON.parse(localStorage.getItem(GOK)||'[]');if(!Array.isArray(goals))goals=[]}catch(e){}
 const saveGoals=()=>{try{localStorage.setItem(GOK,JSON.stringify(goals))}catch(e){}};
 const GT={km:['km','Kilómetros'],h:['h','Horas de pedaleo'],up:['m','Desnivel'],rides:['salidas','Salidas'],cols:['puertos','Puertos conquistados'],long:['km','Salida más larga']};
 const GP={week:'esta semana',month:'este mes',quarter:'este trimestre',year:'este año'};

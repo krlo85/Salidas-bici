@@ -82,6 +82,6 @@
 | `hrZones()`, `hrZone(bpm)`, `hrTimes(P)`, `hrAgg(rides)`, `hzLive` | heart-rate/zones | navegación, ciclocomputador, rendimiento, carga, comparador |
 | `trLoad(r)`, `trState(m)` | training/load | inicio, rendimiento, comparador |
 | `findClimbsIn`, `clForRide`, `clAll` | climbs/* | perfil, rendimiento, comparador |
-| `alAnalyze(r)`, `gradeAt`, `rideS(P)` | elevation/profile, activities/analysis | vista de salida, comparador, subidas |
+| `alAnalyze(r)`, `gradeAt(d)` (ruta planificada), `gradeAtS(S,i)` (series de salidas), `rideS(P)` | elevation/profile, activities/analysis, routing/route | vista de salida, comparador, subidas |
 | estado `nav` (grabación en curso), `onPos` | navigation/nav | ciclocomputador, avisos, sensores |
 | `buildBackup()`, `importBackup(o)` | backup/backup | ajustes, Drive |

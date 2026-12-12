@@ -90,6 +90,8 @@ function stopNav(){
 }
 function onPos(lat,lng,spd,hdg,sim,alt){
   if(!nav||(nav.sim&&!sim))return;
+  /* posición inválida del GPS (NaN, vacía o fuera de rango): se ignora para no guardar puntos nulos ni cortar la grabación */
+  if(typeof lat!=='number'||typeof lng!=='number'||!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
   nav.alt=alt!=null&&isFinite(alt)?alt:null;
   const P=[lat,lng],now=sim&&nav.simT?nav.simT:Date.now();
   if(spd==null||isNaN(spd))spd=nav.last?hav(nav.last.p,P)/Math.max(.5,(now-nav.last.t)/1000):0;

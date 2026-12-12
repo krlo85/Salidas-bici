@@ -19,7 +19,7 @@ function alRes(S){const P=S.filter(p=>p.lat!=null);if(P.length<2)return [];const
     while(k<E.length-2&&E[k+1].d<d)k++;let e=null;const ea=E[k],eb=E[k+1];
     if(ea&&eb&&ea.d<=d&&eb.d>=d&&eb.d-ea.d<=300)e=ea.e+(eb.e-ea.e)*((d-ea.d)/Math.max(1,eb.d-ea.d));else if(ea&&Math.abs(ea.d-d)<=150)e=ea.e;else if(eb&&Math.abs(eb.d-d)<=150)e=eb.e;
     R.push({d,e,lat:a.lat+(b.lat-a.lat)*f,lng:a.lng+(b.lng-a.lng)*f,t:a.t&&b.t?a.t+(b.t-a.t)*f:null})}
-  for(let i=0;i<R.length;i++)R[i].g=R[i].e==null?null:gradeAt(R,i);return R}
+  for(let i=0;i<R.length;i++)R[i].g=R[i].e==null?null:gradeAtS(R,i);return R}
 /* máxima pendiente en tramos de 200 m (positiva y negativa), con tope de ±35 % */
 function alMaxG(R){let mx=0,mn=0;for(let i=0,j=0;i<R.length;i++){while(j<i&&R[i].d-R[j].d>200)j++;if(R[i].d-R[j].d<150||R[i].e==null||R[j].e==null)continue;const g=(R[i].e-R[j].e)/(R[i].d-R[j].d)*100;if(g>mx)mx=g;if(g<mn)mn=g}return [Math.min(35,mx),Math.max(-35,mn)]}
 /* tramos: cada paso de 25 m se clasifica por su pendiente; los tramos de menos de 200 m se funden con el vecino más largo (así una variación chica o un error del GPS no crea un tramo) */
