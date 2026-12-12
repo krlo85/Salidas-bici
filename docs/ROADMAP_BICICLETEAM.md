@@ -8,7 +8,7 @@ actualizarlo al terminar (ver §8 y §9).
 - Web publicada: https://krlo85.github.io/Salidas-bici/
 - APK: https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk
 - Documento creado: 2026-12-12, a partir del estado de `main` en el commit `aa5a67b`
-  y de la rama local `claude/rendimiento` (commit `3ed2622`, aún no subida a GitHub).
+  y de la rama `claude/rendimiento` (commit `3ed2622`).
 
 ---
 
@@ -59,10 +59,9 @@ vendor/leaflet/       Leaflet
 vendor/maplibre/      MapLibre GL (3D)
 android/              proyecto Capacitor; FIRMA.md explica la firma del APK
 strava-worker/        Cloudflare Worker (worker.js, wrangler.toml)
-docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md*, ROADMAP_BICICLETEAM.md
+docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, ROADMAP_BICICLETEAM.md
 .github/workflows/    pages.yml (publica la web), android.yml (compila y publica el APK)
 ```
-\* `RENDIMIENTO.md` solo existe en la rama local `claude/rendimiento`.
 
 ### 1.4 Servicios externos
 
@@ -89,7 +88,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md*, ROADMAP_BICICLETEAM.
 | Navegación y grabación | `startNav`, `navReset`, `newRec`, pantallas de datos configurables, voz, avisos, fantasma |
 | Sensores Bluetooth | `BT` (pulso, cadencia, potencia) |
 | Salidas | `renderRides` (Planificadas), `renderTimeline` (Cronología), `viewRide`/`rvBuild` (vista de ruta/salida), `openAnalysis` |
-| Rendimiento | `renderPerf`, `perfActs`, `perfRange`, `perfSum` (rama local) |
+| Rendimiento | `renderPerf`, `perfActs`, `perfRange`, `perfSum` |
 | Perfil y metas | `prof` (`salidas-bici-perfil`), `goals` (`salidas-bici-metas`), `goalProgress` |
 | Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
 | Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
@@ -113,7 +112,7 @@ una parte «avanzada» pendiente; se registran por separado.
 |---|---|---|---|---|
 | 1 | Respaldo automático y recuperación | Base: **Publicado** · Drive: **Implementado, no operativo** | Exportar/importar archivo JSON (`buildBackup`, `importBackup`; une salidas por `id`, sin sobrescribir ajustes existentes); código de respaldo automático en Google Drive | Configurar `GDRIVE_CLIENT_ID`; `importBackup` no restaura la clave `salidas-bici-rendimiento` (no está en `BK_KEYS`); unir salidas por `id` puede duplicar la misma salida restaurada desde otro teléfono |
 | 2 | Zonas cardíacas | Base: **Publicado** | FC máxima y en reposo en el perfil (`pfZones`), zonas de pulso y potencia (`zoneTimes`, `zoneBars`), tiempo en zonas en el Análisis y en la vista de la salida; sensor Bluetooth de pulso | Validar en el teléfono con pulsómetro real; definir mejoras (zonas por umbral, alertas en ruta, etc.) |
-| 3 | Panel de rendimiento | **En pruebas** (rama local `claude/rendimiento`, no subida) | Sección Salidas → Rendimiento: 8 indicadores, 6 filtros, comparación con el período anterior, 5 gráficos, récords, calendario, metas de horas. Cálculos en `docs/RENDIMIENTO.md` | Subir la rama o publicar; validar con las salidas reales del usuario; medir rendimiento con cientos de salidas |
+| 3 | Panel de rendimiento | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Sección Salidas → Rendimiento: 8 indicadores, 6 filtros, comparación con el período anterior, 5 gráficos, récords, calendario, metas de horas. Cálculos en `docs/RENDIMIENTO.md` | Validar con las salidas reales del usuario en el teléfono; medir rendimiento con cientos de salidas |
 | 4 | Análisis avanzado de subidas | Base: **Publicado** · avanzado: **Pendiente** | Detección automática de subidas (≥500 m y ≥3 %), categoría, detalle por tramos, vista de subida tipo ClimbPro, récords por subida, puertos con nombre de OSM, aviso de comer antes de subir | Definir qué es «avanzado» (VAM, potencia estimada, comparación entre intentos, etc.) |
 | 5 | Perfil altimétrico avanzado | Base: **Publicado** · avanzado: **Pendiente** | Perfil suavizado, pintado por pendiente, pendiente en cada punto igual en mapa y gráfico, deslizar sincronizado con el mapa, pantalla completa con desnivel/velocidad/pulso/cadencia | Definir el alcance avanzado |
 | 6 | Comparador de salidas | Base parcial: **Publicado** · comparador: **Pendiente** | «Planificado vs. real» en el Análisis; competir contra el récord en la misma ruta (fantasma) | Comparar dos o más salidas entre sí |
@@ -170,6 +169,12 @@ calendario chocaba con el estilo de las listas desplegables.
 ### 2026-12-12 — Creación de este documento
 
 - **Archivos**: `docs/ROADMAP_BICICLETEAM.md` (nuevo). Sin cambios de funcionalidad.
+
+### 2026-12-12 — Publicación del Módulo 3
+
+- Con autorización del usuario, la rama `claude/rendimiento` (respaldada en GitHub) pasa a
+  `main`: se publican la web y un APK nuevo. Estado del módulo 3: *En pruebas → Publicado*
+  (pendiente de validar en el teléfono).
 
 ---
 
