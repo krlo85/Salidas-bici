@@ -193,6 +193,15 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Módulo 10: botón de acceso directo (rama `claude/cc-boton`)
+
+- Pedido del usuario: acceso más fácil para no distraer al ciclista.
+- **Archivos**: `index.html`. Botón redondo naranjo `#nCcB`, siempre visible en la navegación bajo
+  la brújula (derecha, al alcance del pulgar); un toque abre el ciclocomputador. `placeNorth` lo
+  ubica bajo la brújula. Se mantiene la opción en Más. Sin cambios de datos ni dependencias.
+- **Pruebas**: Playwright: visible al navegar sin abrir «Opciones», un toque abre el ciclocomputador,
+  «Mapa» vuelve y el botón sigue visible; 0 errores de JavaScript. No probado en Android.
+
 ### 2026-12-12 — Publicación del Módulo 10
 
 - Con autorización del usuario, la rama `claude/ciclocomputador` se sube a GitHub y pasa a `main`:

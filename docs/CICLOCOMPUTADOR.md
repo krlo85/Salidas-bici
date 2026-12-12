@@ -2,6 +2,7 @@
 
 Pantalla de datos grande y oscura para usar mientras se pedalea. Se abre:
 
+- con el **botón naranjo redondo bajo la brújula**, siempre visible al navegar o grabar (un toque),
 - desde **Navegar → Ciclocomputador** (graba sin ruta y abre la pantalla),
 - durante cualquier navegación o grabación con **Más → Ciclocomputador**,
 - o sola al empezar, si se activa en **Ajustes → Configuración → Ciclocomputador**.
