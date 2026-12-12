@@ -195,6 +195,8 @@ calendario chocaba con el estilo de las listas desplegables.
 
 ### 2026-12-12 — Módulo 10: botón de acceso directo (rama `claude/cc-boton`)
 
+- Publicado con autorización del usuario (rama subida y pasada a `main`, APK nuevo). Pendiente de validar en el teléfono.
+
 - Pedido del usuario: acceso más fácil para no distraer al ciclista.
 - **Archivos**: `index.html`. Botón redondo naranjo `#nCcB`, siempre visible en la navegación bajo
   la brújula (derecha, al alcance del pulgar); un toque abre el ciclocomputador. `placeNorth` lo
