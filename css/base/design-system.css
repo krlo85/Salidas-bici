@@ -24,8 +24,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focu
 @keyframes dsIn{from{opacity:0}to{opacity:1}}
 .modal:not([hidden]){animation:dsIn .16s var(--ease)}.modal:not([hidden]) .box{animation:dsUp .22s var(--ease);box-shadow:var(--sh2)}
 .sheet:not([hidden]) .sbox{animation:dsIn .18s var(--ease)}
-.toast{border-radius:var(--r2);box-shadow:var(--sh2);font-weight:600;background:#14181f;border:1px solid #ffffff14}
-html.light .toast{background:#15181d}
+.toast{border-radius:var(--r2);box-shadow:var(--sh2);font-weight:600;background:#14181f;color:#fff;border:1px solid #ffffff14;bottom:calc(104px + var(--sab))}
+html.light .toast{background:#15181d;color:#fff}
 /* estados vacíos */
 .rides .none{text-align:center;padding:28px 18px;border:1px dashed var(--line);border-radius:var(--r3);background:var(--card);margin:8px 0;font-size:var(--fs-s);line-height:1.5}
 .rvnone{border-radius:var(--r3)}

@@ -200,6 +200,16 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Aviso (toast) ilegible: rectángulo negro al tocar botones (rama `claude/aviso`)
+
+- **Problema informado** (captura): al tocar botones aparecía un rectángulo negro casi sin texto, sobre la barra inferior.
+- **Causa** (error del rediseño): `css/modules/features.css` define el aviso con fondo claro y letra oscura; `css/base/design-system.css`
+  le cambió el fondo a negro sin cambiar la letra → contraste 1,1:1. Además quedaba a 92 px del borde y tapaba la barra.
+- **Corrección**: letra blanca y posición sobre la barra inferior (`bottom: 104px + área segura`) en `css/base/design-system.css`.
+- **Pruebas**: `tests/integration/aviso.test.js` (contraste ≥ 7:1 y sin tapar la barra, claro y oscuro; falla con el CSS anterior);
+  validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
+- La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
+
 ### 2026-12-12 — Perfil: el punto no aparecía en el mapa al arrastrar el dedo (rama `claude/perfil-cursor`)
 
 - **Problema informado** (captura): en la vista a pantalla completa, al mover el dedo sobre el perfil de desnivel no se veía la ubicación
