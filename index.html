@@ -602,7 +602,7 @@ html.native .web-only{display:none}
   <a class="btn pri" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sSms">SMS</a><a class="btn" id="sTel">Llamar</a>
   <a class="btn red" href="tel:131">Llamar 131 · SAMU (ambulancia)</a><a class="btn" href="tel:133">Llamar 133 · Carabineros</a>
   <button id="sosClose" style="width:100%;margin-top:10px">Cerrar</button></div></div>
-<div class="sheet rvs" id="rv" hidden><div class="sbox"><div class="shead"><h3 id="rvT"></h3><button id="rvClose">Cerrar</button></div><p class="note" id="rvM" style="margin:0 0 10px"></p><div id="rvMap" class="rvmap" role="img" aria-label="Mapa de la ruta recorrida"></div><div id="rvBody" style="margin-top:14px"></div><button class="pri" id="rvEdit" style="width:100%;margin-top:4px"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar como ruta nueva</button><p class="note">Abre Planificar con este recorrido como base. La salida terminada no cambia.</p></div></div>
+<div class="sheet rvs" id="rv" hidden><div class="sbox"><div class="shead"><div class="rvn"><h3 id="rvT"></h3><button id="rvRen" class="rvren" aria-label="Cambiar el nombre de la salida"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button><input id="rvIn" maxlength="80" aria-label="Nombre de la salida" enterkeyhint="done" hidden></div><button id="rvClose">Cerrar</button></div><p class="note" id="rvM" style="margin:0 0 10px"></p><div id="rvMap" class="rvmap" role="img" aria-label="Mapa de la ruta recorrida"></div><div id="rvBody" style="margin-top:14px"></div><button class="pri" id="rvEdit" style="width:100%;margin-top:4px"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar como ruta nueva</button><p class="note">Abre Planificar con este recorrido como base. La salida terminada no cambia.</p></div></div>
 <div class="sheet" id="anl" hidden><div class="sbox"><div class="shead"><h3 id="anT"></h3><div style="display:flex;gap:6px"><button id="anStrava" class="strava">Subir a Strava</button><button id="anClose">Cerrar</button></div></div><div id="anBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -832,7 +832,7 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
  .subnav{top:var(--sat)}}
 .shead{padding-top:calc(12px + var(--sat))}
 /* ver ruta de una salida terminada: solo el mapa */
-.tlc[data-card],.rides li[data-card]{cursor:pointer}.rvmap{height:min(44vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
+.tlc[data-card],.rides li[data-card]{cursor:pointer}.rvn{display:flex;align-items:center;gap:4px;min-width:0;flex:1}.rvren{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute)}#rvIn{flex:1;min-width:0;font-size:18px;font-weight:800;min-height:44px}.rvn[data-ed] h3,.rvn[data-ed] .rvren{display:none}.rvmap{height:min(44vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
 /* Sobre el mapa de navegación y en el video 3D el fondo siempre es oscuro: letras e íconos blancos también en modo claro */
 body.nav .navbot button,body.nav .nnorth,body.nav .nnorth svg.ic,.nfold,.fly .flybar button{color:#fff!important}
 .nfold{background:rgba(13,15,19,.72)!important;border-color:rgba(255,255,255,.22)!important}
@@ -1451,7 +1451,14 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const cm=L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
   anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();return}cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
-$('#rvClose').onclick=()=>{$('#rv').hidden=true};
+$('#rvClose').onclick=()=>{rvSaveName();$('#rv').hidden=true};
+/* cambiar el nombre de una salida ya hecha */
+function rvSaveName(){const box=$('.rvn');if(!box.hasAttribute('data-ed'))return;box.removeAttribute('data-ed');const inp=$('#rvIn');inp.hidden=true;
+  const v=inp.value.trim(),all=load(),i=all.findIndex(x=>x.id===rvId);if(!v||i<0||all[i].name===v)return;
+  all[i]={...all[i],name:v};store(all);$('#rvT').textContent=v;renderRides();toast('Nombre guardado')}
+$('#rvRen').onclick=()=>{const inp=$('#rvIn');inp.value=$('#rvT').textContent;$('.rvn').setAttribute('data-ed','');inp.hidden=false;inp.focus();inp.select()};
+$('#rvIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rvSaveName()}if(e.key==='Escape'){$('#rvIn').value='';$('.rvn').removeAttribute('data-ed');$('#rvIn').hidden=true}});
+$('#rvIn').addEventListener('blur',rvSaveName);
 $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=true;if(!r)return;
   openRide(rvId);editId=null;$('#fName').value='Nueva desde '+r.name;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fNotes').value='';saveDraft();
   toast('Ruta nueva a partir de «'+r.name+'». Guárdala con «Guardar»; la salida terminada no cambia.');
