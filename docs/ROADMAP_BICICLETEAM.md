@@ -200,6 +200,17 @@ calendario chocaba con el estilo de las listas desplegables.
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
 
+### 2026-12-12 — Corrección: borrar salidas y rutas no funcionaba (rama `claude/borrar`)
+
+- **Problema informado por el usuario**: no se podían borrar salidas hechas ni rutas planificadas, y los datos no cambiaban.
+- **Causa**: «Borrar» de los menús ⋮ y ⋯ tocaba una sola vez un botón oculto que exigía un segundo toque («¿Seguro?»); el borrado nunca
+  se completaba. La prueba de integración anterior tocaba ese botón oculto dos veces directamente, por eso no lo detectó.
+- **Corrección**: función única `delRide(id)` (`js/activities/rides.js`) usada por todos los accesos: pide confirmación con lo que se
+  pierde, guarda, limpia la caché de subidas de esa salida, cierra la vista si estaba abierta y actualiza Cronología, Planificadas,
+  Inicio, Rendimiento, metas, ritmo propio y Carga y fatiga.
+- **Pruebas**: nuevas pruebas por el camino real (menú ⋮ y vista, cancelar no borra, aceptar borra, estadísticas e historial ajustados,
+  persiste al recargar); validación completa 35 OK + 14 regresión OK. Android no probado.
+
 ### 2026-12-12 — Carga y fatiga: calendario por mes (rama `claude/calendario`)
 
 - Pedido del usuario: el calendario de «Carga y fatiga» muestra un mes a la vez, con ‹ › para recorrer desde la primera salida hasta
@@ -583,6 +594,7 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Rendimiento: diferencias absolutas y %; con período anterior en 0 se muestra «nuevo», sin dividir | evitar división por cero |
 | 2026-12-12 | Calidad: antes de publicar, `bash tests/run.sh` debe quedar «APROBADA»; «Validado» en el roadmap solo con pruebas en el teléfono | distinguir compilado, probado y validado |
 | 2026-12-12 | Pruebas: siempre en contextos aislados con datos sintéticos; nunca sobre los datos reales | proteger datos del usuario |
+| 2026-12-12 | Pruebas de interfaz: recorrer el camino que usa la persona (botones visibles), no llamar a elementos ocultos | evitar falsos aprobados como el del borrado |
 | 2026-12-12 | Arquitectura: el código fuente vive en `js/` y `css/` por dominio; la app publicada se arma con `tools/build.js` en un solo script con el bloque original | conservar ámbito y orden de ejecución idénticos (archivos separados ejecutan temporizadores entre módulos) |
 | 2026-12-12 | Datos: solo `js/database/rides-store.js` abre IndexedDB; el resto usa `load`/`store`/`storeNow` | acceso centralizado |
 | 2026-12-12 | Pruebas: `bash tests/run.sh` antes de publicar cualquier cambio | evitar regresiones |

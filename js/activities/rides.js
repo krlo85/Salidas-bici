@@ -141,7 +141,7 @@ $('#rvMore').onclick=e=>{e.stopPropagation();const btn=$('#rvMore'),open=btn.get
   add(ic('edit')+' Cambiar nombre',()=>$('#rvRen').click());
   if(r.done){add('⇄ Comparar con otras salidas',()=>cmOpen(r.id));add('💪 Esfuerzo percibido',()=>esOpen(r.id));add(ic('swap')+' Editar como ruta nueva',()=>$('#rvEdit').click());if(r.act){add(ic('film')+' Ver en 3D',()=>{$('#rv').hidden=true;flyFit();openFly(r.id)});add(ic('download')+' Descargar GPX',()=>shareGpx(r.name,r.act.pts))}}
   else{add(ic('calendar')+' '+(r.date?'Cambiar fecha':'Programar'),()=>{$('#rv').hidden=true;openProg(r.id)});add(ic('share')+' Compartir',()=>{$('#rv').hidden=true;shareRide(r.id)})}
-  tlPop.append(document.createElement('hr'));add(r.done?'Borrar salida':'Borrar ruta',()=>{const x=document.querySelector(`#rides [data-x="${CSS.escape(r.id)}"]`);if(x){x.click();if(!load().some(y=>y.id===r.id))$('#rv').hidden=true}},'del');
+  tlPop.append(document.createElement('hr'));add(r.done?'Borrar salida':'Borrar ruta',()=>delRide(r.id),'del');
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const rc=btn.getBoundingClientRect(),w=tlPop.offsetWidth;tlPop.style.left=Math.max(8,rc.right-w)+'px';tlPop.style.top=(rc.bottom+4)+'px'};
 $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=true;if(!r)return;
   if(!r.done){openRide(rvId);setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},250);return}
@@ -158,6 +158,17 @@ function openRide(id){
   if(track.length)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]});
   scrollTo({top:0,behavior:'smooth'});saveDraft();
 }
+/* borrar una salida o ruta: pide confirmación, guarda y actualiza todas las pantallas que muestran datos (cifras, metas, carga, rendimiento) */
+async function delRide(id){const r=load().find(x=>x.id===id);if(!r)return false;
+  const msg=r.done?`¿Borrar la salida «${r.name}»?\n\nSe quitan su recorrido, sus datos y el esfuerzo anotado, y dejan de contar en tus estadísticas, metas y carga. No se puede deshacer (salvo desde un respaldo).`:`¿Borrar la ruta planificada «${r.name}»?\n\nNo se puede deshacer.`;
+  if(!confirm(msg))return false;
+  const ok=await storeNow(load().filter(x=>x.id!==id));if(!ok)return false;
+  if(editId===id){editId=null;$('#planT').textContent='Guardar ruta';try{updEditUI()}catch(e){}}
+  try{if(typeof CLC==='object'&&CLC&&CLC[id]){delete CLC[id];if(useIDB)IDB.set('subidas',CLC).catch(()=>{})}}catch(e){}
+  if(rvId===id)$('#rv').hidden=true;tlMenuClose&&tlMenuClose();
+  renderRides();try{buildPace();renderPace();checkGoals()}catch(e){}
+  try{if(curTab==='home')renderHome();if(curTab==='mine'&&document.body.dataset.seg==='prog')renderPerf();if(!$('#trw').hidden)trRender()}catch(e){}
+  toast(r.done?'Salida borrada':'Ruta borrada');return true}
 let showDone=false;
 function totals(done){
   const now=new Date(),ym=ymd(now).slice(0,7),y=ym.slice(0,4);
@@ -195,7 +206,7 @@ function tlMenu(btn){const open=btn.getAttribute('aria-expanded')==='true';tlMen
   tlPop.innerHTML='';const add=(lbl,fn,cls)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');if(cls)b.className=cls;b.innerHTML=lbl;b.onclick=e=>{e.stopPropagation();tlMenuClose();fn()};tlPop.append(b)};
   add(ic('edit')+' Cambiar nombre',()=>tlRename(card,id));
   if(!card.classList.contains('pr')){add('⇄ Comparar con otras salidas',()=>cmOpen(id));add('💪 Esfuerzo percibido',()=>esOpen(id))}
-  card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>o.click(),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
+  card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>delRide(o.dataset.x),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const r=btn.getBoundingClientRect(),h=tlPop.offsetHeight,w=tlPop.offsetWidth;
   tlPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';tlPop.style.top=(r.bottom+4+h>innerHeight-80?Math.max(8,r.top-h-4):r.bottom+4)+'px';tlPop.querySelector('button').focus()}
 document.addEventListener('click',e=>{if(!tlPop.hidden&&!tlPop.contains(e.target))tlMenuClose()});
@@ -212,8 +223,7 @@ $('#rides').addEventListener('click',e=>{
   if(b.dataset.a)openAnalysis(b.dataset.a);
   if(b.dataset.s)toStrava(b.dataset.s);
   if(b.dataset.g){const r=load().find(x=>x.id===b.dataset.g);if(r&&r.act)shareGpx(r.name,r.act.pts)}
-  if(b.dataset.x){if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected)b.textContent='Borrar'},3000);return}
-    store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
+  if(b.dataset.x)delRide(b.dataset.x);
 });
 let curTab='plan',prevTab='plan',needFit=false;
 function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={home:['Inicio','Tu actividad y tus accesos'],plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, cronología y resumen'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-home').hidden=t!=='home';if(t==='home')renderHome();if(t==='mine'&&document.body.dataset.seg==='prog')renderPerf();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}

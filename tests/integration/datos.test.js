@@ -10,9 +10,20 @@ module.exports=[
  {name:'editar el nombre de una salida sin tocar la grabación',run:async(p,t)=>{await seed(p);const before=await p.evaluate(()=>JSON.stringify(__t.load().find(r=>r.id==='b').act));
    await p.evaluate(async()=>{const L=__t.load().map(r=>r.id==='b'?{...r,name:'Renombrada'}:r);await __t.storeNow(L)});const r=await p.evaluate(()=>__t.load().find(x=>x.id==='b'));
    t.eq(r.name,'Renombrada');t.ok(JSON.stringify(r.act)===before,'act intacto')}},
- {name:'borrar exige confirmación («¿Seguro?»)',run:async(p,t)=>{await seed(p);await p.evaluate(()=>{__t.showTab('mine');document.querySelector('#segH').click()});await p.waitForTimeout(300);
-   const b=await p.$('#rides [data-x="c"]');await p.evaluate(e=>e.click(),b);t.eq(await p.evaluate(()=>__t.load().length),4,0,'un toque no borra');
-   await p.evaluate(e=>e.click(),b);await p.waitForTimeout(200);t.eq(await p.evaluate(()=>__t.load().some(r=>r.id==='c')),false,0,'segundo toque borra')}},
+ {name:'borrar una salida desde el menú ⋮: confirma, borra y ajusta los datos',run:async(p,t)=>{await seed(p);await p.evaluate(()=>{__t.showTab('mine');document.querySelector('#segH').click()});await p.waitForTimeout(400);
+   const before=await p.evaluate(()=>__t.perfActs().acts.length);let ans=false;p.on('dialog',d=>ans?d.accept():d.dismiss());
+   const menu=async()=>{await p.click('.tlmore[data-menu="c"]');await p.waitForTimeout(200);await p.click('.tlpop button:has-text("Borrar salida")');await p.waitForTimeout(400)};
+   await menu();t.eq(await p.evaluate(()=>__t.load().some(r=>r.id==='c')),true,0,'cancelar no borra');
+   ans=true;await menu();t.eq(await p.evaluate(()=>__t.load().some(r=>r.id==='c')),false,0,'aceptar borra');
+   t.eq(await p.evaluate(()=>__t.perfActs().acts.length),before-1,0,'estadísticas ajustadas');t.eq(await p.evaluate(()=>document.querySelectorAll('.tlc').length),2,0,'historial ajustado');
+   await p.reload();await p.waitForFunction(()=>window.__t&&__t.load().length===3,null,{timeout:8000});t.ok(true,'el borrado persiste al recargar');
+   await p.evaluate(()=>__t.showTab('home'));t.ok(!/Salida c\b/.test(await p.evaluate(()=>document.querySelector('#homeB').textContent)),'Inicio ya no la muestra')}},
+ {name:'borrar una ruta planificada desde su menú ⋮ y desde la vista',run:async(p,t)=>{await seed(p);p.on('dialog',d=>d.accept());
+   await p.evaluate(async()=>{const L=__t.load();L.push({id:'p2',name:'Otra ruta',date:'',time:'',sport:'ruta',done:false,km:15,up:80,wps:[],track:[[-33.4,-70.6,500],[-33.41,-70.61,510],[-33.42,-70.62,520]],samples:[]});await __t.storeNow(L);__t.showTab('mine');document.querySelector('#segP').click()});await p.waitForTimeout(400);
+   await p.click('.tlmore[data-menu="p"]');await p.waitForTimeout(200);await p.click('.tlpop button:has-text("Borrar ruta")');await p.waitForTimeout(400);
+   t.eq(await p.evaluate(()=>__t.load().some(r=>r.id==='p')),false,0,'borrada desde ⋮');
+   await p.evaluate(()=>__t.viewRide('p2'));await p.waitForTimeout(500);await p.click('#rvMore');await p.waitForTimeout(200);await p.click('.tlpop button:has-text("Borrar ruta")');await p.waitForTimeout(400);
+   t.eq(await p.evaluate(()=>__t.load().some(r=>r.id==='p2')),false,0,'borrada desde la vista');t.ok(await p.evaluate(()=>document.querySelector('#rv').hidden),'la vista se cierra')}},
  {name:'respaldo → restauración en una base vacía',run:async(p,t)=>{await seed(p);
    const r=await p.evaluate(async()=>{const bk=JSON.parse(JSON.stringify(__t.buildBackup()));await __t.storeNow([]);localStorage.removeItem('salidas-bici-metas');const n=__t.importBackup(bk);await new Promise(r=>setTimeout(r,300));
      return {n,ids:__t.load().map(r=>r.id).sort(),esf:(__t.load().find(r=>r.id==='a')||{}).esf,metas:localStorage.getItem('salidas-bici-metas'),pts:__t.load().find(r=>r.id==='b').act.pts.length}});
