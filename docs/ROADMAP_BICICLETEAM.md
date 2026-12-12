@@ -1,0 +1,257 @@
+# ROADMAP BICICLETEAM — documento maestro
+
+Referencia permanente para el desarrollo de BiciCleteam. **Toda sesión de desarrollo
+(persona o Claude Code) debe leer este documento antes de modificar el código** y
+actualizarlo al terminar (ver §8 y §9).
+
+- Repositorio: https://github.com/krlo85/Salidas-bici
+- Web publicada: https://krlo85.github.io/Salidas-bici/
+- APK: https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk
+- Documento creado: 2026-12-12, a partir del estado de `main` en el commit `aa5a67b`
+  y de la rama local `claude/rendimiento` (commit `3ed2622`, aún no subida a GitHub).
+
+---
+
+## 1. Descripción del proyecto
+
+### 1.1 Arquitectura actual
+
+BiciCleteam es una aplicación web de una sola página (sin framework ni etapa de
+compilación) que también se distribuye como app Android mediante Capacitor.
+
+- **Un solo archivo de aplicación**: `index.html` (~3.900 líneas) contiene el HTML, el CSS
+  (varios bloques `<style>`) y el JavaScript. El JavaScript principal está dentro de un
+  bloque `{ … }` en un único `<script>`, por lo que sus funciones y constantes **no** son
+  globales (`window`).
+- **Datos del usuario**:
+  - Salidas (planificadas y hechas) en **IndexedDB** (base `bicicleteam`, almacén `kv`,
+    clave `rides`), con copia en memoria (`RIDES`) y respaldo automático en
+    **localStorage** si IndexedDB no está disponible (`initDB`, `load`, `store`, `storeNow`).
+  - Preferencias, perfil, metas y otros ajustes en **localStorage**, con claves que
+    empiezan por `salidas-bici-…`.
+  - Fotos en IndexedDB (`photosLoad`).
+- **Versión web**: GitHub Pages + Service Worker (`sw.js`) con aviso de versión nueva
+  (`version.json`).
+- **Versión Android**: Capacitor empaqueta la misma web dentro del APK
+  (`android/`). La app compara su versión con `version.json` publicado y ofrece descargar
+  el APK nuevo; **no se actualiza sola**.
+
+### 1.2 Tecnologías
+
+| Ámbito | Tecnología |
+|---|---|
+| Interfaz y lógica | HTML5, CSS, JavaScript (ES2020+), sin framework |
+| Mapas 2D | Leaflet (`vendor/leaflet`), teselas OpenStreetMap con caché propia (`CachedTiles`) |
+| Vista 3D / video | MapLibre GL (`vendor/maplibre`), carga diferida |
+| App Android | Capacitor (`android/package.json`, `android/capacitor.config.json`, `android/patch.py`) |
+| Sensores | Web Bluetooth (pulsómetro, cadencia, potencia) |
+| Integración continua | GitHub Actions (`.github/workflows/pages.yml`, `android.yml`) |
+| Servicio propio | Cloudflare Worker para Strava (`strava-worker/`) |
+
+### 1.3 Estructura de carpetas
+
+```
+index.html            aplicación completa (HTML + CSS + JS)
+sw.js                 Service Worker (solo web)
+manifest.json         PWA
+icon-*.png            íconos
+vendor/leaflet/       Leaflet
+vendor/maplibre/      MapLibre GL (3D)
+android/              proyecto Capacitor; FIRMA.md explica la firma del APK
+strava-worker/        Cloudflare Worker (worker.js, wrangler.toml)
+docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md*, ROADMAP_BICICLETEAM.md
+.github/workflows/    pages.yml (publica la web), android.yml (compila y publica el APK)
+```
+\* `RENDIMIENTO.md` solo existe en la rama local `claude/rendimiento`.
+
+### 1.4 Servicios externos
+
+| Servicio | Uso | Observación |
+|---|---|---|
+| OpenStreetMap (teselas) | mapas | sin clave |
+| BRouter | cálculo de rutas por tipo de bici | sin clave; el perfil `mtb-zossebart` fue retirado porque BRouter ya no lo acepta |
+| Open-Meteo | clima, viento, calidad del aire | sin clave |
+| Overpass (OpenStreetMap) | agua, puntos de interés, puertos con nombre | varios servidores alternativos |
+| Esri World Imagery / Mapzen-AWS | imagen satelital y relieve del vuelo 3D | |
+| MQTT público | grupo en vivo (posiciones cifradas) | |
+| Google Drive (OAuth) | respaldo automático | **no operativo**: `GDRIVE_CLIENT_ID` vacío (ver `docs/DRIVE.md`) |
+| Strava API vía Cloudflare Worker | subida directa | **no operativo**: `STRAVA_CLIENT_ID` y `STRAVA_WORKER` vacíos; se usa el método manual (GPX) |
+| GitHub Pages / Releases | publicación web y APK | |
+
+### 1.5 Componentes principales (secciones de `index.html`)
+
+| Componente | Funciones / marcadores principales |
+|---|---|
+| Mapa y capas | `layers`, `setBase`, `CachedTiles`, `miniMap`, `cardTile` |
+| Planificación y ruteo | sección `ruteo`, `SPORTS`, paradas (`wps`), ruta circular, «Mi casa», opciones de ruta |
+| Elevación y perfil | `elevations`, `buildSamples`, `smoothE`, `drawProfileIn`, `gradeAt`, `GC` |
+| Subidas | sección `subidas`, récords por subida, vista de subida (ClimbPro), puertos con nombre (`colDone`) |
+| Navegación y grabación | `startNav`, `navReset`, `newRec`, pantallas de datos configurables, voz, avisos, fantasma |
+| Sensores Bluetooth | `BT` (pulso, cadencia, potencia) |
+| Salidas | `renderRides` (Planificadas), `renderTimeline` (Cronología), `viewRide`/`rvBuild` (vista de ruta/salida), `openAnalysis` |
+| Rendimiento | `renderPerf`, `perfActs`, `perfRange`, `perfSum` (rama local) |
+| Perfil y metas | `prof` (`salidas-bici-perfil`), `goals` (`salidas-bici-metas`), `goalProgress` |
+| Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
+| Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
+| Seguridad | SOS (`showSos`), Sígueme en vivo, grupo en vivo |
+
+---
+
+## 2. Roadmap de desarrollo y 3. Control de estado
+
+Estados posibles: **Pendiente · En análisis · En desarrollo · Implementado · En pruebas ·
+Validado · Publicado**.
+
+- *Publicado* = el código está en `main` (web y APK generados).
+- *Validado* = el usuario lo probó en su teléfono con datos reales y lo confirmó.
+
+Que algo esté publicado no lo hace validado. Hasta la fecha **ningún módulo tiene
+validación registrada en el teléfono**. Varios módulos tienen una base ya publicada y
+una parte «avanzada» pendiente; se registran por separado.
+
+| # | Módulo | Estado | Lo que existe hoy | Lo que falta (alcance aún por definir con el usuario) |
+|---|---|---|---|---|
+| 1 | Respaldo automático y recuperación | Base: **Publicado** · Drive: **Implementado, no operativo** | Exportar/importar archivo JSON (`buildBackup`, `importBackup`; une salidas por `id`, sin sobrescribir ajustes existentes); código de respaldo automático en Google Drive | Configurar `GDRIVE_CLIENT_ID`; `importBackup` no restaura la clave `salidas-bici-rendimiento` (no está en `BK_KEYS`); unir salidas por `id` puede duplicar la misma salida restaurada desde otro teléfono |
+| 2 | Zonas cardíacas | Base: **Publicado** | FC máxima y en reposo en el perfil (`pfZones`), zonas de pulso y potencia (`zoneTimes`, `zoneBars`), tiempo en zonas en el Análisis y en la vista de la salida; sensor Bluetooth de pulso | Validar en el teléfono con pulsómetro real; definir mejoras (zonas por umbral, alertas en ruta, etc.) |
+| 3 | Panel de rendimiento | **En pruebas** (rama local `claude/rendimiento`, no subida) | Sección Salidas → Rendimiento: 8 indicadores, 6 filtros, comparación con el período anterior, 5 gráficos, récords, calendario, metas de horas. Cálculos en `docs/RENDIMIENTO.md` | Subir la rama o publicar; validar con las salidas reales del usuario; medir rendimiento con cientos de salidas |
+| 4 | Análisis avanzado de subidas | Base: **Publicado** · avanzado: **Pendiente** | Detección automática de subidas (≥500 m y ≥3 %), categoría, detalle por tramos, vista de subida tipo ClimbPro, récords por subida, puertos con nombre de OSM, aviso de comer antes de subir | Definir qué es «avanzado» (VAM, potencia estimada, comparación entre intentos, etc.) |
+| 5 | Perfil altimétrico avanzado | Base: **Publicado** · avanzado: **Pendiente** | Perfil suavizado, pintado por pendiente, pendiente en cada punto igual en mapa y gráfico, deslizar sincronizado con el mapa, pantalla completa con desnivel/velocidad/pulso/cadencia | Definir el alcance avanzado |
+| 6 | Comparador de salidas | Base parcial: **Publicado** · comparador: **Pendiente** | «Planificado vs. real» en el Análisis; competir contra el récord en la misma ruta (fantasma) | Comparar dos o más salidas entre sí |
+| 7 | Carga de entrenamiento y fatiga | **En análisis** | Existe `rideLoad(r)` (carga por potencia, por pulso o estimada), pero **no se usa en ninguna pantalla** (código huérfano, ya sin uso en `main`). FTP desactivado (`prof.ftp=0`) | Decidir modelo (carga aguda/crónica, forma), pantalla y uso de `rideLoad` |
+| 8 | Alimentación e hidratación inteligente | Base: **Publicado** · inteligente: **Pendiente** | Recordatorios de comer y de beber por tiempo, aviso de comer ~25 min antes de subidas largas, fuentes de agua en la ruta, calorías estimadas en el Análisis | Recomendaciones según duración, clima y desnivel |
+| 9 | Planificador inteligente de brevet | **Pendiente** | Nada específico (sí hay ruta, clima, agua, puntos de interés y tiempos estimados que puede reutilizar) | Todo |
+| 10 | Modo ciclocomputador profesional | Base: **Publicado** · profesional: **Pendiente** | Navegación con avisos por voz y vibración, pantallas de datos configurables (hasta 3 de 2/4/6 campos), sensores Bluetooth, modo ahorro de pantalla, vista de subida, mapa sin señal | Definir alcance |
+| 11 | Integración avanzada con Strava | **Implementado, no operativo** | Subida directa por la API oficial a través de `strava-worker` (el secreto vive en el Worker, no en la app); sin configurar se usa el método manual (GPX + abrir Strava) | Configurar el Worker y los IDs; definir «avanzada» (descarga de actividades, segmentos…) |
+| 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
+
+---
+
+## 4. Control de cambios
+
+Registro desde la creación de este documento. Los cambios anteriores están en el historial
+de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
+
+### 2026-12-11 / 12-12 (antes de este documento, ya publicados en `main`)
+
+Resumen por tema, con los commits del 12 de diciembre (el historial completo está en git):
+
+| Tema | Commits | Archivos | Estructuras de datos / migraciones |
+|---|---|---|---|
+| Navegación: datos visibles, Opciones que se oculta, tipo de mapa, voz al día, se quita la vista 3D | `bc130e5`, `b488c0f`, `747cac4`, `8466501` | `index.html` | — |
+| Perfil del ciclista: edad y peso | `cfe6cbc` | `index.html` | `salidas-bici-perfil` gana `age`, `kg` |
+| Botones legibles en modo claro; botón Navegar sin recorte; espacio para la barra del teléfono | `1129674`, `709aa81`, `54474a9` | `index.html` | — |
+| Perfil de salidas grabadas suavizado (`smoothE`, `rideS`) | `3aaabe3`, `709aa81` | `index.html` | — |
+| Vista de ruta/salida estilo Komoot: mapa, cifras, pestañas, pantalla completa, arrastre sobre la ruta, FC y cadencia, pendiente coherente | `ed2e81b` … `d57baac` | `index.html` | salida: `notes` editable desde la vista |
+| Cronología: menú ⋮, cambiar nombre, tarjeta abre la salida, cifras compactas, mapa claro | `fac5c7d`, `4a11f96`, `1e59be4`, `2ae9040`, `aa5a67b` | `index.html` | salida: `name` editable |
+| Planificadas estilo «Rutas guardadas»: buscador, filtros, miniaturas, menú ⋮ | `525e7e0`, `483a676` | `index.html` | — |
+| Subida recalculada con altura suavizada | `f54227d` | `index.html` | **Migración** `upMigrate`: `act.up` recalculado una vez; `act.upRaw` guarda el valor anterior; `act.upv = 2` marca las ya recalculadas; en salidas sin ruta también `r.up` |
+
+Problemas detectados en ese período: ninguno abierto. Se corrigió que la regla general
+`button{overflow:hidden}` recortaba el círculo de Navegar, y que la clase `sel` del
+calendario chocaba con el estilo de las listas desplegables.
+
+### 2026-12-12 — Módulo 3: Panel de rendimiento (rama local `claude/rendimiento`, commit `3ed2622`)
+
+- **Archivos**: `index.html`, `docs/RENDIMIENTO.md` (nuevo).
+- **Funciones nuevas**: `perfActs`, `perfRange`, `perfSum`, `renderPerf`, `perfCharts`,
+  `perfCol`, `perfLine`, `perfCal`, `perfTip`, `perfTable`, `allRidesSvg`, `weeksIn`,
+  `monthsIn`.
+- **Funciones reemplazadas**: `renderForm` y `renderSummary`. Su contenido (esta semana,
+  km por semana, km por mes del año, metas, récords, «Tu mapa») quedó dentro de
+  `renderPerf`.
+- **Funciones modificadas**: metas (`GT` gana `h` = horas de pedaleo; `goalProgress`;
+  `goalsHtml` muestra el ritmo esperado); el segmento «Resumen» pasa a «Rendimiento».
+- **Estructuras de datos**: nueva preferencia `salidas-bici-rendimiento` (filtro elegido).
+  Las metas aceptan `t: 'h'`. **No cambia el formato de las salidas.**
+- **Dependencias nuevas**: ninguna. **Migraciones**: ninguna.
+- **Problemas pendientes**: `salidas-bici-rendimiento` no está en `BK_KEYS` (no se restaura
+  desde un respaldo; impacto bajo).
+
+### 2026-12-12 — Creación de este documento
+
+- **Archivos**: `docs/ROADMAP_BICICLETEAM.md` (nuevo). Sin cambios de funcionalidad.
+
+---
+
+## 5. Control de pruebas
+
+El repositorio **no tiene pruebas automáticas**. Las pruebas se hacen con Playwright
+(Chromium sin interfaz) en el entorno de desarrollo, con datos simulados. Limitaciones
+de ese entorno: no cargan las teselas del mapa ni BRouter, y no hay GPS, Bluetooth ni
+teléfono Android real.
+
+| Fecha | Módulo / cambio | Pruebas ejecutadas | Resultado | Errores encontrados | Android | Web | Regresión | Datos históricos |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-12 | Panel de rendimiento | 13 salidas simuladas (una duplicada, una vacía, una planificada, antiguas sin `elapsed` ni `max`); filtros Semana, Mes, 90 días, Año, Todo y Rango; cifras revisadas a mano (semana 87 km +8,8 %, mes 187 km +87 %); gráficos, valor al tocar, calendario, récords, meta de horas; modo claro y oscuro; sin salidas | OK | Corregidos durante la prueba: grabación vacía contaba como salida, filtro elegido poco legible en modo claro, etiquetas de los ejes, línea de velocidad cortada, clase `sel`, color de días vacíos. **0 errores de JavaScript** al final | **No probado** en teléfono | OK (Chromium) | OK: vista de ruta, menú ⋮, Planificadas y arrastre en el mapa | Probado con salidas simuladas en formato antiguo; **no** con las salidas reales del usuario |
+| 2026-12-12 | Subida recalculada (migración) | Salida plana con ruido simulado, guardada y recargada | OK: 382 m → 3 m, `upRaw` y `upv` guardados | — | No probado | OK | — | Migración probada con dato simulado |
+| 2026-12-12 | Vista de ruta/salida, Planificadas, Cronología (cambios del día) | Capturas y recorridos con Playwright en cada cambio | OK | Los corregidos quedan en §4 | No probado por Claude; el usuario revisó pantallas en su teléfono durante la sesión, pero sin una validación formal registrada | OK | Parcial | — |
+
+---
+
+## 6. Dependencias entre módulos
+
+| Módulo | Necesita | Motivo |
+|---|---|---|
+| 3 Panel de rendimiento | 1 (respaldo) | proteger el historial antes de que se vuelva valioso |
+| 7 Carga y fatiga | 2 (zonas), 3 (rendimiento) | la carga usa pulso/zonas; se muestra junto a la evolución |
+| 4 Subidas avanzado | 5 (perfil) | ambos usan la misma serie suavizada (`rideS`, `smoothE`, `gradeAt`) |
+| 6 Comparador | 3, 5 | reutiliza los resúmenes de `perfActs` y los gráficos del perfil |
+| 8 Alimentación inteligente | 4, 7 | ajusta según subidas y esfuerzo previsto |
+| 9 Brevet | 4, 5, 8, 10 | planificar controles, comida y ritmo, y ejecutarlo en el ciclocomputador |
+| 10 Ciclocomputador | 2 | campos de pulso y zonas |
+| 11 Strava avanzado | 1 | evitar duplicados al importar (usa el criterio de duplicados de §7) |
+| 12 Caídas | 10 | sensores y estado de navegación |
+
+**Orden recomendado**: 1 → 2 → 3 → 5 → 4 → 7 → 6 → 8 → 10 → 9 → 11 → 12.
+El 3 ya está hecho en una rama local: conviene cerrar su validación antes de abrir otro.
+
+---
+
+## 7. Decisiones arquitectónicas
+
+Historial de criterios ya establecidos. **No cambiarlos sin registrar la nueva decisión
+aquí, con su motivo, sin borrar la anterior.**
+
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| (anterior) | La app vive en un solo `index.html`, sin framework ni compilación | simplicidad; la misma página sirve para web y Capacitor |
+| (anterior) | Salidas en IndexedDB con respaldo en localStorage; preferencias en localStorage `salidas-bici-…` | capacidad (IndexedDB) y compatibilidad |
+| (anterior) | Los secretos (Strava) viven en el Cloudflare Worker, nunca en la app; los IDs de cliente OAuth no son secretos | seguridad |
+| (anterior) | La app Android no se actualiza sola: avisa y ofrece descargar el APK | Capacitor empaqueta la web dentro del APK |
+| 2026-12-12 | La altura del GPS se suaviza por distancia (`smoothE`, ventana ±60–150 m) antes de dibujar perfiles y calcular subida, pendiente y curvas | el ruido de unos metros inflaba la subida (p. ej. 382 m en una salida plana) |
+| 2026-12-12 | Subida = suma de tramos de **3 m o más** (`GAIN_TH`) sobre la altura suavizada; migración única `upv = 2` que conserva `upRaw` | coherencia y trazabilidad del dato antiguo |
+| 2026-12-12 | Pendiente en un punto = desnivel en ±40 m (`gradeAt`), la misma en el mapa y en los gráficos | evitar cifras distintas para el mismo punto |
+| 2026-12-12 | Colores de pendiente: verde < 3 %, amarillo 3–6 %, naranjo 6–9 %, rojo > 9 % (`GC`) | igual que la leyenda de Planificar |
+| 2026-12-12 | Vista de ruta/salida estilo Komoot (mapa arriba, hoja con datos, pestañas, pantalla completa con panel de gráficos); acciones secundarias en menús ⋮ | pedido del usuario |
+| 2026-12-12 | Rendimiento: solo salidas hechas; duplicados = mismo día, inicio ±2 min y distancia ±5 %; datos suficientes = ≥100 m y ≥1 min en movimiento; velocidad media = Σ distancia / Σ tiempo en movimiento; comparación con el período anterior **hasta el mismo día** si el actual está en curso | ver `docs/RENDIMIENTO.md` |
+| 2026-12-12 | Color de las series de los gráficos de rendimiento: `#f26b0f` (validado contra superficies clara y oscura) | contraste en ambos modos |
+| 2026-12-12 | **Publicación solo con autorización del usuario**: todo cambio se trabaja en local o en una rama; subir a `main` publica la web y genera un APK firmado (GitHub Actions) | regla 14 del contexto maestro |
+| 2026-12-12 | Sin dependencias nuevas salvo necesidad justificada y registrada aquí | regla 11 del contexto maestro |
+
+---
+
+## 8. Reglas de actualización
+
+Cada vez que se trabaje en un módulo:
+
+1. Leer primero este documento.
+2. Revisar el estado actual del módulo (§2/§3) y sus dependencias (§6).
+3. Cambiar su estado al comenzar (p. ej. *Pendiente → En análisis*) y al terminar.
+4. Registrar en §4 los cambios: fecha, archivos, funciones, estructuras de datos,
+   dependencias, migraciones y problemas detectados.
+5. Documentar en §5 las pruebas realizadas y las pendientes, con su resultado.
+6. Registrar problemas pendientes (en §2 y en §4).
+7. Actualizar §6 si cambian las dependencias y §7 si se toma una decisión técnica.
+8. Hacer commit de este documento junto con el cambio de código, para que quede
+   sincronizado con el repositorio.
+
+## 9. Reglas importantes
+
+- No inventar funcionalidades implementadas: si no está en el código, no se registra
+  como hecha.
+- No marcar un módulo como *Validado* sin pruebas confirmadas en el teléfono por el usuario.
+- No eliminar registros históricos (§4, §5, §7).
+- No reemplazar información anterior sin conservar su trazabilidad: tachar o agregar una
+  fila nueva con la fecha, no sobrescribir.
+- Mantener el documento sincronizado con el repositorio (mismo commit que el cambio).
+- No publicar (subir a `main`) ni generar un APK sin autorización explícita del usuario.
