@@ -1,0 +1,31 @@
+# BiciCleteam — instrucciones para Claude Code
+
+App de ciclismo (web + Android con Capacitor). El usuario escribe en español: responder en español, claro y breve.
+
+## Antes de trabajar
+1. Leer `docs/ROADMAP_BICICLETEAM.md` (estado de módulos, decisiones, historial y pendientes) y, según el tema,
+   `docs/ARCHITECTURE.md`, `docs/MODULES.md`, `docs/TESTING.md`, `docs/RELEASE_CHECKLIST.md`.
+2. No reconstruir la app, no eliminar funciones, no duplicar cálculos (usar las fuentes únicas de `docs/MODULES.md`).
+3. No marcar nada como «Validado» sin prueba del usuario en su teléfono.
+
+## Código
+- El código vive en `js/` (módulos por dominio) y `css/`. `index.html` es una plantilla: no abrirla directo para probar.
+- La app se arma con `node tools/build.js <salida.html>` (une los módulos en un solo script, igual al original).
+- Salidas solo con `load()` / `store()` / `storeNow()` (`js/database/rides-store.js`). Sin cambios de esquema sin migración y respaldo.
+- Sin claves ni secretos en el frontend. Strava sigue sin habilitar (método manual con GPX).
+- Mapa: el de imágenes (OpenStreetMap). OpenFreeMap quedó en pausa en la rama `claude/ofm-fix`.
+
+## Pruebas (Playwright + Chromium)
+- Cambio chico (texto, estilo, un botón): `node tools/validate.js --rapido` (≈ 2 min) más las regresiones de la
+  pantalla tocada, p. ej. `bash tests/run.sh ui perf`.
+- Cambio grande o módulo nuevo: `node tools/validate.js` completo (≈ 10–15 min).
+- Las pruebas de interfaz recorren el camino real (botones visibles), no elementos ocultos.
+- Al arreglar un error, agregar una prueba que falle con el código anterior.
+
+## Publicar
+- Cada push a `main` publica la web y genera una APK: hacerlo solo con autorización del usuario en la sesión.
+- Trabajar en una rama `claude/<tema>`; pasar a `main` solo por avance directo. Nunca `--force`, `reset --hard` ni borrar ramas sin autorización.
+- Después de publicar, revisar los workflows «Calidad», «Publicar en GitHub Pages» y «App Android» e informar el resultado.
+- Registrar cada cambio en `docs/ROADMAP_BICICLETEAM.md`.
+- Al usuario: link del APK `https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk`,
+  qué cambió, qué se probó y qué no (Android real siempre pendiente).

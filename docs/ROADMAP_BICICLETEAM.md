@@ -661,6 +661,7 @@ aquí, con su motivo, sin borrar la anterior.**
 ## 8. Reglas de actualización
 
 - Desde la modularización: editar `js/` y `css/` (no el `index.html` armado), y ejecutar `bash tests/run.sh` antes de publicar.
+- `CLAUDE.md` (raíz) resume estas reglas para cada sesión nueva: validación rápida para cambios chicos y completa para cambios grandes.
 
 Cada vez que se trabaje en un módulo:
 
