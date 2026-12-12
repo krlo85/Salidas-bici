@@ -825,6 +825,11 @@ body:not(.editing) #sgSal{display:none}
 /* ⚙ Ajustes: solo en Salidas (y en Ajustes para volver), fijo arriba a la derecha en el teléfono */
 body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 @media(max-width:900px){body[data-tab=mine] #bSet,body[data-tab=set] #bSet{position:fixed;top:calc(10px + var(--sat));right:12px;z-index:1300;box-shadow:0 4px 14px #0006}}
+/* app Android: la barra del teléfono (hora, batería) va encima de la página; se deja su espacio para que no tape botones */
+@media(max-width:900px){body:not(.nav)::after{content:"";position:fixed;z-index:1250;left:0;right:0;top:0;height:var(--sat);background:var(--bg);pointer-events:none}
+ body[data-tab=mine] .top,body[data-tab=set] .top{padding-top:calc(14px + var(--sat))}
+ .subnav{top:var(--sat)}}
+.shead{padding-top:calc(12px + var(--sat))}
 /* Sobre el mapa de navegación y en el video 3D el fondo siempre es oscuro: letras e íconos blancos también en modo claro */
 body.nav .navbot button,body.nav .nnorth,body.nav .nnorth svg.ic,.nfold,.fly .flybar button{color:#fff!important}
 .nfold{background:rgba(13,15,19,.72)!important;border-color:rgba(255,255,255,.22)!important}
@@ -1221,8 +1226,11 @@ async function buildSamples(my){
     try{const e=await elevations(s.map(p=>[p.lat,p.lng]));s.forEach((p,i)=>p.e=e[i])}catch(err){toast('No se pudo obtener la elevación')}
   }
   if(my!==run)return;
+  if(imported&&hasE)smoothE(s,Math.min(150,Math.max(60,D/40)));
   samples=s;paint();
 }
+/* las alturas de un GPS (salidas grabadas, GPX importados) traen ruido de unos metros: promedio ponderado por distancia en una ventana de ±hw metros, para que el perfil, las pendientes y las curvas no salgan quebrados */
+function smoothE(s,hw){const e=s.map(p=>p.e);let j0=0;for(let i=0;i<s.length;i++){const x=s[i].d;while(s[j0].d<x-hw)j0++;let sw=0,se=0;for(let j=j0;j<s.length&&s[j].d<=x+hw;j++){const w=1-Math.abs(s[j].d-x)/hw;if(w>0&&e[j]!=null){sw+=w;se+=w*e[j]}}if(sw)s[i].e=se/sw}return s}
 
 /* ---------- cifras ---------- */
 /* subida y bajada con el mismo umbral que la grabación en ruta (3 m), para que "Plan vs. real" sea comparable */
@@ -2306,6 +2314,7 @@ function anlChart(el,S,key,col,unit,dec){
 function openAnalysis(id){
   const r=load().find(x=>x.id===id);if(!r||!r.act)return;const A=r.act,P=A.pts||[];
   const S=[];let d=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st}S.push({d,e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
+  if(S.length>2)smoothE(S,Math.min(150,Math.max(60,S[S.length-1].d/40)));
   for(let i=0;i<S.length;i++){let a=i,b=i;while(a>0&&S[i].t-S[a-1].t<=15)a--;while(b<S.length-1&&S[b+1].t-S[i].t<=15)b++;const dt=S[b].t-S[a].t;const v=dt>0?(S[b].d-S[a].d)/dt*3.6:null;S[i].v=v!=null&&v<90?v:null}
   const sp=[];for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],dt=b.t-a.t,ds=b.d-a.d,k=Math.floor(a.d/1000);
     if(!sp[k])sp[k]={k,dist:0,t:0,up:0,hr:0,hn:0};const s=sp[k];s.dist+=ds;if(dt>0&&dt<=15&&ds/dt>=0.8)s.t+=dt;
