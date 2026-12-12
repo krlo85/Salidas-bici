@@ -48,6 +48,8 @@ h3{font-size:17px;margin:0 0 8px;font-weight:800}
 .tools{position:absolute;z-index:500;left:10px;top:calc(10px + var(--sat));display:flex;flex-direction:column;gap:6px}
 .tools button{width:64px;min-height:50px;padding:4px 2px;font-size:11px;line-height:1.1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 6px #0003}
 .tools button i{font-style:normal;font-size:19px;line-height:1}
+/* panel desplegable: cerrado solo se ve el botón ☰ */
+.tools:not(.open) button:not(.ttog){display:none}.tools.open .ttog{background:var(--pri-bg);color:var(--on-pri);border-color:var(--pri-bg)}.tools.open button:not(.ttog){animation:tin .18s ease-out both}@keyframes tin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 .cmode{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);border-radius:14px;padding:4px}
 .lsub{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
 .cleg{margin:8px 2px 0;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;min-height:16px}.cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -206,7 +208,8 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 <div class="app">
 <div class="mapcol">
   <div id="map" role="application" aria-label="Mapa de la ruta"></div>
-  <div class="tools">
+  <div class="tools" id="tools">
+    <button id="bTools" class="ttog" aria-expanded="false" aria-controls="tools" aria-label="Mostrar las herramientas del mapa"><i aria-hidden="true">☰</i>Opciones</button>
     <button id="bUndo" class="planonly" aria-label="Deshacer el último punto"><i aria-hidden="true">↶</i>Deshacer</button>
     <button id="bLoc" aria-label="Ir a mi ubicación"><i aria-hidden="true">◎</i>Ubicación</button>
     <button id="bClear" class="planonly" aria-label="Limpiar la ruta"><i aria-hidden="true">✕</i>Limpiar</button>
@@ -855,6 +858,10 @@ $('#bHome').onclick=()=>{if(homeLong){homeLong=false;return}
 $('#hmGps').onclick=$('#hmGps2').onclick=homeUseGps;$('#hmMap').onclick=$('#hmMap2').onclick=homePickStart;$('#hmClose').onclick=()=>$('#mHome').hidden=true;
 $('#hmDel').onclick=()=>{try{localStorage.removeItem(HOMEK)}catch(e){}homeDraw();toast('Casa borrada')};
 homeDraw();
+/* herramientas del mapa en un panel que se despliega con ☰; se recuerda si quedó abierto */
+function toolsSet(on){$('#tools').classList.toggle('open',on);const b=$('#bTools');b.setAttribute('aria-expanded',String(on));b.setAttribute('aria-label',on?'Ocultar las herramientas del mapa':'Mostrar las herramientas del mapa');b.querySelector('i').textContent=on?'«':'☰';try{localStorage.setItem('salidas-bici-herramientas',on?'1':'0')}catch(e){}}
+$('#bTools').onclick=()=>toolsSet(!$('#tools').classList.contains('open'));toolsSet(localStorage.getItem('salidas-bici-herramientas')==='1');
+L.DomEvent&&L.DomEvent.disableClickPropagation($('#tools'));
 $('#bClear').onclick=()=>{imported=false;setWps([])};
 /* ---- Mi ubicación: punto azul con círculo de precisión; afina la lectura hasta ~20 s ---- */
 let locDot=null,locAcc=null,locWatch=null,locTimer=null,locBest=null;
@@ -1220,7 +1227,7 @@ $('#rides').addEventListener('click',e=>{
     store(load().filter(r=>r.id!==b.dataset.x));if(editId===b.dataset.x){editId=null;$('#planT').textContent='Guardar ruta'}renderRides()}
 });
 let curTab='plan',prevTab='plan',needFit=false;
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, hechas y tu progreso'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';if(t==='mine'&&document.body.dataset.seg==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, cronología y resumen'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';if(t==='mine'&&document.body.dataset.seg==='prog')renderForm();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
 $('#bSet').onclick=()=>showTab(curTab==='set'?prevTab:'set');
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
