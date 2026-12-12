@@ -59,7 +59,7 @@ vendor/leaflet/       Leaflet
 vendor/maplibre/      MapLibre GL (3D)
 android/              proyecto Capacitor; FIRMA.md explica la firma del APK
 strava-worker/        Cloudflare Worker (worker.js, wrangler.toml)
-docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, ROADMAP_BICICLETEAM.md
+docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, CICLOCOMPUTADOR.md, ROADMAP_BICICLETEAM.md
 .github/workflows/    pages.yml (publica la web), android.yml (compila y publica el APK)
 ```
 
@@ -93,6 +93,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, ROADMAP_BICICLETEAM.m
 | Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
 | Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
 | Seguridad | SOS (`showSos`), Sígueme en vivo, grupo en vivo |
+| Ciclocomputador | `ccOpen`, `ccTick`, `ccPause`, `ccLock`, `CC_PROF`, `ccCfg` (rama `claude/ciclocomputador`) |
 
 ---
 
@@ -119,7 +120,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 7 | Carga de entrenamiento y fatiga | **En análisis** | Existe `rideLoad(r)` (carga por potencia, por pulso o estimada), pero **no se usa en ninguna pantalla** (código huérfano, ya sin uso en `main`). FTP desactivado (`prof.ftp=0`) | Decidir modelo (carga aguda/crónica, forma), pantalla y uso de `rideLoad` |
 | 8 | Alimentación e hidratación inteligente | Base: **Publicado** · inteligente: **Pendiente** | Recordatorios de comer y de beber por tiempo, aviso de comer ~25 min antes de subidas largas, fuentes de agua en la ruta, calorías estimadas en el Análisis | Recomendaciones según duración, clima y desnivel |
 | 9 | Planificador inteligente de brevet | **Pendiente** | Nada específico (sí hay ruta, clima, agua, puntos de interés y tiempos estimados que puede reutilizar) | Todo |
-| 10 | Modo ciclocomputador profesional | Base: **Publicado** · profesional: **Pendiente** | Navegación con avisos por voz y vibración, pantallas de datos configurables (hasta 3 de 2/4/6 campos), sensores Bluetooth, modo ahorro de pantalla, vista de subida, mapa sin señal | Definir alcance |
+| 10 | Modo ciclocomputador profesional | **En pruebas** (rama `claude/ciclocomputador`, sin publicar) · antes: base Publicado | Pantalla de ciclocomputador sobre la navegación: 30 indicadores, perfiles Básico/Entrenamiento/Montaña/Completo/Personalizado, columnas, tamaño, unidades km/mi, pausa manual, bloqueo táctil, confirmación al terminar, aviso de GPS, alertas de velocidad y zona de pulso. Usa el mismo registro (`nav.rec`). Detalle en `docs/CICLOCOMPUTADOR.md` | Probar en Android: pantalla apagada, sensores reales, batería, orientación; validar con salidas reales |
 | 11 | Integración avanzada con Strava | **Implementado, no operativo** | Subida directa por la API oficial a través de `strava-worker` (el secreto vive en el Worker, no en la app); sin configurar se usa el método manual (GPX + abrir Strava) | Configurar el Worker y los IDs; definir «avanzada» (descarga de actividades, segmentos…) |
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
 
@@ -170,6 +171,28 @@ calendario chocaba con el estilo de las listas desplegables.
 
 - **Archivos**: `docs/ROADMAP_BICICLETEAM.md` (nuevo). Sin cambios de funcionalidad.
 
+### 2026-12-12 — Módulo 10: Modo ciclocomputador profesional (rama `claude/ciclocomputador`, sin publicar)
+
+- Estado: *Base publicada / profesional pendiente → En análisis → En desarrollo → Implementado → En pruebas*.
+- **Archivos**: `index.html`, `docs/CICLOCOMPUTADOR.md` (nuevo), este documento.
+- **Funciones nuevas**: `ccOpen`, `ccClose`, `ccBuild`, `ccTick`, `ccPause`, `ccLock`, `renderCcCfg`,
+  `ccSum`, `spdNow`, `elapsed`, `uSpd`, `uSU`, `uDst`, `uAlt`, `snA`; constantes `CC_PROF`, `CCK`, `UNK`.
+- **Funciones modificadas**: `record` (pausa manual `rec.hold`, bajada `rec.dn`, cadencia máxima
+  `rec.cdM`), `onPos` (guarda las 3 últimas velocidades `nav.vb` y la hora de la última posición
+  `nav.fixT`, solo para mostrar), `stopNav` (cierra el ciclocomputador), `startNav` (lo abre si
+  está configurado), `FIELDS` (unidades, «sin sensor/sin señal» y 13 indicadores nuevos).
+- **Interfaz**: pantalla `#cc`; botón «Ciclocomputador» en Navegar y en Más; fila
+  «Ciclocomputador» en Ajustes → Configuración; diálogo de confirmación `#mCcEnd`.
+- **Estructuras de datos**: preferencias nuevas `salidas-bici-ciclocomputador` y
+  `salidas-bici-unidades`. Campos nuevos solo en memoria durante la salida (`rec.hold`, `rec.dn`,
+  `rec.cdM`, `nav.vb`, `nav.fixT`). **No cambia el formato de las salidas guardadas.**
+- **Dependencias nuevas**: ninguna. **Migraciones**: ninguna.
+- **Problemas detectados / pendientes**: las preferencias nuevas no están en `BK_KEYS`, así que no
+  se restauran desde un respaldo (igual que `salidas-bici-rendimiento`); el nivel de batería
+  normalmente no está disponible en el WebView de Android; el bloqueo táctil no cubre los botones
+  físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
+  anterior, no modificado).
+
 ### 2026-12-12 — Publicación del Módulo 3
 
 - Con autorización del usuario, la rama `claude/rendimiento` (respaldada en GitHub) pasa a
@@ -188,6 +211,7 @@ teléfono Android real.
 | Fecha | Módulo / cambio | Pruebas ejecutadas | Resultado | Errores encontrados | Android | Web | Regresión | Datos históricos |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-12 | Panel de rendimiento | 13 salidas simuladas (una duplicada, una vacía, una planificada, antiguas sin `elapsed` ni `max`); filtros Semana, Mes, 90 días, Año, Todo y Rango; cifras revisadas a mano (semana 87 km +8,8 %, mes 187 km +87 %); gráficos, valor al tocar, calendario, récords, meta de horas; modo claro y oscuro; sin salidas | OK | Corregidos durante la prueba: grabación vacía contaba como salida, filtro elegido poco legible en modo claro, etiquetas de los ejes, línea de velocidad cortada, clase `sel`, color de días vacíos. **0 errores de JavaScript** al final | **No probado** en teléfono | OK (Chromium) | OK: vista de ruta, menú ⋮, Planificadas y arrastre en el mapa | Probado con salidas simuladas en formato antiguo; **no** con las salidas reales del usuario |
+| 2026-12-12 | Módulo 10 ciclocomputador | Playwright con GPS simulado y reloj controlado: (1) inicio desde Navegar → Ciclocomputador; (2) velocidad 18 km/h a 5 m/s; (3) distancia 290 m en 60 s; (4) tiempo total y en movimiento; (5) pausa: no suma distancia, tiempo ni puntos, y al reanudar no salta; (6) terminar pide confirmación, «Seguir pedaleando» no termina, se guarda con `elapsed` 107 s y `moving` 73 s; (7) altura, subida 12 m (umbral 6 m), pendiente 6 %; (8) sin sensores muestra «sin sensor»; (9) cambio de perfiles; (10) personalización (quitar, agregar, ordenar, tamaño, columnas, unidades); (11) preferencias iguales tras recargar; (12) sin GPS 20 s → aviso, y se quita al volver; bloqueo táctil tapa los botones y se desbloquea manteniendo presionado; vista horizontal; millas; alerta de velocidad (36 > 30 km/h); lectura errónea de 80 m/s ignorada | OK | Corregidos en la prueba: recuadros encimados en el perfil Completo, avisos tapando datos. **0 errores de JavaScript** | **No probado**: (13) teléfono bloqueado o pantalla apagada, (14) Android, sensores reales, batería | OK (Chromium) | OK: Rendimiento, vista de ruta, menú ⋮, Planificadas, arrastre en el mapa | El formato de las salidas guardadas no cambia; la salida grabada en la prueba se guardó con el formato de siempre |
 | 2026-12-12 | Subida recalculada (migración) | Salida plana con ruido simulado, guardada y recargada | OK: 382 m → 3 m, `upRaw` y `upv` guardados | — | No probado | OK | — | Migración probada con dato simulado |
 | 2026-12-12 | Vista de ruta/salida, Planificadas, Cronología (cambios del día) | Capturas y recorridos con Playwright en cada cambio | OK | Los corregidos quedan en §4 | No probado por Claude; el usuario revisó pantallas en su teléfono durante la sesión, pero sin una validación formal registrada | OK | Parcial | — |
 
@@ -203,7 +227,8 @@ teléfono Android real.
 | 6 Comparador | 3, 5 | reutiliza los resúmenes de `perfActs` y los gráficos del perfil |
 | 8 Alimentación inteligente | 4, 7 | ajusta según subidas y esfuerzo previsto |
 | 9 Brevet | 4, 5, 8, 10 | planificar controles, comida y ritmo, y ejecutarlo en el ciclocomputador |
-| 10 Ciclocomputador | 2 | campos de pulso y zonas |
+| 10 Ciclocomputador | 2 | campos de pulso y zonas (usa `hrZone` y la FC máxima del perfil) |
+| 10 Ciclocomputador | motor de navegación y grabación | lee `nav.rec`; no tiene registro propio |
 | 11 Strava avanzado | 1 | evitar duplicados al importar (usa el criterio de duplicados de §7) |
 | 12 Caídas | 10 | sensores y estado de navegación |
 
@@ -232,6 +257,11 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Color de las series de los gráficos de rendimiento: `#f26b0f` (validado contra superficies clara y oscura) | contraste en ambos modos |
 | 2026-12-12 | **Publicación solo con autorización del usuario**: todo cambio se trabaja en local o en una rama; subir a `main` publica la web y genera un APK firmado (GitHub Actions) | regla 14 del contexto maestro |
 | 2026-12-12 | Sin dependencias nuevas salvo necesidad justificada y registrada aquí | regla 11 del contexto maestro |
+| 2026-12-12 | El ciclocomputador es una vista del registro de la navegación (`nav.rec`): nunca tiene su propio GPS ni su propio registro | no duplicar el motor GPS ni el cálculo |
+| 2026-12-12 | Pausa manual: no suma movimiento, distancia, desnivel ni puntos; el tiempo total sí corre; al reanudar no se une el tramo hecho en pausa | igual que los ciclocomputadores; evita líneas rectas falsas |
+| 2026-12-12 | La velocidad en pantalla es la mediana de las 3 últimas lecturas; el registro guardado no se filtra | quitar saltos visuales sin tocar la precisión de los datos |
+| 2026-12-12 | Sensores: «sin sensor» si no está emparejado, «sin señal» si no hay datos en 5 s; nunca valores inventados | pedido explícito |
+| 2026-12-12 | Unidades km/mi solo en las pantallas de datos y el ciclocomputador; el resto de la app sigue en km | no cambiar otros módulos sin necesidad |
 
 ---
 

@@ -238,12 +238,13 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 <button class="nnorth ncam nleft ngrp" id="nCam" aria-label="Tomar una foto en este punto de la ruta"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <button class="nnorth" id="nNorth" aria-label="Orientación del mapa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l5 13h-10z" fill="#ff4d3d"/><path d="M16 29l-5-13h10z" fill="#c3c9d3"/><text x="16" y="13.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">N</text></svg></button>
     <div class="cpro" id="cPro" hidden role="status" aria-label="Vista de subida (toca para ocultar)"><div class="cph"><b id="cpN"></b><span id="cpS"></span></div><div class="cpk"><div><small>Faltan</small><span class="num" id="cpL"></span></div><div><small>Por subir</small><span class="num" id="cpU"></span></div><div><small>Este tramo</small><span class="num" id="cpG"></span></div></div><svg id="cpSvg" preserveAspectRatio="none"></svg><p id="cpNx"></p></div>
+    <div class="cc" id="cc" hidden role="region" aria-label="Ciclocomputador"><div class="cch"><span class="ccrec" id="ccRec">● REC</span><span class="ccgps" id="ccGps">GPS</span><button class="ccprof" id="ccProf" aria-label="Cambiar el perfil de pantalla"></button><span class="ccbat" id="ccBat"></span><span class="ccclk" id="ccClk"></span></div><div class="ccmsg" id="ccMsg" hidden></div><div class="ccg" id="ccG"></div><div class="ccb"><button id="ccMap" aria-label="Volver al mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z'/><path d='M9 4v13.5M15 6.5V20'/></svg><span>Mapa</span></button><button id="ccPause" class="ccbig" aria-label="Pausar la grabación"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='6' y='5' width='4' height='14' rx='1'/><rect x='14' y='5' width='4' height='14' rx='1'/></svg><span>Pausa</span></button><button id="ccLock" aria-label="Bloquear la pantalla táctil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/></svg><span>Bloquear</span></button><button id="ccEnd" class="ccend" aria-label="Terminar la actividad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='6.5' y='6.5' width='11' height='11' rx='2'/></svg><span>Terminar</span></button></div><div class="cclock" id="ccLockL" hidden><div><b>🔒 Pantalla bloqueada</b><small>Mantén presionado para desbloquear</small></div></div></div><div class="modal" id="mCcEnd" hidden><div class="box"><h3>¿Terminar la actividad?</h3><p id="ccEndTx" style="margin:2px 0 10px"></p><div class="row"><button class="pri" id="ccEndOk" style="background:#d32f2f;border-color:#d32f2f;color:#fff">Terminar</button><button id="ccEndNo">Seguir pedaleando</button></div></div></div>
     <div class="navbot" id="navBot"><button class="nfold" id="nFold" aria-label="Achicar o agrandar los datos" aria-expanded="true">▾</button>
     <div class="g" id="nFields" role="button" aria-label="Cambiar pantalla de datos"></div>
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div>
     <div class="dots" id="nDots"></div>
     <div class="b"><button id="nBack" class="pri wide" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> Volver a la ruta</button><button id="nCenter"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg> Centrar</button><button id="nMore" aria-expanded="false" aria-controls="nMoreBox">Más ▾</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg> Terminar</button></div>
-    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
+    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nCc">Ciclocomputador</button><button id="nVoice">Voz: sí</button><button id="nHome">Volver a la partida</button><button id="nSim" hidden>Simular</button></div>
   </div>
 </div>
 
@@ -536,6 +537,7 @@ html.native .web-only{display:none}
     <div class="row" style="margin-top:8px"><button id="grpMore">Invitar a más</button><button id="grpLeave">Salir del grupo</button></div>
     <p class="note">Las posiciones viajan cifradas por un servidor público gratuito; solo quien tiene el link del grupo puede verlas. Se comparten mientras la app está abierta.</p></div>
     </div></details>
+    <details class="srow" id="rowCc"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 8h8M8 12h4M14 12h2M8 16h8"/></svg></span><span class="stx"><b>Ciclocomputador</b><small id="ssCc"></small></span></summary><div class="sbody" id="ccCfg"></div></details>
     <details class="srow" id="rowSens"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span><span class="stx"><b>Sensores Bluetooth</b><small id="ssSens"></small></span></summary><div class="sbody"><div id="sensList"></div><p class="note" id="sensNote"></p></div></details>
     <details class="srow" id="rowHome"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="stx"><b>Mi casa</b><small id="ssHome"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Con tu casa guardada, el botón <svg class="ic" aria-hidden="true"><use href="#i-home"/></svg> Casa del mapa agrega el retorno al final de la ruta (o el inicio, si el mapa está vacío).</p><div class="row"><button id="hmGps2" aria-label="Usar mi ubicación actual como casa"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg> Mi ubicación</button><button id="hmMap2" aria-label="Elegir la casa en el mapa">Elegir en el mapa</button></div><button id="hmDel" style="width:100%;margin-top:8px" hidden>Borrar mi casa</button></div></details>
     <details class="srow" id="rowSos"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></span><span class="stx"><b>Seguridad</b><small id="ssSos"></small></span></summary><div class="sbody"><label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
@@ -571,6 +573,7 @@ html.native .web-only{display:none}
 <div class="modal" id="mGo" hidden><div class="box"><h3>¿Cómo quieres salir?</h3>
   <button class="gopt pri" id="goRoute"><b><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Navegar la ruta</b><small id="goRouteTx"></small></button>
   <button class="gopt" id="goFree"><b><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Comenzar a grabar</b><small>Modo libre, sin ruta: graba y muestra velocidad, tiempo, pendiente y más en tiempo real</small></button>
+  <button class="gopt" id="goCc"><b><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg> Ciclocomputador</b><small>Graba sin ruta y muestra los datos en pantalla grande, con pausa, bloqueo táctil y perfiles</small></button>
   <div class="gosaved" id="goSavedBox"><h4>O elige una ruta guardada</h4><ul class="climbs" id="goSaved"></ul></div>
   <button id="goClose" style="width:100%;margin-top:10px">Cancelar</button></div></div>
 <div class="modal" id="mShare" hidden><div class="box"><h3>Compartir ruta</h3>
@@ -875,6 +878,34 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 .bnav button{overflow:visible!important}
 /* Cronología en modo claro: mapa de la tarjeta claro y perfil oscuro sobre banda blanca */
 html.light .tlmap{background:#eef0ea}html.light .tlmap .pf{fill:#fff;fill-opacity:.72}html.light .tlmap .pl{stroke:#3b4450;stroke-opacity:.85}html.light .tlmap .pmax{color:#15181d;text-shadow:0 0 3px #fff,0 0 6px #fff}
+/* ===== Ciclocomputador ===== */
+.cc{position:fixed;inset:0;z-index:1700;background:#05070a;color:#f4f6f9;display:flex;flex-direction:column;padding:calc(8px + var(--sat)) 10px calc(10px + var(--sab));font-family:Satoshi,system-ui,sans-serif}.cc[hidden]{display:none}
+body.ccon .toast{z-index:1800;top:auto!important;bottom:calc(92px + var(--sab))!important}
+.cch{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.3px;min-height:36px}.cch span{white-space:nowrap}
+.ccrec{color:#ff4d3d}.ccrec.p{color:#ffc24d}.ccrec.s{color:#9aa3ae}.ccgps{color:#36c46b}.ccgps.w{color:#ffc24d}.ccgps.x{color:#ff4d3d}.ccbat{color:#c3c9d3;margin-left:auto}.ccclk{color:#c3c9d3}
+.ccprof{min-height:32px;padding:0 10px;border-radius:999px;background:#1a1f27!important;border:1px solid #2e3540!important;color:#f4f6f9!important;font-size:13px;font-weight:800}
+.ccmsg{background:#5a1a12;color:#ffd9cf;border-radius:10px;padding:6px 10px;font-size:13.5px;font-weight:700;margin:2px 0 6px}.ccmsg[hidden]{display:none}
+.ccg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:6px;overflow-y:auto;align-content:stretch;overscroll-behavior:contain}
+@media(min-width:520px),(orientation:landscape){.ccg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(orientation:landscape) and (min-width:760px){.ccg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ccg.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.ccg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.ccg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cct{background:#10141a;border:1px solid #1e242d;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;min-height:74px;overflow:hidden}
+.cct.xl{grid-column:1/-1;min-height:120px}
+.cct small{color:#9aa3ae;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.cct .num{font:700 clamp(30px,9vw,46px)/1.05 var(--num,inherit);white-space:nowrap;font-variant-numeric:tabular-nums}.cct.xl .num{font-size:clamp(64px,22vw,112px)}
+.ccg.big .cct .num{font-size:clamp(36px,11vw,56px)}.ccg.big .cct.xl .num{font-size:clamp(76px,26vw,132px)}
+.cct .num small{font-size:.36em;color:#9aa3ae;margin-left:4px;text-transform:none;letter-spacing:0}
+.cct .na,.navbot .na{font-style:normal;font-size:15px;font-weight:700;color:#7d8794;white-space:normal}
+.cct.alrt{background:#4a0e0e;border-color:#ff4d3d;animation:ccal 1s ease-in-out 2}@keyframes ccal{50%{background:#7a1515}}
+.ccb{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;gap:8px;margin-top:8px}
+.ccb button{min-height:64px;border-radius:16px;background:#1a1f27!important;border:1px solid #2e3540!important;color:#f4f6f9!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:800;padding:0}
+.ccb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ccb .ccbig svg rect,.ccb .ccend svg rect{fill:currentColor;stroke:none}
+.ccb .ccbig{background:#ff6a00!important;border-color:#ff8a2a!important;color:#120700!important;font-size:15px}.ccb .ccbig.on{background:#2f9e5b!important;border-color:#45c27a!important;color:#fff!important}
+.ccb .ccend{background:#3a0f0f!important;border-color:#7a1f1f!important;color:#ffb3a8!important}
+.cclock{position:absolute;inset:0;z-index:5;background:#0000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(90px + var(--sab));touch-action:none}.cclock[hidden]{display:none}
+.cclock div{background:#000c;border:1px solid #2e3540;border-radius:14px;padding:10px 16px;text-align:center}.cclock b{display:block;font-size:15px}.cclock small{color:#9aa3ae}
+.cclock.holding div{border-color:#ff6a00}#ccLockL{position:absolute!important;overflow:visible!important}#ccLockL::after{display:none}
+.ccul{list-style:none;margin:0 0 8px;padding:0}.ccul li{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line)}.ccul li span{flex:1}.ccul button{min-height:40px;min-width:40px;padding:0 8px;font-size:13px}.ccul button[aria-pressed=true]{color:var(--pri);border-color:var(--pri)}.cccu[hidden]{display:none}
 /* ===== Rendimiento ===== */
 .pflt{padding:10px}.pchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pchips::-webkit-scrollbar{display:none}.pchips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700}.pchips button[aria-pressed=true],html.light .pchips button[aria-pressed=true]{background:var(--ink)!important;color:var(--card)!important;border-color:var(--ink)!important}
 .pcus{margin-top:8px}.pcus[hidden]{display:none}.prng{margin:8px 2px 0;color:var(--mute);font-size:13px;font-weight:600}
@@ -2008,7 +2039,7 @@ function startNav(forceFree){
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
-  audioOn();dayMap(true);wake();updNav();mapProfUpd();drawClimbHL();setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
+  audioOn();dayMap(true);wake();updNav();mapProfUpd();drawClimbHL();if(ccCfg.auto)setTimeout(ccOpen,150);setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
 }
 /* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
 let mapBefore=null;
@@ -2020,7 +2051,7 @@ function dayMap_(on){
   else if(mapBefore){setBase(mapBefore,true);mapBefore=null}}
 function planLayers(on){[routeG,arrowG,climbHL,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
 function stopNav(){
-  if(!nav)return;if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
+  if(!nav)return;ccClose();if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
   const rec=nav.rec,trail=nav.trail,wasFree=nav.free;if(live)liveStop(true);document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
@@ -2033,7 +2064,7 @@ function onPos(lat,lng,spd,hdg,sim,alt){
   nav.alt=alt!=null&&isFinite(alt)?alt:null;
   const P=[lat,lng],now=sim&&nav.simT?nav.simT:Date.now();
   if(spd==null||isNaN(spd))spd=nav.last?hav(nav.last.p,P)/Math.max(.5,(now-nav.last.t)/1000):0;
-  nav.spd=spd;
+  nav.spd=spd;nav.vb=(nav.vb||[]).concat(spd<30?[spd]:[]).slice(-3);nav.fixT=Date.now();
   if(hdg!=null&&!isNaN(hdg)&&spd>1)nav.hdg=hdg;else if(nav.last&&hav(nav.last.p,P)>3)nav.hdg=bearing(nav.last.p,P);
   nav.last={p:P,t:now};
   if(grp)grpSelf(P,spd);if(live)liveSelf();
@@ -2253,14 +2284,16 @@ function checkTurns(){
 function newRec(now){return {pts:[],dist:0,moving:0,up:0,max:0,eRef:null,startT:now,endT:now,lastT:now,lastP:null,lap:0,lapT:0,eatNext:(+$('#fEat').value||0)*60,drinkNext:(+$('#fDrink').value||0)*60,paused:false}}
 function record(P,spd,now){
   const r=nav.rec,dt=(now-r.lastT)/1000;r.lastT=now;r.endT=now;
+  /* pausa manual (ciclocomputador): no suma movimiento, distancia, desnivel ni puntos; al reanudar no se une el tramo recorrido en pausa */
+  if(r.hold){r.paused=true;r.lastP=null;r.eRef=null;return}
   const moving=spd>=0.8;r.paused=!moving;
   if(moving&&dt>0&&dt<=15)r.moving+=dt;
   if(spd<30&&spd>r.max)r.max=spd;
-  {const hr=sv('hr'),cd=sv('cad'),pw=sv('pw');if(hr){r.hrS=(r.hrS||0)+hr;r.hrN=(r.hrN||0)+1;r.hrM=Math.max(r.hrM||0,hr)}if(moving&&cd){r.cdS=(r.cdS||0)+cd;r.cdN=(r.cdN||0)+1}if(moving&&pw!=null){r.pwS=(r.pwS||0)+pw;r.pwN=(r.pwN||0)+1;r.pwM=Math.max(r.pwM||0,pw)}}
+  {const hr=sv('hr'),cd=sv('cad'),pw=sv('pw');if(hr){r.hrS=(r.hrS||0)+hr;r.hrN=(r.hrN||0)+1;r.hrM=Math.max(r.hrM||0,hr)}if(moving&&cd){r.cdS=(r.cdS||0)+cd;r.cdN=(r.cdN||0)+1;r.cdM=Math.max(r.cdM||0,cd)}if(moving&&pw!=null){r.pwS=(r.pwS||0)+pw;r.pwN=(r.pwN||0)+1;r.pwM=Math.max(r.pwM||0,pw)}}
   if(r.lastP){const step=hav(r.lastP,P);if(step<5)return;if(moving&&step<Math.max(250,dt*30))r.dist+=step}
   r.lastP=P;
   const hasE=samples.length>1&&samples.every(p=>p.e!=null),e=nav.free?nav.alt:(hasE&&nav.off===0&&!nav.rerouting?eAtD(nav.d):null),th=nav.free?6:GAIN_TH;
-  if(e!=null){if(r.eRef==null)r.eRef=e;else if(e-r.eRef>=th){r.up+=e-r.eRef;r.eRef=e}else if(r.eRef-e>=th)r.eRef=e}
+  if(e!=null){if(r.eRef==null)r.eRef=e;else if(e-r.eRef>=th){r.up+=e-r.eRef;r.eRef=e}else if(r.eRef-e>=th){r.dn=(r.dn||0)+r.eRef-e;r.eRef=e}}
   if(nav.trail)nav.trail.addLatLng(P);
   r.pts.push([+P[0].toFixed(6),+P[1].toFixed(6),e==null?null:Math.round(e*10)/10,Math.round(now/1000),sv('hr'),sv('cad'),sv('pw')]);
   const lap=Math.floor(r.dist/5000);
@@ -2305,23 +2338,44 @@ $('#nFold').onclick=()=>{try{localStorage.setItem('salidas-bici-datos-min',dminO
 applyDmin();
 window.addEventListener('resize',()=>{if(nav&&rot.on){rotSetup(true);$('#map').style.transform=rotTf(rot.ang)}if(nav)placeNorth();if(nav&&nav.follow&&nav.last)setTimeout(()=>followTo(nav.last.p,true),150)});$('#nHome').onclick=backHome;
 /* ---- pantallas de datos configurables (como Garmin/Wahoo): hasta 3 pantallas de 2, 4 o 6 campos ---- */
+/* unidades del ciclocomputador y de las pantallas de datos (km/h y m, o mph y pies) */
+const UNK='salidas-bici-unidades';let units='km';try{if(localStorage.getItem(UNK)==='mi')units='mi'}catch(e){}
+const uSpd=ms=>units==='mi'?ms*2.23694:ms*3.6,uSU=()=>units==='mi'?'mph':'km/h',uDst=m=>units==='mi'?(m<1609.344?Math.round(m*3.28084)+'<small>ft</small>':nf(m/1609.344,m<16093?2:1)+'<small>mi</small>'):(m<1000?Math.round(m)+'<small>m</small>':nf(m/1000,m<10000?2:1)+'<small>km</small>'),uAlt=m=>units==='mi'?Math.round(m*3.28084)+'<small>ft</small>':Math.round(m)+'<small>m</small>';
+/* sensor sin conectar → «sin sensor»; conectado pero sin datos recientes → «sin señal» (nunca se inventa un valor) */
+const NA=t=>`<i class="na">${t}</i>`,snA=k=>sens.dev&&sens.dev[k]?NA('sin señal'):NA('sin sensor');
+const spdNow=()=>{const b=nav.vb||[];if(!b.length||!nav.fixT||Date.now()-nav.fixT>8000)return null;const a=[...b].sort((x,y)=>x-y);return a[a.length>>1]};
+const elapsed=()=>nav&&nav.rec?Math.max(0,(Date.now()-nav.rec.startT)/1000):0;
 const FIELDS={
-  v:{n:'Velocidad',f:()=>nav.spd!=null&&nav.spd<30?`${Math.round(nav.spd*3.6)}<small>km/h</small>`:'–'},
-  done:{n:'Recorrido',f:()=>fmtKm(nav.free?nav.rec.dist:nav.d)},
+  v:{n:'Velocidad',f:()=>{const v=spdNow();return v==null?'–':`${Math.round(uSpd(v))}<small>${uSU()}</small>`}},
+  done:{n:'Recorrido',f:()=>uDst(nav.free?nav.rec.dist:nav.d)},
   left:{n:'Faltan',f:()=>nav.free?'–':fmtKm(Math.max(0,nav.cum[nav.cum.length-1]-nav.d))},
   g:{n:'Pendiente',f:()=>nav.g==null?'–':Math.round(nav.g)+' %',c:()=>nav.g!=null&&nav.g>=3?GC(nav.g):''},
   t:{n:'Tiempo',f:()=>clockDur(nav.rec.moving)+(nav.rec.paused&&nav.rec.pts.length?'<small>pausa</small>':'')},
-  avg:{n:'Promedio',f:()=>nav.rec.moving>20?`${Math.round(nav.rec.dist/nav.rec.moving*3.6)}<small>km/h</small>`:'–'},
-  up:{n:'Subida hecha',f:()=>Math.round(nav.rec.up)+' m'},
+  avg:{n:'Promedio',f:()=>nav.rec.moving>20?`${nf(uSpd(nav.rec.dist/nav.rec.moving),1)}<small>${uSU()}</small>`:'–'},
+  up:{n:'Subida hecha',f:()=>uAlt(nav.rec.up)},
   upl:{n:'Subida restante',f:()=>{const u=upCum();if(!u)return '–';const n=samples.length,i=Math.max(0,Math.min(n-1,Math.round(nav.d/samples[n-1].d*(n-1))));return Math.round(u[n-1]-u[i])+' m'}},
-  alt:{n:'Altura',f:()=>{const a=nav.free?nav.alt:(samples.length>1&&samples.every(p=>p.e!=null)?eAtD(nav.d):nav.alt);return a==null?'–':Math.round(a)+' m'}},
+  alt:{n:'Altura',f:()=>{const a=nav.free?nav.alt:(samples.length>1&&samples.every(p=>p.e!=null)?eAtD(nav.d):nav.alt);return a==null?'–':uAlt(a)}},
   clock:{n:'Hora',f:()=>{const t=new Date();return pad(t.getHours())+':'+pad(t.getMinutes())}},
   eta:{n:'Llegada',f:()=>nav.free?'–':etaTxt(nav.d,nav.cum[nav.cum.length-1])},
   next:{n:'Próx. subida',f:()=>{if(nav.free)return '–';const c=climbs.find(c=>c.s>nav.d);return c?fmtKm(c.s-nav.d):'–'}},
-  hr:{n:'Pulso',f:()=>{const v=sv('hr');if(v==null)return '–';const z=hrZone(v);return v+(z!=null?`<small style="color:${ZC[z]}">Z${z+1}</small>`:'')}},
-  cad:{n:'Cadencia',f:()=>sv('cad')??'–'},
-  pw:{n:'Potencia',f:()=>sv('pw')??'–'},
-  pw3:{n:'Pot. 3 s',f:()=>pw3()??'–'}};
+  hr:{n:'Pulso',f:()=>{const v=sv('hr');if(v==null)return snA('hr');const z=hrZone(v);return v+(z!=null?`<small style="color:${ZC[z]}">Z${z+1}</small>`:'<small>ppm</small>')}},
+  cad:{n:'Cadencia',f:()=>{const v=sv('cad');return v==null?snA('cad'):v+'<small>rpm</small>'}},
+  pw:{n:'Potencia',f:()=>{const v=sv('pw');return v==null?snA('pw'):v+'<small>W</small>'}},
+  pw3:{n:'Pot. 3 s',f:()=>{const v=pw3();return v==null?snA('pw'):v+'<small>W</small>'}},
+  vmax:{n:'Vel. máxima',f:()=>nav.rec.max>0?`${nf(uSpd(nav.rec.max),1)}<small>${uSU()}</small>`:'–'},
+  tt:{n:'Tiempo total',f:()=>clockDur(elapsed())},
+  stop:{n:'Detenido',f:()=>clockDur(Math.max(0,elapsed()-nav.rec.moving))},
+  dn:{n:'Bajada hecha',f:()=>uAlt(nav.rec.dn||0)},
+  hra:{n:'Pulso prom.',f:()=>nav.rec.hrN?Math.round(nav.rec.hrS/nav.rec.hrN)+'<small>ppm</small>':sens.dev.hr?'–':NA('sin sensor')},
+  hrm:{n:'Pulso máx.',f:()=>nav.rec.hrM?nav.rec.hrM+'<small>ppm</small>':sens.dev.hr?'–':NA('sin sensor')},
+  hrz:{n:'Zona de pulso',f:()=>{const v=sv('hr');if(v==null)return snA('hr');const z=hrZone(v);return z==null?NA('sin FC máx.'):`Z${z+1}<small>${['recup.','resist.','tempo','umbral','máximo'][z]}</small>`},c:()=>{const z=hrZone(sv('hr'));return z!=null?ZC[z]:''}},
+  cada:{n:'Cadencia prom.',f:()=>nav.rec.cdN?Math.round(nav.rec.cdS/nav.rec.cdN)+'<small>rpm</small>':sens.dev.cad?'–':NA('sin sensor')},
+  cadm:{n:'Cadencia máx.',f:()=>nav.rec.cdM?nav.rec.cdM+'<small>rpm</small>':sens.dev.cad?'–':NA('sin sensor')},
+  pwa:{n:'Potencia prom.',f:()=>nav.rec.pwN?Math.round(nav.rec.pwS/nav.rec.pwN)+'<small>W</small>':sens.dev.pw?'–':NA('sin sensor')},
+  pwm:{n:'Potencia máx.',f:()=>nav.rec.pwM?nav.rec.pwM+'<small>W</small>':sens.dev.pw?'–':NA('sin sensor')},
+  bat:{n:'Batería',f:()=>batLv==null?NA('no disponible'):batLv+'<small>%</small>'}};
+/* batería del teléfono, si el sistema la informa (en la app Android, el WebView suele no hacerlo) */
+let batLv=null;try{navigator.getBattery&&navigator.getBattery().then(b=>{const u=()=>batLv=Math.round(b.level*100);u();b.addEventListener('levelchange',u)}).catch(()=>{})}catch(e){}
 /* subida acumulada por muestra, con el mismo suavizado y umbral que el plan (stats), para que "Subida restante" calce con la subida total */
 let upCumK='',upCumA=null;
 function upCum(){if(nav&&nav.free||samples.length<2||samples.some(p=>p.e==null))return null;const k=samples.length+':'+samples[samples.length-1].d;if(k===upCumK)return upCumA;upCumK=k;
@@ -2405,6 +2459,74 @@ async function shareText(fn,text,mime,title,onlyFile){
   dl();
 }
 
+/* ===== Modo ciclocomputador (módulo 10) =====
+   Una pantalla de datos grande y oscura encima de la navegación. No graba nada por su cuenta:
+   lee nav.rec (el mismo registro de la navegación), nav.vb (últimas velocidades del GPS) y los sensores (sv).
+   Se refresca una vez por segundo solo mientras está abierta. Preferencias en localStorage «salidas-bici-ciclocomputador». */
+const CCK='salidas-bici-ciclocomputador';
+const CC_PROF={basico:{n:'Básico',f:['v:xl','done','tt','t','avg','clock']},
+  entreno:{n:'Entrenamiento',f:['v:xl','hr','hrz','cad','pw','pw3','avg','t']},
+  montana:{n:'Montaña',f:['g:xl','v','alt','up','dn','done','tt','vmax']},
+  completo:{n:'Completo',f:['v:xl','avg','done','tt','up','g','hr','cad','pw','vmax','alt','t','stop','dn','hrz','hra','hrm','cada','cadm','pwa','pwm','clock','bat']},
+  custom:{n:'Personalizado',f:null}};
+let ccCfg={prof:'completo',custom:['v:xl','avg','done','tt','up','g','hr','cad','pw','vmax','alt','t'],cols:0,size:'n',auto:false,aV:0,aZ:0};
+try{Object.assign(ccCfg,JSON.parse(localStorage.getItem(CCK)||'{}'))}catch(e){}
+ccCfg.custom=(ccCfg.custom||[]).filter(x=>FIELDS[x.split(':')[0]]);if(!CC_PROF[ccCfg.prof])ccCfg.prof='completo';
+const ccSave=()=>{try{localStorage.setItem(CCK,JSON.stringify(ccCfg))}catch(e){}ccSum()};
+const ccList=()=>(ccCfg.prof==='custom'?ccCfg.custom:CC_PROF[ccCfg.prof].f).map(x=>{const[k,z]=x.split(':');return {k,xl:z==='xl'}}).filter(x=>FIELDS[x.k]);
+let ccT=null,ccAl={};
+function ccOpen(){if(!nav)return;$('#cc').hidden=false;document.body.classList.add('ccon');$('#nMoreBox').hidden=true;ccBuild();ccTick();clearInterval(ccT);ccT=setInterval(ccTick,1000);wake()}
+function ccClose(){$('#cc').hidden=true;document.body.classList.remove('ccon');ccLock(false);clearInterval(ccT);ccT=null;$('#mCcEnd').hidden=true;if(nav)setTimeout(()=>map.invalidateSize(),60)}
+function ccBuild(){const L=ccList(),g=$('#ccG');g.className='ccg'+(ccCfg.cols?' c'+ccCfg.cols:'')+(ccCfg.size==='g'?' big':'');
+  g.innerHTML=L.map(x=>`<div class="cct${x.xl?' xl':''}" data-k="${x.k}"><small>${FIELDS[x.k].n}</small><span class="num"></span></div>`).join('');$('#ccProf').textContent=CC_PROF[ccCfg.prof].n+' ▾'}
+function ccTick(){if(!nav||$('#cc').hidden)return;const r=nav.rec,now=Date.now();
+  $('#ccG').querySelectorAll('.cct').forEach(t=>{const F=FIELDS[t.dataset.k];let v='–';try{v=F.f()}catch(e){}const n=t.querySelector('.num');if(n.innerHTML!==v)n.innerHTML=v;const c=F.c?F.c():'';n.style.color=c||''});
+  const st=r.hold?['❚❚ PAUSA','p']:r.paused&&r.pts.length?['● DETENIDO','s']:['● REC','r'];const re=$('#ccRec');re.textContent=st[0];re.className='ccrec '+st[1];
+  const pb=$('#ccPause');pb.classList.toggle('on',!!r.hold);pb.querySelector('span').textContent=r.hold?'Reanudar':'Pausa';pb.setAttribute('aria-label',r.hold?'Reanudar la grabación':'Pausar la grabación');
+  /* señal GPS: sin posición hace más de 15 s → aviso (sin alarma sonora) */
+  const age=nav.fixT?(now-nav.fixT)/1000:null,gp=$('#ccGps'),msg=$('#ccMsg');
+  if(age==null){gp.textContent='GPS …';gp.className='ccgps w';msg.hidden=false;msg.textContent='Buscando señal GPS…'}
+  else if(age>15){gp.textContent='Sin GPS';gp.className='ccgps x';msg.hidden=false;msg.textContent=`Sin señal GPS hace ${Math.round(age)} s: la distancia se retoma cuando vuelva`}
+  else{gp.textContent='GPS';gp.className='ccgps';msg.hidden=true}
+  $('#ccBat').textContent=batLv!=null?'🔋 '+batLv+' %':'';const d=new Date();$('#ccClk').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  /* alertas visuales (vibración corta, como máximo una por minuto cada una) */
+  const al=(k,on,txt)=>{const t=$('#ccG').querySelector(`.cct[data-k="${k}"]`);if(t)t.classList.toggle('alrt',on);if(on&&(!ccAl[k]||now-ccAl[k]>60000)){ccAl[k]=now;vib([120,80,120]);toast(txt)}};
+  const v=spdNow();if(ccCfg.aV>0)al('v',v!=null&&uSpd(v)>ccCfg.aV,`Velocidad sobre ${ccCfg.aV} ${uSU()}`);
+  if(ccCfg.aZ>0){const z=hrZone(sv('hr'));const on=z!=null&&z+1>=ccCfg.aZ;al('hr',on,`Pulso en zona ${z!=null?z+1:''}`);al('hrz',on,`Pulso en zona ${z!=null?z+1:''}`)}}
+function ccPause(){if(!nav)return;const r=nav.rec;r.hold=!r.hold;if(!r.hold){r.lastT=Date.now();r.paused=false}vib(60);say(r.hold?'Grabación en pausa':'Grabación reanudada');toast(r.hold?'Grabación en pausa':'Grabación reanudada');ccTick();if(nav)updNav()}
+/* bloqueo táctil: una capa encima tapa los toques; se desbloquea manteniendo presionado */
+function ccLock(on){$('#ccLockL').hidden=!on;$('#ccLock').setAttribute('aria-pressed',String(!!on))}
+holdBtn($('#ccLockL'),()=>ccLock(false),'Mantén presionado para desbloquear',1500);
+$('#ccLock').onclick=()=>ccLock(true);$('#ccMap').onclick=ccClose;$('#ccPause').onclick=ccPause;
+$('#ccProf').onclick=()=>{const k=Object.keys(CC_PROF).filter(k=>k!=='custom'||ccCfg.custom.length),i=k.indexOf(ccCfg.prof);ccCfg.prof=k[(i+1)%k.length];ccSave();ccBuild();ccTick();renderCcCfg()};
+$('#ccEnd').onclick=()=>{if(!nav)return;const r=nav.rec;$('#ccEndTx').textContent=`${nf(r.dist/1000,2)} km · ${fmtDur(r.moving)} en movimiento. Después podrás guardar o descartar la salida.`;$('#mCcEnd').hidden=false};
+$('#ccEndNo').onclick=()=>$('#mCcEnd').hidden=true;$('#ccEndOk').onclick=()=>{$('#mCcEnd').hidden=true;ccClose();stopNav()};
+$('#nCc').onclick=()=>{$('#nMoreBox').hidden=true;ccOpen()};
+$('#goCc').onclick=()=>{$('#mGo').hidden=true;startNav(true);setTimeout(ccOpen,150)};
+/* ajustes del ciclocomputador */
+function ccSum(){const e=$('#ssCc');if(e)e.textContent=`Perfil ${CC_PROF[ccCfg.prof].n.toLowerCase()} · ${units==='mi'?'millas':'kilómetros'}`}
+function renderCcCfg(){const box=$('#ccCfg');if(!box)return;const opt=(o,v)=>o.map(([k,n])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${n}</option>`).join('');
+  const cu=ccCfg.custom.map((x,i)=>{const[k,z]=x.split(':');return `<li><span>${FIELDS[k].n}</span><button data-cs="${i}" aria-pressed="${z==='xl'}" title="Tamaño">${z==='xl'?'Grande':'Normal'}</button><button data-cu="${i}" aria-label="Subir">↑</button><button data-cd="${i}" aria-label="Bajar">↓</button><button data-cx="${i}" aria-label="Quitar">✕</button></li>`}).join('');
+  const add=Object.entries(FIELDS).filter(([k])=>!ccCfg.custom.some(x=>x.split(':')[0]===k)).map(([k,F])=>`<option value="${k}">${F.n}</option>`).join('');
+  box.innerHTML=`<label for="ccP">Perfil de pantalla</label><select id="ccP" class="sel" style="width:100%">${opt(Object.entries(CC_PROF).map(([k,v])=>[k,v.n]),ccCfg.prof)}</select>
+    <p class="note">Básico: velocidad, distancia y tiempo · Entrenamiento: velocidad, pulso, cadencia y potencia · Montaña: pendiente, altura, desnivel y velocidad · Completo: todo. En la pantalla, toca el nombre del perfil para cambiarlo.</p>
+    <div class="cccu"${ccCfg.prof==='custom'?'':' hidden'}><h4 class="sub">Tus indicadores (en orden)</h4><ul class="ccul">${cu||'<li class="none">Agrega indicadores abajo.</li>'}</ul><div class="row"><select id="ccAdd" class="sel" style="flex:1 1 160px">${add}</select><button id="ccAddB" style="flex:0 0 auto">Agregar</button></div></div>
+    <div class="row" style="margin-top:10px"><div><label for="ccC">Columnas</label><select id="ccC" class="sel" style="width:100%">${opt([[0,'Automático'],[2,'2'],[3,'3'],[4,'4']],ccCfg.cols)}</select></div><div><label for="ccS">Números</label><select id="ccS" class="sel" style="width:100%">${opt([['n','Normales'],['g','Más grandes']],ccCfg.size)}</select></div></div>
+    <div class="row"><div><label for="ccU">Unidades</label><select id="ccU" class="sel" style="width:100%">${opt([['km','km, km/h, m'],['mi','millas, mph, pies']],units)}</select></div></div>
+    <label class="lsw"><span>Abrir al empezar a navegar o grabar<small>Si no, se abre desde Navegar → Más → Ciclocomputador</small></span><input type="checkbox" id="ccAuto"${ccCfg.auto?' checked':''}></label>
+    <h4 class="sub">Alertas visuales</h4><div class="row"><div><label for="ccAV">Velocidad sobre (${uSU()})</label><input id="ccAV" type="number" min="0" max="120" inputmode="numeric" value="${ccCfg.aV||''}" placeholder="Sin alerta"></div><div><label for="ccAZ">Pulso desde la zona</label><select id="ccAZ" class="sel" style="width:100%">${opt([[0,'Sin alerta'],[3,'Z3 tempo'],[4,'Z4 umbral'],[5,'Z5 máximo']],ccCfg.aZ)}</select></div></div>
+    <p class="note">Las alertas marcan el indicador en rojo y vibran como máximo una vez por minuto. La zona de pulso usa la FC máxima de tu perfil.</p>`;ccSum()}
+$('#ccCfg').addEventListener('change',e=>{const id=e.target.id;
+  if(id==='ccP'){ccCfg.prof=e.target.value}else if(id==='ccC'){ccCfg.cols=+e.target.value}else if(id==='ccS'){ccCfg.size=e.target.value}else if(id==='ccAuto'){ccCfg.auto=e.target.checked}
+  else if(id==='ccAV'){ccCfg.aV=Math.max(0,+e.target.value||0)}else if(id==='ccAZ'){ccCfg.aZ=+e.target.value}
+  else if(id==='ccU'){units=e.target.value==='mi'?'mi':'km';try{localStorage.setItem(UNK,units)}catch(_){}}else return;
+  ccSave();renderCcCfg();if(nav){ccBuild();ccTick();renderFields()}});
+$('#ccCfg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const C=ccCfg.custom,i=+(b.dataset.cs??b.dataset.cu??b.dataset.cd??b.dataset.cx);
+  if(b.id==='ccAddB'){const k=$('#ccAdd').value;if(k)C.push(k)}
+  else if(b.dataset.cs!=null){const[k,z]=C[i].split(':');C[i]=z==='xl'?k:k+':xl'}
+  else if(b.dataset.cu!=null&&i>0)[C[i-1],C[i]]=[C[i],C[i-1]];else if(b.dataset.cd!=null&&i<C.length-1)[C[i+1],C[i]]=[C[i],C[i+1]];else if(b.dataset.cx!=null)C.splice(i,1);else return;
+  ccSave();renderCcCfg();if(nav){ccBuild();ccTick()}});
+renderCcCfg();
 /* ---------- sensores Bluetooth ---------- */
 const sens={hr:null,cad:null,pw:null,pw3:[],dev:{}},cadSt={};
 const BT={hr:{svc:'heart_rate',ch:'heart_rate_measurement',n:'Pulsómetro',u:'ppm'},cad:{svc:'cycling_speed_and_cadence',ch:'csc_measurement',n:'Cadencia',u:'rpm'},pw:{svc:'cycling_power',ch:'cycling_power_measurement',n:'Potencia',u:'W'}};
