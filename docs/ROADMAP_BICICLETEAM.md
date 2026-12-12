@@ -122,7 +122,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 8 | Alimentación e hidratación inteligente | Base: **Publicado** · inteligente: **Pendiente** | Recordatorios de comer y de beber por tiempo, aviso de comer ~25 min antes de subidas largas, fuentes de agua en la ruta, calorías estimadas en el Análisis | Recomendaciones según duración, clima y desnivel |
 | 9 | Planificador inteligente de brevet | **Pendiente** | Nada específico (sí hay ruta, clima, agua, puntos de interés y tiempos estimados que puede reutilizar) | Todo |
 | 10 | Modo ciclocomputador profesional | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Pantalla de ciclocomputador sobre la navegación: 30 indicadores, perfiles Básico/Entrenamiento/Montaña/Completo/Personalizado, columnas, tamaño, unidades km/mi, pausa manual, bloqueo táctil, confirmación al terminar, aviso de GPS, alertas de velocidad y zona de pulso. Usa el mismo registro (`nav.rec`). Detalle en `docs/CICLOCOMPUTADOR.md` | Probar en Android: pantalla apagada, sensores reales, batería, orientación; validar con salidas reales |
-| 11 | Integración avanzada con Strava | **En pruebas** (rama `claude/strava`, sin publicar) · **no operativo** hasta configurar el Worker | Conexión OAuth (leer y subir), importar, exportar eligiendo salidas, sincronización automática y manual, sin duplicados (id de Strava + hora y distancia), cambios en Strava sin sobrescribir, errores con reintentos, límites de la API, panel con estado y cifras, historial. Detalle en `docs/STRAVA.md` | Publicar el Worker actualizado y completar `STRAVA_CLIENT_ID`/`STRAVA_WORKER`; probar con una cuenta real; Android sigue con el método manual |
+| 11 | Integración avanzada con Strava | **En pruebas** (rama `claude/strava`, sin publicar) · **bloqueado**: crear la app de la API de Strava exige suscripción pagada y el usuario no la tiene (2026-12-12); se usa el método manual (GPX) | Conexión OAuth (leer y subir), importar, exportar eligiendo salidas, sincronización automática y manual, sin duplicados (id de Strava + hora y distancia), cambios en Strava sin sobrescribir, errores con reintentos, límites de la API, panel con estado y cifras, historial. Detalle en `docs/STRAVA.md` | Publicar el Worker actualizado y completar `STRAVA_CLIENT_ID`/`STRAVA_WORKER`; probar con una cuenta real; Android sigue con el método manual |
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
 
 ---
@@ -193,6 +193,16 @@ calendario chocaba con el estilo de las listas desplegables.
   normalmente no está disponible en el WebView de Android; el bloqueo táctil no cubre los botones
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
+
+### 2026-12-12 — Módulo 11: bloqueado por la suscripción de Strava
+
+- Desde el 1 de junio de 2026 Strava exige una **suscripción pagada** en la cuenta que crea la app de la
+  API (según guías de terceros; no se encontró la página oficial, confirmar en strava.com/settings/api).
+  El usuario **no tiene suscripción** y decide no configurarla por ahora.
+- Consecuencia: el módulo queda **implementado y probado con Strava simulado, pero sin usar**. Sin
+  `STRAVA_CLIENT_ID` ni `STRAVA_WORKER`, la app usa el método manual (descargar GPX y abrir Strava) y no
+  hace solicitudes a Strava; por eso puede publicarse sin romper nada.
+- Para retomarlo: contratar la suscripción, seguir `docs/STRAVA.md` y completar los dos valores.
 
 ### 2026-12-12 — Módulo 11: Integración avanzada con Strava (rama `claude/strava`, sin publicar)
 
@@ -349,6 +359,7 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Strava: no se sobrescriben salidas por cambios en Strava sin que el usuario toque «Aplicar» (solo nombre y tipo) | política explícita de actualización |
 | 2026-12-12 | Strava: tope propio de 60 solicitudes/15 min y 500/día, una sola sincronización a la vez, automática como máximo cada 30 min, reintentos con espera creciente (máx. 5) | límites de la API |
 | 2026-12-12 | Strava: subida automática desactivada por defecto y solo para salidas grabadas después de activarla | no publicar salidas sin consentimiento |
+| 2026-12-12 | Strava: sin suscripción del usuario, se mantiene el método manual (GPX); no buscar otras vías de acceso a la API | requisito de Strava desde junio 2026 |
 
 ---
 

@@ -1,5 +1,10 @@
 # Subida directa a Strava: configuración (una sola vez)
 
+> **Requisito (2026):** desde el 1 de junio de 2026 Strava exige una **suscripción pagada** en la cuenta
+> que crea la app de la API (según guías de terceros; confírmalo en https://www.strava.com/settings/api).
+> Sin ella no se puede completar el paso 1 y la app sigue con el método manual (GPX), que es gratis.
+> A diciembre de 2026 el dueño de BiciCleteam no tiene suscripción: la conexión directa no está configurada.
+
 Strava exige un **secreto de cliente** para conectar cuentas, y ese secreto no puede ir en una web
 pública. Por eso hay un intermediario mínimo en `strava-worker/` que corre gratis en Cloudflare Workers
 (plan gratuito: 100.000 solicitudes al día). Solo canjea y renueva tokens y reenvía la subida del GPX;
