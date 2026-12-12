@@ -93,7 +93,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, CICLOCOMPUTADOR.md, R
 | Respaldo | `buildBackup`, `importBackup`, Google Drive (`gd…`) |
 | Compartir | link/QR, tarjeta para WhatsApp, GPX, curso FIT, vuelo 3D/video |
 | Seguridad | SOS (`showSos`), Sígueme en vivo, grupo en vivo |
-| Ciclocomputador | `ccOpen`, `ccTick`, `ccPause`, `ccLock`, `CC_PROF`, `ccCfg` (rama `claude/ciclocomputador`) |
+| Ciclocomputador | `ccOpen`, `ccTick`, `ccPause`, `ccLock`, `CC_PROF`, `ccCfg` |
 
 ---
 
@@ -120,7 +120,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 7 | Carga de entrenamiento y fatiga | **En análisis** | Existe `rideLoad(r)` (carga por potencia, por pulso o estimada), pero **no se usa en ninguna pantalla** (código huérfano, ya sin uso en `main`). FTP desactivado (`prof.ftp=0`) | Decidir modelo (carga aguda/crónica, forma), pantalla y uso de `rideLoad` |
 | 8 | Alimentación e hidratación inteligente | Base: **Publicado** · inteligente: **Pendiente** | Recordatorios de comer y de beber por tiempo, aviso de comer ~25 min antes de subidas largas, fuentes de agua en la ruta, calorías estimadas en el Análisis | Recomendaciones según duración, clima y desnivel |
 | 9 | Planificador inteligente de brevet | **Pendiente** | Nada específico (sí hay ruta, clima, agua, puntos de interés y tiempos estimados que puede reutilizar) | Todo |
-| 10 | Modo ciclocomputador profesional | **En pruebas** (rama `claude/ciclocomputador`, sin publicar) · antes: base Publicado | Pantalla de ciclocomputador sobre la navegación: 30 indicadores, perfiles Básico/Entrenamiento/Montaña/Completo/Personalizado, columnas, tamaño, unidades km/mi, pausa manual, bloqueo táctil, confirmación al terminar, aviso de GPS, alertas de velocidad y zona de pulso. Usa el mismo registro (`nav.rec`). Detalle en `docs/CICLOCOMPUTADOR.md` | Probar en Android: pantalla apagada, sensores reales, batería, orientación; validar con salidas reales |
+| 10 | Modo ciclocomputador profesional | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Pantalla de ciclocomputador sobre la navegación: 30 indicadores, perfiles Básico/Entrenamiento/Montaña/Completo/Personalizado, columnas, tamaño, unidades km/mi, pausa manual, bloqueo táctil, confirmación al terminar, aviso de GPS, alertas de velocidad y zona de pulso. Usa el mismo registro (`nav.rec`). Detalle en `docs/CICLOCOMPUTADOR.md` | Probar en Android: pantalla apagada, sensores reales, batería, orientación; validar con salidas reales |
 | 11 | Integración avanzada con Strava | **Implementado, no operativo** | Subida directa por la API oficial a través de `strava-worker` (el secreto vive en el Worker, no en la app); sin configurar se usa el método manual (GPX + abrir Strava) | Configurar el Worker y los IDs; definir «avanzada» (descarga de actividades, segmentos…) |
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
 
@@ -192,6 +192,12 @@ calendario chocaba con el estilo de las listas desplegables.
   normalmente no está disponible en el WebView de Android; el bloqueo táctil no cubre los botones
   físicos; sin rutas guardadas, «Navegar» sigue empezando a grabar sin mostrar el menú (comportamiento
   anterior, no modificado).
+
+### 2026-12-12 — Publicación del Módulo 10
+
+- Con autorización del usuario, la rama `claude/ciclocomputador` se sube a GitHub y pasa a `main`:
+  se publican la web y un APK nuevo. Estado: *En pruebas → Publicado* (pendiente de validar en el
+  teléfono: pantalla apagada, sensores reales, batería, orientación).
 
 ### 2026-12-12 — Publicación del Módulo 3
 
