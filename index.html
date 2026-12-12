@@ -781,7 +781,10 @@ $('#wpl').addEventListener('click',e=>{
   else if(b.dataset.u!=null){const i=+b.dataset.u;[n[i-1],n[i]]=[n[i],n[i-1]];setWps(n)}
   else if(b.dataset.d!=null){const i=+b.dataset.d;[n[i+1],n[i]]=[n[i],n[i+1]];setWps(n)}
 });
-function setWps(n,noHist){if(!noHist){hist.push(wps.slice());if(hist.length>60)hist.shift()}wps=n;imported=false;drawMarkers();recompute()}
+/* si el mapa queda sin puntos, lo que dibujes después es una ruta NUEVA (antes seguía "Editando" y al guardar reemplazaba la anterior) */
+let lastEdit=null;
+function detachEdit(){if(!editId)return;lastEdit={id:editId,name:$('#fName').value};editId=null;$('#planT').textContent='Guardar ruta';$('#fName').value='';saveDraft()}
+function setWps(n,noHist){if(!noHist){hist.push(wps.slice());if(hist.length>60)hist.shift()}wps=n;imported=false;if(!n.length)detachEdit();drawMarkers();recompute()}
 
 /* nombres de las paradas (OpenStreetMap, máx. 1 consulta por segundo) */
 const rq=[];let rbusy=false;
@@ -802,7 +805,8 @@ map.on('click',e=>{if(!canAdd())return;if(wps.length<2)return addAt(e.latlng);
   const d=document.createElement('div');d.className='cpop';const b=document.createElement('button');b.className='pri';b.textContent='+ Agregar destino aquí';b.onclick=()=>{map.closePopup();addAt(e.latlng)};d.append(b);
   L.popup({closeButton:false,offset:[0,-2],className:'addpop'}).setLatLng(e.latlng).setContent(d).openOn(map)});
 map.on('contextmenu',e=>{if(canAdd())addAt(e.latlng)});
-$('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');wps=hist.pop();imported=false;drawMarkers();recompute()};
+$('#bUndo').onclick=()=>{if(!hist.length)return toast('Nada que deshacer');const was0=!wps.length;wps=hist.pop();
+  if(was0&&wps.length&&lastEdit&&!editId&&load().some(r=>r.id===lastEdit.id)){editId=lastEdit.id;$('#fName').value=lastEdit.name;$('#planT').textContent='Editando: '+(lastEdit.name||'ruta');lastEdit=null;saveDraft()}imported=false;drawMarkers();recompute()};
 $('#bRev').onclick=()=>{if(imported){track.reverse();seg.reverse();buildSamples(++run);return}if(wps.length<2)return;setWps(wps.slice().reverse())};
 $('#bLoop').onclick=()=>{if(wps.length<2)return toast('Marca al menos dos puntos');setWps([...wps,{...wps[0]}])};
 $('#bRevMap').onclick=()=>{if(track.length<2)return toast('Primero arma la ruta');$('#bRev').click();toast('Ruta invertida: las flechas muestran el nuevo sentido')};
@@ -1254,7 +1258,7 @@ $('#file').onchange=async e=>{
     let n=[...doc.getElementsByTagName('trkpt')];if(!n.length)n=[...doc.getElementsByTagName('rtept')];
     const pts=n.map(x=>{const el=x.getElementsByTagName('ele')[0];return [+x.getAttribute('lat'),+x.getAttribute('lon'),el?+el.textContent:null]}).filter(p=>isFinite(p[0])&&isFinite(p[1]));
     if(pts.length<2)return toast('El archivo no trae puntos de ruta');
-    const nm=doc.getElementsByTagName('name')[0];if(nm&&!$('#fName').value)$('#fName').value=nm.textContent.trim();
+    detachEdit();const nm=doc.getElementsByTagName('name')[0];if(nm&&!$('#fName').value)$('#fName').value=nm.textContent.trim();
     hist.push(wps.slice());wps=[];imported=true;track=pts;seg=[];drawMarkers();saveDraft();
     map.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])),{padding:[30,30]});
     await buildSamples(++run);toast('Ruta importada');
@@ -1556,6 +1560,7 @@ async function makeLoop(){
     if(!st){const c=map.getCenter();st=[c.lat,c.lng];stName='Centro del mapa'}
     const dv=$('#lgDir').value,th=dv==='r'?Math.random()*360:+dv,target=km*1000;
     let r=target/1.25/(2*Math.PI),best=null;
+    detachEdit();
     /* 4 puntos en un círculo que pasa por el inicio; se ajusta el radio hasta acercarse a la distancia pedida */
     for(let it=0;it<4;it++){
       const C=destPt(st,th,r),back=(th+180)%360,jit=dv==='r'?0:8,pts=[90,180,270].map((a,i)=>destPt(C,(back+a+(i-1)*jit)%360,r));
