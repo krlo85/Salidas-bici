@@ -602,7 +602,7 @@ html.native .web-only{display:none}
   <a class="btn pri" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="sSms">SMS</a><a class="btn" id="sTel">Llamar</a>
   <a class="btn red" href="tel:131">Llamar 131 · SAMU (ambulancia)</a><a class="btn" href="tel:133">Llamar 133 · Carabineros</a>
   <button id="sosClose" style="width:100%;margin-top:10px">Cerrar</button></div></div>
-<div class="sheet rvs" id="rv" hidden><div class="sbox"><div class="shead"><h3 id="rvT"></h3><button id="rvClose">Cerrar</button></div><p class="note" id="rvM" style="margin:0 0 10px"></p><div id="rvMap" class="rvmap" role="img" aria-label="Mapa de la ruta recorrida"></div><button class="pri" id="rvEdit" style="width:100%;margin-top:12px"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar como ruta nueva</button><p class="note">Abre Planificar con este recorrido como base. La salida terminada no cambia.</p></div></div>
+<div class="sheet rvs" id="rv" hidden><div class="sbox"><div class="shead"><h3 id="rvT"></h3><button id="rvClose">Cerrar</button></div><p class="note" id="rvM" style="margin:0 0 10px"></p><div id="rvMap" class="rvmap" role="img" aria-label="Mapa de la ruta recorrida"></div><div id="rvBody" style="margin-top:14px"></div><button class="pri" id="rvEdit" style="width:100%;margin-top:4px"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Editar como ruta nueva</button><p class="note">Abre Planificar con este recorrido como base. La salida terminada no cambia.</p></div></div>
 <div class="sheet" id="anl" hidden><div class="sbox"><div class="shead"><h3 id="anT"></h3><div style="display:flex;gap:6px"><button id="anStrava" class="strava">Subir a Strava</button><button id="anClose">Cerrar</button></div></div><div id="anBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -832,7 +832,7 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
  .subnav{top:var(--sat)}}
 .shead{padding-top:calc(12px + var(--sat))}
 /* ver ruta de una salida terminada: solo el mapa */
-.rvmap{height:min(64vh,560px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
+.rvmap{height:min(44vh,420px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101318}
 /* Sobre el mapa de navegación y en el video 3D el fondo siempre es oscuro: letras e íconos blancos también en modo claro */
 body.nav .navbot button,body.nav .nnorth,body.nav .nnorth svg.ic,.nfold,.fly .flybar button{color:#fff!important}
 .nfold{background:rgba(13,15,19,.72)!important;border-color:rgba(255,255,255,.22)!important}
@@ -1439,13 +1439,17 @@ $('#bNew').onclick=()=>editId?$('#ebCancel').click():resetPlan();
 let rvMap=null,rvLy=null,rvId=null;
 function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const A=r.act,P=(A&&A.pts&&A.pts.length>1?A.pts:r.track||[]).map(p=>[p[0],p[1]]);if(P.length<2){toast('Esta salida no tiene recorrido');return}
-  $('#rvT').textContent=r.name;$('#rvM').textContent=A?`${nf(A.dist/1000,1)} km · ${fmtDur(A.moving)} · ↑${A.up} m`:`${nf(+r.km||0,1)} km · ↑${Math.round(r.up||0)} m`;
+  $('#rvT').textContent=r.name;const dd=r.date?new Date(r.date+'T12:00'):null;
+  $('#rvM').textContent=(dd?dd.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}):'')+(r.time?' · '+r.time:'');
   $('#rv').hidden=false;$('#rv').scrollTop=0;
+  if(A&&A.pts&&A.pts.length>1)openAnalysis(id,$('#rvBody'));else $('#rvBody').innerHTML=`<div class="kpis"><div><small>Distancia</small><b>${nf(+r.km||0,1)} km</b></div><div><small>Subida</small><b>${Math.round(r.up||0)} m</b></div></div>`;
   if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false)}
   const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
   if(rvLy)rvLy.remove();const tl=thinIdx(P.length,1500).map(i=>P[i]);
   rvLy=L.layerGroup([L.polyline(tl,{color:'#000',weight:8,opacity:.35}),L.polyline(tl,{color:'#ff7a1a',weight:5}),
     L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(P[P.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(rvMap);
+  const cm=L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
+  anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();return}cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
 $('#rvClose').onclick=()=>{$('#rv').hidden=true};
 $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=true;if(!r)return;
@@ -2329,11 +2333,19 @@ function anlChart(el,S,key,col,unit,dec){
   o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="${col}" opacity=".18"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
   el.innerHTML=o;
   const vals=pts.map(p=>p[key]),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
-  el.closest('.ch').querySelector('small').textContent=`prom. ${nf(avg,dec)} · máx. ${nf(Math.max(...vals),dec)} ${unit}`;
+  const sm=el.closest('.ch').querySelector('small'),txt=`prom. ${nf(avg,dec)} · máx. ${nf(Math.max(...vals),dec)} ${unit}`;sm.textContent=txt;
+  /* deslizar sobre el gráfico: muestra el valor en ese punto (y lo marca en el mapa de «Ver ruta») */
+  el.style.touchAction='pan-y';el.insertAdjacentHTML('beforeend',`<g class="cur" visibility="hidden"><line y1="${T0}" y2="${H-B0}" stroke="var(--ink)" stroke-opacity=".5"/><circle r="4" fill="${col}" stroke="#fff" stroke-width="2"/></g>`);
+  const g=el.querySelector('.cur'),gl=g.querySelector('line'),gc=g.querySelector('circle');
+  const mv=e=>{const rc=el.getBoundingClientRect(),d=Math.max(0,Math.min(D,(e.clientX-rc.left-L0)/(W-L0-R0)*D));let lo2=0,hi2=pts.length-1;while(hi2-lo2>1){const m=(lo2+hi2)>>1;if(pts[m].d<d)lo2=m;else hi2=m}const p=d-pts[lo2].d<pts[hi2].d-d?pts[lo2]:pts[hi2];
+    const X=x(p.d);gl.setAttribute('x1',X);gl.setAttribute('x2',X);gc.setAttribute('cx',X);gc.setAttribute('cy',y(p[key]));g.setAttribute('visibility','visible');
+    sm.textContent=`${nf(p[key],dec)} ${unit} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
+  el.onpointerdown=el.onpointermove=mv;el.onpointerleave=el.onpointercancel=()=>{g.setAttribute('visibility','hidden');sm.textContent=txt;if(anlScrub)anlScrub(null)};
 }
-function openAnalysis(id){
+let anlScrub=null;
+function openAnalysis(id,box){
   const r=load().find(x=>x.id===id);if(!r||!r.act)return;const A=r.act,P=A.pts||[];
-  const S=[];let d=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st}S.push({d,e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
+  const S=[];let d=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st}S.push({d,lat:P[i][0],lng:P[i][1],e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
   if(S.length>2)smoothE(S,Math.min(150,Math.max(60,S[S.length-1].d/40)));
   for(let i=0;i<S.length;i++){let a=i,b=i;while(a>0&&S[i].t-S[a-1].t<=15)a--;while(b<S.length-1&&S[b+1].t-S[i].t<=15)b++;const dt=S[b].t-S[a].t;const v=dt>0?(S[b].d-S[a].d)/dt*3.6:null;S[i].v=v!=null&&v<90?v:null}
   const sp=[];for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],dt=b.t-a.t,ds=b.d-a.d,k=Math.floor(a.d/1000);
@@ -2357,6 +2369,7 @@ function openAnalysis(id){
   h+=ch.map(([k,n])=>`<div class="ch"><div class="chh"><b>${n}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join('');
   {const Z=zoneTimes(P);if(Z.zh)h+=zoneBars(Z.zh,'Tiempo en zonas de pulso');if(Z.zp)h+=zoneBars(Z.zp,'Tiempo en zonas de potencia');if(!Z.zh&&!Z.zp&&(A.hrAvg||A.pwAvg))h+='<p class="note">Configura tu FC máxima en Ajustes para ver el tiempo en zonas de pulso.</p>'}
   h+=`<h3>Parciales por kilómetro</h3><div class="scroll"><table class="tb"><thead><tr><th>Km</th><th>Tiempo</th><th>km/h</th><th>↑ m</th>${hasHr?'<th>ppm</th>':''}</tr></thead><tbody>${sp.filter(Boolean).map(s=>`<tr><td>${s.dist<950?nf(s.k+s.dist/1000,1):s.k+1}</td><td>${s.t?Math.floor(s.t/60)+':'+pad(Math.round(s.t%60)):'–'}</td><td>${s.t?nf(s.dist/s.t*3.6,1):'–'}</td><td>${Math.round(s.up)}</td>${hasHr?`<td>${s.hn?Math.round(s.hr/s.hn):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+  if(box){box.innerHTML=h;requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart(box.querySelector(`svg[data-k="${k}"]`),S,k,c,u,dec)));return}
   anlId=id;$('#anT').textContent=r.name;$('#anBody').innerHTML=h;$('#anl').hidden=false;$('#anl').scrollTop=0;
   requestAnimationFrame(()=>ch.forEach(([k,,c,u,dec])=>anlChart($(`#anBody svg[data-k="${k}"]`),S,k,c,u,dec)));
 }
