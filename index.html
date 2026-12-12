@@ -512,8 +512,9 @@ html.native .web-only{display:none}
     <h4 class="sub">Tu ritmo</h4><label class="lsw" style="padding-top:0"><span>Usar mis tiempos en las estimaciones<small>Duración, clima en la ruta y puertos</small></span><input type="checkbox" id="paceOn" checked></label><div id="paceTbl"></div></div>
   <p class="grp">En ruta</p>
   <div class="card fold" id="cNavS"><h3 class="foldh" tabindex="0" role="button" aria-expanded="false">Navegación<small class="fsum"></small></h3>
-    <label for="fEat">Recordatorio de comer y beber</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="20">Cada 20 min</option><option value="30" selected>Cada 30 min</option><option value="45">Cada 45 min</option></select>
-    <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo.</p>
+    <div class="row"><div><label for="fDrink">Recordatorio de beber</label><select id="fDrink" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="15">Cada 15 min</option><option value="20" selected>Cada 20 min</option><option value="30">Cada 30 min</option></select></div><div><label for="fEat">Recordatorio de comer</label><select id="fEat" style="width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;font-size:16px"><option value="0">No</option><option value="30">Cada 30 min</option><option value="40">Cada 40 min</option><option value="45" selected>Cada 45 min</option><option value="60">Cada 60 min</option></select></div></div>
+    <p class="note">Te avisa por voz y vibración cada cierto tiempo de pedaleo. Lo recomendado: beber unos sorbos cada 15–20 min y comer algo cada 30–45 min en salidas de más de una hora.</p>
+    <label class="lsw"><span>Comer antes de las subidas<small>Unos 25 min antes de una subida larga (más de 150 m de desnivel o 10 min) te avisa para comer y beber: los carbohidratos tardan ese tiempo en darte energía y así no te «vacías» subiendo</small></span><input type="checkbox" id="preEat" checked></label>
     <label class="lsw"><span>Tonos de aviso<small>Cada aviso suena y vibra distinto: subida (3 largas), giro (2 cortas), fuera de ruta (larga), comer (4 cortas)</small></span><input type="checkbox" id="toneOn" checked></label>
     <button id="toneTest" style="width:100%;margin:4px 0 8px">Probar los avisos</button>
     <label class="lsw"><span>Vista de subida<small>Al llegar a una subida, la muestra en tramos de 500 m con su pendiente y te avisa los cambios</small></span><input type="checkbox" id="cproOn" checked></label>
@@ -794,6 +795,11 @@ body.nav.curvewarn .navbot .num,body.nav.curvewarn .navtop .l2,body.nav.curvewar
 /* aviso de arriba siempre centrado */
 body.nav .navtop{text-align:center}body.nav .navtop .turn{justify-content:center;text-align:left;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
 body.nav.curvewarn .navtop .turn.warn{background:rgba(255,59,48,.75)!important;border-color:rgba(255,140,130,.6)!important}
+
+/* los textos sobre el mapa al navegar son siempre blancos (en modo claro el texto oscuro con sombra negra no se veía) */
+body.nav:not(.saver) .navbot,body.nav:not(.saver) .navbot .num,body.nav:not(.saver) .navbot small,body.nav:not(.saver) .navtop,body.nav:not(.saver) .navtop .l1,body.nav:not(.saver) .navtop .l2,body.nav:not(.saver) .navtop .l3{color:#fff}
+body.nav:not(.saver) .navtop .l1{color:#ffb066}
+body.nav:not(.saver) .navbot small{color:#e8ecf1}
 </style>
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <script>
@@ -1744,6 +1750,10 @@ function onPos(lat,lng,spd,hdg,sim,alt){
 }
 function checkAlerts(){
   const d=nav.d,D=nav.cum[nav.cum.length-1];
+  /* comer ~25 min antes de una subida larga: los carbohidratos tardan 20–30 min en hacer efecto */
+  if($('#preEat')&&$('#preEat').checked&&nav.rec)climbs.forEach((c,i)=>{const f=nav.flags[i];if(!f||f.pre||d>=c.s)return;const dur=secAt(c.e)-secAt(c.s);if(c.gain<150&&dur<600)return;
+    const tl=secAt(c.s)-secAt(d);if(tl<=25*60&&tl>=5*60){f.pre=1;const r=nav.rec,eat=(+$('#fEat').value||0)*60,drk=(+$('#fDrink').value||0)*60;if(eat)r.eatNext=r.moving+eat;if(drk)r.drinkNext=r.moving+drk;
+      alertNav(`En unos ${Math.round(tl/60)} minutos empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento. Come algo ahora y toma agua para llegar con energía`,'food')}});
   climbs.forEach((c,i)=>{const f=nav.flags[i],to=c.s-d;
     if(d<c.s){
       if(!f.a&&to<=1000&&to>350){f.a=1;alertNav(`En 1 kilómetro empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento`,'climb')}
@@ -1941,7 +1951,7 @@ function checkTurns(){
   if(!f.a&&to<=160&&to>50){f.a=1;say(`En ${Math.round(to/10)*10} metros, ${t.txt.toLowerCase()}`)}
   else if(!f.b&&to<=35){f.a=f.b=1;say(t.txt);cue('turn')}
 }
-function newRec(now){return {pts:[],dist:0,moving:0,up:0,max:0,eRef:null,startT:now,endT:now,lastT:now,lastP:null,lap:0,lapT:0,eatNext:(+$('#fEat').value||0)*60,paused:false}}
+function newRec(now){return {pts:[],dist:0,moving:0,up:0,max:0,eRef:null,startT:now,endT:now,lastT:now,lastP:null,lap:0,lapT:0,eatNext:(+$('#fEat').value||0)*60,drinkNext:(+$('#fDrink').value||0)*60,paused:false}}
 function record(P,spd,now){
   const r=nav.rec,dt=(now-r.lastT)/1000;r.lastT=now;r.endT=now;
   const moving=spd>=0.8;r.paused=!moving;
@@ -1957,7 +1967,9 @@ function record(P,spd,now){
   const lap=Math.floor(r.dist/5000);
   if(lap>r.lap){r.lap=lap;const lt=r.moving-r.lapT;r.lapT=r.moving;if(lt>0)say(`Kilómetro ${lap*5}. Últimos 5 kilómetros en ${Math.round(lt/60)} minutos, promedio ${Math.round(5000/lt*3.6)} kilómetros por hora`+ghostTxt())}
   const eat=(+$('#fEat').value||0)*60;
-  if(eat&&r.moving>=r.eatNext){r.eatNext=r.moving+eat;alertNav('Hora de tomar agua y comer algo','food')}
+  const drk=(+$('#fDrink').value||0)*60,eatNow=eat&&r.moving>=r.eatNext,drinkNow=drk&&r.moving>=(r.drinkNext||drk);
+  if(eatNow){r.eatNext=r.moving+eat;if(drk)r.drinkNext=r.moving+drk;alertNav('Hora de comer algo y tomar agua','food')}
+  else if(drinkNow){r.drinkNext=r.moving+drk;alertNav('Toma unos sorbos de agua','food')}
 }
 let pendingAct=null;
 function askSaveAct(r){
@@ -2069,8 +2081,10 @@ function sunInfo(){
   el.textContent=txt;
 }
 ['#fDate','#fTime'].forEach(s=>$(s).addEventListener('change',sunInfo));
-try{const v=localStorage.getItem('salidas-bici-comer');if(v!=null)$('#fEat').value=v}catch(e){}
+try{const v=localStorage.getItem('salidas-bici-comer');if(v!=null)$('#fEat').value=v;if($('#fEat').selectedIndex<0)$('#fEat').value='45'}catch(e){}
 $('#fEat').addEventListener('change',()=>{try{localStorage.setItem('salidas-bici-comer',$('#fEat').value)}catch(e){}});
+try{const v=localStorage.getItem('salidas-bici-beber');if(v!=null)$('#fDrink').value=v;const p=localStorage.getItem('salidas-bici-precomer');if(p!=null)$('#preEat').checked=p==='1'}catch(e){}
+$('#fDrink').addEventListener('change',()=>{try{localStorage.setItem('salidas-bici-beber',$('#fDrink').value)}catch(e){}});$('#preEat').addEventListener('change',()=>{try{localStorage.setItem('salidas-bici-precomer',$('#preEat').checked?'1':'0')}catch(e){}});
 function shareGpx(name,pts,onlyFile,wpts){
   const xml=gpxText(name,pts,wpts),fn=fileName(name)+'.gpx';
   return shareText(fn,xml,'application/gpx+xml',name,onlyFile);
@@ -2341,7 +2355,7 @@ function drawCols(){}
 function buildBackup(){const o={app:'salidas-bici',v:1,fecha:new Date().toISOString(),data:{}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('salidas-bici')&&k!==COLC&&k!==GDK)o.data[k]=localStorage.getItem(k)}}catch(e){}
   o.data[LS]=JSON.stringify(RIDES);return o}
-const BK_KEYS=['salidas-bici-casa','salidas-bici-sos','salidas-bici-comer','salidas-bici-capa','salidas-bici-pantallas','salidas-bici-tonos','salidas-bici-dia','salidas-bici-cpro','salidas-bici-trafico','salidas-bici-perfil','salidas-bici-ritmo','salidas-bici-metas','salidas-bici-nombre'];
+const BK_KEYS=['salidas-bici-beber','salidas-bici-precomer','salidas-bici-casa','salidas-bici-sos','salidas-bici-comer','salidas-bici-capa','salidas-bici-pantallas','salidas-bici-tonos','salidas-bici-dia','salidas-bici-cpro','salidas-bici-trafico','salidas-bici-perfil','salidas-bici-ritmo','salidas-bici-metas','salidas-bici-nombre'];
 function importBackup(o){if(!o||o.app!=='salidas-bici'||!o.data)throw new Error('formato');
   const cur=load(),inc=JSON.parse(o.data[LS]||'[]'),ids=new Set(cur.map(r=>r.id));let n=0;inc.forEach(r=>{if(!ids.has(r.id)){cur.push(r);n++}});store(cur);
   const cd=JSON.parse(o.data[COLK]||'{}');Object.entries(cd).forEach(([id,v])=>{if(!colDone[id])colDone[id]=v;else{const rs=new Set(colDone[id].asc.map(a=>a.rid+a.date));(v.asc||[]).forEach(a=>{if(!rs.has(a.rid+a.date))colDone[id].asc.push(a)})}});saveDone();
@@ -2559,7 +2573,7 @@ function renderPOI(){const el=$('#poiBox');if(!el)return;
   $('#poiShow').onchange=e=>{try{localStorage.setItem('salidas-bici-poi',e.target.checked?'1':'0')}catch(err){}drawPOI()}}
 /* desplegar Terreno y Viento y clima; el resumen se arma con las primeras cifras de la tarjeta */
 document.querySelectorAll('.fold').forEach(c=>{const hd=c.querySelector('.foldh'),tg=()=>{const on=!c.classList.contains('open');c.classList.toggle('open',on);hd.setAttribute('aria-expanded',String(on))};hd.onclick=tg;hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
-  const sum=()=>{let t='';if(c.id==='cNavS'){const on=id=>$(id)&&$(id).checked,e=$('#fEat');const p=[e&&+e.value?'Comer cada '+e.value+' min':'Sin recordatorio de comer'];if(on('#toneOn'))p.push('tonos');if(on('#cproOn'))p.push('vista de subida');if(on('#dayOn'))p.push('mapa claro de día');if(on('#simOn'))p.push('Simular');t=p.join(' · ')}else if(c.id==='cPerf'){const v=id=>{const e=$(id);return e?(e.value||e.placeholder):''};t='FC máx. '+v('#pfMax')+' · reposo '+v('#pfRest')+' · '+($('#paceOn')&&$('#paceOn').checked?'ritmo propio activado':'ritmo de referencia')}else if(c.id==='cTer'){const tx=e=>[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' ');const li=[...c.querySelectorAll('.leg li')].slice(0,2).map(tx);t=li.join(' · ')}else{const ns=[...c.querySelectorAll('.num')].slice(0,3).map(n=>{const lb=n.parentElement.querySelector('small');return (lb?lb.textContent.trim().replace(/^./,m=>m.toUpperCase()).replace(/^(\S+)(.*)$/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y)+' ':'')+n.textContent.replace(/\s+/g,' ').trim()});t=ns.join(' · ')}const f=c.querySelector('.fsum');if(f.textContent!==t)f.textContent=t};
+  const sum=()=>{let t='';if(c.id==='cNavS'){const on=id=>$(id)&&$(id).checked,e=$('#fEat');const dk=$('#fDrink'),p=[dk&&+dk.value?'Beber cada '+dk.value+' min':'Sin recordatorio de beber',e&&+e.value?'comer cada '+e.value:'sin comer'];if(on('#preEat'))p.push('comer antes de subidas');if(on('#toneOn'))p.push('tonos');if(on('#cproOn'))p.push('vista de subida');if(on('#dayOn'))p.push('mapa claro de día');if(on('#simOn'))p.push('Simular');t=p.join(' · ')}else if(c.id==='cPerf'){const v=id=>{const e=$(id);return e?(e.value||e.placeholder):''};t='FC máx. '+v('#pfMax')+' · reposo '+v('#pfRest')+' · '+($('#paceOn')&&$('#paceOn').checked?'ritmo propio activado':'ritmo de referencia')}else if(c.id==='cTer'){const tx=e=>[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' ');const li=[...c.querySelectorAll('.leg li')].slice(0,2).map(tx);t=li.join(' · ')}else{const ns=[...c.querySelectorAll('.num')].slice(0,3).map(n=>{const lb=n.parentElement.querySelector('small');return (lb?lb.textContent.trim().replace(/^./,m=>m.toUpperCase()).replace(/^(\S+)(.*)$/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y)+' ':'')+n.textContent.replace(/\s+/g,' ').trim()});t=ns.join(' · ')}const f=c.querySelector('.fsum');if(f.textContent!==t)f.textContent=t};
   new MutationObserver(sum).observe(c,{childList:true,subtree:true,characterData:true});c.addEventListener('input',sum);c.addEventListener('change',sum);sum()});
 $('#poiBox').addEventListener('click',e=>{const b=e.target.closest('.poik');if(b){const p=pois.find(x=>x.d==+b.dataset.d);if(p){if(!poiOn()){localStorage.setItem('salidas-bici-poi','1');drawPOI();renderPOI()}map.setView([p.lat,p.lng],16)}return}
   if(e.target.closest('[data-act=poi]')){poiKey='';routePOI()}});
