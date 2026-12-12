@@ -2,9 +2,9 @@
 import os, re, shutil, sys
 A='android/app/src/main'
 m=open(f'{A}/AndroidManifest.xml').read()
-perms=['ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION','FOREGROUND_SERVICE','FOREGROUND_SERVICE_LOCATION','POST_NOTIFICATIONS','VIBRATE','WAKE_LOCK']
+perms=['ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION','CAMERA','FOREGROUND_SERVICE','FOREGROUND_SERVICE_LOCATION','POST_NOTIFICATIONS','VIBRATE','WAKE_LOCK']
 add=''.join(f'    <uses-permission android:name="android.permission.{p}" />\n' for p in perms if p not in m)
-add+='    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n'
+add+='    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
 add+='    <queries>\n        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>\n    </queries>\n'
 m=m.replace('</manifest>',add+'</manifest>')
 m=m.replace('android:name=".MainActivity"','android:name=".MainActivity"\n            android:screenOrientation="portrait"',1)
