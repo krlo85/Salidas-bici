@@ -506,6 +506,7 @@ html.native .web-only{display:none}
 <section class="pane" id="tab-set" hidden>
   <p class="grp">Tú</p>
   <div class="card fold" id="cPerf"><h3 class="foldh" tabindex="0" role="button" aria-expanded="false">Perfil del ciclista<small class="fsum"></small></h3>
+    <div class="row"><div><label for="pfAge">Edad (años)</label><input id="pfAge" type="number" inputmode="numeric" min="10" max="95" placeholder="Ej.: 40"></div><div><label for="pfKg">Peso (kg)</label><input id="pfKg" type="number" inputmode="decimal" min="30" max="200" step="0.5" placeholder="Ej.: 72"></div></div>
     <div class="row"><div><label for="pfMax">FC máxima</label><input id="pfMax" type="number" inputmode="numeric" min="120" max="230" placeholder="190"></div><div><label for="pfRest">FC en reposo</label><input id="pfRest" type="number" inputmode="numeric" min="30" max="100" placeholder="60"></div></div>
     <div id="pfZones" style="margin-top:12px"></div>
     <p class="note">Zonas de pulso según % de tu FC máxima. Se usan en la navegación y en el análisis de cada salida.</p>
@@ -2257,7 +2258,10 @@ function openAnalysis(id){
   const hasHr=sp.some(s=>s&&s.hn);
   const kp=[['Distancia',nf(A.dist/1000,2)+' km'],['En movimiento',fmtDur(A.moving)],['Tiempo total',fmtDur(A.elapsed||A.moving)],['Vel. promedio',(A.moving?nf(A.dist/A.moving*3.6,1):'0')+' km/h'],['Vel. máxima',nf(A.max||0,1)+' km/h'],['Subida',A.up+' m']];
   if(A.wk)kp.push(['Entrenamiento',A.wk]);
-  if(A.hrAvg)kp.push(['Pulso prom. / máx.',A.hrAvg+' / '+A.hrMax+' ppm']);if(A.cadAvg)kp.push(['Cadencia prom.',A.cadAvg+' rpm']);if(A.pwAvg)kp.push(['Potencia prom. / máx.',A.pwAvg+' / '+A.pwMax+' W']);
+  if(A.hrAvg)kp.push(['Pulso prom. / máx.',A.hrAvg+' / '+A.hrMax+' ppm']);if(A.cadAvg)kp.push(['Cadencia prom.',A.cadAvg+' rpm']);
+  /* calorías estimadas con tu peso (MET según la velocidad media; con potencia, por el trabajo mecánico) */
+  if(prof.kg&&A.moving){const v=A.dist/A.moving*3.6,met=v<16?4:v<19?6:v<22?8:v<25?10:12,kc=A.pwAvg?Math.round(A.pwAvg*A.moving/1000/.24/4.184):Math.round(met*prof.kg*A.moving/3600);kp.push(['Calorías aprox.',kc.toLocaleString('es-CL')+' kcal'])}
+  if(prof.kg&&A.pwAvg)kp.push(['Potencia / peso',nf(A.pwAvg/prof.kg,2)+' W/kg']);if(A.pwAvg)kp.push(['Potencia prom. / máx.',A.pwAvg+' / '+A.pwMax+' W']);
   let h=`<div class="kpis">${kp.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`;
   if(A.plan){const pl=A.plan,rv=A.moving/3600,row=(n,p,v,f)=>`<tr><td>${n}</td><td>${p}</td><td>${v}</td><td>${f}</td></tr>`,df=(a,b,u,n)=>{const x=b-a;return (x>=0?'+':'−')+nf(Math.abs(x),n)+u};
     h+=`<h3>Planificado vs. real</h3><div class="scroll"><table class="tb"><thead><tr><th></th><th>Plan</th><th>Real</th><th>Dif.</th></tr></thead><tbody>
@@ -2573,7 +2577,7 @@ function renderPOI(){const el=$('#poiBox');if(!el)return;
   $('#poiShow').onchange=e=>{try{localStorage.setItem('salidas-bici-poi',e.target.checked?'1':'0')}catch(err){}drawPOI()}}
 /* desplegar Terreno y Viento y clima; el resumen se arma con las primeras cifras de la tarjeta */
 document.querySelectorAll('.fold').forEach(c=>{const hd=c.querySelector('.foldh'),tg=()=>{const on=!c.classList.contains('open');c.classList.toggle('open',on);hd.setAttribute('aria-expanded',String(on))};hd.onclick=tg;hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
-  const sum=()=>{let t='';if(c.id==='cNavS'){const on=id=>$(id)&&$(id).checked,e=$('#fEat');const dk=$('#fDrink'),p=[dk&&+dk.value?'Beber cada '+dk.value+' min':'Sin recordatorio de beber',e&&+e.value?'comer cada '+e.value:'sin comer'];if(on('#preEat'))p.push('comer antes de subidas');if(on('#toneOn'))p.push('tonos');if(on('#cproOn'))p.push('vista de subida');if(on('#dayOn'))p.push('mapa claro de día');if(on('#simOn'))p.push('Simular');t=p.join(' · ')}else if(c.id==='cPerf'){const v=id=>{const e=$(id);return e?(e.value||e.placeholder):''};t='FC máx. '+v('#pfMax')+' · reposo '+v('#pfRest')+' · '+($('#paceOn')&&$('#paceOn').checked?'ritmo propio activado':'ritmo de referencia')}else if(c.id==='cTer'){const tx=e=>[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' ');const li=[...c.querySelectorAll('.leg li')].slice(0,2).map(tx);t=li.join(' · ')}else{const ns=[...c.querySelectorAll('.num')].slice(0,3).map(n=>{const lb=n.parentElement.querySelector('small');return (lb?lb.textContent.trim().replace(/^./,m=>m.toUpperCase()).replace(/^(\S+)(.*)$/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y)+' ':'')+n.textContent.replace(/\s+/g,' ').trim()});t=ns.join(' · ')}const f=c.querySelector('.fsum');if(f.textContent!==t)f.textContent=t};
+  const sum=()=>{let t='';if(c.id==='cNavS'){const on=id=>$(id)&&$(id).checked,e=$('#fEat');const dk=$('#fDrink'),p=[dk&&+dk.value?'Beber cada '+dk.value+' min':'Sin recordatorio de beber',e&&+e.value?'comer cada '+e.value:'sin comer'];if(on('#preEat'))p.push('comer antes de subidas');if(on('#toneOn'))p.push('tonos');if(on('#cproOn'))p.push('vista de subida');if(on('#dayOn'))p.push('mapa claro de día');if(on('#simOn'))p.push('Simular');t=p.join(' · ')}else if(c.id==='cPerf'){const v=id=>{const e=$(id);return e?(e.value||e.placeholder):''};const P=(()=>{try{return prof}catch(x){return {}}})();t=(P.age?P.age+' años · ':'')+(P.kg?nf(P.kg,P.kg%1?1:0)+' kg · ':'')+'FC máx. '+String(P.hrMax||v('#pfMax')).replace(' (estimada)','')+' · reposo '+v('#pfRest')+' · '+($('#paceOn')&&$('#paceOn').checked?'ritmo propio activado':'ritmo de referencia')}else if(c.id==='cTer'){const tx=e=>[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' ');const li=[...c.querySelectorAll('.leg li')].slice(0,2).map(tx);t=li.join(' · ')}else{const ns=[...c.querySelectorAll('.num')].slice(0,3).map(n=>{const lb=n.parentElement.querySelector('small');return (lb?lb.textContent.trim().replace(/^./,m=>m.toUpperCase()).replace(/^(\S+)(.*)$/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y)+' ':'')+n.textContent.replace(/\s+/g,' ').trim()});t=ns.join(' · ')}const f=c.querySelector('.fsum');if(f.textContent!==t)f.textContent=t};
   new MutationObserver(sum).observe(c,{childList:true,subtree:true,characterData:true});c.addEventListener('input',sum);c.addEventListener('change',sum);sum()});
 $('#poiBox').addEventListener('click',e=>{const b=e.target.closest('.poik');if(b){const p=pois.find(x=>x.d==+b.dataset.d);if(p){if(!poiOn()){localStorage.setItem('salidas-bici-poi','1');drawPOI();renderPOI()}map.setView([p.lat,p.lng],16)}return}
   if(e.target.closest('[data-act=poi]')){poiKey='';routePOI()}});
@@ -3162,7 +3166,9 @@ setInterval(()=>{if(grp)renderGrp()},15000);
 function extrasAfterPaint(){findDescCurves();renderCurvNote();planFood();routeWater();routeCols();routePOI()}
 
 /* ================= entrenamiento: zonas, carga e intervalos ================= */
-const PK='salidas-bici-perfil';let prof={hrMax:190,hrRest:60,ftp:0};
+const PK='salidas-bici-perfil';let prof={hrMax:190,hrRest:60,ftp:0,age:0,kg:0};
+/* FC máxima estimada por edad (Tanaka: 208 − 0,7 × edad) si no la ingresaste */
+const hrMaxEst=()=>prof.age?Math.round(208-.7*prof.age):0;
 try{Object.assign(prof,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}prof.ftp=0;
 const ZC=['#9aa3ab','#1a73e8','#2f9e5b','#e0a100','#d7263d','#8e44ad'];
 const ZN=['Z1 recuperación','Z2 resistencia','Z3 tempo','Z4 umbral','Z5 máximo','Z6 anaeróbico'];
@@ -3170,11 +3176,11 @@ const EFF=['muy suave','suave, puedes conversar','moderado','fuerte','muy fuerte
 const hrZone=hr=>{const m=prof.hrMax;if(!hr||!m)return null;const f=hr/m;return f<.6?0:f<.7?1:f<.8?2:f<.9?3:4};
 const pwZone=()=>null;
 function renderProfile(){
-  $('#pfMax').value=prof.hrMax||'';$('#pfRest').value=prof.hrRest||'';
+  $('#pfMax').value=prof.hrSet===false?'':prof.hrMax||'';$('#pfRest').value=prof.hrRest||'';$('#pfAge').value=prof.age||'';$('#pfKg').value=prof.kg||'';$('#pfMax').placeholder=hrMaxEst()?hrMaxEst()+' (estimada)':'190';
   const m=prof.hrMax,f=prof.ftp,hb=[0,.6,.7,.8,.9,1],pb=[0,.56,.76,.91,1.06,1.21];
   $('#pfZones').innerHTML=`<table class="tb zt"><thead><tr><th>Zona</th><th>Pulso</th></tr></thead><tbody>${ZN.slice(0,5).map((z,i)=>`<tr><td><span class="zdot" style="background:${ZC[i]}"></span>${z}</td><td>${i<5&&m?(i?Math.round(m*hb[i]):'')+(i?'–':'< ')+(i<4?Math.round(m*hb[i+1]):'máx'):'–'}</td></tr>`).join('')}</tbody></table>`;
 }
-['#pfMax','#pfRest'].forEach(id=>$(id).addEventListener('change',()=>{prof={hrMax:+$('#pfMax').value||0,hrRest:+$('#pfRest').value||0,ftp:0};try{localStorage.setItem(PK,JSON.stringify(prof))}catch(e){}renderProfile();if(showForm)renderForm()}));
+['#pfMax','#pfRest','#pfAge','#pfKg'].forEach(id=>$(id).addEventListener('change',()=>{const own=+$('#pfMax').value||0,age=+$('#pfAge').value||0;prof={age,kg:+$('#pfKg').value||0,hrSet:!!own,hrMax:own||(age?Math.round(208-.7*age):0),hrRest:+$('#pfRest').value||0,ftp:0};try{localStorage.setItem(PK,JSON.stringify(prof))}catch(e){}renderProfile();if(showForm)renderForm()}));
 function zoneLive(){
   const hz=hrZone(sv('hr')),pz=pwZone(pw3()??sv('pw'));
   const set=(id,z)=>{const el=$(id);if(!el)return;el.textContent=z==null?'':'Z'+(z+1);el.style.background=z==null?'':ZC[z];el.style.color=z!=null&&[0,2,3].includes(z)?'#0b0d10':'#fff';el.hidden=z==null};
