@@ -25,7 +25,16 @@ $('#bSave').onclick=()=>{
 function resetPlan(){editId=null;routeMode='best';origRoute=null;try{rmCurUpd()}catch(e){}shWhen=null;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fTime').value='08:00';wxWhenTx();weather();$('#planT').textContent='Guardar ruta';$('#fName').value='';$('#fNotes').value='';hist=[];run++;wps=[];track=[];seg=[];samples=[];imported=false;drawMarkers();paint();saveDraft()}
 $('#bNew').onclick=()=>editId?$('#ebCancel').click():resetPlan();
 /* «Ver ruta» de una salida terminada: solo muestra el recorrido; editar crea una ruta nueva a partir de él */
-let rvMap=null,rvLy=null,rvId=null,rvPop=null,rvClim=[];
+let rvMap=null,rvLy=null,rvId=null,rvClim=[];
+/* punto marcado en la ruta (mapa o perfil): bajo cada gráfico, la subida en que está («ver» abre su ficha) y los datos que ese gráfico no muestra
+   (antes iba en un globo flotante sobre el mapa que tapaba la ruta). bi = índice en rvS; −1 limpia */
+function rvInfo(bi){const S=rvS||[],p=bi>=0?S[bi]:null,gr=p?gradeAtS(S,bi):null,cs=p?(rvClim||[]).find(c=>p.d>=c.s&&p.d<=c.e):null;
+  $('#rv').querySelectorAll('.ch').forEach(ch=>{const sv=ch.querySelector('svg[data-k]');if(!sv)return;let box=ch.querySelector('.rvinfo');
+    if(!box){box=document.createElement('div');box.className='rvinfo';ch.querySelector('.chh').after(box)}
+    if(!p){box.innerHTML='';return}const k=sv.dataset.k,it=[];
+    if(k!=='e'){if(p.e!=null)it.push(['Altura',Math.round(p.e)+' m']);if(gr!=null)it.push(['Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'])}
+    if(k!=='v'&&p.v!=null)it.push(['Velocidad',nf(p.v,1)+' km/h']);if(k!=='hr'&&p.hr)it.push(['Pulso',Math.round(p.hr)+' ppm']);if(k!=='cad'&&p.cad)it.push(['Cadencia',Math.round(p.cad)+' rpm']);
+    box.innerHTML=(cs?`<button class="rvclb" data-clpop="${cs.n-1}">⛰ Subida ${cs.n}: ${CL_N[cs.k]} · ver</button>`:'')+it.map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clpop]');if(b)clOpen(rvId,+b.dataset.clpop)});
 function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const A=r.act,P=(A&&A.pts&&A.pts.length>1?A.pts:r.track||[]).map(p=>[p[0],p[1]]);if(P.length<2){toast('Esta salida no tiene recorrido');return}
@@ -38,17 +47,14 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   rvLy=L.layerGroup([L.polyline(tl,{color:'#000',weight:8,opacity:.35}),L.polyline(tl,{color:'#ff7a1a',weight:5}),...climbLines,
     L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(P[P.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(rvMap);
   const cm=L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
-  anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();rvMap.closePopup();return}const S=rvS||[];let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m].d<p.d)lo=m;else hi=m}const bi=S.length?(p.d-S[lo].d<=S[hi].d-p.d?lo:hi):-1;if(bi>=0&&rvMap._show)rvMap._show(bi,true);else cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
+  anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();if($('#rv').hidden)rvInfo(-1);return}/* al sacar el ratón del gráfico la línea de datos queda, para poder tocar «ver» */const S=rvS||[];let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m].d<p.d)lo=m;else hi=m}const bi=S.length?(p.d-S[lo].d<=S[hi].d-p.d?lo:hi):-1;if(bi>=0&&rvMap._show)rvMap._show(bi,true);else cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   /* tocar la ruta en el mapa: altura, pendiente y velocidad en ese punto, y el mismo punto marcado en el perfil */
   /* tocar la ruta en el mapa: altura, pendiente y velocidad en ese punto; arrastrando sobre la ruta el punto azul corre por ella (el mapa no se mueve) */
   const pick=(c,far)=>{const S=rvS;if(!S||!S.length)return null;let bi=-1,bd=1e9;
     for(let i=0;i<S.length;i++){const q=rvMap.latLngToContainerPoint([S[i].lat,S[i].lng]),dd=(q.x-c.x)**2+(q.y-c.y)**2;if(dd<bd){bd=dd;bi=i}}
     return bi<0||(!far&&bd>40*40)?null:bi};
-  const show=(bi,fromChart)=>{const S=rvS,p=S[bi];const gr=gradeAtS(S,bi);
-    const cs=(rvClim||[]).find(c=>p.d>=c.s&&p.d<=c.e);
-    const row=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`,html=(cs?`<button class="rvclb" data-clpop="${cs.n-1}">⛰ Subida ${cs.n}: ${CL_N[cs.k]} · ver</button>`:'')+`<div class="rvp">${row('Km',nf(p.d/1000,2))}${p.e!=null?row('Altura',Math.round(p.e)+' m'):''}${gr!=null?row('Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'):''}${p.v!=null?row('Velocidad',nf(p.v,1)+' km/h'):''}${p.hr?row('Pulso',Math.round(p.hr)+' ppm'):''}${p.cad?row('Cadencia',Math.round(p.cad)+' rpm'):''}</div>`;
-    if(rvPop&&rvMap.hasLayer(rvPop))rvPop.setLatLng([p.lat,p.lng]).setContent(html);else rvPop=L.popup({closeButton:false,autoPan:false,offset:[0,-8],className:'rvpop'}).setLatLng([p.lat,p.lng]).setContent(html).openOn(rvMap);
-    if(!fromChart){const sv=anlScrub;anlScrub=null;$('#rv').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});anlScrub=sv}cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
+  const show=(bi,fromChart)=>{const S=rvS,p=S[bi];
+    if(!fromChart){const sv=anlScrub;anlScrub=null;$('#rv').querySelectorAll('svg[data-k]').forEach(el=>{if(el._showD)el._showD(p.d)});anlScrub=sv}cm.setLatLng([p.lat,p.lng]).addTo(rvMap);rvInfo(bi)};
   rvMap._pick=pick;rvMap._show=show;rvMap._cm=cm;
   if(!rvMap._drag){rvMap._drag=1;const box=rvMap.getContainer();let on=false;
     const pt=e=>{const r=box.getBoundingClientRect();return L.point(e.clientX-r.left,e.clientY-r.top)};
@@ -57,7 +63,7 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
     box.addEventListener('pointermove',e=>{if(!on)return;e.stopPropagation();e.preventDefault();const bi=rvMap._pick(pt(e),true);if(bi!=null)rvMap._show(bi)},true);
     const end=e=>{if(!on)return;on=false;rvMap.dragging.enable();try{box.releasePointerCapture(e.pointerId)}catch(_){}};
     box.addEventListener('pointerup',end,true);box.addEventListener('pointercancel',end,true);
-    rvMap.on('click',e=>{if(rvMap._pick(rvMap.latLngToContainerPoint(e.latlng))==null){rvMap.closePopup();rvMap._cm.remove()}})}
+    rvMap.on('click',e=>{if(rvMap._pick(rvMap.latLngToContainerPoint(e.latlng))==null){rvMap._cm.remove();rvInfo(-1)}})}
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
 /* contenido de la vista, como una actividad de Komoot: quién y cuándo, título, descripción, cifras y secciones */
 function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=SPORTS[r.sport]?r.sport:'ruta',bici={ruta:'de ruta',gravel:'gravel',mtb:'de montaña'}[sp];
