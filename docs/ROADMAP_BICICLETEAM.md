@@ -221,6 +221,24 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — Importador de Cronología: rutas y corrección de GPX del BC200 (rama `claude/importar-rutas`, sin publicar)
+
+- **Pedido del usuario**: que «Importar» de Cronología acepte también rutas. GPX sin horas (trkpt o rtept) y cursos FIT (file_id tipo 6) se
+  guardan en **Planificadas** sin fecha, con la misma forma que «Guardar ruta» (`routeRide`); con altura en todos los puntos llevan perfil y
+  subida (`gainOf`), si no, la altura se calcula al abrirla (`openRide` → `buildSamples`). Ruta repetida (`routeDup`: distancia ±2 %, inicio y
+  final < 100 m) → «Ya estaba».
+- **Error informado** (captura, GPX «Ciclismo al Aire Libre» exportado de iGPSPORT, v75): tiempo en movimiento 1 h 19 min, velocidad
+  media 122,7 km/h y desnivel 1.639 m con el perfil partiendo en 0 m. **Causas**: (1) para el tiempo en movimiento se descartaban los tramos
+  de más de 15 s (regla de la grabación del teléfono, 1 punto/s) y el GPX trae puntos más espaciados; (2) el GPX empieza con alturas 0
+  (sin dato del equipo) y el salto a ~500 m sumaba desnivel falso. Con el FIT no pasaba (usa los totales del equipo).
+  **Corrección** (`act-import.js`): en archivos importados, un tramo está en movimiento si su velocidad media es ≥ 3,6 km/h (hasta 15 min
+  entre puntos); alturas exactamente 0 en una salida con mediana > 50 m quedan vacías (`impZeroAlt`). `IMP_V = 2`: reimportar una salida
+  importada con el cálculo anterior la **actualiza** (mismo id; conserva nombre, descripción, esfuerzo y fecha) en vez de «Ya estaba».
+  Verificado con los datos reales del usuario convertidos a GPX: con puntos cada 10, 30 y 60 s, 8 h 47–51 min y 18,2–18,5 km/h (antes 14 min
+  y 679 km/h con 30 s); desnivel 1.152 m (antes 1.651). El FIT del mismo equipo da 9 h 14 min, 17,6 km/h y 1.359 m: **se recomienda el FIT**.
+- **Pruebas**: `tests/integration/bc200.test.js` 11 casos (nuevos: curso FIT y GPX sin horas → Planificadas, ruta repetida, GPX espaciado
+  con alturas 0, reimportar actualiza). `validate.js --rapido` 81 OK; regresión pl, menu, ui3, perf OK. **No probado en el teléfono.**
+
 ### 2026-12-13 — Módulo 14: importar salidas del ciclocomputador iGPSPORT BC200 (rama `claude/bc200`)
 
 - **Publicado** con autorización del usuario («Súbelo»). Pendiente de validar en el teléfono.

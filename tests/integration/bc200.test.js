@@ -37,13 +37,34 @@ module.exports=[
    t.eq(r,{n:200,u:200,el:199,hr:130},0,'comprimidas');
    await imp(p,F('d.fit',makeFit({...base,start:1796200000,devField:true,bigEndian:true})));r=await p.evaluate(()=>{const a=__t.load().find(x=>x.act.start===1796200000000).act;return {n:a.pts.length,dist:a.dist,hr:a.hrMax}});
    t.eq(r,{n:1201,dist:7200,hr:150},0,'desarrollador + big-endian')}},
- {name:'GPX con horas se importa como salida; GPX sin horas indica usar Planificar',run:async(p,t)=>{await open(p);
+ {name:'GPX con horas se importa como salida; GPX sin horas se guarda como ruta en Planificadas',run:async(p,t)=>{await open(p);
    let x='<?xml version="1.0"?><gpx version="1.1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"><trk><name>Vuelta al cerro</name><trkseg>';
    for(let i=0;i<300;i++)x+=`<trkpt lat="${(-33.4+i*6/111195).toFixed(7)}" lon="-70.6"><ele>${500+i*0.1}</ele><time>${new Date((1796300000+i*2)*1000).toISOString()}</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>140</gpxtpx:hr><gpxtpx:cad>80</gpxtpx:cad></gpxtpx:TrackPointExtension></extensions></trkpt>`;
    x+='</trkseg></trk></gpx>';let tx=await imp(p,F('v.gpx',Buffer.from(x),'application/gpx+xml'));t.ok(/Salida importada: Vuelta al cerro/.test(tx),'aviso: '+tx);
    const r=await p.evaluate(()=>{const a=__t.load()[0].act;return {n:a.pts.length,dist:a.dist,mov:a.moving,hr:a.hrAvg,cad:a.cadAvg}});t.eq(r.n,300);t.eq(r.dist,1794,15,'distancia');t.eq(r.mov,598,0,'tiempo en movimiento');t.eq([r.hr,r.cad],[140,80]);
    let y='<?xml version="1.0"?><gpx version="1.1"><trk><trkseg>';for(let i=0;i<20;i++)y+=`<trkpt lat="${-33.4+i*0.001}" lon="-70.6"></trkpt>`;y+='</trkseg></trk></gpx>';
-   tx=await imp(p,F('ruta.gpx',Buffer.from(y)));t.ok(/es una ruta.*Planificar/.test(tx),'aviso: '+tx);t.eq(await p.evaluate(()=>__t.load().length),1)}},
+   tx=await imp(p,F('ruta.gpx',Buffer.from(y)));t.ok(/Ruta guardada en Planificadas: ruta/.test(tx),'aviso: '+tx);
+   const rr=await p.evaluate(()=>{const r=__t.load().find(x=>!x.done);return r&&{done:r.done,date:r.date,n:r.track.length,km:+r.km.toFixed(2),samples:r.samples.length,imp:r.imported}});
+   t.eq(rr,{done:false,date:'',n:20,km:2.11,samples:0,imp:true},0.01,'ruta planificada sin altura (se calcula al abrirla)');t.ok(await p.isVisible('#rv'),'abre la ruta');
+   tx=await imp(p,F('ruta.gpx',Buffer.from(y)));t.ok(/Ya estaba: «ruta», no se duplicó/.test(tx),'misma ruta: '+tx);t.eq(await p.evaluate(()=>__t.load().length),2,0,'una salida y una ruta')}},
+ {name:'curso FIT (ruta para el ciclocomputador) se guarda en Planificadas con su perfil y subida',run:async(p,t)=>{await open(p);
+   const tx=await imp(p,F('curso.fit',makeFit({...base,type:6,n:501,grade:4})));t.ok(/Ruta guardada en Planificadas: curso/.test(tx),'aviso: '+tx);
+   const r=await p.evaluate(()=>{const r=__t.load()[0];return {done:r.done,act:!!r.act,km:+r.km.toFixed(2),up:r.up,samples:r.samples.length,e0:r.samples[0].e}});
+   t.eq(r.done,false);t.eq(r.act,false,0,'no es una salida');t.eq(r.km,3,0.02,'distancia');t.eq(r.up,120,4,'subida (3 km al 4 %)');t.eq(r.samples,501,0,'perfil con altura');
+   await p.click('#rvBack');await p.waitForTimeout(300);await p.click('#segP');await p.waitForTimeout(300);t.eq(await p.evaluate(()=>document.querySelectorAll('.pr').length),1,0,'aparece en Planificadas')}},
  {name:'actividad que no es de bicicleta: pregunta antes de importar',run:async(p,t)=>{await open(p);let asked=0;p.on('dialog',d=>{asked++;d.dismiss()});
    const tx=await imp(p,F('trote.fit',makeFit({...base,sport:1})));t.eq(asked,1,0,'preguntó');t.eq(await p.evaluate(()=>__t.load().length),0,0,'al cancelar no se importa');t.ok(/No se importó nada/.test(tx),'aviso: '+tx)}},
+ {name:'GPX con puntos espaciados (cada 30 s) y alturas 0 al inicio: tiempo en movimiento, velocidad media y desnivel correctos',run:async(p,t)=>{await open(p);
+   /* 2 h a 18 km/h (5 m/s) con un punto cada 30 s, 10 min detenido (pausa automática: un solo tramo largo), subida de 300 m; los 5 primeros puntos con altura 0 */
+   let x='<?xml version="1.0"?><gpx version="1.1"><trk><name>Ciclismo al Aire Libre</name><trkseg>',t0=1796400000,lat=-33.4,e=500;
+   for(let i=0;i<=240;i++){const ts=t0+i*30+(i>120?600:0);if(i)lat+=150/111195;if(i&&i<=120)e+=300/120;x+=`<trkpt lat="${lat.toFixed(7)}" lon="-70.6"><ele>${i<5?0:e.toFixed(1)}</ele><time>${new Date(ts*1000).toISOString()}</time></trkpt>`}
+   x+='</trkseg></trk></gpx>';const tx=await imp(p,F('aire.gpx',Buffer.from(x),'application/gpx+xml'));t.ok(/Salida importada: Ciclismo al Aire Libre/.test(tx),'aviso: '+tx);
+   const r=await p.evaluate(()=>{const a=__t.load()[0].act;return {dist:a.dist,mov:a.moving,el:a.elapsed,avg:+(a.dist/a.moving*3.6).toFixed(1),up:a.up,e0:a.pts[0][2]}});
+   t.eq(r.dist,36000,60,'distancia');t.eq(r.mov,7200,30,'tiempo en movimiento (sin la detención; el tramo que la contiene no cuenta)');t.eq(r.el,7800,0,'tiempo total');t.eq(r.avg,18,0.2,'velocidad media km/h');
+   t.ok(r.e0===null,'altura 0 inicial ignorada');t.eq(r.up,300,25,'desnivel sin el salto desde 0')}},
+ {name:'reimportar una salida importada con el cálculo anterior la actualiza (sin duplicar, conservando nombre y descripción)',run:async(p,t)=>{await open(p);
+   await imp(p,F('a.fit',makeFit(base)));await p.evaluate(async()=>{const L=__t.load();L[0]={...L[0],name:'Mi nombre',notes:'nota',act:{...L[0].act,moving:999}};delete L[0].act.impV;await __t.storeNow(L)});
+   const tx=await imp(p,F('a.fit',makeFit(base)));t.ok(/Salida actualizada con el cálculo corregido: «Mi nombre»/.test(tx),'aviso: '+tx);
+   const r=await p.evaluate(()=>{const L=__t.load();return {n:L.length,name:L[0].name,notes:L[0].notes,mov:L[0].act.moving,v:L[0].act.impV}});t.eq(r,{n:1,name:'Mi nombre',notes:'nota',mov:1200,v:2});
+   t.ok(/Ya estaba/.test(await imp(p,F('a.fit',makeFit(base)))),'con el cálculo actual vuelve a decir «Ya estaba»')}},
 ];

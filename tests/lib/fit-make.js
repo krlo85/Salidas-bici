@@ -8,7 +8,7 @@ function makeFit(o={}){const out=[];const u8=v=>out.push(v&255),u16=(v,be)=>be?(
   const be=!!o.bigEndian,start=o.start||1796000000,ts0=start-EPOCH,n=o.n||600,dt=o.dt||1,step=o.step??6;
   /* file_id: local 0 */
   out.push(0x40,0,0);u16(0);out.push(5, 0,1,0x00, 1,2,0x84, 2,2,0x84, 3,4,0x8c, 4,4,0x86);
-  out.push(0x00,4);u16(115);u16(200);u32(12345);u32(ts0);
+  out.push(0x00,o.type??4);u16(115);u16(200);u32(12345);u32(ts0);
   /* record: local 1 */
   const fl=[[253,4,0x86],[0,4,0x85],[1,4,0x85],[2,2,0x84],[3,1,0x02],[4,1,0x02],[5,4,0x86],[6,2,0x84],[7,2,0x84]];
   out.push(0x40|1|(o.devField?0x20:0),0,be?1:0);be?u16(20,1):u16(20);out.push(fl.length);fl.forEach(f=>out.push(...f));if(o.devField)out.push(1, 0,3,0);
