@@ -89,24 +89,27 @@ async function bkRestoreUi(o){const c=await bkCheck(o),P=bkPlan(o,c);
   toast('Restaurando…');await importBackup(o,{replaceKeys:rep,onProg:(i,n)=>{if(i%10===0)toast(`Restaurando fotos: ${i} de ${n}`)}});return bkLast}
 
 /* ---- respaldo automático después de cada salida (sin iniciar sesión) ----
-   1) App Android: archivo en Documentos/BiciCleteam (sobrevive si se borran los datos o se reinstala la app); quedan los 5 últimos.
+   1) App Android: UN solo archivo, Documentos/BiciCleteam/respaldo-bicicleteam.json, que se reemplaza en cada salida (siempre es el más
+      reciente: no hay que elegir entre varios al restaurar). Se escribe primero una copia temporal y recién completa reemplaza al anterior,
+      así un corte a mitad de escritura no deja el único respaldo dañado. Sobrevive si se borran los datos o se reinstala la app.
       Si el teléfono no deja escribir en Documentos, va a la carpeta de la app (Android/data/…), que se borra al desinstalar: se avisa.
    2) «Compartir» con ese mismo archivo para guardarlo en Drive (o donde quieras): en Android se abre solo; en la web, con el botón
       «Enviar respaldo a Drive» de la ventana «Salida guardada» (el navegador exige un toque). Nunca bloquea ni cambia la salida guardada. */
-const ABK='salidas-bici-autorespaldo',ABK_N=5,ABK_DIR='BiciCleteam',ABK_RE=/^respaldo-bicicleteam-\d{8}-\d{6}\.json$/;
+const ABK='salidas-bici-autorespaldo',ABK_DIR='BiciCleteam',ABK_FN='respaldo-bicicleteam.json',ABK_TMP='respaldo-bicicleteam.tmp';
 let abk={on:true,share:true};try{Object.assign(abk,JSON.parse(localStorage.getItem(ABK)||'{}'))}catch(e){}
 const abkSave=()=>{try{localStorage.setItem(ABK,JSON.stringify(abk))}catch(e){}};
-const abkName=d=>`respaldo-bicicleteam-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;
 let abkLast=null;/* {fn, txt, uri} del último respaldo, para el botón de la web */
 function abkInfo(){const el=$('#abkInfo');if(!el)return;let u=null;try{u=JSON.parse(localStorage.getItem(ABK+'-ultimo')||'null')}catch(e){}
-  el.textContent=!CAP&&abk.on?'En la web no se puede guardar solo en el teléfono: al guardar una salida usa «Enviar respaldo a Drive».':u?`Último automático: ${new Date(u.t).toLocaleString('es-CL')} · ${u.where==='docs'?'Documentos/BiciCleteam':'carpeta de la app (se borra si la desinstalas)'}`:''}
-/* guarda el archivo en el teléfono y deja solo los ABK_N más nuevos; devuelve {uri, where} o null */
-async function abkPhone(fn,txt){const FS=NP&&NP.Filesystem;if(!FS)return null;
+  el.textContent=!CAP&&abk.on?'En la web no se puede guardar solo en el teléfono: al guardar una salida usa «Enviar respaldo a Drive».':u?`Último automático: ${new Date(u.t).toLocaleString('es-CL')} · ${u.where==='docs'?'Documentos/BiciCleteam/'+ABK_FN:'carpeta de la app (se borra si la desinstalas)'}`:''}
+/* escribe el archivo único (temporal → definitivo); devuelve {uri, where} o null */
+async function abkPhone(txt){const FS=NP&&NP.Filesystem;if(!FS)return null;
   for(const [dir,where] of [['DOCUMENTS','docs'],['EXTERNAL','app']]){
-    try{const w=await FS.writeFile({path:ABK_DIR+'/'+fn,data:txt,directory:dir,encoding:'utf8',recursive:true});
-      try{const L=((await FS.readdir({path:ABK_DIR,directory:dir})).files||[]).map(f=>typeof f==='string'?f:f.name).filter(n=>ABK_RE.test(n)).sort();
-        for(const n of L.slice(0,Math.max(0,L.length-ABK_N)))await FS.deleteFile({path:ABK_DIR+'/'+n,directory:dir})}catch(e){console.warn('limpiar respaldos',e)}
-      return {uri:w.uri,where}}
+    const P=n=>({path:ABK_DIR+'/'+n,directory:dir});
+    try{await FS.writeFile({...P(ABK_TMP),data:txt,encoding:'utf8',recursive:true});
+      try{await FS.rename({from:ABK_DIR+'/'+ABK_TMP,to:ABK_DIR+'/'+ABK_FN,directory:dir,toDirectory:dir})}
+      catch(e){/* si el renombrado no reemplaza un archivo existente: se borra el anterior (la copia nueva ya está completa) y se renombra */
+        try{await FS.deleteFile(P(ABK_FN))}catch(x){}await FS.rename({from:ABK_DIR+'/'+ABK_TMP,to:ABK_DIR+'/'+ABK_FN,directory:dir,toDirectory:dir})}
+      const u=await FS.getUri(P(ABK_FN)).catch(()=>null);return {uri:u&&u.uri?u.uri:'',where}}
     catch(e){console.warn('respaldo en '+dir,e)}}
   return null}
 async function abkShare(){const a=abkLast;if(!a)return;
@@ -115,9 +118,9 @@ async function abkShare(){const a=abkLast;if(!a)return;
 /* se llama cuando IndexedDB ya confirmó la salida */
 async function bkAfterRide(){abkLast=null;const btn=$('#mdBk');if(btn)btn.hidden=true;if(!abk.on&&!abk.share)return;
   let o;try{o=await buildBackup()}catch(e){console.warn('respaldo automático',e);toast('No se pudo preparar el respaldo automático');return}
-  const fn=abkName(new Date()),txt=JSON.stringify(o);abkLast={fn,txt,uri:null};
-  if(CAP&&abk.on){const r=await abkPhone(fn,txt);
-    if(r){abkLast.uri=r.uri;try{localStorage.setItem(ABK+'-ultimo',JSON.stringify({t:Date.now(),where:r.where,fn}))}catch(e){}
+  const fn=ABK_FN,txt=JSON.stringify(o);abkLast={fn,txt,uri:null};
+  if(CAP&&abk.on){const r=await abkPhone(txt);
+    if(r){abkLast.uri=r.uri||null;try{localStorage.setItem(ABK+'-ultimo',JSON.stringify({t:Date.now(),where:r.where,fn}))}catch(e){}
       if(r.where!=='docs')toast('Respaldo guardado en la carpeta de la app (se borra si la desinstalas)')}
     else toast('No se pudo guardar el respaldo automático en el teléfono')}
   abkInfo();
@@ -177,7 +180,8 @@ $('#gdBox').addEventListener('click',async e=>{const b=e.target.closest('button'
 gdRender();
 $('#bBk').onclick=async()=>{const b=$('#bBk');if(b.disabled)return;b.disabled=true;
   try{toast('Preparando el respaldo…');const o=await buildBackup({onProg:(i,n)=>{if(i%10===0)toast(`Respaldo: fotos ${i} de ${n}`)}});
-    await shareText('respaldo-salidas-bici-'+ymd(new Date())+'.json',JSON.stringify(o),'application/json','Respaldo BiciCleteam',false);
+    /* mismo nombre que el automático: siempre «respaldo-bicicleteam.json», el más reciente */
+    await shareText(ABK_FN,JSON.stringify(o),'application/json','Respaldo BiciCleteam',false);
     toast(`Respaldo listo: ${o.cuenta.salidas} salidas, ${o.cuenta.fotos} fotos, ${o.cuenta.claves} ajustes`)}
   catch(e){console.warn('respaldo',e);toast('No se pudo crear el respaldo')}finally{b.disabled=false}};
 $('#bBkIn').onclick=()=>$('#bkFile').click();

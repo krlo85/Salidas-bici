@@ -61,7 +61,7 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
   sesiones y cachés (`BK_SKIP`), el índice de fotos (con `rid` = salida) y las imágenes en base64, versión, fecha y verificación (`sum`,
   SHA-256 o FNV-1a). `bkCheck` valida todo antes de escribir; `importBackup` (asíncrona) agrega lo que falta sin duplicar ni pisar;
   `bkRestoreUi` muestra el resumen y pregunta antes de reemplazar ajustes distintos. Los respaldos v1 se siguen leyendo.
-  Tras cada salida guardada, `bkAfterRide` deja el respaldo en Documentos/BiciCleteam (Android, 5 últimos) y ofrece «Compartir» para Drive.
+  Tras cada salida guardada, `bkAfterRide` deja el respaldo en Documentos/BiciCleteam/respaldo-bicicleteam.json (Android, un solo archivo que se reemplaza) y ofrece «Compartir» para Drive.
 
 ### Motor único de grabación
 La posición GPS (Capacitor BackgroundGeolocation o `navigator.geolocation`) entra por `onPos` en `navigation/nav`, que filtra,

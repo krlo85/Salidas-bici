@@ -225,16 +225,18 @@ calendario chocaba con el estilo de las listas desplegables.
 - **Pedido del usuario**: respaldo automático tras cada salida para no perder nada, sin iniciar sesión con Google (descartó el plugin).
 - **Cambio**: `js/backup/backup.js` (`bkAfterRide`, `abkPhone`, `abkShare`), `js/navigation/nav.js` (se llama cuando IndexedDB confirmó la
   salida en `#mSave`), `index.html` (Ajustes → Respaldo → «Después de cada salida» con dos interruptores, activos por defecto; botón
-  «Enviar respaldo a Drive» en «Salida guardada»). En la app Android: respaldo v2 completo (con fotos) en **Documentos/BiciCleteam**,
-  `respaldo-bicicleteam-AAAAMMDD-HHMMSS.json`, quedan los 5 últimos (solo borra sus propios archivos); si no se puede escribir ahí, va a la
-  carpeta de la app y lo avisa. Luego se abre «Compartir» con ese archivo para guardarlo en Drive (si falla, comparte una copia desde la caché).
+  «Enviar respaldo a Drive» en «Salida guardada»). En la app Android: respaldo v2 completo (con fotos) en **un solo archivo**,
+  Documentos/BiciCleteam/`respaldo-bicicleteam.json`, que se reemplaza en cada salida (pedido del usuario: tener uno y no equivocarse al
+  restaurar). Se escribe una copia temporal y recién completa reemplaza a la anterior (un corte no deja el único respaldo dañado). Si no se
+  puede escribir en Documentos, va a la carpeta de la app y lo avisa. Luego se abre «Compartir» con ese archivo para guardarlo en Drive
+  (si falla, comparte una copia desde la caché). «Exportar respaldo» usa el mismo nombre.
   En la web: botón «Enviar respaldo a Drive» (el navegador exige un toque). Preferencia `salidas-bici-autorespaldo`; el estado
   `salidas-bici-autorespaldo-ultimo` no va en el respaldo. Usa `@capacitor/filesystem` y `@capacitor/share`, ya instalados: sin dependencias nuevas.
 - **Permisos (revisado en el código de `@capacitor/filesystem` 8.1.6)**: Android 11+ escribe en Documentos/BiciCleteam sin pedir permiso;
   Android 10 o anterior lo pediría y, si no se concede, se usa la carpeta de la app.
-- **Pruebas**: `tests/gps/respaldo-auto.test.js` (5, con el puente nativo simulado): archivo con la salida incluida y Compartir con ese
-  archivo; solo los 5 más nuevos sin tocar otros archivos; sin permiso → carpeta de la app con aviso; interruptores apagados → nada;
-  web → botón que entrega el respaldo. `validate.js --rapido` 69 OK; regresión boot, cc, menu, ui3, tr2 OK. **No probado en el teléfono.**
+- **Pruebas**: `tests/gps/respaldo-auto.test.js` (6, con el puente nativo simulado): un solo archivo con la salida incluida y Compartir con
+  ese archivo; la segunda salida reemplaza el mismo archivo; si la escritura se corta, el anterior queda intacto; sin permiso → carpeta de la
+  app con aviso; interruptores apagados → nada; web → botón que entrega `respaldo-bicicleteam.json`. `validate.js --rapido` 69 OK; regresión boot, cc, menu, ui3, tr2 OK. **No probado en el teléfono.**
 
 ### 2026-12-13 — «Simular navegación» en el menú ⋮ de las rutas planificadas (rama `claude/simular-menu`)
 
