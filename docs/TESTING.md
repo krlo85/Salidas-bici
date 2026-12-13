@@ -38,6 +38,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | hz | zonas cardíacas |
 | cc | grabación simulada y ciclocomputador |
 | cl / alt | subidas / perfil altimétrico |
+| sim | «Simular navegación» desde el menú ⋮ de una ruta planificada |
 | rvinfo | vista de salida: datos del punto bajo el perfil, sin globo sobre el mapa |
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |
 | cmp2 / tr / tr2 | comparador, carga y fatiga, respaldo |

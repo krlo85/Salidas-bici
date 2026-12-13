@@ -154,7 +154,7 @@ $('#rvMore').onclick=e=>{e.stopPropagation();const btn=$('#rvMore'),open=btn.get
   tlPop.innerHTML='';const add=(lbl,fn,cls)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');if(cls)b.className=cls;b.innerHTML=lbl;b.onclick=ev=>{ev.stopPropagation();tlMenuClose();fn()};tlPop.append(b)};
   add(ic('edit')+' Cambiar nombre',()=>$('#rvRen').click());
   if(r.done){add('⇄ Comparar con otras salidas',()=>cmOpen(r.id));add('💪 Esfuerzo percibido',()=>esOpen(r.id));add(ic('swap')+' Editar como ruta nueva',()=>$('#rvEdit').click());if(r.act){add(ic('film')+' Ver en 3D',()=>{$('#rv').hidden=true;flyFit();openFly(r.id)});add(ic('download')+' Descargar GPX',()=>shareGpx(r.name,r.act.pts))}}
-  else{add(ic('calendar')+' '+(r.date?'Cambiar fecha':'Programar'),()=>{$('#rv').hidden=true;openProg(r.id)});add(ic('share')+' Compartir',()=>{$('#rv').hidden=true;shareRide(r.id)})}
+  else{add(ic('calendar')+' '+(r.date?'Cambiar fecha':'Programar'),()=>{$('#rv').hidden=true;openProg(r.id)});add(ic('share')+' Compartir',()=>{$('#rv').hidden=true;shareRide(r.id)});add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
   tlPop.append(document.createElement('hr'));add(r.done?'Borrar salida':'Borrar ruta',()=>delRide(r.id),'del');
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const rc=btn.getBoundingClientRect(),w=tlPop.offsetWidth;tlPop.style.left=Math.max(8,rc.right-w)+'px';tlPop.style.top=(rc.bottom+4)+'px'};
 $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=true;if(!r)return;
@@ -162,6 +162,11 @@ $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=tr
   openRide(rvId);editId=null;$('#fName').value='Nueva desde '+r.name;$('#fDate').value=ymd(new Date(Date.now()+864e5));$('#fNotes').value='';saveDraft();
   toast('Ruta nueva a partir de «'+r.name+'». Guárdala con «Guardar»; la salida terminada no cambia.');
   setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},250)};
+/* simular la navegación de una ruta planificada sin moverse (a 10×): abre la ruta, empieza a navegar y arranca la simulación.
+   No graba nada (la simulación no agrega puntos) y se detiene con «Más → Parar simulación» o «Terminar». */
+function simRide(id){const r=load().find(x=>x.id===id);if(!r||!r.track||r.track.length<2)return toast('Esta ruta no tiene recorrido para simular');
+  if(nav)return toast('Termina la navegación actual para simular otra ruta');
+  openRide(id);setTimeout(()=>{startNav(false);if(nav&&!nav.free){$('#nSim').hidden=false;toggleSim()}},150)}
 function openRide(id){
   const r=load().find(x=>x.id===id);if(!r)return;
   editId=r.id;$('#planT').textContent='Editando: '+r.name;
@@ -220,7 +225,7 @@ function tlMenu(btn){const open=btn.getAttribute('aria-expanded')==='true';tlMen
   tlPop.innerHTML='';const add=(lbl,fn,cls)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');if(cls)b.className=cls;b.innerHTML=lbl;b.onclick=e=>{e.stopPropagation();tlMenuClose();fn()};tlPop.append(b)};
   add(ic('edit')+' Cambiar nombre',()=>tlRename(card,id));
   if(!card.classList.contains('pr')){add('⇄ Comparar con otras salidas',()=>cmOpen(id));add('💪 Esfuerzo percibido',()=>esOpen(id))}
-  card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>delRide(o.dataset.x),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
+  card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){if(card.classList.contains('pr'))add(ic('play')+' Simular navegación',()=>simRide(id));tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>delRide(o.dataset.x),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const r=btn.getBoundingClientRect(),h=tlPop.offsetHeight,w=tlPop.offsetWidth;
   tlPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';tlPop.style.top=(r.bottom+4+h>innerHeight-80?Math.max(8,r.top-h-4):r.bottom+4)+'px';tlPop.querySelector('button').focus()}
 document.addEventListener('click',e=>{if(!tlPop.hidden&&!tlPop.contains(e.target))tlMenuClose()});
