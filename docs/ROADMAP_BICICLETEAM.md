@@ -220,6 +220,15 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — «Simular navegación» en el menú ⋮ de las rutas planificadas (rama `claude/simular-menu`, sin publicar)
+
+- **Pedido del usuario** (captura): la simulación parecía borrada. No lo estaba: desde U4 el botón vive en Navegar → Más y solo aparece
+  con Ajustes → Navegación → «Botón Simular» (apagado por defecto). Se pidió agregarla al menú desplegable de la ruta.
+- **Cambio**: `js/activities/rides.js` — nueva `simRide(id)` (abre la ruta, empieza a navegarla y arranca `toggleSim`, a 10×; deja visible
+  «Parar simulación» en Más aunque el ajuste esté apagado). Opción «Simular navegación» en el ⋮ de Salidas › Planificadas (antes de
+  «Borrar ruta») y en el ⋯ de la vista de una ruta planificada. No graba nada ni pide guardar. El ajuste «Botón Simular» sigue igual.
+- **Pruebas**: `tests/e2e/sim.js` (nueva): menú ⋮ con la opción, simulación en marcha y avanzando, «Parar simulación», al terminar no pide
+  guardar ni crea salidas, también desde ⋯ de la vista. Regresión pl y menu OK; `validate.js --rapido` OK. **No probado en el teléfono.**
 ### 2026-12-12 — Auditoría técnica: AUD-01, AUD-02 y AUD-03 (rama `claude/aud-01-02-03`, **sin publicar**, pendiente de revisión)
 
 - **AUD-01 · Protección de grabaciones GPS (P0)**. Nuevo `js/navigation/rec-store.js`: mientras se graba, `nav.rec` (puntos con
