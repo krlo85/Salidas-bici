@@ -221,6 +221,14 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — Pendiente del perfil en 200 m (rama `claude/pendiente-200m`, publicado con autorización del usuario)
+
+- **Error informado** (captura, ficha «Subida 1 de 2», Sancri): el perfil marcaba 24,5 % en un punto de una subida con media 4,5 % y
+  máxima 11 %, y los colores saltaban de verde a rojo. **Causa**: `gradeAtS` medía la pendiente en ±40 m; con las alturas en escalones del
+  modelo de terreno daba picos falsos; la línea del mapa usaba 6 puntos. **Corrección**: `gradeAtS` en ±100 m (200 m, el mismo tramo que la
+  pendiente máxima) y `clSegLines` usa `gradeAtS`. Afecta la lectura y los colores de todos los perfiles (salidas y rutas), no las cifras
+  guardadas. Pruebas: `validate.js --rapido` 82 OK; regresión alt, cl, rvinfo, perf, cmp2 OK. **No probado en el teléfono.**
+
 ### 2026-12-13 — Desnivel de salidas importadas con alturas de barómetro (rama `claude/desnivel-barometro`)
 
 - **Publicado** con autorización del usuario. Umbral ajustado a 0,4 m: la salida real da 1.359 m, igual que el BC200 y Strava. Pendiente de validar en el teléfono.

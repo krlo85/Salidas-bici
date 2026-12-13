@@ -1,8 +1,9 @@
 /* BiciCleteam · análisis de una salida y series procesadas (rideS)
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
 /* ---------- análisis de la salida ---------- */
-/* pendiente en un punto: subida/bajada en ±40 m alrededor (la misma en el mapa y en el gráfico) */
-function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<40)a--;while(b<S.length-1&&S[b].d-p.d<40)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
+/* pendiente en un punto: subida/bajada en ±100 m alrededor (la misma en el mapa y en el gráfico). Antes ±40 m: con las alturas en escalones del
+   modelo de terreno (rutas planificadas) daba picos falsos (24,5 % en una subida de máx. 11 %); 200 m es el mismo tramo de la pendiente máxima */
+function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<100)a--;while(b<S.length-1&&S[b].d-p.d<100)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
 function anlChart(el,S,key,col,unit,dec){
   const pts=S.filter(p=>p[key]!=null);if(pts.length<2){el.closest('.ch').hidden=true;return}
   const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,D=S[S.length-1].d||1;
