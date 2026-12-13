@@ -29,6 +29,7 @@ Una APK **no** está validada solo porque compiló (nivel 4). En el roadmap: «P
 - [ ] Con pantalla apagada 5 minutos: la grabación continúa.
 - [ ] AUD-01: grabando, cerrar la app a la fuerza (Ajustes → Apps → Forzar detención) y abrirla: aparece «Grabación interrumpida»;
       «Continuar grabando» sigue con los mismos km; terminar y guardar deja **una** salida con todo el recorrido.
+- [ ] Respaldo automático: guardar una salida → aparece «Compartir» (elegir Drive) y en Archivos › Documentos/BiciCleteam está el respaldo.
 - [ ] AUD-03: Exportar respaldo con fotos, instalar en otro teléfono (o borrar datos de la app), Importar: salidas, fotos y ajustes vuelven.
 - [ ] Pulsómetro / cadencia / potencia Bluetooth, si tienes.
 - [ ] Mapas, planificar una ruta (BRouter) y navegarla.

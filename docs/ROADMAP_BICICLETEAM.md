@@ -220,6 +220,22 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — Respaldo automático después de cada salida (rama `claude/respaldo-auto`, sin publicar)
+
+- **Pedido del usuario**: respaldo automático tras cada salida para no perder nada, sin iniciar sesión con Google (descartó el plugin).
+- **Cambio**: `js/backup/backup.js` (`bkAfterRide`, `abkPhone`, `abkShare`), `js/navigation/nav.js` (se llama cuando IndexedDB confirmó la
+  salida en `#mSave`), `index.html` (Ajustes → Respaldo → «Después de cada salida» con dos interruptores, activos por defecto; botón
+  «Enviar respaldo a Drive» en «Salida guardada»). En la app Android: respaldo v2 completo (con fotos) en **Documentos/BiciCleteam**,
+  `respaldo-bicicleteam-AAAAMMDD-HHMMSS.json`, quedan los 5 últimos (solo borra sus propios archivos); si no se puede escribir ahí, va a la
+  carpeta de la app y lo avisa. Luego se abre «Compartir» con ese archivo para guardarlo en Drive (si falla, comparte una copia desde la caché).
+  En la web: botón «Enviar respaldo a Drive» (el navegador exige un toque). Preferencia `salidas-bici-autorespaldo`; el estado
+  `salidas-bici-autorespaldo-ultimo` no va en el respaldo. Usa `@capacitor/filesystem` y `@capacitor/share`, ya instalados: sin dependencias nuevas.
+- **Permisos (revisado en el código de `@capacitor/filesystem` 8.1.6)**: Android 11+ escribe en Documentos/BiciCleteam sin pedir permiso;
+  Android 10 o anterior lo pediría y, si no se concede, se usa la carpeta de la app.
+- **Pruebas**: `tests/gps/respaldo-auto.test.js` (5, con el puente nativo simulado): archivo con la salida incluida y Compartir con ese
+  archivo; solo los 5 más nuevos sin tocar otros archivos; sin permiso → carpeta de la app con aviso; interruptores apagados → nada;
+  web → botón que entrega el respaldo. `validate.js --rapido` 69 OK; regresión boot, cc, menu, ui3, tr2 OK. **No probado en el teléfono.**
+
 ### 2026-12-13 — «Simular navegación» en el menú ⋮ de las rutas planificadas (rama `claude/simular-menu`)
 
 - **Publicado** con autorización del usuario (APK app-v72). Pendiente de validar en el teléfono.

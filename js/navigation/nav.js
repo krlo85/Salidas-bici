@@ -358,6 +358,8 @@ $('#mSave').onclick=async()=>{
   $('#mAct').hidden=true;$('#mGpx').hidden=true;pendingAct=null;
   /* IndexedDB confirmó la salida: recién ahora se borra la copia de la grabación */
   recClear();
+  /* respaldo automático (teléfono + ofrecer Drive) con la salida ya incluida */
+  bkAfterRide();
   {renderRides();buildPace();renderPace();checkGoals();lastSavedRide=r.id;$('#mDone').querySelectorAll('[data-mdr]').forEach(x=>x.setAttribute('aria-pressed','false'));$('#mdRl').textContent='';if(stOk()&&stGet()&&SY.cfg.autoOut&&stCan('write'))setTimeout(()=>{stMark(r.id,{dir:'out',st:'pend',n:0});stSync({manual:false,force:true})},2500);$('#mDoneT').textContent=a.planId?'¡Ruta completada!':'Salida guardada';$('#mDone').hidden=false}
 };
 function backHome(){
