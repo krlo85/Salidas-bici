@@ -75,4 +75,14 @@ module.exports=[
    await imp(p,F('baro.gpx',mk('Barómetro',0,1796600000)));await imp(p,F('gps.gpx',mk('GPS',8,1796700000)));
    const r=await p.evaluate(()=>{const L=__t.load();const g=n=>{const a=L.find(x=>x.name===n).act;return [a.upSrc,a.up]};return {b:g('Barómetro'),g:g('GPS')}});
    t.eq(r.b[0],'barómetro');t.eq(r.b[1],600,15,'desnivel con alturas de barómetro');t.eq(r.g[0],'calculado',0,'alturas ruidosas → cálculo para GPS');t.ok(r.g[1]<1200,'el ruido no infla el desnivel: '+r.g[1])}},
+ {name:'corte de GPS (túnel): la posición congelada y el salto no fabrican pendiente máxima',run:async(p,t)=>{
+   const r=await p.evaluate(async()=>{const pts=[];let lat=-33.4,e=400,ts=1796800000;
+     /* 3 km al 5 % cada 8 s a 2 m/s; 7 min con la posición congelada mientras la altura sube 23 m; salto de 3 km; 1 km al 5 % */
+     for(let i=0;i<190;i++){lat+=16/111195;e+=0.8;ts+=8;pts.push([+lat.toFixed(6),-70.6,+e.toFixed(1),ts,140,70,null])}
+     for(let i=0;i<52;i++){e+=23/52;ts+=8;pts.push([+lat.toFixed(6),-70.6,+e.toFixed(1),ts,140,70,null])}
+     lat+=3000/111195;ts+=60;for(let i=0;i<63;i++){lat+=16/111195;e+=0.8;ts+=8;pts.push([+lat.toFixed(6),-70.6,+e.toFixed(1),ts,140,70,null])}
+     const ride={id:'tun',name:'Túnel',date:'2026-12-01',time:'08:00',sport:'ruta',done:true,wps:[],track:[],seg:[],samples:[],km:4,up:0,act:{pts,dist:4000,moving:3000,start:ts*1000,up:250,upv:2}};
+     await __t.storeNow([ride]);const S=__t.rideS(pts);const C=__t.clForRide(ride);let gmax=0;S.forEach((q,i)=>{const g=__t.gradeAtS(S,i);if(g!=null&&g>gmax)gmax=g});
+     return {cortes:S[S.length-1].sg,max:Math.max(...C.map(c=>c.max)),gmax:+gmax.toFixed(1)}});
+   t.eq(r.cortes,1,0,'corte detectado');t.ok(r.max<=6.5,'pendiente máx. de las subidas ≤ 6,5 % (real 5 %): '+r.max);t.ok(r.gmax<=6.5,'pendiente del perfil ≤ 6,5 %: '+r.gmax)}},
 ];

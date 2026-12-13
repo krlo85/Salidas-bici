@@ -221,6 +221,18 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — Pendiente máxima inflada por cortes del GPS (rama `claude/pendiente-cortes`, publicado con autorización del usuario)
+
+- **Informe del usuario** (captura, Rendimiento en montaña): «Pendiente máx. superada 14 %» con subidas fáciles al ~5 %.
+- **Causa** (salida real del BC200, Cuesta Lo Prado, km 128,7): al final de la subida el GPS quedó congelado ~7 min (túnel/sin señal) mientras
+  el barómetro subía 23 m, y luego saltó ~3 km. La distancia del salto se descartaba bien, pero la altura de ambos lados del corte y la de la
+  posición congelada quedaban a distancia ~0 y fabricaban 13–15 %; en los puntos con GPS el tramo va al 4,4 %.
+- **Corrección**: `rideS` numera los tramos entre cortes (`sg`) y deja sin altura los puntos con posición congelada antes de un corte;
+  `smoothE`, `gradeAtS` y `findClimbsIn` (suavizado y pendiente máxima) no cruzan un corte. `CL_V = 3` recalcula las subidas guardadas.
+  Salida real: pendientes máximas 6,0 · 6,1 · 4,2 · 4,6 · 6,3 % (antes hasta 13–14 %).
+- **Pruebas**: `bc200.test.js` nuevo caso «corte de GPS (túnel)». `validate.js --rapido` 83 OK; regresión cl, alt, perf, cmp2, rvinfo OK.
+  **No probado en el teléfono.**
+
 ### 2026-12-13 — Pendiente del perfil en 200 m (rama `claude/pendiente-200m`, publicado con autorización del usuario)
 
 - **Error informado** (captura, ficha «Subida 1 de 2», Sancri): el perfil marcaba 24,5 % en un punto de una subida con media 4,5 % y

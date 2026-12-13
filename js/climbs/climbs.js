@@ -5,7 +5,7 @@
    saltos de GPS descartados, velocidad y sensores), gradeAt/GC/anlChart (pendiente y perfil del módulo 5).
    Los resultados se guardan en IndexedDB (clave «subidas») por salida, con la versión del algoritmo y los
    umbrales: si cambian, se recalculan. Las salidas nunca se modifican. */
-const CL_V=2,CLK='salidas-bici-subidas';
+const CL_V=3,/* 3: pendientes sin cruzar cortes del GPS */CLK='salidas-bici-subidas';
 let clCfg={minLen:500,minGain:15,th:[1,2.5,5,8]};try{Object.assign(clCfg,JSON.parse(localStorage.getItem(CLK)||'{}'))}catch(e){}
 const CL_N=['Fácil','Moderada','Exigente','Muy exigente','Extrema'],CL_C=['#2f9e5b','#d9a400','#ef7d1a','#d7263d','#7a1f3d'];
 const clSig=()=>CL_V+'|'+clCfg.minLen+'|'+clCfg.minGain+'|'+clCfg.th.join(',');

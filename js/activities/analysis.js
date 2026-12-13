@@ -3,7 +3,7 @@
 /* ---------- análisis de la salida ---------- */
 /* pendiente en un punto: subida/bajada en ±100 m alrededor (la misma en el mapa y en el gráfico). Antes ±40 m: con las alturas en escalones del
    modelo de terreno (rutas planificadas) daba picos falsos (24,5 % en una subida de máx. 11 %); 200 m es el mismo tramo de la pendiente máxima */
-function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<100)a--;while(b<S.length-1&&S[b].d-p.d<100)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
+function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<100&&S[a-1].sg===p.sg)a--;while(b<S.length-1&&S[b].d-p.d<100&&S[b+1].sg===p.sg)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
 function anlChart(el,S,key,col,unit,dec){
   const pts=S.filter(p=>p[key]!=null);if(pts.length<2){el.closest('.ch').hidden=true;return}
   const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,D=S[S.length-1].d||1;
@@ -35,7 +35,12 @@ let anlScrub=null,rvS=null;
 function despike(S){let n=0;const E=S.map(p=>p.e);for(let i=0;i<S.length;i++){if(E[i]==null)continue;const nb=[];for(let j=Math.max(0,i-5);j<=Math.min(S.length-1,i+5);j++)if(j!==i&&E[j]!=null)nb.push(E[j]);if(nb.length<4)continue;
   nb.sort((a,b)=>a-b);const m=nb[nb.length>>1],dd=Math.max(5,(S[Math.min(S.length-1,i+5)].d-S[Math.max(0,i-5)].d)/2);if(Math.abs(E[i]-m)>25&&Math.abs(E[i]-m)/dd>.4){S[i].e=null;n++}}return n}
 function rideS(P){
-  const S=[];let d=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st}S.push({d,lat:P[i][0],lng:P[i][1],e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
+  /* sg = número de tramo: sube en cada corte del GPS (salto descartado de la distancia). La pendiente, el suavizado y la pendiente máxima de
+     las subidas no cruzan un corte: la altura de ambos lados quedaba a 0 m de distancia y fabricaba pendientes (13–15 % en una subida al 5 %) */
+  const S=[];let d=0,sg=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st;else sg++}S.push({d,sg,lat:P[i][0],lng:P[i][1],e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
+  /* posición congelada antes de un corte (túnel, sin señal: el GPS repite el último punto mientras se sigue pedaleando y el barómetro sigue
+     subiendo): esa altura no tiene ubicación real y quedaba a distancia 0 (11,6 % en un tramo que en los puntos con GPS va al 4,4 %) */
+  for(let g=1;g<S.length;g++){if(S[g].sg===S[g-1].sg)continue;let k=g-1;while(k>0&&hav([S[k-1].lat,S[k-1].lng],[S[k].lat,S[k].lng])<2){S[k].e=null;k--}}
   S.spikes=despike(S);if(S.length>2)smoothE(S,Math.min(150,Math.max(60,S[S.length-1].d/40)));
   for(let i=0;i<S.length;i++){let a=i,b=i;while(a>0&&S[i].t-S[a-1].t<=15)a--;while(b<S.length-1&&S[b+1].t-S[i].t<=15)b++;const dt=S[b].t-S[a].t;const v=dt>0?(S[b].d-S[a].d)/dt*3.6:null;S[i].v=v!=null&&v<90?v:null}
   return S}

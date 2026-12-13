@@ -7,7 +7,7 @@ const vCat=c=>c.score>=80000?'un puerto fuera de categoría':c.score>=8000?'un p
 function findClimbs(){const k=climbs.map(c=>Math.round(c.s)).join();climbs=findClimbsIn(samples);nameClimbs();if(climbs.map(c=>Math.round(c.s)).join()!==k)climbOpen=-1}
 function findClimbsIn(samples,o){
   const climbs=[],minL=o&&o.minLen||500,minG=o&&o.minGain||15;if(samples.length<3||samples.some(p=>p.e==null))return climbs;
-  const d=samples.map(p=>p.d),e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-2),i+3);return a.reduce((x,y)=>x+y.e,0)/a.length});
+  const d=samples.map(p=>p.d),e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-2),i+3).filter(q=>q.sg===p.sg);return a.reduce((x,y)=>x+y.e,0)/a.length});
   let s=0,p=0;
   const gr=(i,j)=>(e[j]-e[i])/Math.max(1,d[j]-d[i])*100;
   /* pendiente del kilómetro que sigue a i (dir 1) o que termina en i (dir -1), dentro de [lo,hi] */
@@ -23,7 +23,7 @@ function findClimbsIn(samples,o){
     while(s<p){let j=s;while(j<p&&d[j]-d[s]<100)j++;if(gr(s,j)>=3)break;s++}
     while(p>s){let j=p;while(j>s&&d[p]-d[j]<100)j--;if(gr(j,p)>=3)break;p--}
     const L=d[p]-d[s],G=e[p]-e[s];if(L<minL)return;const g=G/L*100;if(g<3||G<minG)return;
-    let mx=0;for(let i=s+1,j=s;i<=p;i++){while(j<i-1&&d[i]-d[j]>300)j++;if(d[i]-d[j]<200)continue;const gg=(e[i]-e[j])/Math.max(1,d[i]-d[j])*100;if(gg>mx)mx=gg}
+    let mx=0;for(let i=s+1,j=s;i<=p;i++){while(j<i-1&&d[i]-d[j]>300)j++;if(d[i]-d[j]<200||samples[i].sg!==samples[j].sg)continue;const gg=(e[i]-e[j])/Math.max(1,d[i]-d[j])*100;if(gg>mx)mx=gg}
     climbs.push({s:d[s],e:d[p],len:L,gain:G,avg:g,max:Math.min(35,Math.max(mx,g)),top:e[p],score:L*g,lat:samples[p].lat,lng:samples[p].lng,si:s,pi:p,eRaw:d[p0]})};
   for(let i=1;i<e.length;i++){
     if(e[i]>=e[p]){p=i;continue}

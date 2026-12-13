@@ -90,7 +90,7 @@ async function buildSamples(my){
   samples=s;paint();
 }
 /* las alturas de un GPS (salidas grabadas, GPX importados) traen ruido de unos metros: promedio ponderado por distancia en una ventana de ±hw metros, para que el perfil, las pendientes y las curvas no salgan quebrados */
-function smoothE(s,hw){const e=s.map(p=>p.e);let j0=0;for(let i=0;i<s.length;i++){const x=s[i].d;while(s[j0].d<x-hw)j0++;let sw=0,se=0;for(let j=j0;j<s.length&&s[j].d<=x+hw;j++){const w=1-Math.abs(s[j].d-x)/hw;if(w>0&&e[j]!=null){sw+=w;se+=w*e[j]}}if(sw&&e[i]!=null)s[i].e=se/sw}return s}
+function smoothE(s,hw){const e=s.map(p=>p.e);let j0=0;for(let i=0;i<s.length;i++){const x=s[i].d;while(s[j0].d<x-hw)j0++;let sw=0,se=0;for(let j=j0;j<s.length&&s[j].d<=x+hw;j++){const w=1-Math.abs(s[j].d-x)/hw;if(w>0&&e[j]!=null&&s[j].sg===s[i].sg){sw+=w;se+=w*e[j]}/* sg: tramo entre cortes del GPS (rideS); no se promedia a través de un corte */}if(sw&&e[i]!=null)s[i].e=se/sw}return s}
 
 /* ---------- cifras ---------- */
 /* subida y bajada con el mismo umbral que la grabación en ruta (3 m), para que "Plan vs. real" sea comparable */
