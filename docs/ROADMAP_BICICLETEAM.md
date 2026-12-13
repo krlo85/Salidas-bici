@@ -220,7 +220,9 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
-### 2026-12-13 — Respaldo automático después de cada salida (rama `claude/respaldo-auto`, sin publicar)
+### 2026-12-13 — Respaldo automático después de cada salida (rama `claude/respaldo-auto`)
+
+- **Publicado** con autorización del usuario. Pendiente de validar en el teléfono.
 
 - **Pedido del usuario**: respaldo automático tras cada salida para no perder nada, sin iniciar sesión con Google (descartó el plugin).
 - **Cambio**: `js/backup/backup.js` (`bkAfterRide`, `abkPhone`, `abkShare`), `js/navigation/nav.js` (se llama cuando IndexedDB confirmó la
