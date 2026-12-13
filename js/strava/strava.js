@@ -66,7 +66,8 @@ async function stExport(ids,manual){let ok=0,bad=0;for(const id of ids){const r=
 /* ---- importar ---- */
 const ST_BIKE=/^(Ride|GravelRide|MountainBikeRide|EBikeRide|EMountainBikeRide|VirtualRide|Velomobile|Handcycle)$/;
 const stLocalSport=t=>t==='GravelRide'?'gravel':/MountainBike/.test(t)?'mtb':'ruta';
-function stFindDup(all,a){const t0=Date.parse(a.start_date);return all.find(r=>r.done&&r.act&&!r.act.strava&&r.act.start&&Math.abs(r.act.start-t0)<=120000&&Math.abs((r.act.dist||0)-a.distance)<=Math.max(r.act.dist||0,a.distance)*.05)}
+/* mismo criterio que la importación de archivos (rideDup, integrations/act-import): inicio ±2 min y distancia ±5 % */
+function stFindDup(all,a){return rideDup(all.filter(r=>!(r.act&&r.act.strava)),Date.parse(a.start_date),+a.distance||0)}
 async function stImportOne(a){const S=await stApi(`/activities/${a.id}/streams?keys=latlng,altitude,time,heartrate,cadence,watts`).catch(e=>{if(e.status===404)return {};throw e});
   const g=k=>S&&S[k]&&Array.isArray(S[k].data)?S[k].data:null,ll=g('latlng')||[],tm=g('time')||[],al=g('altitude'),hr=g('heartrate'),cd=g('cadence'),pw=g('watts'),t0=Math.round(Date.parse(a.start_date)/1000);
   const pts=ll.map((p,i)=>[+(+p[0]).toFixed(6),+(+p[1]).toFixed(6),al&&al[i]!=null?Math.round(al[i]*10)/10:null,tm[i]!=null?t0+tm[i]:null,hr&&hr[i]!=null?hr[i]:null,cd&&cd[i]!=null?cd[i]:null,pw&&pw[i]!=null?pw[i]:null]);

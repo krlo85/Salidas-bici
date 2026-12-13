@@ -38,6 +38,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | hz | zonas cardíacas |
 | cc | grabación simulada y ciclocomputador |
 | cl / alt | subidas / perfil altimétrico |
+| (integración) bc200 | importar salidas FIT/GPX del ciclocomputador (`tests/integration/bc200.test.js`, FIT generados por `tests/lib/fit-make.js`) |
 | sim | «Simular navegación» desde el menú ⋮ de una ruta planificada |
 | rvinfo | vista de salida: datos del punto bajo el perfil, sin globo sobre el mapa |
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |

@@ -8,6 +8,7 @@ Orden de carga (el mismo del script original):
  4. js/database/rides-store.js
  5. js/activities/rides.js
  6. js/integrations/files.js
+ 6b. js/integrations/act-import.js (módulo 14: importar salidas FIT/GPX del ciclocomputador)
  7. js/climbs/route-climbs.js
  8. js/navigation/nav.js
  9. js/cycling-computer/cc.js
@@ -60,6 +61,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `map/map` | 279 | 94 | core/app, climbs/route-climbs, routing/route, activities/rides, navigation/nav, routing/extras, activities/pace, database/rides-store, navigation/orientation | TCACHE, baseName, cmode, cum, detachEdit, drawMarkers, editId, fmtH, fmtKm, hav, hist, hov, imported, layers … (+28) |
 | `routing/route` | 256 | 41 | map/map, core/app, climbs/route-climbs, routing/ports, routing/extras, activities/analysis, activities/pace, navigation/nav, activities/rides, database/rides-store, live/live, activities/photos | GAIN_TH, arrowG, buildSamples, difficulty, drawProfile, gainOf, gpsGain, hours, mapProfIdle, mapProfUpd, noClickUntil, paint, recompute, renderRoute … (+4) |
 | `database/rides-store` | 45 | 12 | core/app, backup/backup | IDB (get, set, setMany, keys), RIDES, initDB, load, store, storeNow, storeRetry, storeWhy, useIDB |
+| `integrations/act-import` | 95 | 12 | integrations/files (fitCrc), database/rides-store, map/map (hav), routing/route (gpsGain), activities/rides (thinIdx, viewRide), routing/extras (rnd) | fitRead, fitToAct, gpxToAct, actRide, actFromFile, importActs, rideDup (también la usa strava/strava) |
 | `navigation/rec-store` | 60 | 12 | database/rides-store, navigation/nav, core/app, routing/extras | recTick, recFlush, recFlushNow, recClear, recCheck, recRead, recPend |
 | `activities/rides` | 231 | 33 | core/app, map/map, database/rides-store, activities/analysis, routing/route, climbs/climbs, navigation/nav, activities/timeline, activities/photos, activities/schedule, sensors/ble, share/share, heart-rate/zones, comparisons/compare, training/load, activities/fly3d, strava/strava, backup/backup, routing/extras, elevation/profile, integrations/files, ui/home, statistics/performance, climbs/route-climbs | curTab, needFit, normW, openRide, renderRides, resetPlan, saveDraft, shWhen, showDone, showTab, thinIdx, updEditUI, viewRide |
 | `integrations/files` | 128 | 11 | map/map, core/app, routing/extras, navigation/nav, activities/rides, climbs/route-climbs, activities/pace, routing/ports, routing/route | fileName, offlineInfo |

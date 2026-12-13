@@ -212,7 +212,7 @@
   <div class="seg" role="group" aria-label="Ver"><button id="segP" aria-pressed="true">Planificadas</button><button id="segH" aria-pressed="false">Cronología</button><button id="segG" aria-pressed="false">Rendimiento</button></div>
   <div class="plh" id="plHead"><div class="plq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="plQ" type="search" placeholder="Buscar por nombre" aria-label="Buscar ruta por nombre" autocomplete="off"></div>
   <div class="plf"><select id="plSp" aria-label="Deporte"><option value="">Todos los deportes</option><option value="ruta">Ruta</option><option value="gravel">Gravel</option><option value="mtb">MTB</option></select><button id="plDt" aria-pressed="false">Con fecha</button><button id="plNd" aria-pressed="false">Sin fecha</button></div><p class="plc" id="plCnt"></p></div>
-  <div class="tlf" id="tlHead" hidden><div class="plq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tlQ" type="search" placeholder="Buscar salida" aria-label="Buscar salida por nombre" autocomplete="off"></div><select id="tlSp" class="sel" aria-label="Filtrar salidas"><option value="">Todas</option><option value="star">🏆 Destacadas</option><option value="ruta">Ruta</option><option value="gravel">Gravel</option><option value="mtb">MTB</option></select></div>
+  <div class="tlf" id="tlHead" hidden><div class="plq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tlQ" type="search" placeholder="Buscar salida" aria-label="Buscar salida por nombre" autocomplete="off"></div><select id="tlSp" class="sel" aria-label="Filtrar salidas"><option value="">Todas</option><option value="star">🏆 Destacadas</option><option value="ruta">Ruta</option><option value="gravel">Gravel</option><option value="mtb">MTB</option></select><button id="tlImp" class="tlimp" title="Importar una salida de tu ciclocomputador (FIT o GPX)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Importar</button><input type="file" id="actFile" multiple hidden></div>
   <ul class="rides" id="rides"></ul>
   <div id="formBox" hidden></div>
 </section>
@@ -292,7 +292,7 @@
   <button id="goClose" style="width:100%;margin-top:10px">Cancelar</button></div></div>
 <div class="modal" id="mShare" hidden><div class="box"><h3>Compartir ruta</h3>
   <button class="pri" id="bExp" style="width:100%">Enviar GPX al ciclocomputador</button>
-  <div class="row" style="margin-top:8px"><button id="bFit">Enviar FIT (curso)</button><button id="bTcx">Enviar TCX</button></div>
+  <div class="row" style="margin-top:8px"><button id="bFit">Enviar FIT (iGPSPORT, Garmin)</button><button id="bTcx">Enviar TCX</button></div>
   <p class="note" style="margin:6px 0 4px">Elige la app de tu ciclocomputador (iGPSPORT, Garmin, Wahoo…) o guárdalo como archivo. El GPX lleva giros, cimas, agua y curvas como puntos del mapa; el FIT y el TCX los llevan como avisos de giro. Para el iGPSPORT, Garmin o Wahoo conviene el FIT; si tu equipo no lo acepta, prueba el TCX.</p>
   <button id="shOff" style="width:100%;margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Guardar mapa para usar sin señal</button>
   <h4 class="sub">Con amigos</h4>
@@ -343,6 +343,7 @@
 <script src="js/database/rides-store.js?v=__APPV__"></script>
 <script src="js/activities/rides.js?v=__APPV__"></script>
 <script src="js/integrations/files.js?v=__APPV__"></script>
+<script src="js/integrations/act-import.js?v=__APPV__"></script>
 <script src="js/climbs/route-climbs.js?v=__APPV__"></script>
 <script src="js/navigation/nav.js?v=__APPV__"></script>
 <script src="js/cycling-computer/cc.js?v=__APPV__"></script>

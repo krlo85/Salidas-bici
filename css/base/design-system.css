@@ -84,3 +84,5 @@ body[data-tab=home] .side{margin-top:0;border-radius:0;box-shadow:none}body[data
 .rbt button{display:flex;gap:12px;align-items:stretch;width:100%;min-height:52px;padding:0;background:none!important;border:0!important;text-align:left;white-space:normal}
 .rbt .rbbar{width:6px;margin-left:9px;border-radius:3px;background:var(--c);flex:none}
 .rbt button>span:last-child{padding:6px 0}.rbt b{font-size:14px;font-weight:600}.rbt em{font-style:normal;font-weight:800;color:var(--c)}.rbt small{display:block;color:var(--mute);font-size:12.5px}
+/* importar una salida del ciclocomputador (módulo 14) */
+.tlf{flex-wrap:wrap}.tlf .plq{flex:1 1 100%}.tlf select{flex:1 1 auto}.tlf .tlimp{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:700;white-space:nowrap}.tlf .tlimp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
