@@ -221,6 +221,18 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — Nombre de las subidas desde OpenStreetMap (rama `claude/nombre-cuestas`, publicado con autorización del usuario)
+
+- **Pedido del usuario**: en rutas planificadas y salidas hechas, poner el nombre de las cuestas cuando se detecte.
+- **Cambio**: `fetchCols` (routing/ports) ahora trae además cerros (`natural=peak`) y caminos cuyo nombre es de subida («Cuesta…»,
+  «Subida…», «Alto…», «Portezuelo…», «Paso…», «Puerto…», «Camino al Cerro…») con su trazado (caché `salidas-bici-cuestas`, máx. 400, fuera del
+  respaldo). `climbNameAt(a,b)` es la fuente única: camino que pasa a ≤ 80 m del inicio y de la cima, si no el portezuelo/collado/cerro con
+  nombre más cercano a la cima (≤ 300 m), si no «Subida N». Se usa en Planificar (`nameClimbs`) y en las subidas del módulo 4 (`clTitle`,
+  `clName`): ficha (título), lista de la salida o ruta, línea bajo el perfil, Análisis altimétrico, Rendimiento en montaña e historial.
+  Los nombres se buscan al abrir esas pantallas (`clNamesFor`) y se ponen cuando llegan; sin conexión queda «Subida N».
+- **Pruebas**: `tests/integration/nombres.test.js` (OpenStreetMap simulado: sin red en el entorno de pruebas). `validate.js --rapido` 84 OK;
+  regresión cl, alt, perf, pl, rvinfo, menu OK. **No probado** con OpenStreetMap real ni en el teléfono.
+
 ### 2026-12-13 — Pendiente máxima inflada por cortes del GPS (rama `claude/pendiente-cortes`, publicado con autorización del usuario)
 
 - **Informe del usuario** (captura, Rendimiento en montaña): «Pendiente máx. superada 14 %» con subidas fáciles al ~5 %.
@@ -592,7 +604,7 @@ calendario chocaba con el estilo de las listas desplegables.
   recálculo si cambia el algoritmo).
 - **Problemas detectados y corregidos en la prueba**: la ficha quedaba detrás del historial al abrirla
   desde ahí (nivel de capa).
-- **Pendientes**: las subidas no tienen nombre; rampas de menos de 200 m se ven suavizadas; la velocidad
+- **Pendientes**: ~~las subidas no tienen nombre~~ (resuelto 2026-12-13: nombres de OpenStreetMap); rampas de menos de 200 m se ven suavizadas; la velocidad
   máxima puede incluir unos segundos antes del inicio; `salidas-bici-subidas` no se restaura desde un
   respaldo (se recalcula, impacto nulo).
 

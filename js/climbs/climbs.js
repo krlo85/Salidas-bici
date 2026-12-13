@@ -41,7 +41,12 @@ async function clAll(onProg){await clLoad();const R=load().filter(r=>r.done&&r.a
 /* mismo segmento: inicio y fin a ≤150 m, largo a ±15 % y desnivel a ±25 % (mín. 15 m) */
 const clSame=(x,y)=>hav(x.a,y.a)<=150&&hav(x.b,y.b)<=150&&Math.abs(x.len-y.len)<=Math.max(x.len,y.len)*.15&&Math.abs(x.gain-y.gain)<=Math.max(15,Math.max(x.gain,y.gain)*.25);
 function clGroups(all){const G=[];all.slice().sort((x,y)=>x.date.localeCompare(y.date)).forEach(c=>{const g=G.find(g=>clSame(g[0],c));if(g){if(!g.some(x=>x.rid===c.rid&&Math.abs(x.s-c.s)<50))g.push(c)}else G.push([c])});return G}
-const clName=c=>`${CL_N[c.k]} · ${fmtKm(c.len)} al ${nf(c.avg,1)} %`;
+/* nombre de la subida (OpenStreetMap, climbNameAt de routing/ports) o «Subida N» */
+const clNm=c=>c&&c.a&&c.b?climbNameAt(c.a,c.b):null,clTitle=c=>clNm(c)||'Subida '+c.n;
+const clName=c=>`${clNm(c)?clNm(c)+' · ':''}${CL_N[c.k]} · ${fmtKm(c.len)} al ${nf(c.avg,1)} %`;
+/* busca en OpenStreetMap los nombres de la zona de estas subidas; si llegan nombres nuevos, vuelve a dibujar */
+async function clNamesFor(list,redraw){const P=(list||[]).flatMap(c=>c.a&&c.b?[c.a,c.b]:[]);if(!P.length||!navigator.onLine)return;
+  try{const b=L.latLngBounds(P).pad(.05);if(await fetchCols(b)&&redraw)redraw()}catch(e){}}
 const clKm=c=>'km '+nf(c.s/1000,1);
 /* ---- ficha de una subida ---- */
 let clCur=null,clMap=null,clLy=null,clScrubPrev=null;
@@ -49,7 +54,8 @@ function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;cons
   const {S}=clSeries(r),E=S.filter(p=>p.e!=null),seg=E.filter(p=>p.d>=c.s-1&&p.d<=c.e+1),d0=seg.length?seg[0].d:0,S2=seg.map(p=>({...p,d:p.d-d0}));
   const same=c.meas?clSameIn(c,rid):[];
   const k2=(l,v,t)=>`<div${t?` title="${esc(t)}"`:''}><small>${l}</small><b>${v}</b></div>`,na='<span class="clna">sin datos</span>';
-  $('#clT').textContent=`Subida ${c.n} de ${cl.length}`;$('#clS').textContent=`${r.name} · ${clKm(c)}`;
+  $('#clT').textContent=clNm(c)||`Subida ${c.n} de ${cl.length}`;$('#clS').textContent=`${clNm(c)?`Subida ${c.n} de ${cl.length} · `:''}${r.name} · ${clKm(c)}`;
+  clNamesFor(cl,()=>{if(clCur&&clCur.rid===rid&&clCur.i===i&&!$('#clT').closest('[hidden]'))clOpen(rid,i,list)});
   $('#clB').innerHTML=`<div class="clhd"><span class="clchip" style="background:${CL_C[c.k]}">${CL_N[c.k]}</span><small>Índice ${nf(c.I,1)} · ${c.meas?'tiempos medidos':'tiempos estimados con tu ritmo'}</small></div>
     <div class="clmap" id="clMap"></div>
     <div class="ch rvch"><div class="chh"><b>Perfil</b><small></small></div><div class="fig2"><svg data-k="e" id="clPr"></svg></div></div>
