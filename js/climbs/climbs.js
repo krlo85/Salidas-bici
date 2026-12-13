@@ -45,8 +45,8 @@ function clGroups(all){const G=[];all.slice().sort((x,y)=>x.date.localeCompare(y
 const clNm=c=>c&&c.a&&c.b?climbNameAt(c.a,c.b):null,clTitle=c=>clNm(c)||'Subida '+c.n;
 const clName=c=>`${clNm(c)?clNm(c)+' · ':''}${CL_N[c.k]} · ${fmtKm(c.len)} al ${nf(c.avg,1)} %`;
 /* busca en OpenStreetMap los nombres de la zona de estas subidas; si llegan nombres nuevos, vuelve a dibujar */
-async function clNamesFor(list,redraw){const P=(list||[]).flatMap(c=>c.a&&c.b?[c.a,c.b]:[]);if(!P.length||!navigator.onLine)return;
-  try{const b=L.latLngBounds(P).pad(.05);if(await fetchCols(b)&&redraw)redraw()}catch(e){}}
+async function clNamesFor(list,redraw){const AB=(list||[]).filter(c=>c.a&&c.b).map(c=>[c.a,c.b]);if(!AB.length)return;
+  try{if(await fetchClimbNames(AB)&&redraw)redraw()}catch(e){console.warn('nombres de subidas',e)}}
 const clKm=c=>'km '+nf(c.s/1000,1);
 /* ---- ficha de una subida ---- */
 let clCur=null,clMap=null,clLy=null,clScrubPrev=null;

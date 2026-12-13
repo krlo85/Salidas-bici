@@ -221,6 +221,16 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — Nombres de subidas: no cargaban (rama `claude/nombres-consulta`, publicado con autorización del usuario)
+
+- **Informe del usuario** (captura, v80): la salida a Lo Vázquez seguía mostrando las subidas sin nombre. **Causa probable**: la consulta
+  usaba un recuadro con todas las subidas de la salida (~60 km) y caminos + cerros; tardaba más que el límite (12 s) y fallaba en silencio.
+  **Corrección**: `fetchClimbNames` hace UNA consulta con un recuadro de ~500 m por subida y 30 s de espera; nombres de camino con «Cuesta»,
+  «Subida», «Portezuelo», «Puerto» o «Alto» en cualquier parte (p. ej. «Camino Cuesta Lo Prado»). También: GPX con cadencia, pulso y
+  potencia en etiquetas `cadence`, `heartrate`, `watts` (la captura mostraba «sin datos de cadencia»).
+- **Pruebas**: `nombres.test.js` nuevo caso con OpenStreetMap simulado en la red (una consulta, un recuadro chico por subida, nombre en la
+  lista). `validate.js --rapido` 85 OK. **No probado** con OpenStreetMap real (sin acceso desde el entorno) ni en el teléfono.
+
 ### 2026-12-13 — Nombre de las subidas desde OpenStreetMap (rama `claude/nombre-cuestas`, publicado con autorización del usuario)
 
 - **Pedido del usuario**: en rutas planificadas y salidas hechas, poner el nombre de las cuestas cuando se detecte.

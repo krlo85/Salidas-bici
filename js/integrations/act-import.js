@@ -76,7 +76,7 @@ function gpxToAct(text){const x=new DOMParser().parseFromString(text,'applicatio
   let tp=[...x.getElementsByTagName('trkpt')];if(!tp.length)tp=[...x.getElementsByTagName('rtept')];const pts=[];const num=(el,n)=>{const e=el.getElementsByTagNameNS('*',n)[0];const v=e?parseFloat(e.textContent):NaN;return isFinite(v)?v:null};
   for(const el of tp){const lat=parseFloat(el.getAttribute('lat')),lng=parseFloat(el.getAttribute('lon')),te=el.getElementsByTagName('time')[0];if(!isFinite(lat)||!isFinite(lng))continue;
     const t=te?Date.parse(te.textContent):NaN;if(!isFinite(t))continue;const e=el.getElementsByTagName('ele')[0];
-    pts.push([+lat.toFixed(6),+lng.toFixed(6),e&&isFinite(parseFloat(e.textContent))?Math.round(parseFloat(e.textContent)*10)/10:null,Math.round(t/1000),num(el,'hr'),num(el,'cad'),num(el,'power')??num(el,'PowerInWatts')])}
+    pts.push([+lat.toFixed(6),+lng.toFixed(6),e&&isFinite(parseFloat(e.textContent))?Math.round(parseFloat(e.textContent)*10)/10:null,Math.round(t/1000),num(el,'hr')??num(el,'heartrate')??num(el,'HeartRateBpm'),num(el,'cad')??num(el,'cadence')??num(el,'Cadence'),num(el,'power')??num(el,'PowerInWatts')??num(el,'watts')])}
   const nm=x.querySelector('trk > name, rte > name, metadata > name');
   /* sin horas: es una ruta (planificada), no una salida */
   if(!pts.length&&tp.length){const R=tp.map(el=>{const e=el.getElementsByTagName('ele')[0],v=e?parseFloat(e.textContent):NaN;return [+el.getAttribute('lat'),+el.getAttribute('lon'),isFinite(v)?Math.round(v*10)/10:null]}).filter(p=>isFinite(p[0])&&isFinite(p[1]));
