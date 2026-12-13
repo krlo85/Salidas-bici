@@ -221,7 +221,9 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
-### 2026-12-13 — Importador de Cronología: rutas y corrección de GPX del BC200 (rama `claude/importar-rutas`, sin publicar)
+### 2026-12-13 — Importador de Cronología: rutas y corrección de GPX del BC200 (rama `claude/importar-rutas`)
+
+- **Publicado** con autorización del usuario. Pendiente de validar en el teléfono (reimportar la salida mal leída).
 
 - **Pedido del usuario**: que «Importar» de Cronología acepte también rutas. GPX sin horas (trkpt o rtept) y cursos FIT (file_id tipo 6) se
   guardan en **Planificadas** sin fecha, con la misma forma que «Guardar ruta» (`routeRide`); con altura en todos los puntos llevan perfil y
