@@ -221,7 +221,9 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
-### 2026-12-13 — Desnivel de salidas importadas con alturas de barómetro (rama `claude/desnivel-barometro`, sin publicar)
+### 2026-12-13 — Desnivel de salidas importadas con alturas de barómetro (rama `claude/desnivel-barometro`)
+
+- **Publicado** con autorización del usuario. Umbral ajustado a 0,4 m: la salida real da 1.359 m, igual que el BC200 y Strava. Pendiente de validar en el teléfono.
 
 - **Informe del usuario**: la salida a Lo Vázquez tiene 1.359 m en Strava y en iGPSPORT; importada (GPX) la app marcaba mucho menos (1.152 m).
 - **Causa**: sin el total del equipo (el GPX no lo trae) se usaba `gpsGain` (suavizado + umbral de 3 m), pensado para la altura ruidosa del

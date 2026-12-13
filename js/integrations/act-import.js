@@ -5,7 +5,7 @@
    · fitRead: lector FIT propio (sin dependencias): encabezado, CRC (fitCrc de integrations/files), definiciones, campos de desarrollador,
      marcas de tiempo comprimidas y archivos encadenados. Solo toma file_id (0), session (18) y record (20).
    · La salida importada tiene la misma forma que una grabada en la app (act.pts = [lat, lng, alt, t, pulso, cadencia, potencia]) y entra a
-     Rendimiento, zonas, carga, subidas y comparador sin cambios. Desnivel: el total del equipo (session.total_ascent) si viene; si no, con alturas limpias de barómetro umbral 0,5 m
+     Rendimiento, zonas, carga, subidas y comparador sin cambios. Desnivel: el total del equipo (session.total_ascent) si viene; si no, con alturas limpias de barómetro umbral 0,4 m
      (impCleanAlt), y con alturas de GPS gpsGain, como en una salida grabada.
    · Sin duplicados: el mismo archivo (act.srcId) o la misma salida grabada con el teléfono (rideDup: inicio ±2 min y distancia ±5 %,
      el mismo criterio que la importación de Strava) no se vuelve a crear. */
@@ -102,7 +102,7 @@ function actRide(A,fname){const P0=A.pts.slice().sort((a,b)=>a[3]-b[3]);const P=
   /* desnivel: el que midió el equipo (barómetro, datos limpios; el suavizado pensado para el GPS del teléfono lo subestima), como en la
      importación de Strava; si el archivo no lo trae, se calcula como en una salida grabada (gpsGain) */
   if(S.asc!=null&&S.asc>0)act.upSrc='equipo';
-  else if(impCleanAlt(P)&&P.filter(p=>p[2]!=null).length>=P.length*.6){act.up=Math.round(gainOf(P.map(p=>p[2]),0.5).up);act.upSrc='barómetro'}/* todos los puntos, antes de reducirlos a 2.500 */
+  else if(impCleanAlt(P)&&P.filter(p=>p[2]!=null).length>=P.length*.6){act.up=Math.round(gainOf(P.map(p=>p[2]),0.4).up);act.upSrc='barómetro'}/* todos los puntos, antes de reducirlos a 2.500 */
   else{const g=gpsGain(pts);if(g)act.up=Math.round(g.up);act.upSrc='calculado'}
   const sp=A.sport&&SPORTS[A.sport]?A.sport:'ruta';
   return {id:'imp-'+Date.now().toString(36)+rnd(3),name:A.name||('Salida '+d.getDate()+'/'+(d.getMonth()+1)),date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),
