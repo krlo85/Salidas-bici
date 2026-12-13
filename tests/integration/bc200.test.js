@@ -19,7 +19,7 @@ module.exports=[
    t.ok(await p.isVisible('#rv'),'abre la salida importada')}},
  {name:'la salida importada entra a Rendimiento, zonas, subidas, carga y comparador',run:async(p,t)=>{await open(p);await imp(p,F('s.fit',makeFit({...base,grade:6,asc:null})));
    const r=await p.evaluate(()=>{const x=__t.load()[0];return {perf:__t.perfActs().acts.length,hz:__t.hrTimes(x.act.pts).tot>0,cl:__t.clForRide(x).length,cmp:!!__t.cmMetrics(x).dist,trimp:__t.trLoad(x).hr>0,upSrc:x.act.upSrc,up:x.act.up}});
-   t.eq(r.perf,1,0,'rendimiento');t.ok(r.hz,'zonas de pulso');t.ok(r.cl>=1,'subida detectada');t.ok(r.cmp,'comparador');t.ok(r.trimp,'carga por pulso');t.eq(r.upSrc,'calculado',0,'sin desnivel del equipo se calcula');t.eq(r.up,430,40,'desnivel calculado (7,2 km al 6 %)')}},
+   t.eq(r.perf,1,0,'rendimiento');t.ok(r.hz,'zonas de pulso');t.ok(r.cl>=1,'subida detectada');t.ok(r.cmp,'comparador');t.ok(r.trimp,'carga por pulso');t.eq(r.upSrc,'barómetro',0,'sin desnivel del equipo, alturas limpias');t.eq(r.up,432,3,'desnivel (7,2 km al 6 %)')}},
  {name:'sin duplicados: el mismo archivo dos veces, y la misma salida grabada con el teléfono',run:async(p,t)=>{await open(p);await imp(p,F('a.fit',makeFit(base)));
    let tx=await imp(p,F('a.fit',makeFit(base)));t.ok(/Ya estaba/.test(tx),'mismo archivo: '+tx);t.eq(await p.evaluate(()=>__t.load().length),1,0,'una salida');
    await p.evaluate(async()=>{await __t.storeNow([{id:'tel',name:'Grabada con el teléfono',date:'2026-11-29',time:'08:00',sport:'ruta',done:true,wps:[],track:[],seg:[],samples:[],km:20,up:0,act:{start:1796500000000+60000,dist:20150,moving:3000,pts:[[-33.4,-70.6,500,1796500060],[-33.5,-70.6,500,1796503060]],upv:2}}])});
@@ -65,6 +65,14 @@ module.exports=[
  {name:'reimportar una salida importada con el cálculo anterior la actualiza (sin duplicar, conservando nombre y descripción)',run:async(p,t)=>{await open(p);
    await imp(p,F('a.fit',makeFit(base)));await p.evaluate(async()=>{const L=__t.load();L[0]={...L[0],name:'Mi nombre',notes:'nota',act:{...L[0].act,moving:999}};delete L[0].act.impV;await __t.storeNow(L)});
    const tx=await imp(p,F('a.fit',makeFit(base)));t.ok(/Salida actualizada con el cálculo corregido: «Mi nombre»/.test(tx),'aviso: '+tx);
-   const r=await p.evaluate(()=>{const L=__t.load();return {n:L.length,name:L[0].name,notes:L[0].notes,mov:L[0].act.moving,v:L[0].act.impV}});t.eq(r,{n:1,name:'Mi nombre',notes:'nota',mov:1200,v:2});
+   const r=await p.evaluate(()=>{const L=__t.load();return {n:L.length,name:L[0].name,notes:L[0].notes,mov:L[0].act.moving,v:L[0].act.impV}});t.eq(r,{n:1,name:"Mi nombre",notes:"nota",mov:1200,v:3});
    t.ok(/Ya estaba/.test(await imp(p,F('a.fit',makeFit(base)))),'con el cálculo actual vuelve a decir «Ya estaba»')}},
+ {name:'desnivel de un GPX sin total del equipo: alturas de barómetro se suman desde 0,5 m; alturas de GPS ruidosas usan el cálculo para GPS',run:async(p,t)=>{await open(p);
+   /* 40 km con 30 subidas y bajadas de 20 m en escalones de 0,2 m (barómetro): desnivel real 600 m */
+   const mk=(name,noise,t0)=>{let x=`<?xml version="1.0"?><gpx version="1.1"><trk><name>${name}</name><trkseg>`,lat=-33.4,s=11;const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+     for(let i=0;i<=4000;i++){if(i)lat+=10/111195;const ph=(i%133)/133,e=500+20*(ph<.5?ph*2:2-ph*2);x+=`<trkpt lat="${lat.toFixed(7)}" lon="-70.6"><ele>${(Math.round(e*5)/5+(noise?(r()-.5)*noise:0)).toFixed(1)}</ele><time>${new Date((t0+i*2)*1000).toISOString()}</time></trkpt>`}
+     return Buffer.from(x+'</trkseg></trk></gpx>')};
+   await imp(p,F('baro.gpx',mk('Barómetro',0,1796600000)));await imp(p,F('gps.gpx',mk('GPS',8,1796700000)));
+   const r=await p.evaluate(()=>{const L=__t.load();const g=n=>{const a=L.find(x=>x.name===n).act;return [a.upSrc,a.up]};return {b:g('Barómetro'),g:g('GPS')}});
+   t.eq(r.b[0],'barómetro');t.eq(r.b[1],600,15,'desnivel con alturas de barómetro');t.eq(r.g[0],'calculado',0,'alturas ruidosas → cálculo para GPS');t.ok(r.g[1]<1200,'el ruido no infla el desnivel: '+r.g[1])}},
 ];

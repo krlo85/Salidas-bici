@@ -221,6 +221,19 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-13 — Desnivel de salidas importadas con alturas de barómetro (rama `claude/desnivel-barometro`, sin publicar)
+
+- **Informe del usuario**: la salida a Lo Vázquez tiene 1.359 m en Strava y en iGPSPORT; importada (GPX) la app marcaba mucho menos (1.152 m).
+- **Causa**: sin el total del equipo (el GPX no lo trae) se usaba `gpsGain` (suavizado + umbral de 3 m), pensado para la altura ruidosa del
+  GPS del teléfono; con las alturas limpias del barómetro del BC200 (pasos de 0,2 m) borra subidas reales.
+- **Corrección** (`act-import.js`, `IMP_V = 3`): `impCleanAlt` detecta alturas limpias por la proporción de cambios de dirección entre puntos
+  seguidos (≤ 25 %; medido con la salida real: barómetro 13–21 % con puntos cada 10–120 s, GPS con ±2–4 m de ruido 30–64 %) y entonces
+  suma desde 0,5 m sobre todos los puntos (`gainOf`, `act.upSrc='barómetro'`); si no, sigue `gpsGain`. Con el FIT se mantiene el total del
+  equipo. Resultado con los datos reales en GPX: **1.339 m** cada 10 s (1.294 cada 30 s, 1.257 cada 60 s) frente a 1.359 del equipo.
+  Reimportar la salida la actualiza (`IMP_V` sube).
+- **Pruebas**: `bc200.test.js` 12 casos (nuevo: barómetro frente a GPS ruidoso). `validate.js --rapido` OK; regresión perf, cl, alt OK.
+  **No probado en el teléfono.**
+
 ### 2026-12-13 — Importador de Cronología: rutas y corrección de GPX del BC200 (rama `claude/importar-rutas`)
 
 - **Publicado** con autorización del usuario. Pendiente de validar en el teléfono (reimportar la salida mal leída).

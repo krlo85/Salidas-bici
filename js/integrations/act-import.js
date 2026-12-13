@@ -5,13 +5,20 @@
    · fitRead: lector FIT propio (sin dependencias): encabezado, CRC (fitCrc de integrations/files), definiciones, campos de desarrollador,
      marcas de tiempo comprimidas y archivos encadenados. Solo toma file_id (0), session (18) y record (20).
    · La salida importada tiene la misma forma que una grabada en la app (act.pts = [lat, lng, alt, t, pulso, cadencia, potencia]) y entra a
-     Rendimiento, zonas, carga, subidas y comparador sin cambios. Desnivel: el total del equipo (session.total_ascent) si viene; si no, gpsGain.
+     Rendimiento, zonas, carga, subidas y comparador sin cambios. Desnivel: el total del equipo (session.total_ascent) si viene; si no, con alturas limpias de barómetro umbral 0,5 m
+     (impCleanAlt), y con alturas de GPS gpsGain, como en una salida grabada.
    · Sin duplicados: el mismo archivo (act.srcId) o la misma salida grabada con el teléfono (rideDup: inicio ±2 min y distancia ±5 %,
      el mismo criterio que la importación de Strava) no se vuelve a crear. */
 const FIT_EPOCH=631065600;/* 1989-12-31T00:00:00Z en segundos Unix */
 /* versión del cálculo de salidas importadas: si sube, reimportar el mismo archivo ACTUALIZA la salida en vez de decir «ya estaba»
-   (2: tiempo en movimiento con puntos espaciados y alturas 0 iniciales ignoradas) */
-const IMP_V=2;
+   (2: tiempo en movimiento con puntos espaciados y alturas 0 iniciales ignoradas; 3: desnivel de alturas de barómetro) */
+const IMP_V=3;
+/* alturas limpias (barómetro del ciclocomputador): la altura cambia de dirección (sube/baja) en ≤ 25 % de los pasos; el ruido del GPS lo hace
+   en 30–65 % (medido con la salida real del BC200 cada 10, 30, 60 y 120 s: barómetro 13–21 %; con ±2–4 m de ruido 30–64 %). Con datos
+   limpios, el cálculo para GPS (suavizado + umbral de 3 m) borra subidas reales (1.152 m frente a 1.359 m del equipo y de Strava); sumando
+   desde 0,5 m sobre los datos tal cual da 1.339 m (puntos cada 10 s) */
+function impCleanAlt(P){let n=0,c=0,ps=0;for(let i=1;i<P.length;i++){const a=P[i-1][2],b=P[i][2];if(a==null||b==null)continue;const d=b-a;if(Math.abs(d)<0.05)continue;const sg=d>0?1:-1;if(ps){c++;if(sg!==ps)n++}ps=sg}
+  return c>=20&&n/c<=0.25}
 /* alturas exactamente 0 en una salida que va más arriba son «sin dato» del equipo (antes de tener altura): se dejan vacías */
 function impZeroAlt(P){const es=P.map(p=>p[2]).filter(v=>v!=null).sort((a,b)=>a-b);if(!es.length)return;const med=es[es.length>>1];if(med>50)P.forEach(p=>{if(p[2]===0)p[2]=null})}
 class ImpErr extends Error{}
@@ -94,7 +101,9 @@ function actRide(A,fname){const P0=A.pts.slice().sort((a,b)=>a[3]-b[3]);const P=
     hrAvg:avg(hr),hrMax:hr.length?Math.max(...hr):null,cadAvg:avg(cd),pwAvg:avg(pw),pwMax:pw.length?Math.max(...pw):null,pts,upv:2,src:'archivo',impV:IMP_V,srcFile:fname||'',...(A.srcId?{srcId:A.srcId}:{}),...(A.dev?{dev:A.dev}:{})};
   /* desnivel: el que midió el equipo (barómetro, datos limpios; el suavizado pensado para el GPS del teléfono lo subestima), como en la
      importación de Strava; si el archivo no lo trae, se calcula como en una salida grabada (gpsGain) */
-  if(S.asc!=null&&S.asc>0)act.upSrc='equipo';else{const g=gpsGain(pts);if(g)act.up=Math.round(g.up);act.upSrc='calculado'}
+  if(S.asc!=null&&S.asc>0)act.upSrc='equipo';
+  else if(impCleanAlt(P)&&P.filter(p=>p[2]!=null).length>=P.length*.6){act.up=Math.round(gainOf(P.map(p=>p[2]),0.5).up);act.upSrc='barómetro'}/* todos los puntos, antes de reducirlos a 2.500 */
+  else{const g=gpsGain(pts);if(g)act.up=Math.round(g.up);act.upSrc='calculado'}
   const sp=A.sport&&SPORTS[A.sport]?A.sport:'ruta';
   return {id:'imp-'+Date.now().toString(36)+rnd(3),name:A.name||('Salida '+d.getDate()+'/'+(d.getMonth()+1)),date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),
     spd:SPORTS[sp].v,notes:'',sport:sp,done:true,wps:[],imported:true,src:'archivo',track:pts.map(p=>[p[0],p[1],p[2]]),seg:[],samples:[],km:act.dist/1000,up:act.up,act}}
