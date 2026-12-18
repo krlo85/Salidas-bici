@@ -221,6 +221,24 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-18 — Grabación con la pantalla apagada y velocidad media imposible (rama `fix/grabacion-segundo-plano`, publicado con autorización del usuario)
+
+- **Informe del usuario** (captura): salida de 3,3 km con 1 min 35 s en movimiento y 126,7 km/h de promedio; la grabación se corta con la
+  pantalla apagada.
+- **Causas**: (1) `android/capacitor.config.json` sin `android.useLegacyBridge: true`, que el plugin `@capacitor-community/background-geolocation`
+  1.3.2 exige para que Android no detenga las ubicaciones a los ~5 min en segundo plano (documentación del plugin); (2) el ahorro de batería
+  de algunas marcas (Xiaomi, Samsung, Huawei…) cierra la app; (3) en `record()` (`nav.js`) un tramo sin puntos (> 15 s) sumaba la distancia
+  pero no el tiempo en movimiento.
+- **Corrección**: `useLegacyBridge: true`; en `record()` el tramo sin puntos cuenta distancia y tiempo si su velocidad es 3,6–108 km/h y duró
+  ≤ 15 min (como las importaciones), si no, ninguno (`rec.gaps`/`rec.gapsOut`); el perfil no une con una línea los dos lados de un corte
+  (`anlChart`); aviso «Para grabar con la pantalla apagada» (batería sin restricciones, inicio automático, notificaciones, ubicación) la primera
+  vez que se graba en Android y desde Ajustes → Navegación, con «Abrir ajustes de la app» (`BackgroundGeolocation.openSettings`, sin
+  dependencias nuevas). El permiso de notificaciones de Android 13+ no se pide desde la app (requeriría un plugin nuevo): el aviso lo indica.
+- **Pruebas**: nuevo `tests/gps/cortes.test.js` (5); `grabacion.test.js` «pérdida de señal de 60 s» actualizado (esperaba distancia sin tiempo,
+  el comportamiento que causaba el error; ahora exige ambos y la velocidad real); `respaldo-auto.test.js` da por visto el aviso de batería.
+  `bash tests/run.sh`: 106 OK, 0 fallidas, 3 pendientes; regresión 16 de 16; cobertura 53,6 %. **La grabación con la pantalla apagada solo
+  se puede validar en el teléfono.** Las salidas ya grabadas no se modifican.
+
 ### 2026-12-18 — BUG-003: motor único de métricas (rama `fix/bug-003-metrics`, **sin fusionar ni publicar**, pendiente de revisión)
 
 - **Problema**: la misma salida daba distinta distancia y desnivel según la pantalla (FIT real de Lo Vázquez: 162,33 / 161,97 km;

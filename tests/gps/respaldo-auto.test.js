@@ -1,6 +1,7 @@
 /* Respaldo automático después de cada salida: en la app Android (puente nativo simulado) se guarda solo en
    Documentos/BiciCleteam/respaldo-bicicleteam.json (un solo archivo que se reemplaza) y se abre «Compartir» con ese archivo; en la web aparece «Enviar respaldo a Drive». Contexto aislado. */
-const nativo=p=>p.addInitScript(()=>{const files={},calls=window.__nat={write:[],del:[],share:[]};
+/* el aviso de batería (primera grabación en Android) se da por visto: estas pruebas son del respaldo, no del aviso (ver tests/gps/cortes.test.js) */
+const nativo=p=>p.addInitScript(()=>{localStorage.setItem('salidas-bici-aviso-bateria','1');const files={},calls=window.__nat={write:[],del:[],share:[]};
   const noop=new Proxy({},{get:()=>async()=>({})});
   const FS={async writeFile(o){if(window.__noDocs&&o.directory==='DOCUMENTS')throw new Error('sin permiso');calls.write.push(o.directory+':'+o.path);files[o.directory+':'+o.path]=o.data;return {uri:'file:///'+o.directory+'/'+o.path}},
     async readdir(o){const pre=o.directory+':'+o.path+'/';return {files:Object.keys(files).filter(k=>k.startsWith(pre)).map(k=>({name:k.slice(pre.length)}))}},

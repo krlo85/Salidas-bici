@@ -14,8 +14,9 @@ module.exports=[
    await feed(p,10,0,{spd:0});const b=await rec(p);t.eq(b.dist,a.dist,0.01,'distancia');t.eq(b.n,a.n,0,'puntos')}},
  {name:'salto de ubicación (5 km en 1 s) no suma distancia',run:async(p,t)=>{await start(p);await feed(p,11,5);const a=await rec(p);
    await p.evaluate(()=>{window.__off+=1000;window.__lat+=5000/111195;__t.onPos(window.__lat,-70.65,5,0,false,500)});const b=await rec(p);t.eq(b.dist,a.dist,0.01,'distancia')}},
- {name:'pérdida de señal de 60 s: no cuenta como movimiento',run:async(p,t)=>{await start(p);await feed(p,11,5);const a=await rec(p);
-   await feed(p,1,300,{dt:60,spd:5});const b=await rec(p);t.eq(b.mov,a.mov,0.01,'tiempo en movimiento durante el corte');t.eq(b.dist-a.dist,300,5,'tramo tras volver la señal')}},
+ /* antes esperaba distancia sin tiempo (lo que daba velocidades medias imposibles); ahora el corte cuenta ambos o ninguno (tests/gps/cortes.test.js) */
+ {name:'pérdida de señal de 60 s pedaleando: el tramo suma distancia y tiempo juntos (velocidad media coherente)',run:async(p,t)=>{await start(p);await feed(p,11,5);const a=await rec(p);
+   await feed(p,1,300,{dt:60,spd:5});const b=await rec(p);t.eq(b.mov-a.mov,60,0.5,'tiempo en movimiento del corte');t.eq(b.dist-a.dist,300,5,'tramo tras volver la señal');t.eq((b.dist-a.dist)/(b.mov-a.mov),5,0.1,'velocidad del tramo = la real')}},
  {name:'pausa y reanudación (ciclocomputador)',run:async(p,t)=>{await start(p);await p.evaluate(()=>__t.ccOpen());await feed(p,11,5);const a=await rec(p);
    await p.click('#ccPause');await feed(p,10,5);const b=await rec(p);await p.click('#ccPause');await feed(p,11,5);const c=await rec(p);
    t.eq(b.dist,a.dist,0.01,'en pausa no suma');t.eq(b.mov,a.mov,0.01,'en pausa no suma tiempo');t.eq(c.dist-b.dist,50,8,'al reanudar no salta')}},

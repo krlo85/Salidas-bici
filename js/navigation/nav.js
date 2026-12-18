@@ -70,7 +70,7 @@ function startNav(forceFree){
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
-  audioOn();dayMap(true);wake();updNav();mapProfUpd();drawClimbHL();if(ccCfg.auto)setTimeout(ccOpen,150);setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
+  audioOn();dayMap(true);wake();updNav();batTip();mapProfUpd();drawClimbHL();if(ccCfg.auto)setTimeout(ccOpen,150);setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
 }
 /* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
 let mapBefore=null;
@@ -81,6 +81,11 @@ function dayMap_(on){
     if(day&&baseName==='Oscuro'){mapBefore=baseName;setBase('Calles',true)}}
   else if(mapBefore){setBase(mapBefore,true);mapBefore=null}}
 function planLayers(on){[routeG,arrowG,climbHL,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
+/* aviso de batería: en Android, la primera vez que se graba (y desde Ajustes); abre los ajustes de la app con el plugin de GPS */
+const BATK='salidas-bici-aviso-bateria';
+function batTip(force){if(!CAP&&!force)return;try{if(!force&&localStorage.getItem(BATK)==='1')return;localStorage.setItem(BATK,'1')}catch(e){}$('#mBat').hidden=false}
+$('#batOk').onclick=()=>{$('#mBat').hidden=true};$('#batTipB').onclick=()=>batTip(true);
+$('#batOpen').onclick=()=>{$('#mBat').hidden=true;try{NP&&NP.BackgroundGeolocation&&NP.BackgroundGeolocation.openSettings()}catch(e){toast('Abre Ajustes → Apps → BiciCleteam')}};
 function stopNav(){
   if(!nav)return;ccClose();if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
@@ -324,7 +329,12 @@ function record(P,spd,now){
   if(moving&&dt>0&&dt<=15)r.moving+=dt;
   if(spd<30&&spd>r.max)r.max=spd;
   {const hr=sv('hr'),cd=sv('cad'),pw=sv('pw');if(hr){r.hrS=(r.hrS||0)+hr;r.hrN=(r.hrN||0)+1;r.hrM=Math.max(r.hrM||0,hr)}if(moving&&cd){r.cdS=(r.cdS||0)+cd;r.cdN=(r.cdN||0)+1;r.cdM=Math.max(r.cdM||0,cd)}if(moving&&pw!=null){r.pwS=(r.pwS||0)+pw;r.pwN=(r.pwN||0)+1;r.pwM=Math.max(r.pwM||0,pw)}}
-  if(r.lastP){const step=hav(r.lastP,P);if(step<5)return;if(moving&&step<Math.max(250,dt*30))r.dist+=step}
+  /* tramo sin puntos (> 15 s: pantalla apagada, app en segundo plano, sin señal): cuenta distancia Y tiempo en movimiento si su velocidad
+     media es de ciclismo (3,6–108 km/h) y duró hasta 15 min, como en las importaciones; si no, no cuenta ninguno de los dos.
+     Antes se sumaba la distancia pero no el tiempo, y la velocidad media salía imposible (3,3 km en 1 min 35 s = 126,7 km/h) */
+  if(r.lastP){const step=hav(r.lastP,P);if(step<5)return;
+    if(dt>15){const v=step/dt;if(v>=1&&v<=30&&dt<=900){r.dist+=step;r.moving+=dt;r.gaps=(r.gaps||0)+1}else r.gapsOut=(r.gapsOut||0)+1}
+    else if(moving&&step<Math.max(250,dt*30))r.dist+=step}
   r.lastP=P;
   const hasE=samples.length>1&&samples.every(p=>p.e!=null),e=nav.free?nav.alt:(hasE&&nav.off===0&&!nav.rerouting?eAtD(nav.d):null),th=nav.free?6:GAIN_TH;
   if(e!=null){if(r.eRef==null)r.eRef=e;else if(e-r.eRef>=th){r.up+=e-r.eRef;r.eRef=e}else if(r.eRef-e>=th){r.dn=(r.dn||0)+r.eRef-e;r.eRef=e}}
