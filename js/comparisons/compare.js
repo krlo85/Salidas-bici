@@ -8,7 +8,7 @@ let cmSel=[],cmF={p:'all',dist:'',dur:'',sp:'',sim:''},cmMap=null,cmMk=[],cmNorm
 function cmMetrics(r){const A=r.act||{},d=perfDer(r),al=alAnalyze(r),h=hrTimes(A.pts),P=A.pts||[];let el=+A.elapsed||0;if(!el&&P.length>1&&P[0][3]&&P[P.length-1][3])el=P[P.length-1][3]-P[0][3];
   const ld=trLoad(r);
   const M=rideMetrics(r);/* motor único (BUG-003) */
-  return {r,dist:M?M.dist:A.dist||null,mov:A.moving||null,el:el||null,v:A.moving?A.dist/A.moving*3.6:null,vmax:+A.max||null,up:M?M.up:A.up!=null?A.up:null,dn:M&&M.dn!=null?M.dn:al.none?d.dn:Math.round(al.dn),altMax:al.none?null:al.max,gUp:al.none?null:al.gUp,gMax:al.none?null:al.gmx,
+  return {r,dist:M?M.dist:A.dist||null,mov:M?M.moving||null:A.moving||null,el:el||null,v:M?(M.moving?M.dist/M.moving*3.6:null):A.moving?A.dist/A.moving*3.6:null,vmax:+A.max||null,up:M?M.up:A.up!=null?A.up:null,dn:M&&M.dn!=null?M.dn:al.none?d.dn:Math.round(al.dn),altMax:al.none?null:al.max,gUp:al.none?null:al.gUp,gMax:al.none?null:al.gmx,
     hr:d.hrAvg,hrMax:d.hrMax,zones:h.tot?h.z:null,zTot:h.tot,cad:d.cadAvg,cadMax:d.cadMax,pw:d.pwAvg,pwMax:d.pwMax,kcal:rideKcal(A),lRpe:ld.rpe,lHr:ld.hr,climbs:clForRide(r).length,reg:cmReg(P)}}
 /* regularidad del ritmo: coeficiente de variación de la velocidad en movimiento (más bajo = más regular) */
 function cmReg(P){if(!P||P.length<30)return null;const S=rideS(P).map(p=>p.v).filter(v=>v!=null&&v>5);if(S.length<30)return null;const m=S.reduce((a,b)=>a+b,0)/S.length,sd=Math.sqrt(S.reduce((a,b)=>a+(b-m)**2,0)/S.length);return m?sd/m*100:null}

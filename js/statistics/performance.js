@@ -27,7 +27,7 @@ function perfDer(r){const A=r.act||{},P=A.pts||[],k=r.id+':'+P.length+':'+(A.dis
 function perfActs(){const out=[],bad=[];
   load().filter(r=>r.done).forEach(r=>{const A=r.act,date=r.date||(A&&A.start?ymd(new Date(A.start)):null);
     if(!A||!date){bad.push({r,why:!date?'sin fecha':'sin datos grabados'});return}
-    const P=A.pts||[],M=r.done?rideMetrics(r):null,dist=M?M.dist:+A.dist||0,mov=+A.moving||0;let el=+A.elapsed||0;if(!el&&P.length>1&&P[0][3]&&P[P.length-1][3])el=P[P.length-1][3]-P[0][3];
+    const P=A.pts||[],M=r.done?rideMetrics(r):null,dist=M?M.dist:+A.dist||0,mov=M?M.moving:+A.moving||0;let el=+A.elapsed||0;if(!el&&P.length>1&&P[0][3]&&P[P.length-1][3])el=P[P.length-1][3]-P[0][3];
     const ok=dist>=100&&mov>=60;let vmax=+A.max||0;if(ok&&!vmax&&P.length>2){if(vmaxC[r.id]==null){try{vmaxC[r.id]=Math.max(0,...rideS(P).map(p=>p.v||0))}catch(e){vmaxC[r.id]=0}}vmax=vmaxC[r.id]}
     const a={id:r.id,name:r.name,date,time:r.time||'',t0:A.start||(P[0]&&P[0][3]?P[0][3]*1000:0),n:P.length,dist,mov,el:Math.max(el,mov),hasEl:el>0,up:M?M.up:+A.up||0,vmax:ok?vmax:0,ok,sp:SPORTS[r.sport]?r.sport:'ruta',src:A.src||'',...perfDer(r)};
     if(!ok)bad.push({r,why:dist<100?'sin distancia':'sin tiempo en movimiento'});out.push(a)});

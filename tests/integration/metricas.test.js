@@ -45,4 +45,25 @@ module.exports=[
    t.eq(await p.evaluate(()=>[__t.CL_V,__t.IMP_V,__t.MET_V]),[4,4,1]);
    await imp(p,'c.fit',makeFit({start:1797600000,n:2401,step:6,dt:1,grade:5,asc:700,desc:0}));const r=await p.evaluate(()=>{const r=__t.load()[0],C=__t.clForRide(r);return {d:r.act.dist,e:C.length?C[C.length-1].e:0,sc:__t.rideS(r.act.pts,r.act.dist).scale}});
    t.ok(r.e<=r.d+1&&r.e>r.d-200,'la última subida termina en la distancia de la salida: '+Math.round(r.e)+' / '+r.d);t.ok(Math.abs(r.sc-1)<=0.05,'escala ≤ 5 %: '+r.sc)}},
+ {name:'las pantallas consumen el motor: al cambiar lo que entrega rideMetrics (tiempo, distancia, desnivel) cambian cabecera, panel del perfil, Rendimiento y Comparador',run:async(p,t)=>{
+   await imp(p,'m.fit',makeFit({start:1797700000,n:1801,step:6,dt:1,hr:140,grade:3,asc:320,desc:100}));const id=await p.evaluate(()=>__t.load()[0].id);
+   /* motor alterado: el doble de tiempo en movimiento, 1 km más y otro desnivel; los datos guardados no cambian */
+   await p.evaluate(()=>{window.__rm=__t.rideMetrics;__t.rideMetrics=r=>{const m=window.__rm(r);return m&&{...m,moving:m.moving*2,dist:m.dist+1000,up:m.up+111,dn:m.dn+22}}});
+   const exp=await p.evaluate(id=>{const r=__t.load().find(x=>x.id===id),m=__t.rideMetrics(r),A=r.act;return {mov:m.moving,dist:m.dist,up:m.up,dn:m.dn,vel:m.dist/m.moving*3.6,guardado:{mov:A.moving,dist:A.dist,up:A.up}}},id);
+   t.ok(exp.mov!==exp.guardado.mov&&exp.up!==exp.guardado.up,'el motor alterado difiere de lo guardado');
+   const pad=n=>String(n).padStart(2,'0'),hms=x=>pad(Math.floor(x/3600))+':'+pad(Math.floor(x%3600/60))+':'+pad(x%60),nf=(v,d)=>v.toFixed(d).replace('.',',');
+   /* cabecera */
+   await p.evaluate(id=>__t.viewRide(id),id);await p.waitForTimeout(700);
+   const kv=await p.evaluate(()=>{const o={};document.querySelectorAll('#rvK div, #rvs-e .rvk div, #rvs-v .rvk div').forEach(d=>{o[d.querySelector('small').textContent]=d.querySelector('b').textContent});return o});
+   t.eq(kv['Tiempo en movimiento'],hms(exp.mov),0,'cabecera: tiempo del motor');t.eq(kv['Velocidad media'],nf(exp.vel,1)+' km/h',0,'cabecera: velocidad media = distancia/tiempo del motor');
+   t.eq(kv['Longitud'],nf(exp.dist/1000,1)+' km',0,'cabecera: distancia del motor');t.eq(kv['Desnivel'],exp.up.toLocaleString('es-CL')+' m',0,'cabecera: desnivel +');t.eq(kv['Descenso'],exp.dn.toLocaleString('es-CL')+' m',0,'cabecera: desnivel −');
+   /* panel del perfil a pantalla completa */
+   await p.evaluate(()=>{__t.rvK='e';__t.rvFull(true)});await p.waitForTimeout(400);
+   const sum=await p.evaluate(()=>document.querySelector('#rvSum').innerText);
+   t.ok(sum.includes(await p.evaluate(x=>__t.fmtDur(x),exp.mov)),'panel: tiempo del motor ('+sum.replace(/\n/g,' ')+')');t.ok(sum.includes(exp.up+' m'),'panel: desnivel del motor');t.ok(sum.includes(nf(exp.dist/1000,1)+' km'),'panel: distancia del motor');
+   /* Rendimiento y Comparador */
+   const pc=await p.evaluate(id=>{const a=__t.perfActs().acts.find(x=>x.id===id),c=__t.cmMetrics(__t.load().find(x=>x.id===id));return {pa:{mov:a.mov,dist:a.dist,up:a.up},cm:{mov:c.mov,v:c.v,dist:c.dist,up:c.up,dn:c.dn}}},id);
+   t.eq(pc.pa,{mov:exp.mov,dist:exp.dist,up:exp.up},0,'Rendimiento consume el motor');t.eq(pc.cm,{mov:exp.mov,v:exp.vel,dist:exp.dist,up:exp.up,dn:exp.dn},1e-9,'Comparador consume el motor (tiempo y velocidad media)');
+   /* restaurar y comprobar que lo guardado no cambió */
+   await p.evaluate(()=>{__t.rideMetrics=window.__rm});const g=await p.evaluate(id=>{const A=__t.load().find(x=>x.id===id).act;return {mov:A.moving,dist:A.dist,up:A.up}},id);t.eq(g,exp.guardado,0,'datos guardados intactos')}},
 ];

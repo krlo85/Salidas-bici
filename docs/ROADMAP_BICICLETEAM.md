@@ -237,6 +237,11 @@ calendario chocaba con el estilo de las listas desplegables.
 - **Pruebas**: `tests/integration/metricas.test.js` (6) y `fit-make.js` con `total_descent`; `bc200.test.js` compara con `IMP_V` vigente.
   `bash tests/run.sh`: 100 OK, 0 fallidas, 3 pendientes; regresión 16 de 16; cobertura 53,1 % → 53,5 %. Compilación web OK.
   **No probado en el teléfono.**
+- **Corrección antes de fusionar** (revisión del usuario): la cabecera (tiempo en movimiento, velocidad media, distancia), el panel del perfil a
+  pantalla completa (tiempo, distancia, desnivel), Rendimiento (tiempo en movimiento) y el Comparador (tiempo y velocidad media) leían
+  `act.moving`/`act.up` directamente: mismos valores, pero no del motor. Ahora todos leen `rideMetrics`. Nueva prueba en `metricas.test.js`
+  que altera lo que entrega el motor y verifica que las cuatro pantallas y el panel lo reflejan (falla con `7db673c`). `bash tests/run.sh`:
+  101 OK, 0 fallidas, 3 pendientes; regresión 16 de 16. FIT real de Lo Vázquez: mismas cifras en todas las pantallas.
 
 ### 2026-12-18 — BUG-002: almacenamiento seguro ante fallas de IndexedDB (rama `fix/bug-002-safe-storage-migration`, **sin fusionar ni publicar**, pendiente de revisión)
 
