@@ -13,7 +13,7 @@
 | Nivel | Carpeta | Qué prueba |
 |---|---|---|
 | Unitarias | `tests/unit/` | distancia, desnivel (+/−), velocidad, pendiente (planificada y de salidas), zonas (% FC máx., Karvonen, bordes, tiempo por zona), calorías, rendimiento, carga sRPE, subidas, GPX/TCX/FIT |
-| Integración | `tests/integration/` | guardado confirmado por IndexedDB y fallas (`guardado`), respaldo integral con fotos e instalación limpia (`respaldo`), guardar/consultar, editar sin tocar la grabación, borrado con confirmación, respaldo → restauración, sin duplicados, respaldos inválidos y antiguos, GPX → Planificar, salida → rendimiento/subidas/comparador/carga, navegación entre pantallas |
+| Integración | `tests/integration/` | almacenamiento con fallas: unión segura, conflictos, reintentos y protección del respaldo (`almacenamiento`), guardado confirmado por IndexedDB y fallas (`guardado`), respaldo integral con fotos e instalación limpia (`respaldo`), guardar/consultar, editar sin tocar la grabación, borrado con confirmación, respaldo → restauración, sin duplicados, respaldos inválidos y antiguos, GPX → Planificar, salida → rendimiento/subidas/comparador/carga, navegación entre pantallas |
 | GPS simulado | `tests/gps/` | protección y recuperación de la grabación (`recuperacion`), inicio, distancia, tiempo en movimiento, velocidad, coordenadas inválidas, duplicados, saltos, pérdida de señal, pausa/reanudación, terminar → guardar → historial |
 | Regresión (e2e) | `tests/e2e/` | 14 recorridos de pantallas y módulos (ver tabla abajo) |
 

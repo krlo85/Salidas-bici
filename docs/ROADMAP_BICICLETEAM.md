@@ -221,6 +221,24 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-18 — BUG-002: almacenamiento seguro ante fallas de IndexedDB (rama `fix/bug-002-safe-storage-migration`, **sin fusionar ni publicar**, pendiente de revisión)
+
+- **Problema** (reproducido): si IndexedDB no abría, la app mostraba la lista vacía y guardaba lo nuevo en localStorage; en la sesión
+  siguiente, con IndexedDB bien, `initDB` borraba localStorage sin unirlo y **se perdían esas salidas**. Además: una apertura fallida dejaba
+  IndexedDB inutilizable toda la sesión, y el respaldo automático habría reemplazado el único respaldo íntegro por uno sin las salidas anteriores.
+- **Corrección**: `js/database/rides-store.js` — `IDB.open` con 3 intentos y sin guardar la promesa fallida (y reapertura si el navegador cierra
+  la base); `idbAdopt` + `lsMerge`: unión de localStorage a IndexedDB (agrega lo que falta; versiones distintas en `conflict:<id>:<huella>`;
+  copia del original en `ls-orig:<huella>`; LS ilegible en `ls-ilegible:<huella>`; todo en una transacción; relee y verifica antes de borrar
+  localStorage; repetir la unión no duplica); modo degradado (`storeDeg`) con aviso `#stWarn` y «Reintentar», reintentos automáticos (15 s,
+  30 s, 1 min, luego cada 2 min y al volver a la app); cada escritura va al almacenamiento activo cuando se pidió (`storeGen`, `lsLate`).
+  `js/backup/backup.js` — respaldo automático en pausa en modo degradado; no reemplaza el respaldo si trae menos salidas que el anterior sin
+  borrados que lo expliquen (`respaldo-bicicleteam-revisar.json`); exportación manual marcada `incompleto` (dentro de la verificación);
+  Drive en pausa. `js/activities/rides.js` — `bkDeleted()` al confirmar un borrado. `js/core/boot.js` — al recuperar: fotos, subidas, lista,
+  grabación interrumpida. `index.html` y `css/base/design-system.css` — aviso.
+- **Pruebas**: `tests/integration/almacenamiento.test.js` (9), todas fallan con `main` (en el conflicto, la salida C desaparecía) y pasan.
+  `bash tests/run.sh`: 94 OK, 0 fallidas, 3 pendientes; regresión 16 de 16; cobertura 52,5 % → 53,1 %. Compilación web OK; Android no
+  compilado (solo en GitHub desde `main`). **No probado en el teléfono.** Pendiente: protección de la grabación en curso sin IndexedDB.
+
 ### 2026-12-13 — Nombres de subidas: no cargaban (rama `claude/nombres-consulta`, publicado con autorización del usuario)
 
 - **Informe del usuario** (captura, v80): la salida a Lo Vázquez seguía mostrando las subidas sin nombre. **Causa probable**: la consulta

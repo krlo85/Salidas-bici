@@ -13,7 +13,7 @@
 /* (literales: Drive, grupo y «en vivo» se declaran en archivos que cargan después) */
 /* versión de la app que creó el respaldo (la publicación reemplaza el marcador; una sola vez por línea) */
 const BK_APPV='__APPV__';
-const BK_V=2,BK_SKIP=new Set([COLC,SVK,'salidas-bici-drive','salidas-bici-drive-ultimo','salidas-bici-envivo','salidas-bici-grupo','salidas-bici-autorespaldo-ultimo','salidas-bici-cuestas']);
+const BK_V=2,BK_SKIP=new Set([COLC,SVK,'salidas-bici-drive','salidas-bici-drive-ultimo','salidas-bici-envivo','salidas-bici-grupo','salidas-bici-autorespaldo-ultimo','salidas-bici-cuestas','salidas-bici-borradas-desde-respaldo']);
 /* claves que se restauran solo si no existen (son de este teléfono, no una preferencia que el usuario quiera traer) */
 const BK_LOCAL=new Set([LSD,'salidas-bici-simular']);
 /* compatibilidad: lista de claves que restauraba el formato anterior (se conserva para quien la use) */
@@ -22,7 +22,7 @@ const bkTick=()=>new Promise(r=>setTimeout(r,0));
 const blobB64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>ko(r.error);r.readAsDataURL(b)});
 function b64Blob(s,type){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||'image/jpeg'})}
 /* verificación del contenido (data + fotos): SHA-256 si el navegador la tiene (https y app Android), si no FNV-1a de 32 bits */
-const bkTxt=o=>JSON.stringify([o.data,o.fotos||null]);
+const bkTxt=o=>JSON.stringify(o.incompleto?[o.data,o.fotos||null,o.incompleto]:[o.data,o.fotos||null]);
 function bkFnv(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16)}
 async function bkSha(t){try{if(!(window.crypto&&crypto.subtle))return null;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
 async function bkSum(o){const t=bkTxt(o),h=await bkSha(t);return h?{alg:'SHA-256',v:h}:{alg:'FNV1a',v:bkFnv(t)}}
@@ -32,7 +32,10 @@ async function buildBackup(opt={}){const o={app:'salidas-bici',v:BK_V,fecha:new 
   o.data[LS]=JSON.stringify(RIDES);
   const idx=PHOTOS.slice(),b=[];
   if(opt.fotos!==false)for(let i=0;i<idx.length;i++){const bl=await photoBlob(idx[i].id);if(bl)b.push({id:idx[i].id,type:bl.type||'image/jpeg',b64:await blobB64(bl)});if(opt.onProg)opt.onProg(i+1,idx.length);await bkTick()}
-  o.fotos={idx,b};o.cuenta={salidas:RIDES.length,fotos:b.length,claves:Object.keys(o.data).length-1};o.sum=await bkSum(o);return o}
+  o.fotos={idx,b};o.cuenta={salidas:RIDES.length,fotos:b.length,claves:Object.keys(o.data).length-1};
+  /* almacenamiento degradado (BUG-002): faltan las salidas que no se pueden leer; queda marcado (va dentro de la verificación) */
+  if(typeof storeDeg!=='undefined'&&storeDeg)o.incompleto='almacenamiento sin responder: faltan las salidas guardadas antes';
+  o.sum=await bkSum(o);return o}
 /* revisa el archivo ANTES de tocar nada; lanza un Error con un mensaje para el usuario */
 class BkErr extends Error{}
 async function bkCheck(o){
@@ -84,7 +87,7 @@ function bkMsg(r){const p=[];p.push(r.salidas?`${r.salidas} ${r.salidas===1?'sal
 /* restauración con aviso: resumen y, si hay ajustes distintos a los actuales, se pregunta si reemplazarlos */
 async function bkRestoreUi(o){const c=await bkCheck(o),P=bkPlan(o,c);
   const fecha=o.fecha?new Date(o.fecha).toLocaleString('es-CL'):'fecha desconocida';
-  if(!confirm(`Respaldo del ${fecha} (formato v${c.v}).\n\n• ${P.total} salidas: ${P.nuevas.length} nuevas; las que ya tienes no se modifican${P.conflict?` (${P.conflict} distintas a las tuyas se conservan como están)`:''}.\n• ${P.fotos.length} fotos nuevas${c.v<2?' (este respaldo antiguo no trae fotos)':''}.\n• ${P.add.length} ajustes que no tienes.\n\n¿Restaurar?`))return null;
+  if(!confirm(`${o.incompleto?'⚠ RESPALDO INCOMPLETO: se hizo con el almacenamiento sin responder y no trae todas tus salidas.\n\n':''}Respaldo del ${fecha} (formato v${c.v}).\n\n• ${P.total} salidas: ${P.nuevas.length} nuevas; las que ya tienes no se modifican${P.conflict?` (${P.conflict} distintas a las tuyas se conservan como están)`:''}.\n• ${P.fotos.length} fotos nuevas${c.v<2?' (este respaldo antiguo no trae fotos)':''}.\n• ${P.add.length} ajustes que no tienes.\n\n¿Restaurar?`))return null;
   let rep=false;if(P.dif.length)rep=confirm(`El respaldo trae ${P.dif.length} ajustes distintos a los actuales (perfil, zonas, pantallas, unidades…).\n\nAceptar: reemplazar los tuyos por los del respaldo.\nCancelar: conservar los tuyos.`);
   toast('Restaurando…');await importBackup(o,{replaceKeys:rep,onProg:(i,n)=>{if(i%10===0)toast(`Restaurando fotos: ${i} de ${n}`)}});return bkLast}
 
@@ -102,25 +105,38 @@ let abkLast=null;/* {fn, txt, uri} del último respaldo, para el botón de la we
 function abkInfo(){const el=$('#abkInfo');if(!el)return;let u=null;try{u=JSON.parse(localStorage.getItem(ABK+'-ultimo')||'null')}catch(e){}
   el.textContent=!CAP&&abk.on?'En la web no se puede guardar solo en el teléfono: al guardar una salida usa «Enviar respaldo a Drive».':u?`Último automático: ${new Date(u.t).toLocaleString('es-CL')} · ${u.where==='docs'?'Documentos/BiciCleteam/'+ABK_FN:'carpeta de la app (se borra si la desinstalas)'}`:''}
 /* escribe el archivo único (temporal → definitivo); devuelve {uri, where} o null */
-async function abkPhone(txt){const FS=NP&&NP.Filesystem;if(!FS)return null;
+async function abkPhone(txt,fn=ABK_FN){const FS=NP&&NP.Filesystem;if(!FS)return null;
   for(const [dir,where] of [['DOCUMENTS','docs'],['EXTERNAL','app']]){
     const P=n=>({path:ABK_DIR+'/'+n,directory:dir});
     try{await FS.writeFile({...P(ABK_TMP),data:txt,encoding:'utf8',recursive:true});
-      try{await FS.rename({from:ABK_DIR+'/'+ABK_TMP,to:ABK_DIR+'/'+ABK_FN,directory:dir,toDirectory:dir})}
+      try{await FS.rename({from:ABK_DIR+'/'+ABK_TMP,to:ABK_DIR+'/'+fn,directory:dir,toDirectory:dir})}
       catch(e){/* si el renombrado no reemplaza un archivo existente: se borra el anterior (la copia nueva ya está completa) y se renombra */
-        try{await FS.deleteFile(P(ABK_FN))}catch(x){}await FS.rename({from:ABK_DIR+'/'+ABK_TMP,to:ABK_DIR+'/'+ABK_FN,directory:dir,toDirectory:dir})}
-      const u=await FS.getUri(P(ABK_FN)).catch(()=>null);return {uri:u&&u.uri?u.uri:'',where}}
+        try{await FS.deleteFile(P(fn))}catch(x){}await FS.rename({from:ABK_DIR+'/'+ABK_TMP,to:ABK_DIR+'/'+fn,directory:dir,toDirectory:dir})}
+      const u=await FS.getUri(P(fn)).catch(()=>null);return {uri:u&&u.uri?u.uri:'',where}}
     catch(e){console.warn('respaldo en '+dir,e)}}
   return null}
 async function abkShare(){const a=abkLast;if(!a)return;
   if(CAP&&a.uri){try{await NP.Share.share({title:'Respaldo BiciCleteam',files:[a.uri],dialogTitle:'Guarda el respaldo en Drive'});return}catch(e){if(/cancel/i.test(String(e&&e.message)))return;console.warn('compartir respaldo',e)}}/* si no se puede compartir desde Documentos, se comparte una copia desde la caché */
   await shareText(a.fn,a.txt,'application/json','Respaldo BiciCleteam',false)}
 /* se llama cuando IndexedDB ya confirmó la salida */
+/* borrados confirmados desde el último respaldo automático: explican que el nuevo traiga menos salidas */
+const BDK='salidas-bici-borradas-desde-respaldo',ABK_REV='respaldo-bicicleteam-revisar.json';
+function bkDeleted(){try{localStorage.setItem(BDK,String((+localStorage.getItem(BDK)||0)+1))}catch(e){}}
+/* ¿reemplazar el respaldo íntegro anterior por este? No si el almacenamiento está degradado ni si trae menos salidas que el anterior
+   más de lo que explican los borrados (BUG-002: un respaldo incompleto no reemplaza al bueno) */
+function abkCheck(o){if(o.incompleto)return 'pausa';let u=null;try{u=JSON.parse(localStorage.getItem(ABK+'-ultimo')||'null')}catch(e){}
+  const del=+(localStorage.getItem(BDK)||0)||0;return u&&u.n!=null&&o.cuenta.salidas<u.n-del?'menos':'ok'}
+/* se llama cuando IndexedDB ya confirmó la salida */
 async function bkAfterRide(){abkLast=null;const btn=$('#mdBk');if(btn)btn.hidden=true;if(!abk.on&&!abk.share)return;
+  if(typeof storeDeg!=='undefined'&&storeDeg){toast('Respaldo automático en pausa: el almacenamiento no responde (tu respaldo anterior queda intacto)');abkInfo();return}
   let o;try{o=await buildBackup()}catch(e){console.warn('respaldo automático',e);toast('No se pudo preparar el respaldo automático');return}
-  const fn=ABK_FN,txt=JSON.stringify(o);abkLast={fn,txt,uri:null};
+  const chk=abkCheck(o);if(chk==='pausa'){toast('Respaldo automático en pausa: el almacenamiento no responde (tu respaldo anterior queda intacto)');abkInfo();return}
+  const txt=JSON.stringify(o);
+  if(chk==='menos'){/* se guarda aparte para revisar; el respaldo íntegro no se toca y no se ofrece compartir este */
+    if(CAP&&abk.on)await abkPhone(txt,ABK_REV);toast(`El respaldo nuevo tiene menos salidas (${o.cuenta.salidas}) que el anterior: se guardó aparte («${ABK_REV}») y el anterior queda intacto`);abkInfo();return}
+  const fn=ABK_FN;abkLast={fn,txt,uri:null};
   if(CAP&&abk.on){const r=await abkPhone(txt);
-    if(r){abkLast.uri=r.uri||null;try{localStorage.setItem(ABK+'-ultimo',JSON.stringify({t:Date.now(),where:r.where,fn}))}catch(e){}
+    if(r){abkLast.uri=r.uri||null;try{localStorage.setItem(ABK+'-ultimo',JSON.stringify({t:Date.now(),where:r.where,fn,n:o.cuenta.salidas,f:o.cuenta.fotos}));localStorage.setItem(BDK,'0')}catch(e){}
       if(r.where!=='docs')toast('Respaldo guardado en la carpeta de la app (se borra si la desinstalas)')}
     else toast('No se pudo guardar el respaldo automático en el teléfono')}
   abkInfo();
@@ -160,7 +176,7 @@ function gdToken(prompt){return new Promise(async(ok,ko)=>{
 async function gdFetch(url,opt={}){const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+gd.token}});if(r.status===401){gd.token=null;throw new Error('sesión vencida')}if(!r.ok)throw new Error('Drive '+r.status);return r}
 async function gdFileId(){const q=encodeURIComponent(`name='${GD_FILE}'`);const j=await (await gdFetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)`)).json();return j.files&&j.files[0]?j.files[0].id:null}
 async function gdBackup(manual){
-  if(!gdOn()||!GDRIVE_CLIENT_ID||CAP)return;
+  if(!gdOn()||!GDRIVE_CLIENT_ID||CAP||(typeof storeDeg!=='undefined'&&storeDeg))return;
   if(!gdOk()){if(!manual){gdInfo('Respaldo pendiente: toca “Respaldar ahora”');return}try{await gdToken('')}catch(e){return toast('No se pudo conectar con Google: '+e.message)}}
   try{const body=JSON.stringify(await buildBackup()),id=await gdFileId();
     if(id)await gdFetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
@@ -181,7 +197,8 @@ gdRender();
 $('#bBk').onclick=async()=>{const b=$('#bBk');if(b.disabled)return;b.disabled=true;
   try{toast('Preparando el respaldo…');const o=await buildBackup({onProg:(i,n)=>{if(i%10===0)toast(`Respaldo: fotos ${i} de ${n}`)}});
     /* mismo nombre que el automático: siempre «respaldo-bicicleteam.json», el más reciente */
-    await shareText(ABK_FN,JSON.stringify(o),'application/json','Respaldo BiciCleteam',false);
+    if(o.incompleto)toast('Atención: el almacenamiento no responde y este respaldo NO tiene tus salidas anteriores (queda marcado como incompleto)');
+    await shareText(o.incompleto?'respaldo-bicicleteam-incompleto.json':ABK_FN,JSON.stringify(o),'application/json','Respaldo BiciCleteam',false);
     toast(`Respaldo listo: ${o.cuenta.salidas} salidas, ${o.cuenta.fotos} fotos, ${o.cuenta.claves} ajustes`)}
   catch(e){console.warn('respaldo',e);toast('No se pudo crear el respaldo')}finally{b.disabled=false}};
 $('#bBkIn').onclick=()=>$('#bkFile').click();
