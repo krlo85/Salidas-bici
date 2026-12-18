@@ -50,6 +50,12 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
 - **IndexedDB** `bicicleteam` v1, almacén `kv`: `rides` (salidas), `photos` (índice), `photo:<id>` (imágenes), `subidas` (caché del módulo 4),
   `rec:meta` y `rec:c:<n>` (grabación en curso protegida, AUD-01; claves nuevas en el mismo almacén, sin subir la versión de la base).
   Solo `js/database/rides-store.js` abre la base (`IDB.get/set/setMany/keys`; `del` en `activities/photos`).
+- **Almacenamiento con problemas (BUG-002)**: `IDB.open` reintenta 3 veces y no deja guardada una apertura fallida. Si no abre, modo
+  degradado (`storeDeg`): las salidas nuevas van a localStorage, aviso `#stWarn` con «Reintentar», respaldo automático en pausa y reintentos
+  (15 s, 30 s, 1 min, luego cada 2 min y al volver a la app). Al recuperar IndexedDB, `lsMerge` une localStorage: agrega lo que falta, guarda
+  las versiones distintas en `conflict:<id>:<huella>`, copia el original en `ls-orig:<huella>`, relee y verifica, y recién entonces borra
+  localStorage. Cada escritura va al almacenamiento activo cuando se pidió (`storeGen`). Respaldo automático: no reemplaza el archivo si
+  trae menos salidas que el anterior sin borrados que lo expliquen (lo guarda como `respaldo-bicicleteam-revisar.json`).
 - **Guardado confirmado (AUD-02)**: `storeNow(lista)` y `store(lista)` devuelven una promesa `true/false` que se cumple cuando IndexedDB
   confirmó la transacción (`oncomplete`, durabilidad `strict` donde existe); las escrituras van en cola, en orden. `storeNow` solo cambia la
   memoria si se guardó; `store` la cambia al instante y, si falla, la deja pendiente (`storeDirty`) y reintenta (`storeRetry`) en la próxima
