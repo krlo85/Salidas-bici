@@ -65,7 +65,7 @@ module.exports=[
  {name:'reimportar una salida importada con el cálculo anterior la actualiza (sin duplicar, conservando nombre y descripción)',run:async(p,t)=>{await open(p);
    await imp(p,F('a.fit',makeFit(base)));await p.evaluate(async()=>{const L=__t.load();L[0]={...L[0],name:'Mi nombre',notes:'nota',act:{...L[0].act,moving:999}};delete L[0].act.impV;await __t.storeNow(L)});
    const tx=await imp(p,F('a.fit',makeFit(base)));t.ok(/Salida actualizada con el cálculo corregido: «Mi nombre»/.test(tx),'aviso: '+tx);
-   const r=await p.evaluate(()=>{const L=__t.load();return {n:L.length,name:L[0].name,notes:L[0].notes,mov:L[0].act.moving,v:L[0].act.impV}});t.eq(r,{n:1,name:"Mi nombre",notes:"nota",mov:1200,v:3});
+   const r=await p.evaluate(()=>{const L=__t.load();return {n:L.length,name:L[0].name,notes:L[0].notes,mov:L[0].act.moving,v:L[0].act.impV===__t.IMP_V}});t.eq(r,{n:1,name:"Mi nombre",notes:"nota",mov:1200,v:true});
    t.ok(/Ya estaba/.test(await imp(p,F('a.fit',makeFit(base)))),'con el cálculo actual vuelve a decir «Ya estaba»')}},
  {name:'desnivel de un GPX sin total del equipo: alturas de barómetro se suman desde 0,5 m; alturas de GPS ruidosas usan el cálculo para GPS',run:async(p,t)=>{await open(p);
    /* 40 km con 30 subidas y bajadas de 20 m en escalones de 0,2 m (barómetro): desnivel real 600 m */

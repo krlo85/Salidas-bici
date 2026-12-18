@@ -68,12 +68,12 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
 /* contenido de la vista, como una actividad de Komoot: quién y cuándo, título, descripción, cifras y secciones */
 function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=SPORTS[r.sport]?r.sport:'ruta',bici={ruta:'de ruta',gravel:'gravel',mtb:'de montaña'}[sp];
-  const S=done?rideS(A.pts):(r.samples||[]).filter(p=>p.lat!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));rvS=S;
+  const S=done?rideS(A.pts,A.dist):(r.samples||[]).filter(p=>p.lat!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));rvS=S;
   const D=done?A.dist:(+r.km||0)*1000,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],dd=r.date?parseYmd(r.date):null;
   const fecha=dd?`${dd.getDate()} de ${MES[dd.getMonth()]} de ${dd.getFullYear()}${r.time?' a las '+r.time:''}`:'Sin fecha';
   $('#rvLead').textContent=done?`Saliste con la bici ${bici}.`:`Ruta planificada en bici ${bici}.`;$('#rvM').textContent=fecha+' · '+(sp==='ruta'?'Ciclismo de ruta':sp==='gravel'?'Gravel':'Bicicleta de montaña');
   $('#rvT').textContent=r.name;rvDescUi(r);
-  const raw=done?A.pts.map(p=>p[2]):S.map(p=>p.e);let up=0,dn=0;for(let i=1;i<raw.length;i++){if(raw[i]==null||raw[i-1]==null)continue;const x=raw[i]-raw[i-1];if(x>0)up+=x;else dn-=x}if(done){up=A.up;const es=S.map(p=>p.e).filter(v=>v!=null);if(es.length>1)dn=Math.max(0,up+es[0]-es[es.length-1])}else up=+r.up||up;
+  const raw=done?A.pts.map(p=>p[2]):S.map(p=>p.e);let up=0,dn=0;for(let i=1;i<raw.length;i++){if(raw[i]==null||raw[i-1]==null)continue;const x=raw[i]-raw[i-1];if(x>0)up+=x;else dn-=x}if(done){/* motor único (BUG-003): mismas cifras que Rendimiento, Comparador y Análisis */const M=rideMetrics(r);up=M.up;dn=M.dn??dn}else up=+r.up||up;
   const hms=t=>{t=Math.round(t||0);return pad(Math.floor(t/3600))+':'+pad(Math.floor(t%3600/60))+':'+pad(t%60)},k2=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
   $('#rvK').innerHTML=done?k2('Tiempo en movimiento',hms(A.moving))+k2('Longitud',nf(D/1000,1)+' km')+k2('Velocidad media',(A.moving?nf(D/A.moving*3.6,1):'–')+' km/h')+k2('Desnivel',Math.round(up).toLocaleString('es-CL')+' m')
     :k2('Duración estimada',fmtH(hours(D,up,sp,r.spd)))+k2('Longitud',nf(D/1000,1)+' km')+k2('Desnivel',Math.round(up).toLocaleString('es-CL')+' m')+k2('Dificultad',difficulty(D,up,sp)[0]);

@@ -221,6 +221,23 @@ calendario chocaba con el estilo de las listas desplegables.
   validación rápida 41 OK y regresión ui, ui3, perf, cc OK.
 - La APK de la publicación anterior (cursor del perfil) no se generó por un error pasajero de Maven (HTTP 429); esta publicación la reemplaza.
 
+### 2026-12-18 — BUG-003: motor único de métricas (rama `fix/bug-003-metrics`, **sin fusionar ni publicar**, pendiente de revisión)
+
+- **Problema**: la misma salida daba distinta distancia y desnivel según la pantalla (FIT real de Lo Vázquez: 162,33 / 161,97 km;
+  1.359 / 1.158 m de subida; bajada 1.164–1.168 m y la del equipo, 1.398 m, se descartaba).
+- **Corrección**: nuevo `js/statistics/metrics.js` (`rideMetrics`, `MET_V`), fuente única de distancia, tiempos y desnivel +/− con su origen;
+  `rideS(P, act.dist)` escala la serie a la distancia de la salida (≤ 5 %; perfil, tramos y subidas con los mismos km); la importación guarda
+  el desnivel − del mismo origen que el + (`total_descent` del FIT; barómetro y GPS con el mismo cálculo), `IMP_V` 4; cabecera
+  (`rides.js`), Rendimiento (`performance.js`), Comparador (`compare.js`) y totales del Análisis altimétrico (`profile.js`) leen del motor;
+  `CL_V` 4. Salidas sin desnivel − de origen (Strava, importaciones anteriores): se deduce (subida − (altura final − inicial)), marcado
+  `dnSrc='derivado'`. No se modifican las salidas guardadas. BUG-002, nutrición y brevet sin cambios.
+- **FIT real de Lo Vázquez** (no se sube al repositorio): en las 4 pantallas 162,33 km · 9 h 14 min · +1.359 m · −1.398 m (equipo); perfil
+  termina en 162,328 km (escala 1,00215); subidas en km 57,7 · 78,9 · 83,5 · 101,1 · 129,0. Aviso: con los totales del equipo, subida −
+  bajada = −39 m y la altura final − inicial = −3 m (redondeo del equipo); se conservan los valores del equipo.
+- **Pruebas**: `tests/integration/metricas.test.js` (6) y `fit-make.js` con `total_descent`; `bc200.test.js` compara con `IMP_V` vigente.
+  `bash tests/run.sh`: 100 OK, 0 fallidas, 3 pendientes; regresión 16 de 16; cobertura 53,1 % → 53,5 %. Compilación web OK.
+  **No probado en el teléfono.**
+
 ### 2026-12-18 — BUG-002: almacenamiento seguro ante fallas de IndexedDB (rama `fix/bug-002-safe-storage-migration`, **sin fusionar ni publicar**, pendiente de revisión)
 
 - **Problema** (reproducido): si IndexedDB no abría, la app mostraba la lista vacía y guardaba lo nuevo en localStorage; en la sesión
