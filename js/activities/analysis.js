@@ -34,12 +34,16 @@ let anlScrub=null,rvS=null;
    implícita sobre 40 % no es terreno real (error del GPS o del barómetro): en la serie procesada queda sin altura */
 function despike(S){let n=0;const E=S.map(p=>p.e);for(let i=0;i<S.length;i++){if(E[i]==null)continue;const nb=[];for(let j=Math.max(0,i-5);j<=Math.min(S.length-1,i+5);j++)if(j!==i&&E[j]!=null)nb.push(E[j]);if(nb.length<4)continue;
   nb.sort((a,b)=>a-b);const m=nb[nb.length>>1],dd=Math.max(5,(S[Math.min(S.length-1,i+5)].d-S[Math.max(0,i-5)].d)/2);if(Math.abs(E[i]-m)>25&&Math.abs(E[i]-m)/dd>.4){S[i].e=null;n++}}return n}
-function rideS(P){
+/* D (opcional): distancia total de la salida (act.dist). La serie se escala para terminar en ella si la diferencia es ≤ 5 % (BUG-003):
+   así el perfil, el Análisis altimétrico y las subidas marcan los mismos km que la cabecera (antes 161,98 frente a 162,33 km por los
+   saltos del GPS descartados). Las pendientes cambian menos de 0,3 %. S.scale = factor aplicado (1 si no se escala) */
+function rideS(P,D){
   /* sg = número de tramo: sube en cada corte del GPS (salto descartado de la distancia). La pendiente, el suavizado y la pendiente máxima de
      las subidas no cruzan un corte: la altura de ambos lados quedaba a 0 m de distancia y fabricaba pendientes (13–15 % en una subida al 5 %) */
   const S=[];let d=0,sg=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st;else sg++}S.push({d,sg,lat:P[i][0],lng:P[i][1],e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
   /* posición congelada antes de un corte (túnel, sin señal: el GPS repite el último punto mientras se sigue pedaleando y el barómetro sigue
      subiendo): esa altura no tiene ubicación real y quedaba a distancia 0 (11,6 % en un tramo que en los puntos con GPS va al 4,4 %) */
+  S.scale=1;if(D>0&&S.length>1&&S[S.length-1].d>0){const k=D/S[S.length-1].d;if(Math.abs(k-1)<=0.05&&k!==1){S.forEach(p=>p.d*=k);S.scale=k}}
   for(let g=1;g<S.length;g++){if(S[g].sg===S[g-1].sg)continue;let k=g-1;while(k>0&&hav([S[k-1].lat,S[k-1].lng],[S[k].lat,S[k].lng])<2){S[k].e=null;k--}}
   S.spikes=despike(S);if(S.length>2)smoothE(S,Math.min(150,Math.max(60,S[S.length-1].d/40)));
   for(let i=0;i<S.length;i++){let a=i,b=i;while(a>0&&S[i].t-S[a-1].t<=15)a--;while(b<S.length-1&&S[b+1].t-S[i].t<=15)b++;const dt=S[b].t-S[a].t;const v=dt>0?(S[b].d-S[a].d)/dt*3.6:null;S[i].v=v!=null&&v<90?v:null}
@@ -48,7 +52,7 @@ function rideS(P){
 function rideKcal(A){if(!A||!A.moving)return null;if(A.pwAvg)return Math.round(A.pwAvg*A.moving/1000/.24/4.184);if(!prof.kg)return null;const v=A.dist/A.moving*3.6,met=v<16?4:v<19?6:v<22?8:v<25?10:12;return Math.round(met*prof.kg*A.moving/3600)}
 function openAnalysis(id,box){
   const r=load().find(x=>x.id===id);if(!r||!r.act)return;const A=r.act,P=A.pts||[];
-  const S=rideS(P);
+  const S=rideS(P,A.dist);
   const sp=[];for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],dt=b.t-a.t,ds=b.d-a.d,k=Math.floor(a.d/1000);
     if(!sp[k])sp[k]={k,dist:0,t:0,up:0,hr:0,hn:0};const s=sp[k];s.dist+=ds;if(dt>0&&dt<=15&&ds/dt>=0.8)s.t+=dt;
     if(a.e!=null&&b.e!=null&&b.e>a.e)s.up+=b.e-a.e;if(b.hr){s.hr+=b.hr;s.hn++}}

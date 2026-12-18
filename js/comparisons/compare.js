@@ -7,7 +7,8 @@ const CM_C={l:['#257de0','#f47230','#00b894','#f2a600'],d:['#338ced','#e76624','
 let cmSel=[],cmF={p:'all',dist:'',dur:'',sp:'',sim:''},cmMap=null,cmMk=[],cmNorm=false;
 function cmMetrics(r){const A=r.act||{},d=perfDer(r),al=alAnalyze(r),h=hrTimes(A.pts),P=A.pts||[];let el=+A.elapsed||0;if(!el&&P.length>1&&P[0][3]&&P[P.length-1][3])el=P[P.length-1][3]-P[0][3];
   const ld=trLoad(r);
-  return {r,dist:A.dist||null,mov:A.moving||null,el:el||null,v:A.moving?A.dist/A.moving*3.6:null,vmax:+A.max||null,up:A.up!=null?A.up:null,dn:al.none?d.dn:Math.round(al.dn),altMax:al.none?null:al.max,gUp:al.none?null:al.gUp,gMax:al.none?null:al.gmx,
+  const M=rideMetrics(r);/* motor único (BUG-003) */
+  return {r,dist:M?M.dist:A.dist||null,mov:M?M.moving||null:A.moving||null,el:el||null,v:M?(M.moving?M.dist/M.moving*3.6:null):A.moving?A.dist/A.moving*3.6:null,vmax:+A.max||null,up:M?M.up:A.up!=null?A.up:null,dn:M&&M.dn!=null?M.dn:al.none?d.dn:Math.round(al.dn),altMax:al.none?null:al.max,gUp:al.none?null:al.gUp,gMax:al.none?null:al.gmx,
     hr:d.hrAvg,hrMax:d.hrMax,zones:h.tot?h.z:null,zTot:h.tot,cad:d.cadAvg,cadMax:d.cadMax,pw:d.pwAvg,pwMax:d.pwMax,kcal:rideKcal(A),lRpe:ld.rpe,lHr:ld.hr,climbs:clForRide(r).length,reg:cmReg(P)}}
 /* regularidad del ritmo: coeficiente de variación de la velocidad en movimiento (más bajo = más regular) */
 function cmReg(P){if(!P||P.length<30)return null;const S=rideS(P).map(p=>p.v).filter(v=>v!=null&&v>5);if(S.length<30)return null;const m=S.reduce((a,b)=>a+b,0)/S.length,sd=Math.sqrt(S.reduce((a,b)=>a+(b-m)**2,0)/S.length);return m?sd/m*100:null}
@@ -74,7 +75,7 @@ function cmMapInit(R){if(cmMap){try{cmMap.remove()}catch(_){}}const el=$('#cmMap
     return L.marker(T[0],{icon:L.divIcon({className:'',html:`<b class="cmtag cmmk" style="background:${cmCol(i)}">${CM_L[i]}</b>`,iconSize:[22,22],iconAnchor:[11,11]})})});
   cmMap.invalidateSize();if(b.isValid())cmMap.fitBounds(b,{padding:[20,20]});else el.innerHTML='<p class="note" style="padding:12px">Estas salidas no tienen recorrido GPS.</p>'}
 /* gráficos por distancia (o % del recorrido): una línea por salida; al deslizar, cada salida se marca en el mapa en ese punto */
-function cmCharts(R){const SS=R.map(r=>{const P=r.act.pts||[];return P.length>2?rideS(P):[]});
+function cmCharts(R){const SS=R.map(r=>{const P=r.act.pts||[];return P.length>2?rideS(P,r.act.dist):[]});
   const ser=(k,smooth)=>SS.map(S=>{if(!S.length)return [];const D=S[S.length-1].d||1;let pts=S.filter(p=>k==='e'?p.e!=null:k==='hr'?hrValid(p.hr):k==='cad'?p.cad>0:k==='pw'?p.pw!=null:p.v!=null).map(p=>({d:p.d,f:p.d/D,v:k==='e'?p.e:p[k],lat:p.lat,lng:p.lng}));
     if(smooth&&pts.length){const o=[];let j=0,s=0;for(let i=0;i<pts.length;i++){s+=pts[i].v;while(pts[i].d-pts[j].d>1000){s-=pts[j].v;j++}o.push({...pts[i],v:s/(i-j+1)})}pts=o}return pts.length>600?thinIdx(pts.length,600).map(i=>pts[i]):pts});
   [['cmE','e',false,'m'],['cmV','v',true,'km/h'],['cmH','hr',true,'ppm'],['cmC','cad',true,'rpm'],['cmP','pw',true,'W']].forEach(([id,k,sm,u])=>{const el=$('#'+id);if(el)cmLine(el,ser(k,sm),u)})}

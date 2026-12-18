@@ -20,9 +20,9 @@ function makeFit(o={}){const out=[];const u8=v=>out.push(v&255),u16=(v,be)=>be?(
     u16(Math.round((alt+500)*5),be);u8(hr==null?0xff:hr);u8(cad==null?0xff:cad);u32(Math.round(dist*100),be);u16(Math.round(sp*1000),be);u16(pw==null?0xffff:pw,be);
     if(o.devField)out.push(7,8,9);recs.push({ts,lat,lng})}
   /* session: local 3 */
-  const S={dist:dist,timer:(n-1)*dt,elapsed:(n-1)*dt,asc:o.asc??null,...(o.session||{})};
-  out.push(0x40|3,0,0);u16(18);out.push(6, 5,1,0x00, 6,1,0x00, 7,4,0x86, 8,4,0x86, 9,4,0x86, 22,2,0x84);
-  out.push(3,o.sport??2,o.sub??7);u32(Math.round(S.elapsed*1000));u32(Math.round(S.timer*1000));u32(Math.round(S.dist*100));u16(S.asc==null?0xffff:S.asc);
+  const S={dist:dist,timer:(n-1)*dt,elapsed:(n-1)*dt,asc:o.asc??null,desc:o.desc??null,...(o.session||{})};
+  out.push(0x40|3,0,0);u16(18);out.push(7, 5,1,0x00, 6,1,0x00, 7,4,0x86, 8,4,0x86, 9,4,0x86, 22,2,0x84, 23,2,0x84);
+  out.push(3,o.sport??2,o.sub??7);u32(Math.round(S.elapsed*1000));u32(Math.round(S.timer*1000));u32(Math.round(S.dist*100));u16(S.asc==null?0xffff:S.asc);u16(S.desc==null?0xffff:S.desc);
   const data=Buffer.from(out),h=Buffer.alloc(14);h[0]=14;h[1]=0x10;h.writeUInt16LE(2132,2);h.writeUInt32LE(data.length,4);h.write('.FIT',8,'ascii');h.writeUInt16LE(crc(h.subarray(0,12)),12);
   const body=Buffer.concat([h,data]),c=Buffer.alloc(2);c.writeUInt16LE(crc(body));return Buffer.concat([body,c])}
 /* versión con marcas de tiempo comprimidas: record local 2 sin el campo 253 */

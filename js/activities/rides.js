@@ -68,14 +68,15 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
 /* contenido de la vista, como una actividad de Komoot: quién y cuándo, título, descripción, cifras y secciones */
 function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=SPORTS[r.sport]?r.sport:'ruta',bici={ruta:'de ruta',gravel:'gravel',mtb:'de montaña'}[sp];
-  const S=done?rideS(A.pts):(r.samples||[]).filter(p=>p.lat!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));rvS=S;
+  const S=done?rideS(A.pts,A.dist):(r.samples||[]).filter(p=>p.lat!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));rvS=S;
   const D=done?A.dist:(+r.km||0)*1000,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],dd=r.date?parseYmd(r.date):null;
   const fecha=dd?`${dd.getDate()} de ${MES[dd.getMonth()]} de ${dd.getFullYear()}${r.time?' a las '+r.time:''}`:'Sin fecha';
   $('#rvLead').textContent=done?`Saliste con la bici ${bici}.`:`Ruta planificada en bici ${bici}.`;$('#rvM').textContent=fecha+' · '+(sp==='ruta'?'Ciclismo de ruta':sp==='gravel'?'Gravel':'Bicicleta de montaña');
   $('#rvT').textContent=r.name;rvDescUi(r);
-  const raw=done?A.pts.map(p=>p[2]):S.map(p=>p.e);let up=0,dn=0;for(let i=1;i<raw.length;i++){if(raw[i]==null||raw[i-1]==null)continue;const x=raw[i]-raw[i-1];if(x>0)up+=x;else dn-=x}if(done){up=A.up;const es=S.map(p=>p.e).filter(v=>v!=null);if(es.length>1)dn=Math.max(0,up+es[0]-es[es.length-1])}else up=+r.up||up;
+  const raw=done?A.pts.map(p=>p[2]):S.map(p=>p.e);let up=0,dn=0;for(let i=1;i<raw.length;i++){if(raw[i]==null||raw[i-1]==null)continue;const x=raw[i]-raw[i-1];if(x>0)up+=x;else dn-=x}/* motor único (BUG-003): distancia, tiempo en movimiento y desnivel de la cabecera = los de Rendimiento, Comparador y Análisis */
+  const M=done?rideMetrics(r):null;if(M){up=M.up;dn=M.dn??dn}else up=+r.up||up;
   const hms=t=>{t=Math.round(t||0);return pad(Math.floor(t/3600))+':'+pad(Math.floor(t%3600/60))+':'+pad(t%60)},k2=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
-  $('#rvK').innerHTML=done?k2('Tiempo en movimiento',hms(A.moving))+k2('Longitud',nf(D/1000,1)+' km')+k2('Velocidad media',(A.moving?nf(D/A.moving*3.6,1):'–')+' km/h')+k2('Desnivel',Math.round(up).toLocaleString('es-CL')+' m')
+  $('#rvK').innerHTML=done?k2('Tiempo en movimiento',hms(M.moving))+k2('Longitud',nf(M.dist/1000,1)+' km')+k2('Velocidad media',(M.moving?nf(M.dist/M.moving*3.6,1):'–')+' km/h')+k2('Desnivel',Math.round(up).toLocaleString('es-CL')+' m')
     :k2('Duración estimada',fmtH(hours(D,up,sp,r.spd)))+k2('Longitud',nf(D/1000,1)+' km')+k2('Desnivel',Math.round(up).toLocaleString('es-CL')+' m')+k2('Dificultad',difficulty(D,up,sp)[0]);
   /* secciones */
   const has=k=>S.filter(p=>p[k]!=null).length>1,vals=k=>S.map(p=>p[k]).filter(v=>v!=null),avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),ph=done?ridePhotos(r):[];
@@ -83,7 +84,7 @@ function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=S
   const chart=k=>`<div class="ch rvch" data-full="${k}"><div class="chh"><b></b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`;
   const tabs=[['ruta','Ruta']],out=[];
   if(has('e')){tabs.push(['e','Desnivel +']);out.push(sec('e','Desnivel +',chart('e')+`<div class="rvk rvk2">${k2('Ascenso',Math.round(up).toLocaleString('es-CL')+' m')}${k2('Descenso',Math.round(dn).toLocaleString('es-CL')+' m')}</div><button class="rvadd" id="alOpenB">${ic('climb')} Análisis altimétrico completo</button>`))}
-  if(has('v')){const v=vals('v');tabs.push(['v','Velocidad']);out.push(sec('v','Velocidad',chart('v')+`<div class="rvk rvk2">${k2('Media',nf(D/(A.moving||1)*3.6,1)+' km/h')}${k2('Máxima',nf(A.vmax||Math.max(...v),1)+' km/h')}</div>`))}
+  if(has('v')){const v=vals('v');tabs.push(['v','Velocidad']);out.push(sec('v','Velocidad',chart('v')+`<div class="rvk rvk2">${k2('Media',nf((M?M.dist:D)/((M?M.moving:A.moving)||1)*3.6,1)+' km/h')}${k2('Máxima',nf(A.vmax||Math.max(...v),1)+' km/h')}</div>`))}
   /* frecuencia cardíaca y cadencia siempre en las salidas hechas (con aviso si no hay sensor); potencia solo si hay datos */
   [['hr','Frecuencia cardíaca','ppm','FC'],['cad','Cadencia','rpm','Cadencia'],['pw','Potencia','W','Potencia']].forEach(([k,n,u,tn])=>{
     if(has(k)){const v=vals(k).filter(x=>k==='hr'||x>0);let extra='';if(k==='hr'){try{const Z=zoneTimes(A.pts);if(Z.zh)extra=zoneBars(Z.zh,'Tiempo en zonas de pulso',Z.none);else extra='<p class="note">Configura tu FC máxima en Ajustes → Perfil del ciclista para ver el tiempo en cada zona.</p>'}catch(e){}}
@@ -125,11 +126,13 @@ function rvKeys(){const S=rvS||[],r=load().find(x=>x.id===rvId),done=!!(r&&r.don
 function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=true;return}$('#rvPan').hidden=false;if(!ks.some(c=>c[0]===rvK))rvK=ks[0][0];
   const sel=$('#rvSel');sel.innerHTML=ks.map(([k,n])=>`<option value="${k}"${k===rvK?' selected':''}>${n}</option>`).join('');$('#rvPrev').disabled=$('#rvNext').disabled=ks.length<2;
   const [k,n,c,u,dec]=ks.find(x=>x[0]===rvK),r=load().find(x=>x.id===rvId)||{},A=r.act,D=S[S.length-1].d||0;
-  const up=A?A.up:Math.round(+r.up||0),tm=A?fmtDur(A.moving):fmtH(hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)),vals=S.map(p=>p[k]).filter(v=>v!=null),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
-  $('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`+(k==='e'?`<span>${ic('climb')} ${up} m</span><span>∠ prom. ~${nf(D?up/D*100:0,1)} %</span>`:`<span>⌀ ${nf(avg,dec)} ${u}</span>`);
+  /* salida hecha: tiempo, distancia y desnivel del motor único (BUG-003); ruta planificada: estimación, como antes */
+  const M=r.done?rideMetrics(r):null,km=M?M.dist:(A&&A.dist?A.dist:D);
+  const up=M?M.up:A?A.up:Math.round(+r.up||0),tm=M?fmtDur(M.moving):A?fmtDur(A.moving):fmtH(hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)),vals=S.map(p=>p[k]).filter(v=>v!=null),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  $('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf(km/1000,1)} km</span>`+(k==='e'?`<span>${ic('climb')} ${up} m</span><span>∠ prom. ~${nf(km?up/km*100:0,1)} %</span>`:`<span>⌀ ${nf(avg,dec)} ${u}</span>`);
   const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
   const nd=$('#rvNoData');if(nd)nd.remove();
-  if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf((A&&A.dist?A.dist:D)/1000,1)} km</span>`;el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
+  if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf(km/1000,1)} km</span>`;el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
   anlChart(el,S,k,c,u,dec);
   /* desnivel en gris detrás de los otros gráficos */
   if(k!=='e'){const E=S.filter(p=>p.e!=null);if(E.length>1){const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,es=E.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es)+1;

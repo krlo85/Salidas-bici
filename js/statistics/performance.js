@@ -14,8 +14,9 @@ const vmaxC={},MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct'
    desnivel negativo (mismo cálculo que la subida: altura suavizada + umbral de 3 m), pulso (módulo 2: hrTimes),
    cadencia y potencia ponderadas por tiempo. Sin puntos, se usan los resúmenes guardados (p. ej. importadas de Strava). */
 const perfDC=new Map();
-function perfDer(r){const A=r.act||{},P=A.pts||[],k=r.id+':'+P.length+':'+(A.dist|0);if(perfDC.has(k))return perfDC.get(k);
-  let dn=null;try{const g=P.length>2?gpsGain(P):null;if(g)dn=Math.round(g.dn)}catch(e){}
+function perfDer(r){const A=r.act||{},P=A.pts||[],k=r.id+':'+P.length+':'+(A.dist|0)+':'+(A.up??'')+':'+(A.dn??'')+':'+MET_V;if(perfDC.has(k))return perfDC.get(k);
+  /* desnivel − del motor único (BUG-003); antes gpsGain aquí y otra fórmula en cada pantalla */
+  let dn=null;try{const M=rideMetrics(r);if(M)dn=M.dn}catch(e){}
   const h=hrTimes(P);let cs=0,cn=0,cm=0,ps=0,pn=0,pm=0;
   for(let i=1;i<P.length;i++){const dt=(P[i][3]||0)-(P[i-1][3]||0);if(dt<=0||dt>15)continue;const c=P[i][5],w=P[i][6];if(typeof c==='number'&&c>0&&c<=220){cs+=c*dt;cn+=dt;if(c>cm)cm=c}if(typeof w==='number'&&w>=0&&w<=2500){ps+=w*dt;pn+=dt;if(w>pm)pm=w}}
   /* puntos muy espaciados (> 15 s, p. ej. un GPX): sin ponderar por tiempo, promedio simple de las lecturas válidas */
@@ -26,9 +27,9 @@ function perfDer(r){const A=r.act||{},P=A.pts||[],k=r.id+':'+P.length+':'+(A.dis
 function perfActs(){const out=[],bad=[];
   load().filter(r=>r.done).forEach(r=>{const A=r.act,date=r.date||(A&&A.start?ymd(new Date(A.start)):null);
     if(!A||!date){bad.push({r,why:!date?'sin fecha':'sin datos grabados'});return}
-    const P=A.pts||[],dist=+A.dist||0,mov=+A.moving||0;let el=+A.elapsed||0;if(!el&&P.length>1&&P[0][3]&&P[P.length-1][3])el=P[P.length-1][3]-P[0][3];
+    const P=A.pts||[],M=r.done?rideMetrics(r):null,dist=M?M.dist:+A.dist||0,mov=M?M.moving:+A.moving||0;let el=+A.elapsed||0;if(!el&&P.length>1&&P[0][3]&&P[P.length-1][3])el=P[P.length-1][3]-P[0][3];
     const ok=dist>=100&&mov>=60;let vmax=+A.max||0;if(ok&&!vmax&&P.length>2){if(vmaxC[r.id]==null){try{vmaxC[r.id]=Math.max(0,...rideS(P).map(p=>p.v||0))}catch(e){vmaxC[r.id]=0}}vmax=vmaxC[r.id]}
-    const a={id:r.id,name:r.name,date,time:r.time||'',t0:A.start||(P[0]&&P[0][3]?P[0][3]*1000:0),n:P.length,dist,mov,el:Math.max(el,mov),hasEl:el>0,up:+A.up||0,vmax:ok?vmax:0,ok,sp:SPORTS[r.sport]?r.sport:'ruta',src:A.src||'',...perfDer(r)};
+    const a={id:r.id,name:r.name,date,time:r.time||'',t0:A.start||(P[0]&&P[0][3]?P[0][3]*1000:0),n:P.length,dist,mov,el:Math.max(el,mov),hasEl:el>0,up:M?M.up:+A.up||0,vmax:ok?vmax:0,ok,sp:SPORTS[r.sport]?r.sport:'ruta',src:A.src||'',...perfDer(r)};
     if(!ok)bad.push({r,why:dist<100?'sin distancia':'sin tiempo en movimiento'});out.push(a)});
   const byD={},keep=[],dup=[];out.forEach(a=>(byD[a.date]=byD[a.date]||[]).push(a));
   Object.values(byD).forEach(L=>{L.sort((x,y)=>y.n-x.n);const K=[];L.forEach(a=>{const d=K.find(k=>(a.t0&&k.t0?Math.abs(a.t0-k.t0)<=120000:a.time===k.time)&&Math.abs(a.dist-k.dist)<=Math.max(a.dist,k.dist)*.05);if(d)dup.push({a,of:d});else K.push(a)});keep.push(...K)});

@@ -10,7 +10,7 @@ const AL_RG=['< 0 %','0–2 %','2–5 %','5–8 %','8–12 %','> 12 %'];
 const alK=g=>g<-.5?0:g<2?1:g<5?2:g<8?3:g<12?4:5;
 const AL_STEP=25,alC=new Map();
 /* serie de una salida o ruta: medida (grabada) o de la ruta (alturas del modelo de terreno de BRouter/Open-Meteo) */
-function alSrc(r){if(r.done&&r.act&&r.act.pts&&r.act.pts.length>2)return {S:rideS(r.act.pts),meas:true,name:r.name,id:r.id,raw:r.act.pts.length,miss:r.act.pts.filter(p=>p[2]==null).length};
+function alSrc(r){if(r.done&&r.act&&r.act.pts&&r.act.pts.length>2)return {S:rideS(r.act.pts,r.act.dist),meas:true,name:r.name,id:r.id,raw:r.act.pts.length,miss:r.act.pts.filter(p=>p[2]==null).length};
   const sm=r.samples||[];return {S:sm.map(p=>({d:p.d,e:p.e,lat:p.lat,lng:p.lng})),meas:false,name:r.name,id:r.id,raw:sm.length,miss:sm.filter(p=>p.e==null).length}}
 /* remuestreo cada 25 m por interpolación; si no hay altura a menos de 150 m, queda sin altura (hueco, no se inventa) */
 function alRes(S){const P=S.filter(p=>p.lat!=null);if(P.length<2)return [];const D=P[P.length-1].d,R=[];let j=0;
@@ -34,10 +34,11 @@ function alSectors(R){let T=[];R.forEach((p,i)=>{if(i===0)return;const k=p.g==nu
 function alDescents(R){const E=R.filter(p=>p.e!=null);if(E.length<3)return [];const D=R[R.length-1].d,M=E.slice().reverse().map(p=>({...p,d:D-p.d}));
   return findClimbsIn(M,{minLen:clCfg.minLen,minGain:clCfg.minGain}).map((c,n)=>{const s0=D-c.e,e0=D-c.s,a=R.find(p=>p.d>=s0),b=[...R].reverse().find(p=>p.d<=e0);
     return {n:n+1,s:s0,e:e0,len:c.len,drop:c.gain,avg:-c.avg,max:-c.max,dur:a&&b&&a.t&&b.t&&b.t>a.t?b.t-a.t:null}}).reverse().map((c,i)=>({...c,n:i+1}))}
-function alAnalyze(r){const sm=r.samples||[],key=r.id+':'+(r.act&&r.act.pts?r.act.pts.length+':'+Math.round(r.act.dist||0):sm.length+':'+Math.round(sm.length?sm[sm.length-1].d:0)+':'+Math.round(sm.reduce((a,p)=>a+(p.e||0),0)))+':'+CL_V;if(alC.has(key))return alC.get(key);
+function alAnalyze(r){const sm=r.samples||[],key=r.id+':'+(r.act&&r.act.pts?r.act.pts.length+':'+Math.round(r.act.dist||0):sm.length+':'+Math.round(sm.length?sm[sm.length-1].d:0)+':'+Math.round(sm.reduce((a,p)=>a+(p.e||0),0)))+':'+CL_V+':'+MET_V+':'+(r.act?(r.act.up??'')+'/'+(r.act.dn??''):'');if(alC.has(key))return alC.get(key);
   const src=alSrc(r),R=alRes(src.S),E=R.filter(p=>p.e!=null);
   if(E.length<3){const o={src,R,none:true};alC.set(key,o);return o}
-  const gl=gainOf(R.map(p=>p.e),GAIN_TH),es=E.map(p=>p.e),D=R[R.length-1].d,[gmx,gmn]=alMaxG(R);
+  /* totales de una salida hecha: motor único (BUG-003). Rutas planificadas: su propio cálculo, como antes */
+  const M=rideMetrics(r),g0=gainOf(R.map(p=>p.e),GAIN_TH),gl=M&&M.dn!=null?{up:M.up,dn:M.dn}:g0,es=E.map(p=>p.e),D=M?M.dist:R[R.length-1].d,[gmx,gmn]=alMaxG(R);
   let asc=0,dsc=0,sumE=0;const byK=[0,0,0,0,0,0];for(let i=1;i<R.length;i++){const g=R[i].g;if(g==null)continue;byK[alK(g)]+=AL_STEP;if(g>.5)asc+=AL_STEP;else if(g<-.5)dsc+=AL_STEP}E.forEach(p=>sumE+=p.e);
   const gapD=R.filter(p=>p.e==null).length*AL_STEP;
   const o={src,R,D,up:gl.up,dn:gl.dn,min:Math.min(...es),max:Math.max(...es),avgE:sumE/E.length,gUp:asc?gl.up/asc*100:0,gDn:dsc?-gl.dn/dsc*100:0,gmx,gmn,asc,dsc,byK,gapD,

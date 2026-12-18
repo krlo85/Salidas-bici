@@ -69,6 +69,13 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
   `bkRestoreUi` muestra el resumen y pregunta antes de reemplazar ajustes distintos. Los respaldos v1 se siguen leyendo.
   Tras cada salida guardada, `bkAfterRide` deja el respaldo en Documentos/BiciCleteam/respaldo-bicicleteam.json (Android, un solo archivo que se reemplaza) y ofrece «Compartir» para Drive.
 
+### Motor único de métricas (BUG-003)
+`statistics/metrics` · `rideMetrics(r)` es la fuente única de distancia, tiempo en movimiento, tiempo total, desnivel + y desnivel − de una salida
+hecha, con su origen (`upSrc`/`dnSrc`: equipo, barómetro, gps, calculado, strava, derivado). La usan la cabecera de la salida, Rendimiento,
+el Comparador y los totales del Análisis altimétrico. `rideS(P, act.dist)` escala la serie a la distancia de la salida (≤ 5 %) para que perfil,
+tramos y subidas marquen los mismos km. La importación guarda el desnivel − del mismo origen que el + (`total_descent` del FIT). Caché por
+versión: `MET_V`, `CL_V` 4, `IMP_V` 4. Las salidas guardadas no se modifican.
+
 ### Motor único de grabación
 La posición GPS (Capacitor BackgroundGeolocation o `navigator.geolocation`) entra por `onPos` en `navigation/nav`, que filtra,
 calcula distancia, velocidad, tiempos, desnivel y pendiente, y agrega pulso/cadencia/potencia de `sensors/ble`. El ciclocomputador,

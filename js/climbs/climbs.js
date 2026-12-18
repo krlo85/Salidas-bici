@@ -5,7 +5,7 @@
    saltos de GPS descartados, velocidad y sensores), gradeAt/GC/anlChart (pendiente y perfil del módulo 5).
    Los resultados se guardan en IndexedDB (clave «subidas») por salida, con la versión del algoritmo y los
    umbrales: si cambian, se recalculan. Las salidas nunca se modifican. */
-const CL_V=3,/* 3: pendientes sin cruzar cortes del GPS */CLK='salidas-bici-subidas';
+const CL_V=4,/* 3: pendientes sin cruzar cortes del GPS · 4: km escalados a la distancia de la salida (BUG-003) */CLK='salidas-bici-subidas';
 let clCfg={minLen:500,minGain:15,th:[1,2.5,5,8]};try{Object.assign(clCfg,JSON.parse(localStorage.getItem(CLK)||'{}'))}catch(e){}
 const CL_N=['Fácil','Moderada','Exigente','Muy exigente','Extrema'],CL_C=['#2f9e5b','#d9a400','#ef7d1a','#d7263d','#7a1f3d'];
 const clSig=()=>CL_V+'|'+clCfg.minLen+'|'+clCfg.minGain+'|'+clCfg.th.join(',');
@@ -14,7 +14,7 @@ const clSig=()=>CL_V+'|'+clCfg.minLen+'|'+clCfg.minGain+'|'+clCfg.th.join(',');
 const clIndex=c=>c.gain*c.gain/(10*Math.max(1,c.len))+Math.max(0,c.max-12)*.1+Math.max(0,(c.top||0)-1000)/1000;
 const clClass=I=>{let k=0;clCfg.th.forEach(t=>{if(I>=t)k++});return k};
 /* serie de puntos: medida (salida grabada) o estimada (ruta planificada: tiempos según tu ritmo) */
-function clSeries(r){if(r.done&&r.act&&r.act.pts&&r.act.pts.length>2)return {S:rideS(r.act.pts),meas:true};
+function clSeries(r){if(r.done&&r.act&&r.act.pts&&r.act.pts.length>2)return {S:rideS(r.act.pts,r.act.dist),meas:true};
   const S=(r.samples||[]).filter(p=>p.lat!=null&&p.e!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));return {S,meas:false}}
 function clDetect(S,meas,r){const E=S.filter(p=>p.e!=null);if(E.length<3)return [];
   return findClimbsIn(E,{minLen:clCfg.minLen,minGain:clCfg.minGain}).map((c,n)=>{const seg=E.slice(c.si,c.pi+1),a=seg[0],b=seg[seg.length-1];
