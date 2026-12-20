@@ -195,30 +195,39 @@ function trimSpurs(){
     for(let a=m;a>=a0;a--){if(c[m]-c[a]>4000)break;for(let b=b1;b>=m;b--){if(c[b]-c[a]<200)break;if(hav(track[a],track[b])<25){if(!best||c[b]-c[a]>best.L)best={a,L:c[b]-c[a]};break}}}
     if(best){wps[k]={lat:track[best.a][0],lng:track[best.a][1],name:''};moved=true}}
   return moved}
-let loopBusy=false;
+/* vuelta por distancia o por tiempo (como el planificador Fogline): circuito o ida y vuelta; el tiempo se mide con el mismo cálculo de la ruta (planHours) */
+let loopBusy=false,lgBy='km',lgShape='loop';
+const lgSeg=(id,k,set)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{set(b.dataset[k]);document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));lgUi()});
+function lgUi(){$('#lgKmBox').hidden=lgBy!=='km';$('#lgTBox').hidden=lgBy==='km';
+  $('#lgNote').textContent=(lgBy==='km'?'':'El tiempo es en movimiento, según la pendiente y tu velocidad en plano (o tu ritmo aprendido). ')+(lgShape==='ob'?'Va hacia el lado elegido y vuelve por el mismo camino. ':'')+'Parte desde el inicio que marcaste, o desde tu ubicación si no hay ninguno. Con “Cualquier lado”, cada toque propone otra vuelta.'}
+lgSeg('lgBy','by',v=>lgBy=v);lgSeg('lgShape','sh',v=>lgShape=v);
 async function makeLoop(){
-  if(loopBusy)return;const km=+$('#lgKm').value;if(!(km>=5&&km<=300))return toast('Elige entre 5 y 300 km');
+  if(loopBusy)return;const byT=lgBy==='t',ob=lgShape==='ob',km=+$('#lgKm').value,mins=+$('#lgT').value;
+  if(!byT&&!(km>=5&&km<=300))return toast('Elige entre 5 y 300 km');if(byT&&!(mins>=20&&mins<=720))return toast('Elige un tiempo entre 30 min y 8 h');
   loopBusy=true;const b=$('#lgGo');b.disabled=true;b.textContent='Armando la vuelta…';
   try{
     let st=wps[0]?[wps[0].lat,wps[0].lng]:null,stName=wps[0]?wps[0].name:'';
     if(!st){st=await new Promise(ok=>{try{navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:8000,enableHighAccuracy:true,maximumAge:60000})}catch(e){ok(null)}});stName=st?'Mi ubicación':''}
     if(!st){const c=map.getCenter();st=[c.lat,c.lng];stName='Centro del mapa'}
-    const dv=$('#lgDir').value,th=dv==='r'?Math.random()*360:+dv,target=km*1000;
-    let r=target/1.25/(2*Math.PI),best=null;
+    /* meta en metros o en segundos; por tiempo, la primera distancia sale de la velocidad en plano (las subidas la corrigen en la vuelta siguiente) */
+    const dv=$('#lgDir').value,th=dv==='r'?Math.random()*360:+dv,target=byT?mins*60:km*1000,flat=Math.max(5,+$('#fSpd').value||SPORTS[sport].v)/3.6,D0=byT?target*flat*.9:target;
+    let rad=ob?D0/2/1.25:D0/1.25/(2*Math.PI),best=null;
     detachEdit();
-    /* 4 puntos en un círculo que pasa por el inicio; se ajusta el radio hasta acercarse a la distancia pedida */
-    for(let it=0;it<4;it++){
-      const C=destPt(st,th,r),back=(th+180)%360,jit=dv==='r'?0:8,pts=[90,180,270].map((a,i)=>destPt(C,(back+a+(i-1)*jit)%360,r));
+    for(let it=0;it<5;it++){
+      let pts;
+      if(ob)pts=[destPt(st,th,rad)];/* ida y vuelta: un punto de retorno hacia el lado elegido */
+      else{/* 4 puntos en un círculo que pasa por el inicio; se ajusta el radio hasta acercarse a lo pedido */
+        const C=destPt(st,th,rad),back=(th+180)%360,jit=dv==='r'?0:8;pts=[90,180,270].map((a,i)=>destPt(C,(back+a+(i-1)*jit)%360,rad))}
       hist.push(wps.slice());if(hist.length>60)hist.shift();
       wps=[{lat:st[0],lng:st[1],name:stName},...pts.map(p=>({lat:p[0],lng:p[1],name:''})),{lat:st[0],lng:st[1],name:stName}];imported=false;drawMarkers();
-      /* si un punto cae en un cerro o callejón, la ruta entra y sale por el mismo camino: se mueve a la base de ese desvío */
-      await recompute();if(trimSpurs()){drawMarkers();await recompute()}const got=stats().D;if(!got)break;
+      /* si un punto cae en un cerro o callejón, la ruta entra y sale por el mismo camino: se mueve a la base de ese desvío (no en ida y vuelta) */
+      await recompute();if(!ob&&trimSpurs()){drawMarkers();await recompute()}const S=stats();if(!S.D)break;const got=byT?planHours(S)*3600:S.D;
       if(!best||Math.abs(got-target)<Math.abs(best.got-target))best={got,w:wps.slice(),it};best.last=it;
-      if(Math.abs(got-target)/target<=.1)break;r*=Math.min(1.8,Math.max(.55,target/got))}
+      if(Math.abs(got-target)/target<=(byT?.08:.1))break;rad*=Math.min(1.8,Math.max(.55,target/got))}
     if(best&&best.it!==best.last){wps=best.w;drawMarkers();await recompute()}
 
     wps.slice(1,-1).forEach(nameWp);
-    const S=stats();if(S.D){map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]});toast(`Vuelta de ${fmtKm(S.D)} con ${Math.round(S.up)} m de subida. ¿Otra opción? Toca de nuevo “Crear vuelta”`)}
+    const S=stats();if(S.D){map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]});toast(`${ob?'Ida y vuelta':'Vuelta'} de ${fmtKm(S.D)} · ${fmtH(planHours(S))} · ${Math.round(S.up)} m de subida. ¿Otra opción? Toca de nuevo “Crear vuelta”`)}
   }catch(e){toast('No se pudo armar la vuelta')}
   finally{loopBusy=false;b.disabled=false;b.textContent='⟳ Crear vuelta'}}
 $('#lgGo').onclick=makeLoop;

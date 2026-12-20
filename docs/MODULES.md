@@ -92,7 +92,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `elevation/profile` | 128 | 31 | map/map, core/app, climbs/climbs, routing/route, database/rides-store, navigation/nav, activities/analysis, climbs/route-climbs | alAnalyze, alOpen |
 | `climbs/climbs` | 295 | 38 | map/map, core/app, database/rides-store, routing/extras, activities/analysis, activities/timeline, heart-rate/zones, activities/rides, routing/route, climbs/route-climbs, navigation/nav, statistics/performance | CL_C, CL_N, CL_V, clAll, clCfg, clForRide, clGroups, clHist, clKm, clLoad, clOpen, setSeg |
 | `activities/timeline` | 69 | 10 | core/app, activities/rides, map/map, share/share, activities/photos, climbs/climbs, database/rides-store, statistics/performance, navigation/nav, heart-rate/zones | MESL, actOf, miniC, miniIO, miniMap, renderTimeline, ridePhotos, trackSvg |
-| `activities/pace` | 48 | 16 | map/map, core/app, routing/route, database/rides-store | buildPace, paceFor, paceNote, paceOn, planHours, renderPace, secAt |
+| `activities/pace` | 48 | 16 | map/map, core/app, routing/route, database/rides-store | buildPace, paceFor, paceNote, paceOn, paceV, phyV, planHours, renderPace, secAt |
 | `statistics/goals` | 32 | 12 | core/app, map/map, statistics/performance, database/rides-store, routing/ports | checkGoals, goalsHtml, tripLayer |
 | `activities/schedule` | 81 | 15 | core/app, map/map, database/rides-store, activities/rides, routing/extras, navigation/nav, routing/route | openProg, wxWhenTx |
 | `core/boot` | 17 | 0 | map/map, core/app, routing/route, activities/rides, database/rides-store, activities/photos, activities/pace, live/live, climbs/climbs, activities/schedule, statistics/goals |  |
