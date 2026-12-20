@@ -11,7 +11,7 @@ function renderHome(){const box=$('#homeB');if(!box)return;let H='';
   else{const a=S[S.length-1],r=load().find(x=>x.id===a.id)||{},A=actOf(r),d=parseYmd(a.date),hrA=a.hrAvg;
     H+=`<div class="card hlast" data-h="ride:${esc(a.id)}" role="button" tabindex="0"><div class="hlt"><small>Última salida · ${d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})}</small><h3>${esc(a.name)}</h3>
       <div class="hst"><span><b>${nf(a.dist/1000,1)}</b> km</span><span><b>${fmtDur(a.mov)}</b></span><span><b>${a.mov?nf(a.dist/a.mov*3.6,1):'–'}</b> km/h</span><span><b>${Math.round(a.up)}</b> m ↑</span>${hrA?`<span><b>${Math.round(hrA)}</b> ppm</span>`:''}</div></div>
-      <div class="hmap">${trackSvg(A.pts,110,110,null,'')}</div></div>`}
+      <div class="hmap" data-hm="${esc(a.id)}">${trackSvg(A.pts,110,110,null,'')}</div></div>`}
   if(S.length){H+=`<div class="card"><div class="hsec"><h3>Últimas 4 semanas</h3><small>frente a las 4 anteriores</small></div><div class="hkp">
       <div><small>Distancia</small><b>${nf(cur.km,cur.km<100?1:0)} <i>km</i></b>${dl(cur.km,prv.km)}</div><div><small>Tiempo</small><b>${fmtHrs(cur.mov)}</b>${dl(cur.mov,prv.mov)}</div>
       <div><small>Vel. media</small><b>${cur.v!=null?nf(cur.v,1):'–'} <i>km/h</i></b>${cur.v!=null&&prv.v!=null?dl(cur.v,prv.v):''}</div><div><small>Desnivel</small><b>${Math.round(cur.up).toLocaleString('es-CL')} <i>m</i></b>${dl(cur.up,prv.up)}</div></div>
@@ -27,6 +27,9 @@ function renderHome(){const box=$('#homeB');if(!box)return;let H='';
    const sv=stOk()&&stGet()?'Strava conectado':'Strava: subida manual con GPX';
    H+=`<div class="card hsync" data-h="set" role="button" tabindex="0"><div class="hsec"><h3>Sincronización</h3></div><p><i class="sdot ${gdOn()&&last?'ok':'off'}"></i>${bk}</p><p><i class="sdot ${stOk()&&stGet()?'ok':'off'}"></i>${sv}</p><p class="note" style="margin:4px 0 0">${load().filter(r=>r.done).length} salidas guardadas en este teléfono</p></div>`}
   box.innerHTML=H;
+  /* miniatura de la última salida con el mapa de fondo (mismo miniMap que Historial); si no carga, queda el trazo solo */
+  {const hm=box.querySelector('.hmap[data-hm]');if(hm){const r=load().find(x=>x.id===hm.dataset.hm),pts=r?actOf(r).pts:[];if(pts&&pts.length>1){const w=Math.round(hm.clientWidth)||110,key='home:'+hm.dataset.hm+':'+w+':'+pts.length;
+    (miniC[key]?Promise.resolve(miniC[key]):miniMap(pts,w,w,0,false,true).then(u=>miniC[key]=u)).then(u=>{if(!u||!hm.isConnected)return;hm.innerHTML='<img alt="Mapa de la última salida" src="'+u+'">'}).catch(()=>{})}}}
   if(S.length)requestAnimationFrame(()=>{const W_=weeksIn(ymd(addD(T,-7*7)),ymd(addD(T,1)));perfCol($('#hW'),W_.map(w=>{const e=ymd(addD(parseYmd(w),7)),k=S.filter(a=>a.date>=w&&a.date<e).reduce((x,a)=>x+a.dist/1000,0),d=parseYmd(w);return {l:d.getDate()+'/'+(d.getMonth()+1),v:k,now:ymd(T)>=w&&ymd(T)<e,tip:`Semana del ${d.getDate()}/${d.getMonth()+1}: ${nf(k,1)} km`}}),'km',1)})}
 const I_GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg>';
 $('#homeB').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const [k,id]=b.dataset.h.split(/:(.*)/);

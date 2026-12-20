@@ -1068,3 +1068,8 @@ Cada vez que se trabaje en un módulo:
 - `js/navigation/copilot.js`: tarjeta «Copiloto» en el panel de navegación con consejos antes y durante la subida, en la cima, en curvas cerradas en bajada, fuera de ruta y al llegar. Se integra a los avisos existentes vía `navBus`: no los cambia ni los repite; la voz suma un consejo corto por la misma cola.
 - Botón «Más ▾ → Copiloto: sí/no» (se recuerda). Detalle: `docs/SMART_COPILOT_AUDITORIA.md`.
 - Prueba nueva: `tests/e2e/copilot2.js` (falla con el código anterior). Pendiente: probarlo en el teléfono.
+
+### 2026-12-20 — Inicio: «Última salida» con mapa de fondo (rama `claude/wizardly-ritchie-6bjs1d`, **sin publicar**)
+- Pedido del usuario (captura): «en resumen última salida sin mapa». La miniatura de Inicio dibujaba solo el trazo (SVG).
+- Ahora usa el mismo `miniMap` de Historial (Mapbox «Mapa» → OpenStreetMap si falla; mapa claro), con caché. Mientras carga, o si no hay red, queda el trazo como antes.
+- Prueba nueva: `tests/e2e/home2.js` (falla con el código anterior). Pendiente: verlo en el teléfono.
