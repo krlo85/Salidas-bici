@@ -11,7 +11,7 @@ const nativo=p=>p.addInitScript(()=>{localStorage.setItem('salidas-bici-aviso-ba
     async getUri(o){return {uri:'file:///'+o.directory+'/'+o.path}}};
   window.__files=files;
   window.Capacitor={isNativePlatform:()=>true,Plugins:new Proxy({Filesystem:FS,Share:{async share(o){calls.share.push(o)}},BackgroundGeolocation:{addWatcher:async()=>'w',removeWatcher:async()=>{}}},{get:(t,k)=>t[k]||noop})}});
-const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goCc');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
+const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goFree');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
   await p.waitForFunction(()=>__t.nav&&__t.nav.rec,null,{timeout:5000})};
 const ride=async(p,n=80)=>{await start(p);await p.evaluate(n=>{for(let i=0;i<n;i++){window.__off+=1000;window.__lat=(window.__lat??-33.43)+6/111195;__t.onPos(window.__lat,-70.65,6,0,false,500)}},n);
   await p.evaluate(()=>{try{__t.ccClose()}catch(e){}__t.stopNav()});await p.waitForTimeout(300);await p.click('#mSave');await p.waitForTimeout(1500)};

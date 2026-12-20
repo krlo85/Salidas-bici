@@ -1155,7 +1155,7 @@ Cada vez que se trabaje en un módulo:
   versiones distintas. El aviso aparecerá una vez más al publicar esto (la APK nueva sí cambia). Pendiente: teléfono.
 - **Publicado** el 2026-12-20 con autorización del usuario (junto con «el perfil de la subida solo aparece al empezar la subida»).
 
-### 2026-12-20 — Simulación: audio, salidas ya hechas y sin quedar en edición (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
+### 2026-12-20 — Simulación: audio, salidas ya hechas y sin quedar en edición (rama `claude/zen-dirac-goxc7i`; publicado el 2026-12-20 con autorización del usuario)
 - **Pedidos del usuario**: «la simulación funciona solo para rutas programadas, pero sin audio; para rutas ya hechas no funciona» y «al
   terminar una simulación quita la edición; si quiero editar una ruta lo hago desde Editar ruta» (captura: Rutas con «Editando «Yerba loca»»).
 - **Audio** (`js/navigation/nav.js`): en Android la voz (`TextToSpeech.speak`) no tenía tiempo límite; si una frase se cortaba (Terminar a
@@ -1168,3 +1168,11 @@ Cada vez que se trabaje en un módulo:
 - **Pruebas**: `tests/e2e/sim-audio.js` nueva (voz nativa que no responde al cortarse; salida hecha desde ⋮) y `sim-android.js` amplía
   «sin edición al terminar»; las dos fallan con el código anterior. Regresión `sim sim-android sim-audio bajada menu ui pl home` OK.
   Pendiente: teléfono (el audio real solo se puede oír ahí).
+
+### 2026-12-20 — Navegar: se quita «Ciclocomputador», que repetía «Comenzar a grabar» (rama `claude/zen-dirac-goxc7i`; publicado el 2026-12-20 con autorización del usuario)
+- **Pedido del usuario**: «en el botón Navegar, Ciclocomputador y Comenzar a grabar es lo mismo, elimina uno».
+- **Cambio** (`index.html`): en «¿Cómo quieres salir?» queda «Comenzar a grabar» (su texto dice que el ciclocomputador se abre con el botón
+  naranjo); `#goCc` queda oculto. El ciclocomputador sigue igual: botón naranjo al grabar o navegar, y Ajustes › «Abrir al empezar a navegar
+  o grabar». No se quita ninguna función.
+- **Pruebas**: `cc.js` comprueba que Navegar ya no muestra la opción repetida; las pruebas de grabación (`tests/gps/*`, `cc`, `ref2`) entran
+  por «Comenzar a grabar» y, si hace falta, el botón naranjo. Pendiente: teléfono.

@@ -9,7 +9,7 @@ await p.route(/fontshare|open-meteo|overpass|mail\.ru|tile|arcgis|opentopo|cyclo
 await p.addInitScript(()=>{const real=Date.now.bind(Date);window.__off=0;Date.now=()=>real()+window.__off});
 await p.goto('http://localhost:8765/_test.html');await p.waitForTimeout(1200);
 await p.evaluate(async()=>{await __t.storeNow([{id:'pr',name:'Ruta guardada',date:'',time:'',sport:'ruta',done:false,km:5,up:10,wps:[],track:[[-33.4,-70.6,500],[-33.41,-70.61,505]],samples:[]}])});await p.reload();await p.waitForTimeout(1200);
-await p.click('#bGo');await p.waitForTimeout(300);await p.click('#goCc');await p.waitForTimeout(600);
+await p.click('#bGo');await p.waitForTimeout(300);await p.click('#goFree');await p.waitForTimeout(600);if(!(await p.isVisible('#cc')))await p.click('#nCcB');await p.waitForTimeout(300);
 await p.evaluate(()=>{for(let i=0;i<60;i++){window.__off+=1000;__t.onPos(-33.43+i*5/111320,-70.65,5,0,false,500+i*0.3)}
   __t.prof.hrMax=190;setInterval(()=>{__t.sens.hr=150;__t.sens.hrT=Date.now();__t.sens.dev.hr={name:'FC'}},300)});await p.waitForTimeout(1500);
 const r=await p.evaluate(()=>{const q=s=>document.querySelector(s),cs=e=>getComputedStyle(e);

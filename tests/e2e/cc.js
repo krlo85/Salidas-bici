@@ -8,7 +8,10 @@ await p.evaluate(async()=>{await __t.storeNow([{id:'pr',name:'Ruta guardada',dat
 const tile=k=>p.evaluate(k=>{const t=document.querySelector(`#ccG .cct[data-k="${k}"] .num`);return t?t.textContent:null},k);
 const feed=(n,stepM,alt0,dAlt)=>p.evaluate(([n,stepM,alt0,dAlt])=>{for(let i=0;i<n;i++){window.__off+=1000;const N=window.__n=(window.__n||0)+1;__t.onPos(-33.43+N*stepM/111320,-70.65,stepM,0,false,alt0+i*dAlt)}},[n,stepM,alt0,dAlt]);
 // 1. inicio
-await p.click('#bGo');await p.waitForTimeout(300);await p.click('#goCc');await p.waitForTimeout(600);
+await p.click('#bGo');await p.waitForTimeout(300);
+/* «Ciclocomputador» repetía «Comenzar a grabar» (pedido del usuario, 2026-12-20): el menú Navegar ya no lo muestra */
+if(await p.isVisible('#goCc'))errs.push('Navegar sigue mostrando «Ciclocomputador» (repite «Comenzar a grabar»)');else console.log('✓ Navegar sin la opción repetida «Ciclocomputador»');
+await p.click('#goFree');await p.waitForTimeout(600);if(!(await p.isVisible('#cc')))await p.click('#nCcB');await p.waitForTimeout(300);
 console.log('1 inicio: cc visible',await p.isVisible('#cc'),'| estado',await p.textContent('#ccRec'),'| gps',await p.textContent('#ccGps'),'| msg',await p.textContent('#ccMsg'));
 await p.screenshot({path:OUT+'cc0.png'});
 // 2-4,7. 60 s a 5 m/s subiendo 0,3 m/s

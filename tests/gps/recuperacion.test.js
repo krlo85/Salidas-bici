@@ -1,6 +1,6 @@
 /* AUD-01 · Protección de la grabación en curso: copia en IndexedDB mientras se graba y recuperación al volver a abrir la app.
    «Cerrar la app» se simula recargando la página en el mismo contexto (IndexedDB se conserva, la memoria se pierde). Reloj controlado. */
-const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goCc');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
+const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goFree');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
   await p.waitForFunction(()=>__t.nav&&__t.nav.rec,null,{timeout:5000})};
 const feed=(p,n,step,o={})=>p.evaluate(([n,step,o])=>{for(let i=0;i<n;i++){window.__off+=1000;window.__lat=(window.__lat??-33.43)+step/111195;__t.onPos(window.__lat,-70.65,o.spd??step,0,false,o.alt??500)}},[n,step,o]);
 const meta=p=>p.evaluate(async()=>{const m=await __t.IDB.get('rec:meta');const ks=await __t.IDB.keys('rec:c:');return m?{n:m.n,dist:m.dist,mov:m.moving,id:m.recId,chunks:ks.length}:{n:0,chunks:ks.length}});
@@ -37,7 +37,7 @@ module.exports=[
    await p.evaluate(async k=>{await __t.IDB.setMany([['rec:meta',k.m],['rec:c:0',k.c]])},keep);/* como si la app se cerrara antes de borrar */
    await reopen(p);t.ok(!(await p.isVisible('#mRec')),'no pregunta por una salida ya guardada');t.eq(await p.evaluate(()=>__t.load().length),1,0,'una sola salida');t.eq((await meta(p)).n,0,0,'copia borrada')}},
  {name:'con una grabación interrumpida pendiente, «Grabar» no la pisa',run:async(p,t)=>{await start(p);await feed(p,41,6);await p.evaluate(()=>__t.recFlushNow());const m0=await meta(p);
-   await reopen(p);await p.evaluate(()=>{document.querySelector('#mRec').hidden=true});await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goCc');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
+   await reopen(p);await p.evaluate(()=>{document.querySelector('#mRec').hidden=true});await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goFree');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
    t.ok(await p.isVisible('#mRec'),'vuelve a preguntar qué hacer con la interrumpida');t.ok(!(await p.evaluate(()=>!!__t.nav)),'no empezó otra grabación');t.eq((await meta(p)).n,m0.n,0,'copia intacta')}},
  {name:'descartar la interrumpida pide confirmación y borra la copia',run:async(p,t)=>{await start(p);await feed(p,41,6);await p.evaluate(()=>__t.recFlushNow());await reopen(p);
    let ans=false;p.on('dialog',d=>ans?d.accept():d.dismiss());await p.click('#recDel');await p.waitForTimeout(200);t.ok(!!(await meta(p)).n,'al cancelar no se borra');

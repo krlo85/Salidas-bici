@@ -286,8 +286,10 @@
 </div></div>
 <div class="modal" id="mGo" hidden><div class="box"><h3>¿Cómo quieres salir?</h3>
   <button class="gopt pri" id="goRoute"><b><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Navegar la ruta</b><small id="goRouteTx"></small></button>
-  <button class="gopt" id="goFree"><b><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Comenzar a grabar</b><small>Modo libre, sin ruta: graba y muestra velocidad, tiempo, pendiente y más en tiempo real</small></button>
-  <button class="gopt" id="goCc"><b><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg> Ciclocomputador</b><small>Graba sin ruta y muestra los datos en pantalla grande, con pausa, bloqueo táctil y perfiles</small></button>
+  <button class="gopt" id="goFree"><b><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Comenzar a grabar</b><small>Modo libre, sin ruta: graba y muestra velocidad, tiempo, pendiente y más. El ciclocomputador se abre con el botón naranjo</small></button>
+  <!-- «Ciclocomputador» hacía lo mismo que «Comenzar a grabar» (pedido del usuario, 2026-12-20: quitar uno). Queda oculto; el ciclocomputador
+       se abre con el botón naranjo al grabar o solo con Ajustes › «Abrir al empezar a navegar o grabar» -->
+  <button class="gopt" id="goCc" hidden><b><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg> Ciclocomputador</b><small>Graba sin ruta y muestra los datos en pantalla grande, con pausa, bloqueo táctil y perfiles</small></button>
   <div class="gosaved" id="goSavedBox"><h4>O elige una ruta guardada</h4><ul class="climbs" id="goSaved"></ul></div>
   <button id="goClose" style="width:100%;margin-top:10px">Cancelar</button></div></div>
 <div class="modal" id="mShare" hidden><div class="box"><h3>Compartir ruta</h3>

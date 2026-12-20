@@ -1,5 +1,5 @@
 /* Grabación GPS con recorridos sintéticos (Date.now controlado). NO valida el GPS real ni el segundo plano en un teléfono. */
-const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goCc');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
+const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goFree');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
   await p.waitForFunction(()=>__t.nav&&__t.nav.rec,null,{timeout:5000})};
 /* avanza el reloj 1 s por punto; paso en metros hacia el norte */
 const feed=(p,n,step,o={})=>p.evaluate(([n,step,o])=>{for(let i=0;i<n;i++){window.__off+=1000*(o.dt||1);window.__lat=(window.__lat??-33.43)+step/111195;__t.onPos(o.lat??window.__lat,o.lng??-70.65,o.spd??step/(o.dt||1),0,false,o.alt??500)}},[n,step,o]);

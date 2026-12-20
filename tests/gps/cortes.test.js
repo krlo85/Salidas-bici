@@ -1,6 +1,6 @@
 /* Grabación con cortes (pantalla apagada, app en segundo plano o sin señal): el tramo sin puntos cuenta distancia Y tiempo si su velocidad
    es de ciclismo y duró hasta 15 min; si no, ninguno de los dos. Antes contaba la distancia pero no el tiempo (126,7 km/h de promedio). */
-const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goCc');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
+const start=async p=>{await p.click('.bnav #bGo');await p.waitForTimeout(400);const go=await p.$('#goFree');if(go&&await go.isVisible()){await go.click();await p.waitForTimeout(300)}
   await p.waitForFunction(()=>__t.nav&&__t.nav.rec,null,{timeout:5000})};
 const feed=(p,n,step,o={})=>p.evaluate(([n,step,o])=>{for(let i=0;i<n;i++){window.__off+=1000*(o.dt||1);window.__lat=(window.__lat??-33.43)+step/111195;__t.onPos(window.__lat,-70.65,o.spd??step/(o.dt||1),0,false,500)}},[n,step,o]);
 const rec=p=>p.evaluate(()=>{const r=__t.nav.rec;return {dist:r.dist,mov:r.moving,v:r.moving?r.dist/r.moving*3.6:0}});
