@@ -222,9 +222,12 @@ function updNav(){
   updData();
   $('#nL1').textContent=l1;$('#nL2').textContent=l2;$('#nL3').textContent=l3;
   /* el mini perfil solo aparece en la subida o 3 km antes; lejos de ella ocupa espacio sin aportar */
-  const mm=mc&&(mc===cur||mc.s-d<=3000)?mc:null;
+  /* en bajada (pendiente ≤ -3 % fuera de una subida) no se muestra el perfil de la subida que viene: no sirve mientras bajas
+     (pedido del usuario, 2026-12-20). Vuelve a aparecer al terminar la bajada */
+  const down=!cur&&g!=null&&g<=-3;nav.down=down;
+  const mm=!down&&mc&&(mc===cur||mc.s-d<=3000)?mc:null;
   const mk=(mm?mm.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mm,d)}
-  updClimbPro(d,cur,nx);placeNorth();
+  updClimbPro(d,cur,down?null:nx);placeNorth();
   navBus.emit('tick',{g,cur,nx,off:nav.off,left:Math.max(0,D-d),spd:nav.spd});
   
 }

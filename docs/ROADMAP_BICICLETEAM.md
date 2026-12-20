@@ -1134,3 +1134,11 @@ Cada vez que se trabaje en un módulo:
   ninguna función.
 - **Pruebas**: las de regresión que entraban por `#segG` ahora entran por `#bPerf` (camino visible); `datos.test.js` comprueba que
   Historial no muestra la pestaña repetida. Pendiente: teléfono.
+
+### 2026-12-20 — En bajada no se muestra el perfil de la subida que viene (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
+- **Pedido del usuario**: «para las bajadas no muestres el perfil de la subida, no tiene sentido verlo».
+- **Cambio** (`updNav` en `js/navigation/nav.js`): con pendiente ≤ -3 % y fuera de una subida (`nav.down`) se ocultan la vista de subida
+  (`#cPro`) y el mini perfil de la próxima subida; vuelven al terminar la bajada. Dentro de una subida no cambia nada. El texto
+  «Próxima: … · Empieza en …» sigue arriba.
+- **Pruebas**: `tests/e2e/bajada.js` nueva (2 km bajando al 5 % y luego subida al 6 %; falla con el código anterior). Regresión
+  `bajada cpro copilot sim map4 ui` OK. Pendiente: teléfono.
