@@ -25,7 +25,11 @@ App de ciclismo (web + Android con Capacitor). El usuario escribe en español: r
 - Al arreglar un error, agregar una prueba que falle con el código anterior.
 
 ## Publicar
-- Cada push a `main` publica la web y genera una APK: hacerlo solo con autorización del usuario en la sesión.
+- Cada push a `main` publica la web; la APK solo se genera si cambian archivos de la app (`index.html`, `js/`, `css/`,
+  `tools/`, `manifest.json`, `icon-*.png`, `vendor/`, `android/`), no por cambios en `docs/` (ver `paths` en
+  `.github/workflows/android.yml` antes de afirmarlo). Pasar a `main` solo con autorización del usuario en la sesión.
+- Antes de afirmar qué hace un workflow, un archivo o una función, revisarlo; no responder de memoria.
+- Editar documentos con el editor de archivos (no `sed` de reemplazo) y revisar `git diff` antes de cada commit y push.
 - Trabajar en una rama `claude/<tema>`; pasar a `main` solo por avance directo. Nunca `--force`, `reset --hard` ni borrar ramas sin autorización.
 - Después de publicar, revisar los workflows «Calidad», «Publicar en GitHub Pages» y «App Android» e informar el resultado.
 - Registrar cada cambio en `docs/ROADMAP_BICICLETEAM.md`.
