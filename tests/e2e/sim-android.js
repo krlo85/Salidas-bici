@@ -31,6 +31,11 @@ await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(400);ok((await p.eval
 await p.tap('.bnav [data-tab=mine]');await p.waitForTimeout(500);await p.tap('.pr .tlmore[data-menu="r1"]');await p.waitForTimeout(300);
 await p.tap('.tlpop button:has-text("Simular navegación")');await p.waitForTimeout(3500);const s4=await st();
 ok(s4.sim&&s4.d>150&&Math.abs(s4.lat+33.42)>2e-4,'desde ⋮ › Simular navegación avanza desde el inicio: '+s4.d+' m');
-await p.evaluate(()=>__t.stopNav());
+await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(500);
+/* al terminar la simulación no queda «Editando…» (pedido del usuario: para editar está «Editar ruta») */
+const e=await p.evaluate(()=>({edit:__t.editId,bar:!document.querySelector('#editBar').hidden,tab:document.body.dataset.tab}));
+ok(e.edit==null&&!e.bar,'al terminar la simulación no queda en edición');ok(e.tab==='mine','vuelve a Historial');
+await p.tap('.bnav [data-tab=plan]');await p.waitForTimeout(400);ok(!(await p.isVisible('#editBar')),'en Rutas no aparece «Editando…»');
+ok((await p.evaluate(()=>__t.load().find(x=>x.id==='r1').track.length))===100,'la ruta planificada no cambió');
 }catch(e){console.log('Error',e.message)}
 console.log('ERRORES',JSON.stringify(errs));await b.close()})();

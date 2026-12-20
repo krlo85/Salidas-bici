@@ -5,7 +5,7 @@ const bearing=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0
 const kmV=m=>m<1000?`${Math.max(50,Math.round(m/50)*50)} metros`:`${(m/1000).toFixed(1).replace('.',',')} kilómetros`;
 const pcV=g=>g.toFixed(1).replace('.',',');
 let ttsQ=Promise.resolve();
-function ttsStop(){try{if(CAP){ttsQ=Promise.resolve();NP.TextToSpeech.stop().catch(()=>{})}else if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+function ttsStop(){sayQ=[];sayBusy=false;try{if(CAP){ttsQ=Promise.resolve();NP.TextToSpeech.stop().catch(()=>{})}else if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
 /* voz en español de Chile o latinoamericano si el teléfono la tiene; España queda al final */
 const VLANGS=['es-CL','es-419','es-US','es-MX','es-AR','es-CO','es-ES','es'];let ttsLang=null;
 const vRank=l=>{l=String(l||'').replace('_','-').toLowerCase();const i=VLANGS.findIndex(x=>l===x.toLowerCase());return i<0?(l.startsWith('es')?VLANGS.length-1:99):i};
@@ -18,7 +18,10 @@ function say(t){if(!nav||!nav.voice||!t)return;const it={t,at:Date.now(),u:sayUr
   if(sayQ.length>4)sayQ=sayQ.slice(-4);sayPump()}
 function sayPump(){if(sayBusy)return;const now=Date.now();sayQ=sayQ.filter(x=>now-x.at<8000);const it=sayQ.shift();if(!it)return;sayBusy=true;
   const done=()=>{sayBusy=false;setTimeout(sayPump,120)};
-  if(CAP){capLang().then(lang=>NP.TextToSpeech.speak({text:it.t,lang,rate:1.0})).then(done,done);return}
+  /* Android: si la voz se corta (Terminar, otra app) la promesa de speak puede no volver nunca y la voz quedaba muda hasta reiniciar
+     la app (2026-12-20): igual que en la web, se libera sola tras el tiempo de la frase */
+  if(CAP){let fin=false;const end=()=>{if(fin)return;fin=true;done()};setTimeout(end,Math.max(4000,it.t.length*110));
+    capLang().then(lang=>NP.TextToSpeech.speak({text:it.t,lang,rate:1.0})).then(end,end);return}
   if(!('speechSynthesis' in window)){sayBusy=false;return}
   try{const u=new SpeechSynthesisUtterance(it.t);const v=speechSynthesis.getVoices().filter(v=>vRank(v.lang)<99).sort((a,b)=>vRank(a.lang)-vRank(b.lang))[0];u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;
     let fin=false;const end=()=>{if(fin)return;fin=true;done()};u.onend=end;u.onerror=end;setTimeout(end,Math.max(4000,it.t.length*110));speechSynthesis.speak(u)}catch(e){sayBusy=false}}
@@ -95,12 +98,15 @@ $('#batOpen').onclick=()=>{$('#mBat').hidden=true;try{NP&&NP.BackgroundGeolocati
 function stopNav(){
   if(!nav)return;ccClose();if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)clearInterval(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
-  const rec=nav.rec,trail=nav.trail,wasFree=nav.free;if(live)liveStop(true);document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
+  const rec=nav.rec,trail=nav.trail,wasFree=nav.free,fromSim=!!nav.fromSim;if(live)liveStop(true);document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
   if(nav.sigT)clearInterval(nav.sigT);if(nav.accC)nav.accC.remove();if(nav.doneL)nav.doneL.remove();nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   /* la grabación protegida se borra solo al guardar o descartar; un recorrido de menos de 200 m no se ofrece guardar (como antes) */
   if(rec&&rec.dist>=200){recFlush(rec);askSaveAct(rec)}else if(rec)recClear();
   if(rot.on)rotSetup(false);document.body.classList.remove('nav','saver','navopt');$('#lpick').hidden=true;needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
+  /* «Simular navegación» abre la ruta solo para recorrerla: al terminar no queda «Editando…» (pedido del usuario, 2026-12-20);
+     para editar está «Editar ruta». Se vuelve a Historial, desde donde se simuló */
+  if(fromSim){resetPlan();showTab('mine')}
 }
 /* ===== Módulo 4 · posición del ciclista y tramo completado (solo dibujo: no toca la grabación ni abre otro GPS) =====
    · precisión: círculo con el radio que informa el GPS (solo si es > 10 m, para no tapar el mapa);
@@ -241,7 +247,7 @@ function toggleSim(){
   const D0=nav.cum[nav.cum.length-1];
   /* parte del inicio de la ruta; solo sigue desde donde vas si ya pedaleaste por ella (más de 200 m grabados y en ruta) */
   let d=nav.last&&nav.off===0&&nav.rec&&nav.rec.dist>200&&nav.d<D0-200?nav.d:0,last=Date.now(),warned=false;nav.d=d;nav.arrived=false;const v=SPORTS[sport].v/3.6,mult=10;nav.all=true;nav.simT=Date.now();
-  $('#nSim').textContent='Parar simulación';toast('Simulación a 10× la velocidad');
+  $('#nSim').textContent='Parar simulación';toast('Simulación a 10× la velocidad');audioOn();say('Simulación iniciada');nav.fromSim=true;
   const tick=()=>{
     if(!nav||!nav.sim)return;
     const now=Date.now(),dt=Math.min(2,Math.max(0,(now-last)/1000));last=now;

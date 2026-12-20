@@ -166,7 +166,7 @@ $('#rvPh').onclick=()=>{photoRide=rvId;$('#phRideFile').click()};
 $('#rvMore').onclick=e=>{e.stopPropagation();const btn=$('#rvMore'),open=btn.getAttribute('aria-expanded')==='true';tlMenuClose();if(open)return;const r=load().find(x=>x.id===rvId);if(!r)return;
   tlPop.innerHTML='';const add=(lbl,fn,cls)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');if(cls)b.className=cls;b.innerHTML=lbl;b.onclick=ev=>{ev.stopPropagation();tlMenuClose();fn()};tlPop.append(b)};
   add(ic('edit')+' Cambiar nombre',()=>$('#rvRen').click());
-  if(r.done){add('⇄ Comparar con otras salidas',()=>cmOpen(r.id));add('💪 Esfuerzo percibido',()=>esOpen(r.id));add(ic('swap')+' Editar como ruta nueva',()=>$('#rvEdit').click());if(r.act){add(ic('film')+' Ver en 3D',()=>{$('#rv').hidden=true;flyFit();openFly(r.id)});add(ic('download')+' Descargar GPX',()=>shareGpx(r.name,r.act.pts))}}
+  if(r.done){add('⇄ Comparar con otras salidas',()=>cmOpen(r.id));add('💪 Esfuerzo percibido',()=>esOpen(r.id));add(ic('swap')+' Editar como ruta nueva',()=>$('#rvEdit').click());if(r.act){add(ic('film')+' Ver en 3D',()=>{$('#rv').hidden=true;flyFit();openFly(r.id)});add(ic('download')+' Descargar GPX',()=>shareGpx(r.name,r.act.pts))}if(r.track&&r.track.length>1)add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
   else{add(ic('calendar')+' '+(r.date?'Cambiar fecha':'Programar'),()=>{$('#rv').hidden=true;openProg(r.id)});add(ic('share')+' Compartir',()=>{$('#rv').hidden=true;shareRide(r.id)});add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
   tlPop.append(document.createElement('hr'));add(r.done?'Borrar salida':'Borrar ruta',()=>delRide(r.id),'del');
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const rc=btn.getBoundingClientRect(),w=tlPop.offsetWidth;tlPop.style.left=Math.max(8,rc.right-w)+'px';tlPop.style.top=(rc.bottom+4)+'px'};
@@ -179,7 +179,9 @@ $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=tr
    No graba nada (la simulación no agrega puntos) y se detiene con «Más → Parar simulación» o «Terminar». */
 function simRide(id){const r=load().find(x=>x.id===id);if(!r||!r.track||r.track.length<2)return toast('Esta ruta no tiene recorrido para simular');
   if(nav)return toast('Termina la navegación actual para simular otra ruta');
-  openRide(id);setTimeout(()=>{try{startNav(false)}catch(e){console.warn('simRide',e);toast('Navegación: '+(e&&e.message||e))}if(nav&&!nav.free&&!nav.sim){$('#nSim').hidden=false;toggleSim()}},150)}
+  /* el audio se habilita aquí, dentro del toque (el teléfono no deja sonar tonos iniciados después, desde un temporizador).
+     Una salida ya hecha se simula como en «Navegar» desde su vista: sin quedar en edición (no se modifica la salida) */
+  audioOn();openRide(id);if(r.done){editId=null;saveDraft()}setTimeout(()=>{try{startNav(false)}catch(e){console.warn('simRide',e);toast('Navegación: '+(e&&e.message||e))}if(nav)nav.fromSim=true;if(nav&&!nav.free&&!nav.sim){$('#nSim').hidden=false;toggleSim()}},150)}
 function openRide(id){
   const r=load().find(x=>x.id===id);if(!r)return;
   editId=r.id;$('#planT').textContent='Editando: '+r.name;
@@ -246,7 +248,7 @@ function tlMenu(btn){const open=btn.getAttribute('aria-expanded')==='true';tlMen
   add(ic('edit')+' Cambiar nombre',()=>tlRename(card,id));
   if(card.classList.contains('pr'))add('⧉ Duplicar ruta',()=>dupRide(id));
   if(!card.classList.contains('pr')){add('⇄ Comparar con otras salidas',()=>cmOpen(id));add('💪 Esfuerzo percibido',()=>esOpen(id))}
-  card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){if(card.classList.contains('pr'))add(ic('play')+' Simular navegación',()=>simRide(id));tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>delRide(o.dataset.x),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
+  card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){const rr=load().find(x=>x.id===id);if(card.classList.contains('pr')||(rr&&rr.track&&rr.track.length>1))add(ic('play')+' Simular navegación',()=>simRide(id));tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>delRide(o.dataset.x),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const r=btn.getBoundingClientRect(),h=tlPop.offsetHeight,w=tlPop.offsetWidth;
   tlPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';tlPop.style.top=(r.bottom+4+h>innerHeight-80?Math.max(8,r.top-h-4):r.bottom+4)+'px';tlPop.querySelector('button').focus()}
 document.addEventListener('click',e=>{if(!tlPop.hidden&&!tlPop.contains(e.target))tlMenuClose()});

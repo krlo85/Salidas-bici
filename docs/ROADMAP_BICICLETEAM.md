@@ -1153,3 +1153,18 @@ Cada vez que se trabaje en un módulo:
   en `docs/` ya no cambia la versión.
 - **Prueba**: con el historial, `bb2b9a5` (app) y el commit siguiente (solo roadmap) dan la misma versión `4029635b`; con el commit daban
   versiones distintas. El aviso aparecerá una vez más al publicar esto (la APK nueva sí cambia). Pendiente: teléfono.
+- **Publicado** el 2026-12-20 con autorización del usuario (junto con «el perfil de la subida solo aparece al empezar la subida»).
+
+### 2026-12-20 — Simulación: audio, salidas ya hechas y sin quedar en edición (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
+- **Pedidos del usuario**: «la simulación funciona solo para rutas programadas, pero sin audio; para rutas ya hechas no funciona» y «al
+  terminar una simulación quita la edición; si quiero editar una ruta lo hago desde Editar ruta» (captura: Rutas con «Editando «Yerba loca»»).
+- **Audio** (`js/navigation/nav.js`): en Android la voz (`TextToSpeech.speak`) no tenía tiempo límite; si una frase se cortaba (Terminar a
+  media frase) la promesa no volvía y la voz quedaba muda hasta reiniciar la app. Ahora se libera sola tras el tiempo de la frase (como en
+  la web) y `ttsStop` vacía la fila. `simRide` habilita el audio dentro del toque (`audioOn`) y la simulación dice «Simulación iniciada».
+- **Salidas ya hechas** (`js/activities/rides.js`): «Simular navegación» también en el ⋮ de Cronología y en el ⋯ de la vista de una salida
+  con recorrido; se simula sin quedar en edición (como «Navegar» desde su vista) y la salida no cambia.
+- **Sin edición al terminar**: la navegación abierta por «Simular navegación» o en la que se usó Simular (`nav.fromSim`) al terminar
+  limpia el planificador (`resetPlan`, como «Cancelar edición») y vuelve a Historial. La ruta guardada no cambia.
+- **Pruebas**: `tests/e2e/sim-audio.js` nueva (voz nativa que no responde al cortarse; salida hecha desde ⋮) y `sim-android.js` amplía
+  «sin edición al terminar»; las dos fallan con el código anterior. Regresión `sim sim-android sim-audio bajada menu ui pl home` OK.
+  Pendiente: teléfono (el audio real solo se puede oír ahí).
