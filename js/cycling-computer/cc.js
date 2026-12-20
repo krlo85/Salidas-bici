@@ -5,35 +5,62 @@
    lee nav.rec (el mismo registro de la navegación), nav.vb (últimas velocidades del GPS) y los sensores (sv).
    Se refresca una vez por segundo solo mientras está abierta. Preferencias en localStorage «salidas-bici-ciclocomputador». */
 const CCK='salidas-bici-ciclocomputador';
-const CC_PROF={basico:{n:'Básico',f:['v:xl','done','tt','t','avg','clock']},
+/* «En vivo»: el orden de la referencia «Ciclismo en vivo» (velocidad, potencia, pulso, cadencia, desnivel); predeterminado */
+const CC_PROF={vivo:{n:'En vivo',f:['v:xl','pw','hr','cad','up']},
+  basico:{n:'Básico',f:['v:xl','done','tt','t','avg','clock']},
   entreno:{n:'Entrenamiento',f:['v:xl','hr','hrz','cad','pw','pw3','avg','t']},
   montana:{n:'Montaña',f:['g:xl','v','alt','up','dn','done','tt','vmax']},
   completo:{n:'Completo',f:['v:xl','avg','done','tt','up','g','hr','cad','pw','vmax','alt','t','stop','dn','hrz','hra','hrm','cada','cadm','pwa','pwm','clock','bat']},
   custom:{n:'Personalizado',f:null}};
-let ccCfg={prof:'completo',custom:['v:xl','avg','done','tt','up','g','hr','cad','pw','vmax','alt','t'],cols:0,size:'n',auto:false,aV:0,aZ:0};
+let ccCfg={prof:'vivo',custom:['v:xl','avg','done','tt','up','g','hr','cad','pw','vmax','alt','t'],cols:0,size:'n',auto:false,aV:0,aZ:0};
 try{Object.assign(ccCfg,JSON.parse(localStorage.getItem(CCK)||'{}'))}catch(e){}
-ccCfg.custom=(ccCfg.custom||[]).filter(x=>FIELDS[x.split(':')[0]]);if(!CC_PROF[ccCfg.prof])ccCfg.prof='completo';
+ccCfg.custom=(ccCfg.custom||[]).filter(x=>FIELDS[x.split(':')[0]]);if(!CC_PROF[ccCfg.prof])ccCfg.prof='vivo';
 const ccSave=()=>{try{localStorage.setItem(CCK,JSON.stringify(ccCfg))}catch(e){}ccSum()};
 const ccList=()=>(ccCfg.prof==='custom'?ccCfg.custom:CC_PROF[ccCfg.prof].f).map(x=>{const[k,z]=x.split(':');return {k,xl:z==='xl'}}).filter(x=>FIELDS[x.k]);
 let ccT=null,ccAl={};
+/* nombres como en la referencia, solo en el ciclocomputador */
+const CCN={hr:'Frec. cardíaca',up:'Desnivel'};
 function ccOpen(){if(!nav)return;{const b=$('#nCcB'),r=b&&b.getBoundingClientRect();if(r&&r.height)$('#ccMapR').style.top=Math.round(r.top)+'px'}$('#cc').hidden=false;document.body.classList.add('ccon');$('#nMoreBox').hidden=true;ccBuild();ccTick();clearInterval(ccT);ccT=setInterval(ccTick,1000);wake()}
 function ccClose(){$('#cc').hidden=true;document.body.classList.remove('ccon');ccLock(false);clearInterval(ccT);ccT=null;$('#mCcEnd').hidden=true;if(nav)setTimeout(()=>map.invalidateSize(),60)}
 function ccBuild(){const L=ccList(),g=$('#ccG');$('#cc').classList.toggle('sun',ccCfg.sun==='s');g.className='ccg'+(ccCfg.cols?' c'+ccCfg.cols:'')+(ccCfg.size==='g'?' big':'');
-  g.innerHTML=L.map(x=>`<div class="cct${x.xl?' xl':''}" data-k="${x.k}"><small>${FIELDS[x.k].n}</small><span class="num"></span></div>`).join('');$('#ccProf').textContent=CC_PROF[ccCfg.prof].n+' ▾'}
+  g.innerHTML=L.map(x=>`<div class="cct${x.xl?' xl':''}" data-k="${x.k}"><small>${CCN[x.k]||FIELDS[x.k].n}</small><span class="num"></span></div>`).join('');$('#ccProf').textContent=CC_PROF[ccCfg.prof].n+' ▾'}
 function ccTick(){if(!nav||$('#cc').hidden)return;const r=nav.rec,now=Date.now();
   $('#ccG').querySelectorAll('.cct').forEach(t=>{const F=FIELDS[t.dataset.k];let v='–';try{v=F.f()}catch(e){}const n=t.querySelector('.num');if(n.innerHTML!==v)n.innerHTML=v;const c=F.c?F.c():'';n.style.color=c||''});
-  const st=r.hold?['❚❚ PAUSA','p']:r.paused&&r.pts.length?['● DETENIDO','s']:['● REC','r'];const re=$('#ccRec');re.textContent=st[0];re.className='ccrec '+st[1];
+  const st=r.hold?['❚❚ EN PAUSA','p']:r.paused&&r.pts.length?['● DETENIDO','s']:['● CICLISMO EN VIVO','r'];const re=$('#ccRec');re.textContent=st[0];re.className='ccrec '+st[1];
   const pb=$('#ccPause');pb.classList.toggle('on',!!r.hold);pb.querySelector('span').textContent=r.hold?'Reanudar':'Pausa';pb.setAttribute('aria-label',r.hold?'Reanudar la grabación':'Pausar la grabación');
   /* señal GPS: sin posición hace más de 15 s → aviso (sin alarma sonora) */
   const age=nav.fixT?(now-nav.fixT)/1000:null,gp=$('#ccGps'),msg=$('#ccMsg');
   if(age==null){gp.textContent='GPS …';gp.className='ccgps w';msg.hidden=false;msg.textContent='Buscando señal GPS…'}
   else if(age>15){gp.textContent='Sin GPS';gp.className='ccgps x';msg.hidden=false;msg.textContent=`Sin señal GPS hace ${Math.round(age)} s: la distancia se retoma cuando vuelva`}
   else{gp.textContent='GPS';gp.className='ccgps';msg.hidden=true}
+  ccSubs();ccProUpd();
+  {const sn=['hr','cad','pw'].filter(k=>sens.dev&&sens.dev[k]).map(k=>({hr:'FC',cad:'Cad.',pw:'Pot.'})[k]);if(!gp.classList.contains('x')&&!gp.classList.contains('w')&&sn.length)gp.textContent='GPS • '+sn.join(' • ')}
   $('#ccBat').textContent=batLv!=null?'🔋 '+batLv+' %':'';const d=new Date();$('#ccClk').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
   /* alertas visuales (vibración corta, como máximo una por minuto cada una) */
   const al=(k,on,txt)=>{const t=$('#ccG').querySelector(`.cct[data-k="${k}"]`);if(t)t.classList.toggle('alrt',on);if(on&&(!ccAl[k]||now-ccAl[k]>60000)){ccAl[k]=now;vib([120,80,120]);toast(txt)}};
   const v=spdNow();if(ccCfg.aV>0)al('v',v!=null&&uSpd(v)>ccCfg.aV,`Velocidad sobre ${ccCfg.aV} ${uSU()}`);
   {const T=$('#ccG');['hr','hrz'].forEach(k=>{const t=T.querySelector(`.cct[data-k="${k}"]`);if(t)t.classList.toggle('alrt',!!hzSt.on)})}}
+/* referencia «Ciclismo en vivo» (2026-12-20): línea inferior de cada dato (media/máx., zona con barra, promedio) y perfil de
+   altura con la posición actual. Solo lee los mismos datos de la grabación y los sensores; no calcula nada nuevo. */
+function ccSubs(){const G=$('#ccG'),F=k=>{try{return FIELDS[k].f()}catch(e){return '–'}},put=(k,l,r,bar,col)=>{const t=G.querySelector(`.cct[data-k="${k}"]`);if(!t)return;
+    let s=t.querySelector('.ccs');if(!s){s=document.createElement('div');s.className='ccs';t.append(s)}
+    const h=(bar!=null?`<i class="ccbar"><i style="width:${Math.max(0,Math.min(100,bar))}%;background:${col||'var(--orange)'}"></i></i>`:'')+`<span>${l||''}</span><span>${r||''}</span>`;if(s.innerHTML!==h)s.innerHTML=h};
+  const sm=x=>String(x).replace(/<small[^>]*>/g,' ').replace(/<\/small>/g,'');
+  put('v','Media <b>'+sm(F('avg'))+'</b>','Máx <b>'+sm(F('vmax'))+'</b>');
+  {const v=sv('hr'),z=v!=null?hrZone(v):null;put('hr',z!=null?`Z${z+1} • ${['RECUPERACIÓN','RESISTENCIA','TEMPO','UMBRAL','MÁXIMO'][z]}`:'',nav.rec.hrM?'Máx '+nav.rec.hrM+' ppm':'',v!=null&&prof.hrMax?v/prof.hrMax*100:null,z!=null?ZC[z]:null)}
+  put('cad','',nav.rec.cdN?'Prom. '+Math.round(nav.rec.cdS/nav.rec.cdN)+' rpm':'');put('pw','',nav.rec.pwN?'Prom. '+Math.round(nav.rec.pwS/nav.rec.pwN)+' W':'');
+  put('up',nav.g!=null?'Pendiente '+Math.round(nav.g)+' %':'','')}
+function ccProUpd(){const el=$('#ccPro');let E=[],cur=null,D=0;
+  if(!nav.free&&samples.length>1&&samples.every(p=>p.e!=null)){D=samples[samples.length-1].d;E=samples.map(p=>[p.d,p.e]);cur=[nav.d,eAtD(nav.d)]}
+  else{const P=nav.rec.pts.filter(p=>p[2]!=null);if(P.length>1){let d=0;E=P.map((p,i)=>{if(i)d+=hav(P[i-1],p);return [d,p[2]]});D=d;cur=E[E.length-1]}}
+  el.hidden=E.length<2;if(el.hidden)return;
+  const dk=nav.free?nav.rec.dist:nav.d;$('#ccPD').innerHTML=`${uDst(dk).replace(/<[^>]+>/g,' ')} · ${clockDur(nav.rec.moving)}`;$('#ccPA').innerHTML=cur?`ALT. <b>${Math.round(cur[1])} m</b>`:'';
+  const key=E.length+'|'+Math.round(dk/20);if(el._k===key)return;el._k=key;
+  const s=$('#ccPS'),W=s.clientWidth||340,H=s.clientHeight||70,es=E.map(p=>p[1]),lo=Math.min(...es)-4,hi=Math.max(...es)+4,x=d=>d/(D||1)*W,y=e=>4+(H-8)*(1-(e-lo)/(hi-lo||1));
+  const st=Math.max(1,Math.floor(E.length/300)),pts=E.filter((p,i)=>i%st===0||i===E.length-1),ln=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('');
+  let o=`<path d="${ln}L${W},${H}L0,${H}Z" fill="var(--mute)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--mute)" stroke-width="1.6"/>`;
+  if(cur){const X=x(cur[0]).toFixed(1);o+=`<line x1="${X}" x2="${X}" y1="0" y2="${H}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle cx="${X}" cy="${y(cur[1]).toFixed(1)}" r="5.5" fill="var(--orange)" stroke="#fff" stroke-width="2"/>`}
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
 function ccPause(){if(!nav)return;const r=nav.rec;r.hold=!r.hold;if(!r.hold){r.lastT=Date.now();r.paused=false}vib(60);say(r.hold?'Grabación en pausa':'Grabación reanudada');toast(r.hold?'Grabación en pausa':'Grabación reanudada');ccTick();if(nav)updNav()}
 /* bloqueo táctil: una capa encima tapa los toques; se desbloquea manteniendo presionado */
 function ccLock(on){$('#ccLockL').hidden=!on;$('#ccLock').setAttribute('aria-pressed',String(!!on))}

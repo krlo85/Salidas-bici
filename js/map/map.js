@@ -23,8 +23,8 @@ const layers={
  /* Mapa (predeterminado): Mapbox Outdoors, claro, con senderos y curvas de nivel; Calles: OpenStreetMap. El «Oscuro» (mapa claro invertido con un filtro) se quitó a pedido del
     usuario (2026-12-20): se leía mal, sobre todo al sol.
     CARTO Voyager («Mapa») se quitó el 2026-12-20: en el teléfono mostraba «API KEY REQUIRED» y la app no lleva claves. */
- ...(MB?{'Mapa':tileLayer('https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/512/{z}/{x}/{y}{r}?access_token='+MAPBOX_PK,{tileSize:512,zoomOffset:-1,maxZoom:20,keepBuffer:1,fb:OSM_URL,attribution:'© Mapbox © OpenStreetMap'})}:{}),
- 'Calles':tileLayer(OSM_URL,{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
+ ...(MB?{'Mapa':tileLayer('https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/512/{z}/{x}/{y}{r}?access_token='+MAPBOX_PK,{tileSize:512,zoomOffset:-1,maxZoom:20,keepBuffer:1,fb:OSM_URL,className:'tgray',attribution:'© Mapbox © OpenStreetMap'})}:{}),
+ 'Calles':tileLayer(OSM_URL,{maxZoom:19,keepBuffer:1,className:'tgray',attribution:'© OpenStreetMap'}),
  'Ciclovías':tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
  'Topográfico':tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};

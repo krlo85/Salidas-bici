@@ -19,6 +19,7 @@ ok(await p.isVisible('#bSet'),'engranaje de Ajustes visible en Inicio');
 await p.click('#bSet');await p.waitForTimeout(400);ok(await p.evaluate(()=>!document.querySelector('#tab-set').hidden),'el engranaje abre Ajustes');
 await p.click('#bPerf');await p.waitForTimeout(800);
 ok(await p.evaluate(()=>document.body.dataset.seg==='prog'&&/Panel de rendimiento/.test(document.querySelector('#formBox').innerText)),'Performance abre el panel de rendimiento');
+ok(!(await p.isVisible('#tlQ'))&&!(await p.isVisible('#plQ'))&&!(await p.isVisible('#segH')),'Performance no repite el buscador ni las pestañas del Historial');
 ok(await p.evaluate(()=>document.querySelector('#bPerf').hasAttribute('aria-current')&&document.querySelector('#secT').textContent==='Performance'),'Performance marcado y con su título');
 await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(500);ok(await p.evaluate(()=>document.body.dataset.seg!=='prog'&&!document.querySelector('#rides').hidden),'Historial muestra las salidas');
 await p.evaluate(()=>__t.viewRide('A'));await p.waitForTimeout(900);await p.click('#rvs-e button.rvsh2');await p.waitForTimeout(800);
@@ -27,6 +28,9 @@ const r=await p.evaluate(()=>({labs:[...document.querySelectorAll('#rvSum span')
   btn:[...document.querySelectorAll('#rvPan .rvpb button')].filter(b=>!b.hidden).map(b=>b.textContent.trim())}));
 console.log(JSON.stringify(r));
 ok(r.labs.join()==='Distancia,Tiempo,Desnivel,Pendiente prom.','4 datos con etiqueta: '+r.labs.join(', '));ok(r.t==='San Cristóbal 19/12','nombre de la salida en la hoja');
+const mp=await p.evaluate(()=>({w:[...document.querySelectorAll('#rvMap path.leaflet-interactive')].map(e=>+e.getAttribute('stroke-width')),pins:[...document.querySelectorAll('#rvMap .rvpin b')].map(e=>e.textContent),gray:!!document.querySelector('#rvMap .tgray')}));
+ok(mp.w.length&&Math.max(...mp.w)<=6,'trazo fino en el mapa (máx. '+Math.max(...mp.w)+' px)');ok(mp.pins.join()==='INICIO,FIN','rótulos '+mp.pins.join(', '));ok(mp.gray,'mapa en gris sobrio');
+ok(r.orange===1,'solo la subida principal en naranjo ('+r.orange+')');
 ok(r.orange>=1&&r.pill,'perfil gris con la subida en naranjo y rotulada');ok(r.btn.join()==='Exportar GPX,Navegar','botones: '+r.btn.join(', '));
 await p.screenshot({path:OUT+'ref1.png'});
 console.log(errs.length?'ERRORES '+JSON.stringify(errs):'OK');await b.close()})();

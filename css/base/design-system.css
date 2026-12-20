@@ -128,3 +128,45 @@ button.pri{background:var(--pri-bg);border-color:var(--pri-bg);color:#fff}
 #rv .rvpb .pri{background:var(--orange);border-color:var(--orange);color:#fff}
 .pchips button[aria-pressed=true],html.light .pchips button[aria-pressed=true]{background:var(--pri-bg)!important;color:#fff!important;border-color:var(--pri-bg)!important}
 .bnav button,.bnav button[aria-current]{background:none!important}
+/* ===== Ciclocomputador como la referencia «Ciclismo en vivo» (2026-12-20) ===== */
+.cch{gap:8px;min-height:44px;margin-bottom:6px}.ccbr{display:flex;flex-direction:column;gap:3px;min-width:0}.ccbr b{font-size:20px;font-weight:900;letter-spacing:-.3px;line-height:1}
+.ccbr .ccrec{align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.5px;padding:3px 8px;border-radius:6px;background:#ffffff14;border:1px solid #ffffff22}
+.ccbr{flex:1}.ccst{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cch .ccbat,.cch .ccclk{font-size:12px;font-weight:700;margin:0}
+.cch .ccprof{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.cch .ccgps{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff22}.cch .ccgps::before{content:"●";margin-right:5px}
+.ccs{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;margin-top:6px;font-size:12.5px;font-weight:700;color:#9aa3ae;letter-spacing:.3px}
+.ccs:empty,.ccs:has(>span:empty+span:empty):not(:has(.ccbar)){display:none}.ccs b{color:inherit;filter:brightness(1.5)}
+.ccbar{flex:1 1 100%;display:block;height:7px;border-radius:4px;background:#ffffff1c;overflow:hidden;margin:2px 0}.ccbar>i{display:block;height:100%;border-radius:4px}
+.cct.xl .ccs{border-top:1px solid #ffffff1c;padding-top:8px;font-size:14px}
+.ccpro{margin-top:6px;background:#10141a;border:1px solid #1e242d;border-radius:14px;padding:8px 12px}.ccpro[hidden]{display:none}
+.ccph{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:800}.ccph span{font-size:12px;color:#9aa3ae;font-weight:700}.ccph span b{font-size:15px;color:#f4f6f9}
+#ccPS{display:block;width:100%;height:64px;margin-top:4px}
+.ccb .ccbig{background:var(--orange)!important;border-color:var(--orange)!important;color:#fff!important}
+/* modo claro: tarjetas blancas, texto negro, etiquetas grises, acción naranja */
+html.light .cc:not(.sun){background:#FFFFFF;color:#111318}
+html.light .cc:not(.sun) .cct,html.light .cc:not(.sun) .ccpro{background:#F4F5F7;border:1px solid #E2E5E9;border-radius:14px}
+html.light .cc:not(.sun) .cch{border-bottom:1px solid #E9EBEF;padding-bottom:8px}
+html.light .cc:not(.sun) .cct small,html.light .cc:not(.sun) .cct .num small,html.light .cc:not(.sun) .ccs,html.light .cc:not(.sun) .ccph span,html.light .cc:not(.sun) .ccbat,html.light .cc:not(.sun) .ccclk{color:#667080}
+html.light .cc:not(.sun) .ccs b,html.light .cc:not(.sun) .ccph span b{color:#111318;filter:none}
+html.light .cc:not(.sun) .ccbar{background:#E2E5E9}html.light .cc:not(.sun) .cct.xl .ccs{border-top-color:#E4E7EB}
+html.light .cc:not(.sun) .ccbr .ccrec{background:#fff;border-color:#E4E7EB;color:#111318}html.light .cc:not(.sun) .ccbr .ccrec::first-letter{color:var(--orange)}
+html.light .cc:not(.sun) .ccgps{background:#fff;border-color:#E4E7EB;color:#111318}html.light .cc:not(.sun) .ccgps::before{color:#1FAA59}
+html.light .cc:not(.sun) .ccgps.w::before{color:#E0A100}html.light .cc:not(.sun) .ccgps.x::before{color:#D7263D}
+html.light .cc:not(.sun) .ccprof{background:#fff!important;border-color:#E4E7EB!important;color:#111318!important}
+html.light .cc:not(.sun) .ccb button:not(.ccbig){background:#fff!important;border:1.5px solid #E4E7EB!important;color:#111318!important}
+html.light .cc:not(.sun) .ccb .ccend{color:#C62828!important}
+html.light .cc:not(.sun) .cct.alrt{background:#FDECEC;border-color:#D7263D}
+.cc .ccmapr{top:calc(100px + var(--sat))!important;width:50px;height:50px}
+/* recuadros con su contenido arriba (como la referencia); el perfil ocupa el espacio que sobra */
+.cc .ccg{flex:0 1 auto;grid-auto-rows:min-content;align-content:start}.cc .cct{justify-content:flex-start;padding:12px 14px;min-height:0}
+.cc .cct.xl{min-height:0}.cc .ccpro{flex:1 1 110px;display:flex;flex-direction:column;min-height:110px}.cc #ccPS{flex:1;height:auto;min-height:60px}
+.cc .cct small{margin-bottom:4px}
+
+/* referencia «Rutas» en la ficha de salida (2026-12-20): mapa gris sobrio, trazo fino, rótulos INICIO/FIN, título en su propia fila */
+.tgray{filter:grayscale(1) brightness(1.06) contrast(.9)}
+.rvpin b{position:absolute;left:0;bottom:12px;transform:translateX(-50%);background:var(--orange);color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 7px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px #0003}
+.rvpin i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--orange);border:2.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px #0004}
+#rvPan .rvph{flex-wrap:wrap}#rvPan .rvpt{flex:1 1 100%;white-space:normal;line-height:1.2}#rvPan .rvph select{flex:1;max-width:none}
+
+/* Performance ≠ Historial (2026-12-20): en Performance solo el panel; sin pestañas de la lista ni buscador de salidas */
+body[data-tab=mine][data-seg=prog] .seg[aria-label=Ver],body[data-tab=mine][data-seg=prog] #plHead,body[data-tab=mine][data-seg=prog] #tlHead{display:none!important}

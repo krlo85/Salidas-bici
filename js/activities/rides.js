@@ -44,9 +44,11 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   $('#rv').classList.remove('full');
   const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
   if(rvLy)rvLy.remove();const tl=thinIdx(P.length,1500).map(i=>P[i]);
-  rvClim=clForRide(r);const climbLines=rvClim.flatMap(c=>{const sg=(rvS||[]).filter(p=>p.e!=null&&p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);return sg.length>1?[L.polyline(sg,{color:CL_C[c.k],weight:8,opacity:.9})]:[]});
-  rvLy=L.layerGroup([L.polyline(tl,{color:'#000',weight:8,opacity:.35}),L.polyline(tl,{color:'#ff7a1a',weight:5}),...climbLines,
-    L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(P[P.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(rvMap);
+  rvClim=clForRide(r);const climbLines=rvClim.flatMap(c=>{const sg=(rvS||[]).filter(p=>p.e!=null&&p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);return sg.length>1?[L.polyline(sg,{color:'#C2410C',weight:3.5,opacity:1,lineCap:'round',lineJoin:'round'})]:[]});
+  /* trazo fino como la referencia (pedido 2026-12-20): borde blanco + línea naranja de 3 px; inicio y fin con rótulo */
+  const pin=(ll,t)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:'rvpin',html:`<b>${t}</b><i></i>`,iconSize:[0,0]})});
+  rvLy=L.layerGroup([L.polyline(tl,{color:'#fff',weight:6,opacity:.9,lineCap:'round',lineJoin:'round'}),L.polyline(tl,{color:'#FF5A1F',weight:3,lineCap:'round',lineJoin:'round'}),...climbLines,
+    pin(P[0],'INICIO'),pin(P[P.length-1],'FIN')]).addTo(rvMap);
   const cm=L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
   anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();if($('#rv').hidden)rvInfo(-1);return}/* al sacar el ratón del gráfico la línea de datos queda, para poder tocar «ver» */const S=rvS||[];let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m].d<p.d)lo=m;else hi=m}const bi=S.length?(p.d-S[lo].d<=S[hi].d-p.d?lo:hi):-1;if(bi>=0&&rvMap._show)rvMap._show(bi,true);else cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   /* tocar la ruta en el mapa: altura, pendiente y velocidad en ese punto, y el mismo punto marcado en el perfil */
@@ -137,7 +139,7 @@ function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=
   const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
   const nd=$('#rvNoData');if(nd)nd.remove();$('#rvPGpx').hidden=!(r.act&&r.act.pts&&r.act.pts.length>1);
   if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(tm,'','Tiempo');el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
-  anlChart(el,S,k,c,u,dec,k==='e'?{gray:true,climbs:findClimbsIn(S.filter(p=>p.e!=null).map(p=>({...p,sg:p.sg||0}))),name:()=>'Subida'}:null);
+  anlChart(el,S,k,c,u,dec,k==='e'?{gray:true,only:true,climbs:findClimbsIn(S.filter(p=>p.e!=null).map(p=>({...p,sg:p.sg||0}))),name:()=>'Subida'}:null);
   /* desnivel en gris detrás de los otros gráficos */
   if(k!=='e'){const E=S.filter(p=>p.e!=null);if(E.length>1){const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,es=E.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es)+1;
     const ln=E.map((p,i)=>(i?'L':'M')+(L0+(W-L0-R0)*p.d/(D||1)).toFixed(1)+','+(T0+(H-T0-B0)*(1-(p.e-lo)/(hi-lo))).toFixed(1)).join('');el.insertAdjacentHTML('afterbegin',`<path d="${ln}" fill="none" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.6"/>`)}}

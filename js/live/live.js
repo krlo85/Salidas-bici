@@ -124,7 +124,7 @@ async function openLiveView(id,k){
   setTimeout(()=>{if(lview&&!lview.me&&!lview.end)$('#lvInfo').innerHTML='<b>Todavía no hay ubicación</b><small>Aparecerá cuando el ciclista empiece a navegar.</small>'},12000)}
 function lvRender(){
   const v=lview;if(!v)return;liveLayer.clearLayers();
-  if(v.route){L.polyline(v.route.r,{color:'#0b0d10',weight:9,opacity:.6,className:'lvpath',interactive:false}).addTo(liveLayer);L.polyline(v.route.r,{color:'#ff6a00',weight:5,className:'lvpath',interactive:false}).addTo(liveLayer)}
+  if(v.route){L.polyline(v.route.r,{color:'#0b0d10',weight:6,opacity:.5,className:'lvpath',interactive:false}).addTo(liveLayer);L.polyline(v.route.r,{color:'#ff6a00',weight:3,className:'lvpath',interactive:false}).addTo(liveLayer)}
   const m=v.me;
   if(m){L.marker([m.la,m.lo],{zIndexOffset:1000,icon:L.divIcon({className:'lvmk',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="lvme"></div>'})}).addTo(liveLayer);
     if(!v.fit){v.fit=true;v.route?map.fitBounds(L.latLngBounds(v.route.r).extend([m.la,m.lo]),{padding:[40,40]}):map.setView([m.la,m.lo],14)}}

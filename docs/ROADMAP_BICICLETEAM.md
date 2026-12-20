@@ -1040,3 +1040,25 @@ Cada vez que se trabaje en un módulo:
   (cuota, clave rechazada, sin red), la capa pasa sola a OpenStreetMap. Siguen Calles, Ciclovías, Topográfico y Satélite.
 - Pruebas: `tests/integration/mapas.test.js` (4 casos) y `tests/e2e/map4.js`. No se pudo ver Mapbox real en el entorno de
   pruebas (sin acceso a api.mapbox.com): pendiente verlo en el teléfono.
+
+### 2026-12-20 — Ciclocomputador como la referencia «Ciclismo en vivo» (rama `claude/ciclocomputador-ref`)
+- Pedido del usuario (imagen de referencia). En modo claro: fondo gris claro, tarjetas blancas, etiquetas en mayúsculas,
+  números grandes; encabezado «BiciCleteam» con «● CICLISMO EN VIVO» (o EN PAUSA / DETENIDO), hora, batería, píldora
+  «GPS • FC • Cad. • Pot.» según los sensores conectados y el selector de perfil.
+- Cada dato con su línea inferior: velocidad con media y máxima; pulso con zona, barra (% de la FC máx.) y máximo; cadencia
+  y potencia con promedio; subida hecha con la pendiente. Tarjeta nueva con el perfil de altura (de la ruta o de lo grabado)
+  y la posición actual en naranjo. «Pausa» en naranjo.
+- «Idéntico, con recuadros en fondo gris» (pedido): fondo blanco, recuadros grises `#F4F5F7`, contenido arriba; perfil nuevo
+  «En vivo» (predeterminado si no hay uno guardado) con el orden de la referencia: velocidad, potencia, frec. cardíaca,
+  cadencia, desnivel; el perfil de altura ocupa el espacio que sobra.
+- Sin cambios en los datos ni en las funciones: mismos perfiles de pantalla, bloqueo, «Terminar», alertas y modo sol.
+- Prueba nueva: `tests/e2e/ref2.js` (falla con el código anterior). Pendiente: prueba en el teléfono.
+
+### 2026-12-20 — Ficha de salida y mapas más cerca de la referencia; Performance ≠ Historial (rama `claude/ciclocomputador-ref`)
+- Pedido: «la foto 1 no se ve como la referencia», «el trazado de la ruta más fino, se ve tosco y grueso», «¿Historial y Performance muestran lo mismo?».
+- Mapa base «Mapa» y «Calles» en gris sobrio (clase `tgray`: filtro gris sobre la capa, no invertido) para que la ruta naranja destaque como en la referencia.
+- Trazo de ruta fino en todos los mapas: borde blanco 6 px + línea 3 px (antes 8–13 px + 5–7 px); subidas en la ficha en naranjo oscuro 3,5 px.
+- Ficha: rótulos INICIO / FIN, título completo en su propia fila, en el perfil solo la subida principal sombreada.
+- Performance ya no muestra las pestañas «Planificadas · Cronología · Rendimiento» ni el buscador de salidas (eso queda en Historial).
+- Diagnóstico Mapbox: el APK publicado no trae la clave (en GitHub el secreto `MAPBOX_PK` llega vacío) → usa OpenStreetMap. Falta crear el secreto (guía pendiente con el usuario).
+- Pruebas: `ref1` amplía 5 controles (fallan con el código anterior). Pendiente: teléfono.

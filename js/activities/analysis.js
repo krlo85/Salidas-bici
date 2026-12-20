@@ -17,7 +17,7 @@ function anlChart(el,S,key,col,unit,dec,opt){
   /* hoja a pantalla completa (referencia «Navegación en ruta», 2026-12-20): perfil gris y las subidas en naranjo, con la principal rotulada */
   if(key==='e'&&opt&&opt.gray){o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="var(--mute)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--mute)" stroke-opacity=".8" stroke-width="1.8"/>`;
     const cl=opt.climbs||[],top=cl.slice().sort((a,b)=>b.score-a.score)[0];
-    cl.forEach(c=>{const q=pts.filter(p=>p.d>=c.s&&p.d<=c.e);if(q.length<2)return;const l2=q.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('');
+    (opt.only&&top?[top]:cl).forEach(c=>{const q=pts.filter(p=>p.d>=c.s&&p.d<=c.e);if(q.length<2)return;const l2=q.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('');
       o+=`<path d="${l2}L${x(q[q.length-1].d).toFixed(1)},${H-B0}L${x(q[0].d).toFixed(1)},${H-B0}Z" fill="var(--orange)" opacity=".2"/><path d="${l2}" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linejoin="round"/>`});
     if(top){const q=pts.filter(p=>p.d>=top.s&&p.d<=top.e),pk=q[q.length-1]||pts[0],X=x(pk.d),Y=y(pk.e),t=`${opt.name?opt.name(top)+' ':''}${nf(top.avg,1)} %`,w=t.length*6.6+14,bx=Math.max(L0,Math.min(W-R0-w,X-w/2));
       o+=`<line x1="${X}" x2="${X}" y1="${T0+18}" y2="${H-B0}" stroke="var(--orange)" stroke-dasharray="3 3"/><circle cx="${X}" cy="${Y}" r="4.5" fill="var(--orange)" stroke="#fff" stroke-width="2"/><rect x="${bx}" y="${T0}" width="${w}" height="18" rx="5" fill="var(--orange)"/><text x="${bx+w/2}" y="${T0+13}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`}}

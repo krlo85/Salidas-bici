@@ -88,8 +88,8 @@ const climbHL=L.layerGroup().addTo(map);
 function drawClimbHL(){
   climbHL.clearLayers();const c=climbSel();if(!c||track.length<2||nav)return;
   const cc=tcum(),pts=[trackAt(c.s)];for(let k=0;k<track.length;k++)if(cc[k]>c.s&&cc[k]<c.e)pts.push([track[k][0],track[k][1]]);pts.push(trackAt(c.e));
-  L.polyline(pts,{color:'#0b0d10',weight:13,opacity:.85,interactive:false}).addTo(climbHL);
-  L.polyline(pts,{color:'#22d3ee',weight:7,opacity:1,interactive:false}).addTo(climbHL);
+  L.polyline(pts,{color:'#0b0d10',weight:8,opacity:.85,interactive:false}).addTo(climbHL);
+  L.polyline(pts,{color:'#22d3ee',weight:4,opacity:1,interactive:false}).addTo(climbHL);
   const lab=(p,cls,txt)=>L.marker(p,{interactive:false,keyboard:false,zIndexOffset:800,icon:L.divIcon({className:'',html:`<div class="chl ${cls}">${txt}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(climbHL);
   lab(pts[0],'s',`▶ Inicio · km ${nf(c.s/1000,1)}`);lab(pts[pts.length-1],'e',`▲ Cima · ${Math.round(c.top)} m`)}
 

@@ -43,5 +43,5 @@ await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(200);await p.click
 await p.click('#pTr');await p.waitForTimeout(400);console.log('abre desde rendimiento:',await p.evaluate(()=>!document.querySelector('#trw').hidden));await p.click('#trwBack');
 console.log('comparador:',await p.evaluate(()=>{const m=__t.cmMetrics(__t.load().find(r=>r.id==='r5'));return m.lRpe+' / '+m.lHr}));
 // menú
-await p.click('#segH');await p.waitForTimeout(600);await p.click('.tlmore[data-menu="r5"]');await p.waitForTimeout(200);console.log('menú:',await p.$$eval('.tlpop button',x=>x.map(b=>b.textContent.trim()).filter(t=>/Esfuerzo/.test(t)).join()));
+await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#segH');await p.waitForTimeout(600);await p.click('.tlmore[data-menu="r5"]');await p.waitForTimeout(200);console.log('menú:',await p.$$eval('.tlpop button',x=>x.map(b=>b.textContent.trim()).filter(t=>/Esfuerzo/.test(t)).join()));
 console.log('ERRORES',JSON.stringify(errs));await b.close()})();

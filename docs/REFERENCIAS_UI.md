@@ -13,6 +13,7 @@ implementa nada a partir de él** (ver §8, decisiones pendientes).
 | # | Archivo | Tema | Acento | Tipo |
 |---|---|---|---|---|
 | 00 | `Maestra/00_performance_ascensos_y_comparador_oscuro.png` | Oscuro | Azul + colores por métrica | Referencia maestra (Módulo 3) |
+| 00b | `Maestra/00b_set_completo_azul.jpg` | Claro | Azul | **Set completo** (2026-12-20): Inicio, Ciclocomputador, Navegación, Performance · Análisis y · Evolución, todo en azul |
 | 01 | `BiciCleteam/01_sistema_visual_ciclocomputador_azul.jpg` | Claro | Azul `#0052FE` | Prototipo «Sistema visual · Android» |
 | 02 | `BiciCleteam/02_ciclismo_en_vivo.jpg` | Claro | Naranjo `#FF4D03` | Pantalla |
 | 03 | `BiciCleteam/03_navegacion_en_ruta.jpg` | Claro | Naranjo `#FF4D03` | Pantalla |
