@@ -966,3 +966,10 @@ Cada vez que se trabaje en un módulo:
   fila nueva con la fecha, no sobrescribir.
 - Mantener el documento sincronizado con el repositorio (mismo commit que el cambio).
 - No publicar (subir a `main`) ni generar un APK sin autorización explícita del usuario.
+
+### 2026-12-20 — Ficha de salida: los gráficos se abren con doble toque (rama `claude/grafico-doble-toque`)
+- Pedido del usuario: al deslizar la pantalla por encima de un gráfico (desnivel, velocidad, FC, cadencia) se abría de inmediato el mapa a pantalla completa.
+- Ahora un toque o un deslizamiento no hacen nada (el scroll pasa normal) y un toque suelto muestra el aviso «Toca dos veces el gráfico para ver el detalle». El doble toque abre el detalle; el título con «›» sigue abriéndolo con un toque.
+- Utilidad nueva `dblTap(el,fn,hint)` en `js/core/app.js` (reutilizable). Cambio en `js/activities/rides.js`.
+- Prueba nueva en `tests/integration/perfil-cursor.test.js` (falla con el código anterior). Validación rápida: 110 OK, 0 fallidas; regresiones alt, cl, cmp2, menu, pl, rvinfo, sim: OK.
+- Pendiente: probarlo en el teléfono.

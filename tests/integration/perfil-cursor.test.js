@@ -3,6 +3,18 @@ const open=async p=>{await p.evaluate(async()=>{const tr=[];for(let i=0;i<300;i+
   await __t.storeNow([{id:'r1',name:'Farellones',date:'',time:'',sport:'ruta',done:false,km:84,up:1410,wps:[],track:tr,seg:[],samples:sm}]);__t.viewRide('r1')});await p.waitForTimeout(1200);await p.click('#rvFull');await p.waitForTimeout(600)};
 const dot=p=>p.evaluate(()=>{let v=null;__t.rvMap.eachLayer(l=>{if(l.getLatLng&&l.options&&l.options.radius&&l.options.color!=='#fff'&&!l.options.interactive===false)v=l.getLatLng().lat});const c=[];__t.rvMap.eachLayer(l=>{if(l.getLatLng&&l.options&&l.options.radius)c.push(+l.getLatLng().lat.toFixed(4))});return c});
 module.exports=[
+ {name:'gráfico de la ficha: un toque o deslizar no abre el detalle; el doble toque sí (pedido 2026-12-20)',run:async(p,t)=>{
+   await p.evaluate(async()=>{const tr=[];for(let i=0;i<300;i++){const f=i/299;tr.push([-33.44+f*0.1,-70.65+f*0.25,500+Math.sin(f*Math.PI)*1300])}const sm=tr.map((q,i)=>({d:i*84000/299,e:q[2],lat:q[0],lng:q[1]}));
+     await __t.storeNow([{id:'r1',name:'Farellones',date:'',time:'',sport:'ruta',done:false,km:84,up:1410,wps:[],track:tr,seg:[],samples:sm}]);__t.viewRide('r1')});await p.waitForTimeout(1200);
+   const el=await p.$('#rvBody svg[data-k]');t.ok(!!el,'gráfico en la ficha');await el.scrollIntoViewIfNeeded();const bb=await el.boundingBox();
+   const full=()=>p.evaluate(()=>document.querySelector('#rv').classList.contains('full'));
+   const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+   const tap=async(x,y)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
+   const x=bb.x+bb.width/2,y=bb.y+bb.height/2;
+   await tap(x,y);await p.waitForTimeout(600);t.eq(await full(),false,0,'un toque no abre el detalle');
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});for(let i=1;i<=6;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-i*12}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await p.waitForTimeout(100);await tap(x,y);await p.waitForTimeout(500);t.eq(await full(),false,0,'deslizar y luego un toque no lo abre');
+   await p.waitForTimeout(500);await tap(x,y);await p.waitForTimeout(120);await tap(x,y);await p.waitForTimeout(500);t.eq(await full(),true,0,'doble toque abre el detalle')}},
  {name:'perfil a pantalla completa: arrastre con el dedo (con desvío vertical) mueve el punto y queda al soltar',run:async(p,t)=>{await open(p);
    const bb=await (await p.$('#rvChart')).boundingBox();t.ok(bb&&bb.width>100,'gráfico visible');const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
    const base=(await dot(p)).length,y=bb.y+bb.height/2;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bb.x+bb.width*0.1,y}]});

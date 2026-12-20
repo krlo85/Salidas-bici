@@ -6,6 +6,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseYmd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+/* doble toque: abre algo solo con dos toques rápidos en el mismo lugar; un toque o deslizar (scroll) no hace nada */
+function dblTap(el,fn,hint){let t0=0,x0=0,y0=0,dx=0,dy=0,sx=0,sy=0;
+  el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+  el.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)return;const n=Date.now();
+    if(n-t0<400&&Math.hypot(e.clientX-x0,e.clientY-y0)<40){t0=0;fn(e);return}t0=n;x0=e.clientX;y0=e.clientY;if(hint)setTimeout(()=>{if(t0===n)toast(hint)},420)});
+  el.addEventListener('dblclick',e=>e.preventDefault())}
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2300);if(!t._tap){t._tap=1;t.addEventListener('click',()=>{clearTimeout(toastT);t.classList.remove('on')})}};
 const LS='salidas-bici-v1',LSD='salidas-bici-borrador';
 /* App Android (Capacitor): usa funciones nativas cuando están disponibles */

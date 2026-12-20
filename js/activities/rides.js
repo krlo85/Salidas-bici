@@ -99,8 +99,8 @@ function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=S
   $('#rvTabs').innerHTML=tabs.map(([k,n],i)=>`<button role="tab" data-sec="${k}" aria-selected="${i===0}">${n}</button>`).join('');
   $('#rvBody').innerHTML=out.join('');$('#rvNote').textContent='';
   requestAnimationFrame(()=>$('#rvBody').querySelectorAll('svg[data-k]').forEach(el=>{const k=el.dataset.k,c=RVCH.find(x=>x[0]===k);anlChart(el,S,k,c[2],c[3],c[4]);
-    /* tocar un gráfico abre el mapa a pantalla completa con ese gráfico, para ver el punto en el mapa */
-    el.onpointermove=null;el.onpointerleave=null;el.onpointerdown=e=>{e.preventDefault();rvK=k;rvFull(true)};el.style.touchAction='auto'}));
+    /* doble toque en un gráfico abre el mapa a pantalla completa con ese gráfico; un toque o deslizar no lo abre (pedido del usuario, 2026-12-20) */
+    el.onpointermove=null;el.onpointerleave=null;el.onpointerdown=null;el.style.touchAction='auto';dblTap(el,()=>{rvK=k;rvFull(true)},'Toca dos veces el gráfico para ver el detalle')}));
   $('#rvBody').querySelectorAll('.rvph2 [data-pid]').forEach(async b=>{const u=await photoSrc(b.dataset.pid);if(u)b.style.backgroundImage=`url(${u})`;b.onclick=()=>openPhoto(b.dataset.pid)});
   const th=$('#rvThumb');th.hidden=!ph.length;$('#rvPhAdd').hidden=!done;if(ph.length){photoSrc(ph[0].id).then(u=>{if(u)th.style.backgroundImage=`url(${u})`});th.onclick=()=>$('#rvs-f').scrollIntoView({behavior:'smooth'})}
   const pin=$('#rvPhIn');if(pin)pin.onclick=()=>$('#rvPh').click();const an=$('#rvAnl');if(an)an.onclick=()=>openAnalysis(r.id);
