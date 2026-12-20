@@ -44,6 +44,10 @@ await p.check(`[data-cls="C|0"]`);await p.click('#clCmp');await p.waitForTimeout
 // 5/11 ficha con mapa y perfil (módulo 5)
 await p.click('[data-cltab=rec]');await p.waitForTimeout(500);await p.click('.clrep button');await p.waitForTimeout(1200);
 console.log('ficha:',await p.textContent('#clT'),'|',await p.textContent('#clS'),'| gráficos con datos',await p.evaluate(()=>[...document.querySelectorAll('#clB .ch')].filter(c=>!c.hidden).map(c=>c.querySelector('b').textContent).join(',')),'| perfil por pendiente (colores):',await p.evaluate(()=>new Set([...document.querySelectorAll('#clPr path[fill]')].map(x=>x.getAttribute('fill'))).size),'| veces en el segmento',await p.evaluate(()=>document.querySelectorAll('.cllist li').length));
+/* pedido del usuario 2026-12-20: la cuesta de fondo en los gráficos de la ficha de la subida (velocidad, pulso, cadencia, potencia), detrás del dato */
+{const g=await p.evaluate(()=>[...document.querySelectorAll('#clB .ch')].filter(c=>!c.hidden&&c.querySelector('svg[data-k]')&&c.querySelector('svg[data-k]').dataset.k!=='e').map(c=>{const sv=c.querySelector('svg[data-k]'),bg=sv.querySelector('path.bge'),ps=[...sv.querySelectorAll('path')];
+  return {k:sv.dataset.k,bg:!!bg,atras:!!bg&&ps.indexOf(bg)<ps.length-1}}));console.log('   cuesta de fondo:',JSON.stringify(g));
+ if(g.length<3||!g.every(x=>x.bg&&x.atras))errs.push('Error: falta la cuesta de fondo en los gráficos de la subida '+JSON.stringify(g))}
 await p.screenshot({path:OUT+'cl3.png'});await p.evaluate(()=>document.querySelector('#clf').scrollTop=600);await p.waitForTimeout(200);await p.screenshot({path:OUT+'cl4.png'});
 await p.click('#clBack');await p.click('#clhBack');
 // vista de la salida: sección Subidas, mapa resaltado, popup «ver subida»

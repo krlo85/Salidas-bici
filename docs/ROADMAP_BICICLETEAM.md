@@ -140,6 +140,14 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-20 — Ficha de la subida: la cuesta de fondo en velocidad, pulso, cadencia y potencia (rama `claude/ecstatic-babbage-bfyjfg`)
+
+- **Pedido del usuario** (captura de «Subida 3 de 4», San Cristóbal 19/12): «en estos gráficos pon de fondo la cuesta».
+- **Cambio**: `anlChart` acepta `opt.bgE`: dibuja el perfil de altura del tramo en gris (con su propia escala, 90 % del alto) detrás de la
+  línea del dato; `clOpen` (`climbs/climbs.js`) lo activa en los 4 gráficos de sensores de la ficha. El perfil de altura de la ficha no cambia.
+- **Pruebas**: `tests/e2e/cl.js` exige la cuesta de fondo, detrás del dato, en cada gráfico de sensores (falla con el código anterior).
+  `validate.js --rapido` 138 OK, 0 fallidas. **Pendiente: teléfono.**
+
 ### 2026-12-20 — Integración iGPSPORT Ride y todas las subidas en naranjo en el perfil (rama `claude/ecstatic-babbage-bfyjfg`, sin publicar)
 
 - **Pedido del usuario**: integración completa con iGPSPORT Ride (vincular una vez, sincronizar sola, FIT original, sin duplicados).

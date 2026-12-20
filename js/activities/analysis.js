@@ -18,6 +18,11 @@ function anlChart(el,S,key,col,unit,dec,opt){
   /* las métricas que saltan mucho (velocidad, pulso, cadencia, potencia) se dibujan suavizadas (media móvil del trazo, no de los valores que se leen) */
   const sw=key==='e'?0:Math.max(0,Math.round(pts.length/160)),sv=i=>{if(!sw)return pts[i][key];let a=0,n=0;for(let j=Math.max(0,i-sw);j<=Math.min(pts.length-1,i+sw);j++)if(pts[j].sg===pts[i].sg){a+=pts[j][key];n++}return a/n};
   const ln=pts.map((p,i)=>(i&&p.sg===pts[i-1].sg?'L':'M')+x(p.d).toFixed(1)+','+y(sv(i)).toFixed(1)).join('');
+  /* opt.bgE: la cuesta de fondo (perfil de altura en gris, con su propia escala) detrás de velocidad, pulso, cadencia o potencia
+     (pedido del usuario 2026-12-20, ficha de la subida): se ve qué pasa con cada dato mientras sube */
+  if(key!=='e'&&opt&&opt.bgE){const E=S.filter(p=>p.e!=null);if(E.length>1){const es=E.map(p=>p.e);let a=Math.min(...es),b=Math.max(...es);if(b-a<1)b=a+1;
+    const ye=v=>T0+(H-T0-B0)*(1-.9*(v-a)/(b-a)),le=E.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+ye(p.e).toFixed(1)).join('');
+    o+=`<path class="bge" d="${le}L${x(E[E.length-1].d).toFixed(1)},${H-B0}L${x(E[0].d).toFixed(1)},${H-B0}Z" fill="#9aa3ae" fill-opacity=".22" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.4"/>`}}
   /* desnivel: relleno pintado por pendiente (verde <3 %, amarillo 3–6, naranjo 6–9, rojo >9), como Komoot */
   /* hoja a pantalla completa (referencia «Navegación en ruta», 2026-12-20): perfil gris y las subidas en naranjo, con la principal rotulada */
   if(key==='e'&&opt&&opt.gray){o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="var(--mute)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--mute)" stroke-opacity=".8" stroke-width="1.8"/>`;
