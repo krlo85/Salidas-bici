@@ -986,3 +986,9 @@ Cada vez que se trabaje en un módulo:
 - Aprobado por el usuario. Bus de eventos en `js/navigation/nav.js` y una línea de emisión en cada aviso que ya existía (subida, km, últimos 400 m, cima, curva, fuera de ruta, llegada, tick) en `nav.js` y `routing/extras.js`.
 - Umbrales, textos, voz, tonos y vistas sin cambios. Un oyente con error no afecta la navegación. Detalle: `docs/SMART_COPILOT_AUDITORIA.md`.
 - Prueba nueva: `tests/e2e/copilot.js`. Pendiente: el módulo de recomendaciones y la prueba en el teléfono.
+
+### 2026-12-20 — Mapas: las salidas hechas y las miniaturas usan el mapa nuevo (rama `claude/mapas-carto`)
+- Pedido del usuario: «No cambiaste los mapas» / «En rutas ya hechas veo el mismo mapa».
+- Causas: miniaturas (historial, inicio, resumen) y tarjetas para compartir pedían teselas de OpenStreetMap y en tema oscuro las invertían (el mapa oscuro que se pidió quitar); quien tenía guardado «Calles» (OSM) seguía viéndolo, también en la ficha de la salida.
+- Cambio: `cardTile` (share.js) usa CARTO Voyager («Mapa») con OSM de respaldo; miniaturas y tarjetas sin filtro invertido; una sola vez, «Calles» guardado pasa a «Mapa» (después se respeta la elección). Se quitó la clase `.tdark` sin uso.
+- Prueba nueva: `tests/integration/mapas.test.js` (3 casos, fallan con el código anterior). Pendiente: verlo en el teléfono.

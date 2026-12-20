@@ -21,7 +21,10 @@ const layers={
  'Topográfico':tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
 /* preferencia guardada: 'Oscuro' (ya no existe) o vacía → 'Mapa'; las demás se respetan */
-let baseName='Mapa';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v;else if(v)localStorage.removeItem('salidas-bici-capa')}catch(e){}
+let baseName='Mapa';try{let v=localStorage.getItem('salidas-bici-capa');
+  /* una vez: quien tenía guardado «Calles» (OpenStreetMap, el mapa anterior) pasa al mapa nuevo «Mapa»; después se respeta lo que elija */
+  if(v==='Calles'&&!localStorage.getItem('salidas-bici-capa-m4')){localStorage.removeItem('salidas-bici-capa');v=null}localStorage.setItem('salidas-bici-capa-m4','1');
+  if(layers[v])baseName=v;else if(v)localStorage.removeItem('salidas-bici-capa')}catch(e){}
 layers[baseName].addTo(map);
 /* modo claro / oscuro */
 const THK='salidas-bici-tema',mqLight=matchMedia('(prefers-color-scheme: light)');

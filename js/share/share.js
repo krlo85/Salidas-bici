@@ -36,9 +36,11 @@ async function shareGo(){if(!$('#shGroup').checked)return true;const n=$('#shNam
 $('#shWa').addEventListener('click',async e=>{if(!$('#shGroup').checked)return;if(!$('#shName').value.trim()){e.preventDefault();await shareGo();return}shareGo()});
 /* ---- 14 · tarjeta de la ruta para WhatsApp (como las de Strava): mapa, datos y perfil en una imagen ---- */
 const CARD_W=1080,CARD_H=1350;
+/* teselas para miniaturas y tarjetas: el mismo mapa claro de la app («Mapa», CARTO Voyager); si no carga, OpenStreetMap */
 function cardTile(z,x,y){return new Promise(res=>{const n=2**z;x=((x%n)+n)%n;if(y<0||y>=n)return res(null);
-  const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>res(null),8000);
-  im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);res(null)};im.src=`https://tile.openstreetmap.org/${z}/${x}/${y}.png`})}
+  const urls=[`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,`https://tile.openstreetmap.org/${z}/${x}/${y}.png`];
+  const tryU=k=>{if(k>=urls.length)return res(null);const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>{im.src='';tryU(k+1)},8000);
+    im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);tryU(k+1)};im.src=urls[k]};tryU(0)})}
 const wPx=(lat,lng,z)=>{const s=256*2**z,r=lat*Math.PI/180;return [(lng+180)/360*s,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s]};
 async function drawCardMap(ctx,X,Y,W,H,pts){
   const pad=70,pT=250,pB=110,aW=W-2*pad,aH=H-pT-pB;let z=17,b;
@@ -47,10 +49,11 @@ async function drawCardMap(ctx,X,Y,W,H,pts){
   /* escala ≥2 para que el mapa se vea nítido; centro en la ruta */
   const k=Math.min(4,aW/Math.max(1,b.x1-b.x0),aH/Math.max(1,b.y1-b.y0)),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,oy=Y+pT+aH/2;
   const toC=(wx,wy)=>[X+W/2+(wx-cx)*k,oy+(wy-cy)*k];
-  ctx.save();ctx.beginPath();ctx.rect(X,Y,W,H);ctx.clip();ctx.fillStyle='#1b1f25';ctx.fillRect(X,Y,W,H);
+  ctx.save();ctx.beginPath();ctx.rect(X,Y,W,H);ctx.clip();ctx.fillStyle='#eef0ea';ctx.fillRect(X,Y,W,H);
   const tx0=Math.floor((cx-W/2/k)/256),tx1=Math.floor((cx+W/2/k)/256),ty0=Math.floor((cy-(oy-Y)/k)/256),ty1=Math.floor((cy+(Y+H-oy)/k)/256),jobs=[];
   for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++)jobs.push(cardTile(z,tx,ty).then(im=>({im,tx,ty})));
-  ctx.filter='invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)';
+  /* sin mapa oscuro (pedido del usuario, 2026-12-20): el mapa va claro, tal cual */
+  ctx.filter='none';
   for(const {im,tx,ty} of await Promise.all(jobs)){if(!im)continue;const [px,py]=toC(tx*256,ty*256);ctx.drawImage(im,px,py,256*k+1,256*k+1)}
   ctx.filter='none';
   /* degradados para que el texto se lea sobre el mapa */
