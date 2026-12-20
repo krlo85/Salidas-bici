@@ -126,10 +126,10 @@ function paint(){
 }
 function renderRoute(){
   {const n=$('#bNav');if(n)n.innerHTML=track.length<2?ic('rec')+' Comenzar a grabar (sin ruta)':ic('play')+' Navegar esta ruta';const f=$('#bFree');if(f)f.hidden=track.length<2}
-  document.body.classList.toggle('hasroute',track.length>1);routeG.clearLayers();setTimeout(()=>{try{drawPhotos()}catch(e){}},0);if(track.length<2){try{arrowG.clearLayers()}catch(e){}return}
+  document.body.classList.toggle('hasroute',track.length>1);routeG.clearLayers();setTimeout(()=>{try{drawPhotos()}catch(e){}},0);if(track.length<2){try{arrowG.clearLayers();cmOk=false;cmLegend()}catch(e){}return}
   const ll=track.map(p=>[p[0],p[1]]);
   L.polyline(ll,{color:'#fff',weight:6,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(routeG);
-  const cols=segColors();
+  const cols=segColors();cmOk=!!cols;try{cmLegend()}catch(e){}
   if(!cols){L.polyline(ll,{color:ROUTE,weight:3,opacity:1}).addTo(routeG);addDragHit();drawArrows();if(typeof drawClimbHL==='function')drawClimbHL();return}
   let st=0;for(let k=1;k<=cols.length;k++){if(k===cols.length||cols[k]!==cols[st]){L.polyline(ll.slice(st,k+1),{color:cols[st],weight:3,opacity:1}).addTo(routeG);st=k}}
   addDragHit();drawArrows();if(typeof drawClimbHL==='function')drawClimbHL();

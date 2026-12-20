@@ -167,3 +167,11 @@ button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 .fig2{position:relative;height:140px}.fig2 svg{position:absolute;inset:0;width:100%;height:100%}
 .tb{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;background:var(--card)}.tb th,.tb td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tb th:first-child,.tb td:first-child{text-align:left}
 .scroll{overflow-x:auto}.me svg{display:block;width:30px;height:30px;filter:drop-shadow(0 1px 3px #0007)}
+/* «Colorear la ruta»: el botón elegido se mantiene visible aunque el teléfono deje el :hover pegado tras tocarlo */
+.lpick .cmode button[aria-pressed=true],.lpick .cmode button[aria-pressed=true]:hover{background:var(--pri-bg);color:var(--on-pri,#fff)}
+.cleg em{font-style:normal;color:var(--ink)}
+/* leyenda sobre el mapa mientras la ruta está coloreada (el panel se cierra al elegir) */
+.rcleg{position:absolute;z-index:510;left:10px;bottom:30px;max-width:calc(100% - 130px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px #0003;padding:6px 34px 6px 10px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.rcleg[hidden]{display:none}.rcleg b{width:100%;font-size:13px}.rcleg em{font-style:normal}.rcleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.rcleg button{position:absolute;right:4px;top:4px;width:28px;height:28px;min-height:0;padding:0;border:0;background:none;font-size:18px;line-height:1;color:var(--mute)}
+body.mprof-on .rcleg{bottom:170px}body.nav .rcleg,body[data-tab=mine] .rcleg,body[data-tab=set] .rcleg,body[data-tab=home] .rcleg{display:none}
