@@ -1135,10 +1135,10 @@ Cada vez que se trabaje en un módulo:
 - **Pruebas**: las de regresión que entraban por `#segG` ahora entran por `#bPerf` (camino visible); `datos.test.js` comprueba que
   Historial no muestra la pestaña repetida. Pendiente: teléfono.
 
-### 2026-12-20 — En bajada no se muestra el perfil de la subida que viene (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
+### 2026-12-20 — El perfil de la subida solo aparece al empezar la subida (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
 - **Pedido del usuario**: «para las bajadas no muestres el perfil de la subida, no tiene sentido verlo».
-- **Cambio** (`updNav` en `js/navigation/nav.js`): con pendiente ≤ -3 % y fuera de una subida (`nav.down`) se ocultan la vista de subida
-  (`#cPro`) y el mini perfil de la próxima subida; vuelven al terminar la bajada. Dentro de una subida no cambia nada. El texto
-  «Próxima: … · Empieza en …» sigue arriba.
-- **Pruebas**: `tests/e2e/bajada.js` nueva (2 km bajando al 5 % y luego subida al 6 %; falla con el código anterior). Regresión
-  `bajada cpro copilot sim map4 ui` OK. Pendiente: teléfono.
+- Segundo pedido: «el perfil de subida solo tiene que mostrarse cuando inicie una subida».
+- **Cambio** (`updNav` en `js/navigation/nav.js`): la vista de subida (`#cPro`) y el mini perfil solo se muestran dentro de una subida;
+  antes se veían desde 500 m y 3 km antes, también en bajada. El aviso «Próxima: … · Empieza en …» sigue arriba.
+- **Pruebas**: `tests/e2e/bajada.js` nueva (2 km bajando al 5 %, 400 m planos y subida al 6 %: sin perfil bajando ni en plano, con perfil
+  al empezar la subida; falla con el código anterior). Regresión `bajada cpro copilot sim map4 ui cc` OK. Pendiente: teléfono.
