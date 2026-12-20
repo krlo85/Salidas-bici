@@ -972,7 +972,7 @@ Cada vez que se trabaje en un módulo:
 - Ahora un toque o un deslizamiento no hacen nada (el scroll pasa normal) y un toque suelto muestra el aviso «Toca dos veces el gráfico para ver el detalle». El doble toque abre el detalle; el título con «›» sigue abriéndolo con un toque.
 - Utilidad nueva `dblTap(el,fn,hint)` en `js/core/app.js` (reutilizable). Cambio en `js/activities/rides.js`.
 - Prueba nueva en `tests/integration/perfil-cursor.test.js` (falla con el código anterior). Validación rápida: 110 OK, 0 fallidas; regresiones alt, cl, cmp2, menu, pl, rvinfo, sim: OK.
-- **Validado** por el usuario en su teléfono Android (2026-12-20): funciona.
+- Pendiente: probarlo en el teléfono.
 
 ### 2026-12-20 — Performance · Módulo 3: Análisis de Ascensos + identidad visual global (rama `claude/ascensos-identidad`, **sin publicar**)
 - Identidad global (toda la app, claro y oscuro): paleta negra/grafito pedida, acento azul, colores oficiales por métrica (`MC`/`MCK` en JS = `--m-*` en CSS). Naranjos escritos a mano → tokens. Se conservan: ruta naranja y mapa claro, colores de dificultad/pendiente, zonas de FC, modo sol del ciclocomputador.
