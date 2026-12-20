@@ -48,7 +48,16 @@ function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2*
 function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy" src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');{const sw=$('#swCols');if(sw)sw.checked=map.hasLayer(colLayer)}}
 function setBase(n,temp){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();if(!temp)try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
 $('#bLayers').onclick=e=>{e.stopPropagation();const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
-function cmLegend(){const k=(c,t)=>'<span><i style="background:'+c+'"></i>'+t+'</span>';$('#cmLeg').innerHTML=cmode==='pend'?k(GC(0),'menos de 3 %')+k(GC(4),'3–6 %')+k(GC(7),'6–9 %')+k(GC(10),'9 % o más'):cmode==='surf'?Object.values(SURF).map(s=>k(s.c,s.n)).join(''):cmode==='wind'?k(REL_COL.c,'en contra')+k(REL_COL.f,'a favor')+k(REL_COL.l,'lateral o suave'):'Color normal de la ruta';$('#bLayers').classList.toggle('cm',cmode!=='normal')}
+/* leyenda de «Colorear la ruta»: en el panel y, con el panel cerrado, sobre el mapa (antes solo en el panel, que tapaba la ruta en el teléfono) */
+let cmOk=false;
+function cmWhy(){if(cmode==='normal'||track.length<2||cmOk)return '';
+  if(cmode==='pend')return samples.length>1?'Esta ruta no tiene altura en todos sus puntos: no se puede colorear por pendiente':'Calculando la altura de la ruta…';
+  if(cmode==='surf')return imported?'Las rutas importadas (GPX) no traen datos de superficie':'Esta ruta no trae datos de superficie (servicio alternativo o ruta antigua): vuelve a calcularla';
+  return 'Elige fecha y hora de la salida (hasta 16 días antes) para ver el viento en la ruta'}
+function cmLegend(){const k=(c,t)=>'<span><i style="background:'+c+'"></i>'+t+'</span>';const why=cmWhy();
+  const leg=cmode==='pend'?k(GC(0),'menos de 3 %')+k(GC(4),'3–6 %')+k(GC(7),'6–9 %')+k(GC(10),'9 % o más'):cmode==='surf'?Object.values(SURF).map(s=>k(s.c,s.n)).join(''):cmode==='wind'?k(REL_COL.c,'en contra')+k(REL_COL.f,'a favor')+k(REL_COL.l,'lateral o suave'):'Color normal de la ruta';
+  $('#cmLeg').innerHTML=why?'<em>'+esc(why)+'</em>':leg;$('#bLayers').classList.toggle('cm',cmode!=='normal');
+  const m=$('#rcLeg');if(m){m.hidden=cmode==='normal'||track.length<2;if(!m.hidden)m.innerHTML='<b>'+{pend:'Pendiente',surf:'Superficie',wind:'Viento'}[cmode]+'</b>'+(why?'<em>'+esc(why)+'</em>':leg)+'<button id="cmX" aria-label="Quitar el color de la ruta">×</button>'}}
 $('#lClose').onclick=()=>$('#lpick').hidden=true;
 $('#lgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.l)});
 L.DomEvent.disableClickPropagation($('#lpick'));L.DomEvent.disableScrollPropagation($('#lpick'));L.DomEvent.disableClickPropagation($('#bLayers'));
@@ -282,9 +291,9 @@ $('#bLoc').onclick=()=>{
   }catch(e){locStop();toast('Ubicación no disponible')}
 };
 cmLegend();
-document.querySelector('.cmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cmode=b.dataset.c;
-  document.querySelectorAll('.cmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRoute();cmLegend();
-  if(cmode==='surf'&&!seg.length&&track.length>1)toast('Esta ruta no trae datos de superficie');
-  if(cmode==='wind'&&!wxRoute)toast('Elige fecha y hora de la salida para ver el viento en la ruta');
-  if(cmode==='wind'&&wxRoute)toast('Rojo: viento en contra · verde: a favor · gris: lateral o suave')});
+function cmSet(c){cmode=c;document.querySelectorAll('.cmode button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===c)));renderRoute();cmLegend()}
+/* al elegir un color el panel se cierra: en el teléfono tapaba la ruta y parecía que no pasaba nada */
+document.querySelector('.cmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cmSet(b.dataset.c);
+  if(track.length>1)$('#lpick').hidden=true;const w=cmWhy();if(w)toast(w)});
+$('#rcLeg').addEventListener('click',e=>{if(e.target.closest('#cmX'))cmSet('normal')});L.DomEvent.disableClickPropagation($('#rcLeg'));
 

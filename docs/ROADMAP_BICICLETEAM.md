@@ -1068,3 +1068,15 @@ Cada vez que se trabaje en un módulo:
 - `js/navigation/copilot.js`: tarjeta «Copiloto» en el panel de navegación con consejos antes y durante la subida, en la cima, en curvas cerradas en bajada, fuera de ruta y al llegar. Se integra a los avisos existentes vía `navBus`: no los cambia ni los repite; la voz suma un consejo corto por la misma cola.
 - Botón «Más ▾ → Copiloto: sí/no» (se recuerda). Detalle: `docs/SMART_COPILOT_AUDITORIA.md`.
 - Prueba nueva: `tests/e2e/copilot2.js` (falla con el código anterior). Pendiente: probarlo en el teléfono.
+
+### 2026-12-20 — «Colorear la ruta» (Pendiente / Superficie / Viento) no se veía en el teléfono (rama `claude/brave-mayer-kb0jj9`, **sin publicar**)
+- Reporte del usuario: «Colorear la ruta no funciona según pendiente, viento y superficie».
+- Causa (probada con toques en un Pixel 7 simulado): el panel «Mapas» quedaba abierto y en el teléfono tapa casi todo el mapa
+  visible, así que al elegir un color la ruta cambiaba detrás del panel y no se veía nada. Además el botón elegido quedaba
+  blanco sobre gris (el `:hover` queda pegado tras tocar en el teléfono), sin mostrar cuál estaba activo. Cuando faltaba el
+  dato (ruta sin superficie, sin altura o sin pronóstico) la ruta seguía naranja sin explicación.
+- Arreglo: al elegir un color el panel se cierra; leyenda flotante sobre el mapa (`#rcLeg`) con los colores y una × para
+  volver al color normal; si falta el dato, la leyenda y un aviso dicen por qué (p. ej. «Elige fecha y hora… para ver el viento»);
+  el botón elegido mantiene el color de acento. Sin cambios en el cálculo de colores (`segColors`) ni en los datos.
+- Prueba nueva: `tests/e2e/colorear.js` (falla con el código anterior). `validate --rapido` OK; regresiones `map4 ui cmp2 pl` OK.
+- Pendiente: probarlo en el teléfono.
