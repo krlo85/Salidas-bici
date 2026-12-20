@@ -3,7 +3,7 @@
 /* ---------- mapa ---------- */
 const map=L.map('map',{zoomControl:false}).setView([-33.44,-70.62],12);
 /* teselas guardadas para usar sin señal: primero se busca en la caché del teléfono y, si no está, se pide a internet */
-const TCACHE='bicicleteam-teselas',tKey=u=>u.replace(/\/\/[abc]\./,'//a.');
+const TCACHE='bicicleteam-teselas',tKey=u=>u.replace(/\/\/[abcd]\./,'//a.').replace('@2x.png','.png');/* @2x: sin señal se usa la tesela normal guardada */
 const CachedTiles=L.TileLayer.extend({createTile(c,done){
   const img=document.createElement('img'),url=this.getTileUrl(c);img.alt='';img.setAttribute('role','presentation');
   L.DomEvent.on(img,'load',L.Util.bind(this._tileOnLoad,this,done,img));L.DomEvent.on(img,'error',L.Util.bind(this._tileOnError,this,done,img));
@@ -12,28 +12,31 @@ const CachedTiles=L.TileLayer.extend({createTile(c,done){
   return img}});
 const tileLayer=(u,o)=>new CachedTiles(u,o);
 const layers={
- 'Oscuro':tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,className:'tdark',attribution:'© OpenStreetMap'}),
+ /* Mapa (predeterminado): CARTO Voyager, sobrio y de buen contraste (caminos jerarquizados, parques y agua visibles, etiquetas legibles);
+    en pantallas de alta densidad pide teselas @2x (más nítidas). El «Oscuro» (mapa claro invertido con un filtro) se quitó a pedido del
+    usuario (2026-12-20): se leía mal, sobre todo al sol. */
+ 'Mapa':tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,keepBuffer:1,attribution:'© OpenStreetMap · © CARTO'}),
  'Calles':tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
  'Ciclovías':tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
  'Topográfico':tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
-let baseName='Oscuro';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v}catch(e){}
+/* preferencia guardada: 'Oscuro' (ya no existe) o vacía → 'Mapa'; las demás se respetan */
+let baseName='Mapa';try{const v=localStorage.getItem('salidas-bici-capa');if(layers[v])baseName=v;else if(v)localStorage.removeItem('salidas-bici-capa')}catch(e){}
 layers[baseName].addTo(map);
 /* modo claro / oscuro */
 const THK='salidas-bici-tema',mqLight=matchMedia('(prefers-color-scheme: light)');
 function themeApply(){const t=localStorage.getItem(THK)||'auto',light=t==='claro'||(t==='auto'&&mqLight.matches);document.documentElement.classList.toggle('light',light);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f3f4f6':'#0b0d10';
   document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));const s=$('#ssTheme');if(s)s.textContent=(t==='auto'?'Automático · ':'')+(light?'Claro':'Oscuro');
-  /* si nunca elegiste un mapa, el mapa acompaña al modo */
-  let saved=null;try{saved=localStorage.getItem('salidas-bici-capa')}catch(e){}if(!saved&&typeof setBase==='function')setBase(light?'Calles':'Oscuro',true)}
+  /* el mapa ya no cambia con el modo claro/oscuro: siempre es claro (se lee mejor al sol) */}
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem(THK,b.dataset.t)}catch(x){}themeApply()});
 try{mqLight.addEventListener('change',themeApply)}catch(e){}
 setTimeout(themeApply,0);
 const colLayer=L.layerGroup();
-const LDESC={'Oscuro':'Mapa oscuro','Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
+const LDESC={'Mapa':'Claro y sobrio','Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
-function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy"${n==='Oscuro'?' class="tdark"':''} src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');{const sw=$('#swCols');if(sw)sw.checked=map.hasLayer(colLayer)}}
+function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy" src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');{const sw=$('#swCols');if(sw)sw.checked=map.hasLayer(colLayer)}}
 function setBase(n,temp){if(!layers[n]||n===baseName)return;map.removeLayer(layers[baseName]);baseName=n;layers[n].addTo(map);layers[n].bringToBack();if(!temp)try{localStorage.setItem('salidas-bici-capa',n)}catch(e){}renderPicker()}
 $('#bLayers').onclick=e=>{e.stopPropagation();const p=$('#lpick');p.hidden=!p.hidden;if(!p.hidden)renderPicker()};
 function cmLegend(){const k=(c,t)=>'<span><i style="background:'+c+'"></i>'+t+'</span>';$('#cmLeg').innerHTML=cmode==='pend'?k(GC(0),'menos de 3 %')+k(GC(4),'3–6 %')+k(GC(7),'6–9 %')+k(GC(10),'9 % o más'):cmode==='surf'?Object.values(SURF).map(s=>k(s.c,s.n)).join(''):cmode==='wind'?k(REL_COL.c,'en contra')+k(REL_COL.f,'a favor')+k(REL_COL.l,'lateral o suave'):'Color normal de la ruta';$('#bLayers').classList.toggle('cm',cmode!=='normal')}

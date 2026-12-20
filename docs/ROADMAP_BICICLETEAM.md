@@ -787,6 +787,25 @@ calendario chocaba con el estilo de las listas desplegables.
   (antes del cambio: 106 OK, 0 fallidas, 3 pendientes). **No probado en el teléfono.**
 - **Pendiente**: validar con las salidas reales en Android; decidir si el monocromo y el nombre «Performance» se extienden a toda la app.
 
+### 2026-12-20 — Publicación de BiciCleteam Performance · Módulo 1
+
+- Con autorización del usuario, `claude/performance-panel` pasa a `main` por avance directo (`6ceb473`). Workflows: «Calidad»,
+  «Publicar en GitHub Pages» y «App Android» correctos. Pendiente de validar en el teléfono.
+
+### 2026-12-20 — Módulo 4 (Performance): Rutas y navegación — mapa sobrio, posición, tramo completado (rama `claude/mapa-navegacion`)
+
+- Auditoría, diseño y pendientes en `docs/MAPA_M4.md`. Se mantiene Leaflet. **A pedido del usuario se quita el mapa «Oscuro»** (OSM
+  invertido con un filtro) y el predeterminado pasa a **CARTO Voyager** («Mapa», teselas @2x; atribución © OpenStreetMap · © CARTO).
+  El mapa ya no cambia con el modo de la app. Preferencia `salidas-bici-capa='Oscuro'` → «Mapa». Ajuste «Mapa claro de día» oculto.
+- **Navegación**: tramo completado de la ruta en gris (`navDoneUpd`, cada 15 m); marcador con precisión, flecha solo en movimiento,
+  señal ok/débil/sin señal (`meUpd`, `meSig`) y deslizamiento entre posiciones; la precisión llega por el mismo `onPos` (no hay otra
+  captura GPS); «Centrar» se destaca con el seguimiento apagado; zoom + / −; botones flotantes más legibles sobre el mapa claro.
+- **Planificadas**: filtros distancia, desnivel y dificultad, «Más cercanas» y «Duplicar ruta» (`dupRide`).
+- **Error corregido**: abrir una ruta con el mapa oculto la encuadraba con zoom 20 (`openRide` vuelve a medir y encuadrar).
+- **Datos**: sin cambios de formato ni migraciones; sin dependencias nuevas.
+- **Pruebas**: nueva `tests/e2e/map4.js` (teselas y GPS simulados; claro y oscuro). `node tools/validate.js`: 109 OK, 0 fallidas,
+  3 pendientes; regresión 18 de 18; cobertura 54 %. **No probado en el teléfono** (GPS en terreno, aspecto al sol, batería).
+
 ---
 
 ## 5. Control de pruebas

@@ -51,7 +51,7 @@ function project(P,all){
   return best;
 }
 function pointAt(d){const c=nav.cum;let k=0;while(k<c.length-2&&c[k+1]<d)k++;const f=Math.min(1,Math.max(0,(d-c[k])/((c[k+1]-c[k])||1)));return [track[k][0]+(track[k+1][0]-track[k][0])*f,track[k][1]+(track[k+1][1]-track[k][1])*f]}
-function navReset(){nav.free=nav.forceFree||track.length<2;
+function navReset(){nav.free=nav.forceFree||track.length<2;nav.doneD=null;if(nav.doneL)nav.doneL.setLatLngs([]);
   if(nav.free){nav.cum=[0];nav.k=0;nav.d=0;nav.off=0;nav.flags=[];nav.arrived=false;nav.tflags={};nav.nextTurn=null;nav.colList=[];nav.brev=null;nav.cflags={};nav.wflags={};nav.wpD=[];nav.ghost=null;return}
   nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;findTurns();nav.tflags={};nav.nextTurn=null;findDescCurves();nav.cflags={};nav.wflags={};if(nav.rerouting)nav.ghost=null;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
 function startNav(forceFree){
@@ -62,17 +62,18 @@ function startNav(forceFree){
   $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   locStop();if(locDot){locDot.remove();locAcc.remove();locDot=locAcc=null}try{photoG.clearLayers()}catch(e){}
-  meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'',html:'<div class="me"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
+  meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'meic',html:'<div class="me"><svg viewBox="0 0 30 30"><circle class="mec" cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><circle class="med" cx="15" cy="15" r="4" fill="#fff"/><path class="mea" d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
+  nav.sigT=setInterval(meSig,3000);followUI();
   if(free)planLayers(false);
   nav.trail=L.polyline([],{color:'#1a73e8',weight:4,opacity:.85}).addTo(map);
   if(!free){map.setView([track[0][0],track[0][1]],16);setTimeout(()=>{if(nav&&!nav.last)followTo([track[0][0],track[0][1]],true)},120)}
   if(free){say('Grabando tu salida.');toast('Grabando: te sigo en el mapa y registro tu salida')}else say('Navegación iniciada.'+(climbs.length?` La ruta tiene ${climbs.length} ${climbs.length>1?'subidas':'subida'}.`:''));
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
-    (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude)}).catch(()=>toast('No se pudo iniciar el GPS'))}
-  else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
+    (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude,loc.accuracy)}).catch(()=>toast('No se pudo iniciar el GPS'))}
+  else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude,p.coords.accuracy),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
   audioOn();dayMap(true);wake();updNav();batTip();mapProfUpd();drawClimbHL();if(ccCfg.auto)setTimeout(ccOpen,150);setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
 }
-/* de día, el mapa oscuro (invertido) se lee mal a pleno sol: al navegar se usa el mapa claro y al terminar vuelve el tuyo */
+/* de día, el mapa oscuro (invertido) se leía mal a pleno sol. Desde 2026-12-20 no hay mapa oscuro: esto queda solo por compatibilidad */
 let mapBefore=null;
 function dayMap(on){try{dayMap_(on)}catch(e){console.warn('dayMap',e)}}
 function dayMap_(on){
@@ -91,12 +92,29 @@ function stopNav(){
   if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
   const rec=nav.rec,trail=nav.trail,wasFree=nav.free;if(live)liveStop(true);document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
-  nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
+  if(nav.sigT)clearInterval(nav.sigT);if(nav.accC)nav.accC.remove();if(nav.doneL)nav.doneL.remove();nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   /* la grabación protegida se borra solo al guardar o descartar; un recorrido de menos de 200 m no se ofrece guardar (como antes) */
   if(rec&&rec.dist>=200){recFlush(rec);askSaveAct(rec)}else if(rec)recClear();
   if(rot.on)rotSetup(false);document.body.classList.remove('nav','saver','navopt');$('#lpick').hidden=true;needFit=curTab!=='plan';setTimeout(()=>{map.invalidateSize();if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})},60);
 }
-function onPos(lat,lng,spd,hdg,sim,alt){
+/* ===== Módulo 4 · posición del ciclista y tramo completado (solo dibujo: no toca la grabación ni abre otro GPS) =====
+   · precisión: círculo con el radio que informa el GPS (solo si es > 10 m, para no tapar el mapa);
+   · rumbo: la flecha aparece con movimiento (> 1 m/s) o en la simulación; detenido se ve un punto;
+   · señal (data-gps): ok, weak (última posición hace > 8 s o precisión > 50 m) o lost (> 20 s); se revisa cada 3 s;
+   · el marcador se desliza entre posiciones reales (CSS), sin saltos, y nunca durante un zoom. */
+function meUpd(P,acc,sim){if(!nav||!meM)return;nav.acc=acc!=null&&isFinite(acc)?+acc:null;
+  if(!sim&&nav.acc!=null&&nav.acc>10){if(!nav.accC)nav.accC=L.circle(P,{radius:nav.acc,className:'meacc',interactive:false,weight:1}).addTo(map);else nav.accC.setLatLng(P).setRadius(nav.acc)}
+  else if(nav.accC){nav.accC.remove();nav.accC=null}
+  const el=meM.getElement();if(el){el.classList.toggle('mesm',!sim);el.classList.toggle('mehdg',!!sim||(nav.spd||0)>1)}meSig()}
+function meSig(){const el=meM&&meM.getElement();if(!el||!nav)return;const age=nav.fixT?(Date.now()-nav.fixT)/1000:1e9;
+  const st=nav.sim?'ok':!nav.fixT?'wait':age>20?'lost':age>8||(nav.acc!=null&&nav.acc>50)?'weak':'ok';if(el.dataset.gps!==st)el.dataset.gps=st}
+/* tramo ya recorrido de la ruta planificada, en gris (lo pendiente sigue con el color de la ruta). Se redibuja cada 15 m, no en cada punto */
+function navDoneUpd(){if(!nav||nav.free||!nav.cum||track.length<2)return;const d=Math.max(0,nav.d||0),C=nav.cum;if(nav.doneD!=null&&Math.abs(d-nav.doneD)<15)return;nav.doneD=d;
+  let lo=0,hi=Math.min(C.length,track.length)-1;while(lo<hi){const m=(lo+hi+1)>>1;if(C[m]<=d)lo=m;else hi=m-1}
+  const pts=track.slice(0,lo+1).map(p=>[p[0],p[1]]);if(lo+1<track.length&&C[lo+1]>C[lo]){const f=(d-C[lo])/(C[lo+1]-C[lo]),a=track[lo],b=track[lo+1];pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}
+  if(!nav.doneL)nav.doneL=L.polyline([],{color:'#8b929c',weight:5,opacity:1,lineCap:'round',interactive:false,className:'navdone'}).addTo(map);
+  nav.doneL.setLatLngs(pts.length>1?pts:[]);nav.doneL.bringToFront();if(nav.trail)nav.trail.bringToFront()}
+function onPos(lat,lng,spd,hdg,sim,alt,acc){
   if(!nav||(nav.sim&&!sim))return;
   /* posición inválida del GPS (NaN, vacía o fuera de rango): se ignora para no guardar puntos nulos ni cortar la grabación */
   if(typeof lat!=='number'||typeof lng!=='number'||!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
@@ -107,14 +125,14 @@ function onPos(lat,lng,spd,hdg,sim,alt){
   if(hdg!=null&&!isNaN(hdg)&&spd>1)nav.hdg=hdg;else if(nav.last&&hav(nav.last.p,P)>3)nav.hdg=bearing(nav.last.p,P);
   nav.last={p:P,t:now};
   if(grp)grpSelf(P,spd);if(live)liveSelf();
-  meM.setLatLng(P);const el=meM.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdg}deg)`;rotTo(nav.hdg);
+  meM.setLatLng(P);const el=meM.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdg}deg)`;rotTo(nav.hdg);meUpd(P,acc,sim);
   if(nav.follow&&!saver)followTo(P,sim);
   if(!sim)record(P,spd,now);
   if(nav.rerouting){updData();return}
   if(nav.free){nav.d=nav.rec.dist;nav.off=0;updNav();return}
   let pr=project(P,nav.all);if(!nav.all&&pr.off>80)pr=project(P,true);
   nav.k=pr.k;nav.dist=pr.off;nav.all=false;
-  if(pr.off<=60){nav.off=0;nav.d=pr.d}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta','off')}
+  if(pr.off<=60){nav.off=0;nav.d=pr.d;navDoneUpd()}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta','off')}
   checkAlerts();checkTurns();updNav();
 }
 function checkAlerts(){
@@ -266,7 +284,12 @@ function backToRoute(){
   const rest=wps.filter((w,i)=>nav.wpD[i]>nav.d+50);if(!rest.length&&wps.length)rest.push(wps[wps.length-1]);
   nav.rerouting=true;setWps([{lat:nav.last.p[0],lng:nav.last.p[1],name:'Mi posición'},...rest]);toast('Recalculando la ruta…');
 }
-map.on('dragstart',()=>{if(nav)nav.follow=false});
+map.on('dragstart',()=>{if(nav){nav.follow=false;followUI()}});
+/* Módulo 4: el botón Centrar se destaca cuando el seguimiento está apagado (exploras el mapa); tocarlo lo vuelve a activar */
+function followUI(){const b=$('#nCenter');if(!b)return;const off=!!(nav&&!nav.follow);b.classList.toggle('pri',off);b.setAttribute('aria-pressed',String(!off));b.setAttribute('aria-label',off?'Seguimiento apagado: toca para volver a seguir tu posición':'Siguiendo tu posición')}
+/* zoom con botones (además de los gestos) y sin deslizamientos del marcador durante un zoom sin animación */
+$('#zIn').onclick=()=>map.zoomIn();$('#zOut').onclick=()=>map.zoomOut();
+map.on('zoomstart',()=>map.getContainer().classList.add('mzoom'));map.on('zoomanim',()=>map.getContainer().classList.remove('mzoom'));map.on('zoomend',()=>setTimeout(()=>map.getContainer().classList.remove('mzoom'),0));
 $('#bNav').onclick=()=>track.length<2?openGo():startNav(false);$('#bFree').onclick=()=>startNav(true);
 /* botón que actúa solo si lo mantienes presionado (evita terminar la navegación por un toque accidental) */
 function holdBtn(b,fn,msg,ms=1200){let t=null;b.classList.add('hold');
@@ -292,7 +315,7 @@ $('#simOn').checked=simOn();$('#cproOn').checked=cproOn();$('#cproOn').onchange=
 $('#toneTest').onclick=()=>{audioOn();const k=['climb','turn','off','food'],L={climb:'Subida',turn:'Giro',off:'Fuera de ruta',food:'Comer'};k.forEach((x,i)=>setTimeout(()=>{cue(x);toast(L[x])},i*2200))};try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
 $('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};
 $('#nMoreBox').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false')},400)});
-$('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;if(nav.last){map.setZoom(16,{animate:false});followTo(nav.last.p,true)}};
+$('#nCenter').onclick=()=>{if(!nav)return;nav.follow=true;followUI();if(nav.last){map.setZoom(16,{animate:false});followTo(nav.last.p,true)}};
 $('#nVoice').onclick=e=>{if(!nav)return;nav.voice=!nav.voice;e.currentTarget.textContent=nav.voice?'Voz: sí':'Voz: no';if(!nav.voice)ttsStop()};
 
 /* ---------- funciones tipo Garmin ---------- */

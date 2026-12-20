@@ -435,3 +435,30 @@ body.nav:not(.saver) .nmore button{background:rgba(13,15,19,.62)!important;borde
 .pact input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--ink);vertical-align:middle}.pact td{vertical-align:middle}
 .pactu{margin:4px 0 8px}.pactb{gap:8px}.pactb button{flex:1}
 .pyr .pnow td{font-weight:700}.pyr td:first-child,.pyr th:first-child{text-align:left}
+/* ===== Módulo 4 · Rutas y navegación: mapa claro sobrio, posición del ciclista, tramo completado y controles ===== */
+/* fondo del mapa mientras cargan las teselas (claro, igual que el mapa, también con la app en modo oscuro) */
+#map.leaflet-container{background:#eef0ea}
+/* posición: punto azul con borde blanco; flecha solo con rumbo; se desliza entre posiciones reales */
+.meic .me{transition:transform .5s ease-out}.meic .mea{opacity:0;transition:opacity .3s}.meic.mehdg .mea{opacity:1}.meic.mehdg .med{opacity:0}
+.meic .me svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.leaflet-marker-pane .meic.mesm{transition:transform .9s linear}
+.leaflet-zoom-anim .leaflet-marker-pane .meic.mesm{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.mzoom .leaflet-marker-pane .meic.mesm{transition:none}
+.meic[data-gps=weak] .mec{fill:#7a8aa3}.meic[data-gps=lost] .mec,.meic[data-gps=wait] .mec{fill:#9aa1ab}
+.meic[data-gps=lost] .me::after,.meic[data-gps=wait] .me::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px dashed #6b7380;animation:mepl 2s linear infinite}
+.meic .me{position:relative}@keyframes mepl{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.leaflet-marker-pane .meic.mesm,.meic .me{transition:none}.meic .me::after{animation:none!important}}
+path.meacc{fill:#1a73e8;fill-opacity:.12;stroke:#1a73e8;stroke-opacity:.5}
+/* tramo ya recorrido de la ruta: gris, por encima del color de la ruta */
+path.navdone{stroke:#8b929c}
+/* botones flotantes de navegación: vidrio oscuro con más cuerpo (sobre el mapa claro los anteriores, al 36 %, casi no se veían) */
+body.nav .nnorth{background:rgba(17,20,26,.74)!important}
+body.nav .navbot #nCenter.pri{background:var(--pri,#ff6a00)!important;border-color:transparent!important}
+/* zoom: dos botones grandes a la derecha, al medio, sin tapar la ruta ni los datos */
+.mzc{position:absolute;z-index:701;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.25);background:#fff}
+.mzc button{width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:0;background:#fff;color:#15181d;font:600 26px/1 system-ui,sans-serif}
+.mzc button+button{border-top:1px solid #e3e6ea}.mzc button:active{background:#eef0f3}
+body.nav .mzc{background:rgba(17,20,26,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}body.nav .mzc button{background:transparent;color:#fff}body.nav .mzc button+button{border-top-color:rgba(255,255,255,.25)}
+body.ccon .mzc,body.saver .mzc{display:none}
+@media(max-width:900px){body:not(.nav):not([data-tab=plan]) .mzc{display:none}}
+.plf2{margin-top:8px}

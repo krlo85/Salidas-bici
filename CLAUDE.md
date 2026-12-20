@@ -13,7 +13,7 @@ App de ciclismo (web + Android con Capacitor). El usuario escribe en español: r
 - La app se arma con `node tools/build.js <salida.html>` (une los módulos en un solo script, igual al original).
 - Salidas solo con `load()` / `store()` / `storeNow()` (`js/database/rides-store.js`). Sin cambios de esquema sin migración y respaldo.
 - Sin claves ni secretos en el frontend. Strava sigue sin habilitar (método manual con GPX).
-- Mapa: el de imágenes (OpenStreetMap). OpenFreeMap quedó en pausa en la rama `claude/ofm-fix`.
+- Mapa: de imágenes; predeterminado CARTO Voyager («Mapa»). Sin mapa oscuro (pedido del usuario, 2026-12-20). OpenFreeMap quedó en pausa en la rama `claude/ofm-fix`.
 
 ## Pruebas (Playwright + Chromium)
 - Cambio chico (texto, estilo, un botón): `node tools/validate.js --rapido` (≈ 2 min) más las regresiones de la

@@ -60,7 +60,7 @@ function renderTimeline(){
   ul.querySelectorAll('.tlmap[data-mm]').forEach(el=>{const u=miniC[el.dataset.mm+':'+Math.max(240,Math.round(el.clientWidth)||320)+(document.documentElement.classList.contains('light')?'l':'d')];if(u){const im=el.querySelector('img');im.src=u;im.hidden=false}else if(miniIO)miniIO.observe(el)});
   ul.querySelectorAll('.tlph span[data-pid]').forEach(async s=>{const u=await photoSrc(s.dataset.pid);if(u)s.style.backgroundImage=`url(${u})`;s.onclick=()=>openPhoto(s.dataset.pid)})}
 $('#formBox').addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(!b)return;viewRide(b.dataset.tl)});
-$('#plQ').addEventListener('input',renderRides);$('#tlQ').addEventListener('input',renderRides);$('#tlSp').onchange=renderRides;$('#plSp').onchange=renderRides;
+$('#plQ').addEventListener('input',renderRides);$('#tlQ').addEventListener('input',renderRides);$('#tlSp').onchange=renderRides;$('#plSp').onchange=renderRides;['#plKm','#plUp','#plDf'].forEach(k=>$(k).onchange=renderRides);$('#plNear').onclick=()=>{const b=$('#plNear');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));renderRides()};
 [['#plDt','#plNd'],['#plNd','#plDt']].forEach(([a,b])=>$(a).onclick=()=>{const on=$(a).getAttribute('aria-pressed')!=='true';$(a).setAttribute('aria-pressed',String(on));if(on)$(b).setAttribute('aria-pressed','false');renderRides()});
 $('#segP').onclick=()=>setSeg('P');$('#segH').onclick=()=>setSeg('H');$('#segG').onclick=()=>setSeg('G');
 

@@ -179,7 +179,9 @@ function openRide(id){
   sport=SPORTS[r.sport]?r.sport:'ruta';$('#fSpd').value=r.spd||SPORTS[sport].v;renderSports();
   run++;hist=[];wps=(r.wps||[]).map(normW);imported=!!r.imported;track=(r.track||[]).map(p=>[p[0],p[1],p[2]??null]);seg=r.seg||[];segRaw=[];samples=r.samples||[];
   drawMarkers();paint();showTab('plan');if(!samples.length&&track.length>1)buildSamples(++run);
-  if(track.length)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]});
+  /* Módulo 4: si el mapa estaba oculto (se abre desde Salidas o Inicio), Leaflet no conoce su tamaño y encuadraba con zoom 20;
+     se vuelve a medir y encuadrar cuando la pestaña Planificar ya está visible */
+  if(track.length){const fb=()=>{map.invalidateSize({pan:false});map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})};fb();setTimeout(fb,120)}
   scrollTo({top:0,behavior:'smooth'});saveDraft();
 }
 /* borrar una salida o ruta: pide confirmación, guarda y actualiza todas las pantallas que muestran datos (cifras, metas, carga, rendimiento) */
@@ -210,7 +212,12 @@ function renderRides(){
   const nextId=(pend.find(r=>(r.date||'')>=today)||{}).id;
   /* rutas guardadas: buscador, filtros y fila con miniatura del mapa (como Komoot) */
   const q=($('#plQ').value||'').trim().toLowerCase(),fs=$('#plSp').value,fd=$('#plDt').getAttribute('aria-pressed')==='true',fn=$('#plNd').getAttribute('aria-pressed')==='true';
-  const shown=list.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!fs||(SPORTS[r.sport]?r.sport:'ruta')===fs)&&(!fd||r.date)&&(!fn||!r.date));
+  /* Módulo 4: filtros por distancia, desnivel y dificultad (la misma `difficulty` de Planificar) y orden por cercanía del inicio de la ruta
+     al centro del mapa. Solo se filtra lo que la ruta guarda (km, up); no hay catálogo externo de rutas. */
+  const rg=(id,v)=>{const o=($(id)&&$(id).value)||'';if(!o)return true;const [a,b]=o.split('-').map(Number);return v>=a&&v<b},fdf=($('#plDf')&&$('#plDf').value)||'';
+  let shown=list.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!fs||(SPORTS[r.sport]?r.sport:'ruta')===fs)&&(!fd||r.date)&&(!fn||!r.date)
+    &&rg('#plKm',+r.km||0)&&rg('#plUp',+r.up||0)&&(!fdf||(difficulty((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta')[1]||'f')===fdf));
+  if($('#plNear')&&$('#plNear').getAttribute('aria-pressed')==='true'){const c=map.getCenter(),c0=[c.lat,c.lng],st=r=>{const t=r.track&&r.track[0]||(r.wps&&r.wps[0]&&[r.wps[0].lat,r.wps[0].lng]);return t?hav(c0,t):1e12};shown=shown.map(r=>[st(r),r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
   $('#plCnt').textContent=shown.length===list.length?`${list.length} ${list.length===1?'ruta':'rutas'}`:`${shown.length} de ${list.length} rutas`;
   if(!shown.length){ul.innerHTML='<li class="none">Ninguna ruta coincide con la búsqueda.</li>';return}
   const bike='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="3.2"/><circle cx="18" cy="16" r="3.2"/><path d="M6 16l4-7h5l3 7M10 9l3 7h-7M14 6h2.5"/></svg>';
@@ -229,12 +236,16 @@ function tlMenuClose(){if(tlPop.hidden)return;tlPop.hidden=true;document.querySe
 function tlMenu(btn){const open=btn.getAttribute('aria-expanded')==='true';tlMenuClose();if(open)return;const card=btn.closest('.tlc,.pr'),id=btn.dataset.menu;
   tlPop.innerHTML='';const add=(lbl,fn,cls)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');if(cls)b.className=cls;b.innerHTML=lbl;b.onclick=e=>{e.stopPropagation();tlMenuClose();fn()};tlPop.append(b)};
   add(ic('edit')+' Cambiar nombre',()=>tlRename(card,id));
+  if(card.classList.contains('pr'))add('⧉ Duplicar ruta',()=>dupRide(id));
   if(!card.classList.contains('pr')){add('⇄ Comparar con otras salidas',()=>cmOpen(id));add('💪 Esfuerzo percibido',()=>esOpen(id))}
   card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){if(card.classList.contains('pr'))add(ic('play')+' Simular navegación',()=>simRide(id));tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>delRide(o.dataset.x),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const r=btn.getBoundingClientRect(),h=tlPop.offsetHeight,w=tlPop.offsetWidth;
   tlPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';tlPop.style.top=(r.bottom+4+h>innerHeight-80?Math.max(8,r.top-h-4):r.bottom+4)+'px';tlPop.querySelector('button').focus()}
 document.addEventListener('click',e=>{if(!tlPop.hidden&&!tlPop.contains(e.target))tlMenuClose()});
 document.addEventListener('scroll',tlMenuClose,true);addEventListener('resize',tlMenuClose);document.addEventListener('keydown',e=>{if(e.key==='Escape')tlMenuClose()});
+/* Módulo 4: duplicar una ruta planificada (copia sin fecha, con id nuevo; la original no se toca) */
+function dupRide(id){const all=load(),r=all.find(x=>x.id===id);if(!r||r.done)return;const c=JSON.parse(JSON.stringify(r));c.id=Date.now().toString(36)+rnd(3);c.name=(r.name||'Ruta')+' (copia)';c.date='';c.time='';
+  all.push(c);storeNow(all).then(ok=>{if(ok!==false)toast('Ruta duplicada: «'+c.name+'»');renderRides()})}
 function tlRename(card,id){const t=card.querySelector('.t');if(!t||t.querySelector('input'))return;const old=t.textContent,inp=document.createElement('input');inp.value=old;inp.maxLength=80;inp.setAttribute('aria-label','Nombre de la salida');inp.enterKeyHint='done';
   t.textContent='';t.append(inp);inp.focus();inp.select();let done=false;
   const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old){const all=load(),i=all.findIndex(x=>x.id===id);if(i>=0){all[i]={...all[i],name:v};store(all).then(k=>{if(k)toast('Nombre guardado')});if(editId===id){$('#fName').value=v;saveDraft()}}}renderRides()};
