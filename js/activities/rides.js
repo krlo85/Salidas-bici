@@ -179,7 +179,7 @@ $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=tr
    No graba nada (la simulación no agrega puntos) y se detiene con «Más → Parar simulación» o «Terminar». */
 function simRide(id){const r=load().find(x=>x.id===id);if(!r||!r.track||r.track.length<2)return toast('Esta ruta no tiene recorrido para simular');
   if(nav)return toast('Termina la navegación actual para simular otra ruta');
-  openRide(id);setTimeout(()=>{startNav(false);if(nav&&!nav.free){$('#nSim').hidden=false;toggleSim()}},150)}
+  openRide(id);setTimeout(()=>{try{startNav(false)}catch(e){console.warn('simRide',e);toast('Navegación: '+(e&&e.message||e))}if(nav&&!nav.free&&!nav.sim){$('#nSim').hidden=false;toggleSim()}},150)}
 function openRide(id){
   const r=load().find(x=>x.id===id);if(!r)return;
   editId=r.id;$('#planT').textContent='Editando: '+r.name;

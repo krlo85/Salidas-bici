@@ -94,7 +94,7 @@ $('#batOk').onclick=()=>{$('#mBat').hidden=true};$('#batTipB').onclick=()=>batTi
 $('#batOpen').onclick=()=>{$('#mBat').hidden=true;try{NP&&NP.BackgroundGeolocation&&NP.BackgroundGeolocation.openSettings()}catch(e){toast('Abre Ajustes → Apps → BiciCleteam')}};
 function stopNav(){
   if(!nav)return;ccClose();if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
-  if(nav.sim)cancelAnimationFrame(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
+  if(nav.sim)clearInterval(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
   const rec=nav.rec,trail=nav.trail,wasFree=nav.free;if(live)liveStop(true);document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
   if(nav.sigT)clearInterval(nav.sigT);if(nav.accC)nav.accC.remove();if(nav.doneL)nav.doneL.remove();nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
@@ -228,24 +228,26 @@ function updNav(){
   navBus.emit('tick',{g,cur,nx,off:nav.off,left:Math.max(0,D-d),spd:nav.spd});
   
 }
+/* simulación: recorre la ruta a 10× sin GPS. Desde 2026-12-20 avanza con un reloj (setInterval) y no con requestAnimationFrame:
+   en el teléfono los cuadros pueden llegar lentos o cortarse y la simulación quedaba quieta en la posición real.
+   Un error en un paso no la detiene: se avisa una vez y sigue. nav.sim guarda el id del reloj. */
+function simStop(){if(nav&&nav.sim){clearInterval(nav.sim);nav.sim=null}const b=$('#nSim');if(b)b.textContent='Simular'}
 function toggleSim(){
   if(!nav)return;
   if(nav.free)return toast('La simulación necesita una ruta planificada');
-  if(nav.sim){cancelAnimationFrame(nav.sim);nav.sim=null;$('#nSim').textContent='Simular';return}
-  let d=nav.last&&nav.off<60&&nav.d<nav.cum[nav.cum.length-1]-200?nav.d:0,last=performance.now(),acc=1;nav.d=d;nav.arrived=false;const v=SPORTS[sport].v/3.6,mult=10;nav.all=true;nav.simT=Date.now();
+  if(nav.sim){simStop();return}
+  const D0=nav.cum[nav.cum.length-1];
+  /* parte del inicio de la ruta; solo sigue desde donde vas si ya pedaleaste por ella (más de 200 m grabados y en ruta) */
+  let d=nav.last&&nav.off===0&&nav.rec&&nav.rec.dist>200&&nav.d<D0-200?nav.d:0,last=Date.now(),warned=false;nav.d=d;nav.arrived=false;const v=SPORTS[sport].v/3.6,mult=10;nav.all=true;nav.simT=Date.now();
   $('#nSim').textContent='Parar simulación';toast('Simulación a 10× la velocidad');
-  const step=ts=>{
-    if(!nav||!nav.sim)return;ts=performance.now();
-    const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;
+  const tick=()=>{
+    if(!nav||!nav.sim)return;
+    const now=Date.now(),dt=Math.min(2,Math.max(0,(now-last)/1000));last=now;
     const D=nav.cum[nav.cum.length-1];nav.simT+=dt*1000*mult;d=Math.min(D,d+v*mult*dt);
-    const p=pointAt(d);acc+=dt;
-    if(acc>=.25){acc=0;try{onPos(p[0],p[1],v,null,true)}catch(e){console.warn('sim',e)}}
-    else if(meM){meM.setLatLng(p);const el=meM.getElement(),h=bearing(pointAt(Math.max(0,d-8)),p);if(el&&el.firstChild&&d>8)el.firstChild.style.transform=`rotate(${h}deg)`;if(nav.follow&&!saver)followTo(p,true)}
-    if(!nav)return;
-    if(d>=D){nav.sim=null;$('#nSim').textContent='Simular';toast('Fin de la simulación');return}
-    nav.sim=requestAnimationFrame(step);
+    try{const p=pointAt(d);onPos(p[0],p[1],v,null,true)}catch(e){console.warn('sim',e);if(!warned){warned=true;toast('Simulación: '+(e&&e.message||e))}}
+    if(nav&&d>=D){simStop();toast('Fin de la simulación')}
   };
-  nav.sim=requestAnimationFrame(step);
+  nav.sim=setInterval(tick,200);tick();
 }
 function backToRoute(){
   if(!nav||imported||!nav.last)return;
