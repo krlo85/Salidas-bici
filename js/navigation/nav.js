@@ -1,4 +1,4 @@
-/* BiciCleteam · navegación y grabación GPS (motor único), ClimbPro, ruta circular, pantallas de datos
+/* BiciCleteam · navegación y grabación GPS (motor único), ClimbPro, pantallas de datos
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
 /* ---------- navegación ---------- */
 const bearing=(a,b)=>{const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return (Math.atan2(y,x)/r+360)%360};
@@ -64,7 +64,7 @@ function startNav(forceFree){
   if(recPend&&!recResume){recShow();return}
   const free=forceFree===true||track.length<2;
   nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();
-  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nCop').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
+  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=free||!simOn();$('#nMoreBox').hidden=true;$('#nCop').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   locStop();if(locDot){locDot.remove();locAcc.remove();locDot=locAcc=null}try{photoG.clearLayers()}catch(e){}
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'meic',html:'<div class="me"><svg viewBox="0 0 30 30"><circle class="mec" cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><circle class="med" cx="15" cy="15" r="4" fill="#fff"/><path class="mea" d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
@@ -185,52 +185,6 @@ function updClimbPro(d,cur,nx){
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
 $('#cPro').onclick=()=>{if(!nav)return;const c=climbs.find(c=>nav.d>=c.s&&nav.d<c.e)||climbs.find(c=>c.s>nav.d);if(c){nav.cproHide=c.s;nav.cproK='';updNav()}};
 $('#navTop').addEventListener('click',()=>{if(nav&&nav.cproHide!=null){nav.cproHide=null;nav.cproK='';updNav()}});
-/* ---- ruta circular por distancia (como Komoot, Ride with GPS o Bikemap): elige km y hacia dónde, y arma la vuelta ---- */
-const destPt=(p,brg,m)=>{const R=6371000,r=Math.PI/180,a=p[0]*r,b=p[1]*r,t=brg*r,d=m/R,la=Math.asin(Math.sin(a)*Math.cos(d)+Math.cos(a)*Math.sin(d)*Math.cos(t)),lo=b+Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(a),Math.cos(d)-Math.sin(a)*Math.sin(la));return [la/r,lo/r]};
-function trimSpurs(){
-  const n=track.length,c=tcum();if(n<3)return false;let moved=false;
-  for(let k=1;k<wps.length-1;k++){
-    let m=0,bd=1e18;for(let i=0;i<n;i++){const d=hav([wps[k].lat,wps[k].lng],track[i]);if(d<bd){bd=d;m=i}}
-    let best=null;const a0=Math.max(0,m-400),b1=Math.min(n-1,m+400);
-    for(let a=m;a>=a0;a--){if(c[m]-c[a]>4000)break;for(let b=b1;b>=m;b--){if(c[b]-c[a]<200)break;if(hav(track[a],track[b])<25){if(!best||c[b]-c[a]>best.L)best={a,L:c[b]-c[a]};break}}}
-    if(best){wps[k]={lat:track[best.a][0],lng:track[best.a][1],name:''};moved=true}}
-  return moved}
-/* vuelta por distancia o por tiempo (como el planificador Fogline): circuito o ida y vuelta; el tiempo se mide con el mismo cálculo de la ruta (planHours) */
-let loopBusy=false,lgBy='km',lgShape='loop';
-const lgSeg=(id,k,set)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{set(b.dataset[k]);document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));lgUi()});
-function lgUi(){$('#lgKmBox').hidden=lgBy!=='km';$('#lgTBox').hidden=lgBy==='km';
-  $('#lgNote').textContent=(lgBy==='km'?'':'El tiempo es en movimiento, según la pendiente y tu velocidad en plano (o tu ritmo aprendido). ')+(lgShape==='ob'?'Va hacia el lado elegido y vuelve por el mismo camino. ':'')+'Parte desde el inicio que marcaste, o desde tu ubicación si no hay ninguno. Con “Cualquier lado”, cada toque propone otra vuelta.'}
-lgSeg('lgBy','by',v=>lgBy=v);lgSeg('lgShape','sh',v=>lgShape=v);
-async function makeLoop(){
-  if(loopBusy)return;const byT=lgBy==='t',ob=lgShape==='ob',km=+$('#lgKm').value,mins=+$('#lgT').value;
-  if(!byT&&!(km>=5&&km<=300))return toast('Elige entre 5 y 300 km');if(byT&&!(mins>=20&&mins<=720))return toast('Elige un tiempo entre 30 min y 8 h');
-  loopBusy=true;const b=$('#lgGo');b.disabled=true;b.textContent='Armando la vuelta…';
-  try{
-    let st=wps[0]?[wps[0].lat,wps[0].lng]:null,stName=wps[0]?wps[0].name:'';
-    if(!st){st=await new Promise(ok=>{try{navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:8000,enableHighAccuracy:true,maximumAge:60000})}catch(e){ok(null)}});stName=st?'Mi ubicación':''}
-    if(!st){const c=map.getCenter();st=[c.lat,c.lng];stName='Centro del mapa'}
-    /* meta en metros o en segundos; por tiempo, la primera distancia sale de la velocidad en plano (las subidas la corrigen en la vuelta siguiente) */
-    const dv=$('#lgDir').value,th=dv==='r'?Math.random()*360:+dv,target=byT?mins*60:km*1000,flat=Math.max(5,+$('#fSpd').value||SPORTS[sport].v)/3.6,D0=byT?target*flat*.9:target;
-    let rad=ob?D0/2/1.25:D0/1.25/(2*Math.PI),best=null;
-    detachEdit();
-    for(let it=0;it<5;it++){
-      let pts;
-      if(ob)pts=[destPt(st,th,rad)];/* ida y vuelta: un punto de retorno hacia el lado elegido */
-      else{/* 4 puntos en un círculo que pasa por el inicio; se ajusta el radio hasta acercarse a lo pedido */
-        const C=destPt(st,th,rad),back=(th+180)%360,jit=dv==='r'?0:8;pts=[90,180,270].map((a,i)=>destPt(C,(back+a+(i-1)*jit)%360,rad))}
-      hist.push(wps.slice());if(hist.length>60)hist.shift();
-      wps=[{lat:st[0],lng:st[1],name:stName},...pts.map(p=>({lat:p[0],lng:p[1],name:''})),{lat:st[0],lng:st[1],name:stName}];imported=false;drawMarkers();
-      /* si un punto cae en un cerro o callejón, la ruta entra y sale por el mismo camino: se mueve a la base de ese desvío (no en ida y vuelta) */
-      await recompute();if(!ob&&trimSpurs()){drawMarkers();await recompute()}const S=stats();if(!S.D)break;const got=byT?planHours(S)*3600:S.D;
-      if(!best||Math.abs(got-target)<Math.abs(best.got-target))best={got,w:wps.slice(),it};best.last=it;
-      if(Math.abs(got-target)/target<=(byT?.08:.1))break;rad*=Math.min(1.8,Math.max(.55,target/got))}
-    if(best&&best.it!==best.last){wps=best.w;drawMarkers();await recompute()}
-
-    wps.slice(1,-1).forEach(nameWp);
-    const S=stats();if(S.D){map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]});toast(`${ob?'Ida y vuelta':'Vuelta'} de ${fmtKm(S.D)} · ${fmtH(planHours(S))} · ${Math.round(S.up)} m de subida. ¿Otra opción? Toca de nuevo “Crear vuelta”`)}
-  }catch(e){toast('No se pudo armar la vuelta')}
-  finally{loopBusy=false;b.disabled=false;b.textContent='⟳ Crear vuelta'}}
-$('#lgGo').onclick=makeLoop;
 function etaTxt(d,D){const t=new Date(Date.now()+(secAt(D)-secAt(d))*1000);return pad(t.getHours())+':'+pad(t.getMinutes())}
 function drawMini(c,d){
   const s=$('#nMini');if(!c){s.style.display='none';return}s.style.display='';
@@ -324,7 +278,8 @@ function openGo(){
 }
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
 $('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;holdBtn($('#nStop'),stopNav,'Mantén presionado Terminar para cerrar la navegación');$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
-const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')==='1'}catch(e){return false}};
+/* «Simular» en Navegar → Más: activado de fábrica desde 2026-12-20 (pedido del usuario: tocar Navegar y poder simular); solo con ruta planificada */
+const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')!=='0'}catch(e){return true}};
 $('#simOn').checked=simOn();$('#cproOn').checked=cproOn();$('#cproOn').onchange=e=>{try{localStorage.setItem('salidas-bici-cpro',e.target.checked?'1':'0')}catch(x){}};$('#toneOn').checked=tonesOn();$('#toneOn').onchange=e=>{try{localStorage.setItem('salidas-bici-tonos',e.target.checked?'1':'0')}catch(x){}};
 $('#toneTest').onclick=()=>{audioOn();const k=['climb','turn','off','food'],L={climb:'Subida',turn:'Giro',off:'Fuera de ruta',food:'Comer'};k.forEach((x,i)=>setTimeout(()=>{cue(x);toast(L[x])},i*2200))};try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
 $('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};

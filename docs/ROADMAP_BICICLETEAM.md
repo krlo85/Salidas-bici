@@ -1069,6 +1069,11 @@ Cada vez que se trabaje en un módulo:
 - Botón «Más ▾ → Copiloto: sí/no» (se recuerda). Detalle: `docs/SMART_COPILOT_AUDITORIA.md`.
 - Prueba nueva: `tests/e2e/copilot2.js` (falla con el código anterior). Pendiente: probarlo en el teléfono.
 
+### 2026-12-20 — Inicio: «Última salida» con mapa de fondo (rama `claude/wizardly-ritchie-6bjs1d`, **sin publicar**)
+- Pedido del usuario (captura): «en resumen última salida sin mapa». La miniatura de Inicio dibujaba solo el trazo (SVG).
+- Ahora usa el mismo `miniMap` de Historial (Mapbox «Mapa» → OpenStreetMap si falla; mapa claro), con caché. Mientras carga, o si no hay red, queda el trazo como antes.
+- Prueba nueva: `tests/e2e/home2.js` (falla con el código anterior). Pendiente: verlo en el teléfono.
+
 ### 2026-12-20 — «Colorear la ruta» (Pendiente / Superficie / Viento) no se veía en el teléfono (rama `claude/brave-mayer-kb0jj9`, publicado, **Validado**)
 - Reporte del usuario: «Colorear la ruta no funciona según pendiente, viento y superficie».
 - Causa (probada con toques en un Pixel 7 simulado): el panel «Mapas» quedaba abierto y en el teléfono tapa casi todo el mapa
@@ -1086,3 +1091,17 @@ Cada vez que se trabaje en un módulo:
 - Tiempo estimado (`js/activities/pace.js`, fuente única `paceV` → `secCumArr`/`secAt`/`planHours`): sin ritmo aprendido, la velocidad por tramo sale de un modelo físico (`phyV`): fuerza sostenida a la velocidad en plano, roce del aire y del suelo según la bici (ruta/gravel/MTB), peso del Perfil (o 75 kg), más esfuerzo en subida, freno en bajada con tope (ruta 40 km/h a −3 %, menos en pendientes fuertes; MTB más prudente). Antes la bajada daba como máximo 28 km/h. El ritmo aprendido de las salidas sigue mandando cuando existe. `hours()` (salidas sin perfil, solo km y desnivel) no cambia.
 - Planificador › Recorrido › «Vuelta por distancia o tiempo» (antes «Ruta circular por distancia»): elegir Distancia o Tiempo (30 min a 8 h, en movimiento) y Circuito o Ida y vuelta. Por tiempo, ajusta el radio hasta que `planHours` quede a ±8 %; ida y vuelta usa un solo punto de retorno. El aviso final muestra km, tiempo y subida.
 - Pruebas nuevas: `tests/unit/ritmo.test.js` (la de bajada falla con el código anterior) y `tests/integration/vuelta.test.js` (BRouter simulado, camino real por los botones). Validación rápida: 130 OK; regresión `pl ui ui3 tr tr2 cpro` OK. Pendiente: probar en el teléfono con rutas reales.
+
+### 2026-12-20 — «Simular» siempre en Navegar → Más (rama `claude/zen-dirac-goxc7i`; publicado el 2026-12-20 con autorización del usuario)
+- **Pedido del usuario** (captura): tocó Navegar y la ruta no avanzaba en simulación. No era una falla: Navegar usa el GPS real y el
+  botón Simular dependía de Ajustes → Navegación → «Botón Simular», apagado por defecto. Pidió que al tocar Simular o Navegar se ejecute.
+- **Cambio**: «Botón Simular» queda **activado de fábrica** (solo se oculta si el usuario lo apaga) y aparece en Navegar → Más solo con
+  ruta planificada (sin ruta no hay qué simular). Navegar sigue usando el GPS real; no se simula solo. Sin cambios en las salidas guardadas.
+- **Pruebas**: `tests/e2e/sim.js` agrega el camino Vista de la ruta → Navegar → Más → Simular (avanza) y sin ruta no aparece; falla con el
+  código anterior. `validate.js --rapido` 130 OK; regresión `sim ui cc` OK. Android real **pendiente**.
+
+### 2026-12-20 — Se quita «Vuelta por distancia o tiempo» del planificador (rama `claude/wizardly-ritchie-6bjs1d`)
+- Pedido del usuario: «el planificador por km elimínalo, me da rutas con pendientes del 40 %».
+- Fuera de Rutas el generador automático de vueltas (distancia y tiempo usaban el mismo armado, con las mismas pendientes): sección en `index.html`, `makeLoop`/`trimSpurs`/`destPt` en `js/navigation/nav.js`, estilos `.lgen` y `tests/integration/vuelta.test.js`.
+- Se mantiene: planificación manual (paradas, «Cerrar circuito», «Invertir», «Abrir GPX») y el tiempo según la pendiente (`paceV`/`planHours`).
+- Prueba nueva: `tests/e2e/sinvuelta.js` (falla con el código anterior). Pendiente: teléfono.

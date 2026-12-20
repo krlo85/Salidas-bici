@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
 const ok=(c,m)=>{if(!c)throw new Error('Falla: '+m);console.log('✓',m)};
 try{
-await p.addInitScript(()=>localStorage.setItem('salidas-bici-tema','claro'));/* el ajuste «Botón Simular» queda apagado (valor por defecto) */
+await p.addInitScript(()=>localStorage.setItem('salidas-bici-tema','claro'));/* sin tocar el ajuste «Botón Simular» (activado de fábrica desde 2026-12-20) */
 await p.goto('http://localhost:8765/_test.html');await p.waitForFunction(()=>window.__t&&document.querySelector('.bnav'));await p.waitForTimeout(600);
 await p.evaluate(async()=>{const tr=[];for(let i=0;i<60;i++)tr.push([-33.43+i*0.0005,-70.65,500+i]);await __t.storeNow([{id:'r1',name:'Yerba loca',date:'',time:'',sport:'ruta',spd:25,done:false,km:3.3,up:60,wps:[{lat:-33.43,lng:-70.65,name:''},{lat:-33.4005,lng:-70.65,name:''}],imported:true,track:tr,seg:[],samples:tr.map((q,i)=>({d:i*55.6,lat:q[0],lng:q[1],e:q[2]}))}])});
 await p.reload();await p.waitForFunction(()=>window.__t&&document.querySelector('.bnav'));await p.waitForTimeout(600);
@@ -24,6 +24,14 @@ await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(400);ok(!(await p.isV
 /* desde la vista de la ruta (⋯) */
 await p.evaluate(()=>__t.viewRide('r1'));await p.waitForTimeout(600);await p.click('#rvMore');await p.waitForTimeout(200);
 await p.click('.tlpop button:has-text("Simular navegación")');await p.waitForTimeout(1500);ok(await p.evaluate(()=>!!(__t.nav&&__t.nav.sim)),'también desde ⋯ de la vista de la ruta');
+await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(300);
+/* desde el botón Navegar de la ruta abierta: Más → Simular aparece sin activar nada en Ajustes y la navegación avanza sola */
+await p.evaluate(()=>__t.viewRide('r1'));await p.waitForTimeout(600);const nb=await p.isVisible('#rvNav')?'#rvNav':'#rvPNav';await p.click(nb);await p.waitForTimeout(800);ok(await p.evaluate(()=>!!__t.nav&&!__t.nav.free&&!__t.nav.sim),'Navegar desde la vista de la ruta ('+nb+')');
+await p.click('#nMore');await p.waitForTimeout(200);ok(await p.isVisible('#nSim'),'Navegar → Más muestra «Simular» con el ajuste de fábrica');
+await p.click('#nSim');await p.waitForTimeout(1500);const s2=await p.evaluate(()=>({sim:!!__t.nav.sim,d:__t.nav.d}));ok(s2.sim&&s2.d>20,'Navegar → Simular avanza: '+Math.round(s2.d)+' m');
+await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(300);
+/* navegación libre (sin ruta): no hay nada que simular, el botón no aparece */
+await p.evaluate(()=>__t.startNav(true));await p.waitForTimeout(400);await p.click('#nMore');await p.waitForTimeout(200);ok(!(await p.isVisible('#nSim')),'sin ruta no aparece «Simular»');
 await p.evaluate(()=>__t.stopNav());
 }catch(e){console.log('Error',e.message)}
 console.log('ERRORES',JSON.stringify(errs));await b.close()})();
