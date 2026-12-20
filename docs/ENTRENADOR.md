@@ -94,8 +94,10 @@ enfermedad y fatiga; ante síntomas de alarma no recomienda entrenar; justifica 
   conversación (14 preguntas, proveedor de IA simulado, falla → reglas locales), integridad de salidas y respaldo.
 - `tests/e2e/coach.js`: recorrido por botones visibles en claro y oscuro (Inicio → Entrenador → … → Performance).
 
+## Estado
+**Validado** por el usuario en su teléfono el 2026-12-20 (app-v107).
+
 ## Pendiente
-- Validar en el teléfono con salidas reales (iGPSPORT) y pulsómetro.
 - Un servicio de IA propio (Worker) si el usuario lo quiere; hoy responde con reglas locales.
 - Planificador de brevet (9) y alimentación inteligente (8): cuando existan, conectar sesiones largas y objetivo.
 - Prueba de FTP guiada y zonas de potencia en los demás módulos (hoy `prof.ftp` sigue en 0; el FTP vive en el entrenador).
