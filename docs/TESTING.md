@@ -39,6 +39,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | asc3 | Performance M3: Análisis de Ascensos (pestañas, colores del perfil, métricas on/off, lectura al tocar, nombre propio, comparador con sectores y conclusión, récords, salidas intactas), claro y oscuro |
 | copilot | Smart Copilot: eventos de navBus en orden (subida, km, últimos 400 m, cima, curva, llegada, tick), mismos avisos, un solo GPS, oyente con error |
 | cpro | Vista de subida en navegación: sin «Faltan»/«Por subir», perfil chico, «Este tramo» visible, sin zoom en navegación |
+| ref1 | Identidad de las referencias: modo claro por defecto, barra Inicio · Rutas · Navegar · Performance · Historial (Ajustes en el engranaje), hoja de la ficha a pantalla completa con 4 datos, perfil gris con la subida en naranjo y botones |
 | map4 | Módulo 4: mapa sin «Oscuro» (CARTO), encuadre, zoom, filtros y duplicar, tramo completado, precisión/rumbo/señal, seguimiento, un solo GPS con el ciclocomputador |
 | hz | zonas cardíacas |
 | cc | grabación simulada y ciclocomputador |

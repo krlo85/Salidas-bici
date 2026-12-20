@@ -60,7 +60,7 @@ module.exports=[
    /* panel del perfil a pantalla completa */
    await p.evaluate(()=>{__t.rvK='e';__t.rvFull(true)});await p.waitForTimeout(400);
    const sum=await p.evaluate(()=>document.querySelector('#rvSum').innerText);
-   t.ok(sum.includes(await p.evaluate(x=>__t.fmtDur(x),exp.mov)),'panel: tiempo del motor ('+sum.replace(/\n/g,' ')+')');t.ok(sum.includes(exp.up+' m'),'panel: desnivel del motor');t.ok(sum.includes(nf(exp.dist/1000,1)+' km'),'panel: distancia del motor');
+   const mi=Math.round(exp.mov/60);t.ok(sum.includes(String(Math.floor(mi/60)).padStart(2,'0')+':'+String(mi%60).padStart(2,'0')),'panel: tiempo del motor (hh:mm) ('+sum.replace(/\n/g,' ')+')');t.ok(sum.includes(exp.up+' m'),'panel: desnivel del motor');t.ok(sum.includes(nf(exp.dist/1000,1)+' km'),'panel: distancia del motor');
    /* Rendimiento y Comparador */
    const pc=await p.evaluate(id=>{const a=__t.perfActs().acts.find(x=>x.id===id),c=__t.cmMetrics(__t.load().find(x=>x.id===id));return {pa:{mov:a.mov,dist:a.dist,up:a.up},cm:{mov:c.mov,v:c.v,dist:c.dist,up:c.up,dn:c.dn}}},id);
    t.eq(pc.pa,{mov:exp.mov,dist:exp.dist,up:exp.up},0,'Rendimiento consume el motor');t.eq(pc.cm,{mov:exp.mov,v:exp.vel,dist:exp.dist,up:exp.up,dn:exp.dn},1e-9,'Comparador consume el motor (tiempo y velocidad media)');

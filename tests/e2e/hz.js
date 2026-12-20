@@ -17,7 +17,7 @@ console.log('6/7/9 tiempo por zona (s):',t1.z.join('/'),'| sin datos',t1.none,'s
 // 8 sin pulso
 console.log('8 sin pulso:',await p.evaluate(()=>{const t=__t.hrTimes(__t.load().find(r=>r.id==='N1').act.pts);const A=__t.hrAgg(__t.load());return 'any='+t.any+' tot='+t.tot+' none='+t.none+' | agregado: con '+A.with+', sin '+A.without}));
 // 1,3 Karvonen desde la pantalla
-await p.click('.bnav [data-tab=mine]');await p.click('.bnav [data-tab=set]');await p.waitForTimeout(200);await p.evaluate(()=>__t.hzOpen());await p.waitForTimeout(300);
+await p.click('.bnav [data-tab=mine]');await p.click('#bSet');await p.waitForTimeout(200);await p.evaluate(()=>__t.hzOpen());await p.waitForTimeout(300);
 await p.check('input[name="hzM"][value="karvonen"]');await p.waitForTimeout(300);
 console.log('3 Karvonen (máx 190, reposo 50): límites',await p.evaluate(()=>__t.hzBounds().b.join(',')),'(esperado 134,148,162,176) | tabla:',await p.evaluate(()=>[...document.querySelectorAll('.hzt tbody tr')].map(r=>r.children[1].textContent+'('+r.children[2].textContent+')').join(' ')));
 // 10 cambio de parámetros recalcula, datos originales iguales
@@ -26,7 +26,7 @@ console.log('10 con Karvonen H1:',await p.evaluate(()=>__t.hrTimes(__t.load().fi
 await p.fill('#hzMax','185');await p.dispatchEvent('#hzMax','change');await p.fill('#hzRest','55');await p.dispatchEvent('#hzRest','change');await p.waitForTimeout(200);
 await p.reload();await p.waitForTimeout(900);console.log('1 FCM/FCR guardadas tras recargar:',await p.evaluate(()=>[__t.prof.hrMax,__t.prof.hrRest,__t.prof.hrSet,__t.hzCfg.method].join(',')));
 // 4 personalizadas, válidas e inválidas
-await p.click('.bnav [data-tab=mine]');await p.click('.bnav [data-tab=set]');await p.evaluate(()=>__t.hzOpen());await p.waitForTimeout(200);await p.check('input[name="hzM"][value="custom"]');await p.waitForTimeout(200);
+await p.click('.bnav [data-tab=mine]');await p.click('#bSet');await p.evaluate(()=>__t.hzOpen());await p.waitForTimeout(200);await p.check('input[name="hzM"][value="custom"]');await p.waitForTimeout(200);
 for(const [i,v] of [[0,120],[1,140],[2,155],[3,170]]){await p.fill(`[data-hzc="${i}"]`,String(v));await p.dispatchEvent(`[data-hzc="${i}"]`,'change');await p.waitForTimeout(80)}
 console.log('4 personalizadas 120/140/155/170:',await p.evaluate(()=>[119,120,154,155,169,170].map(h=>h+'→Z'+(__t.hrZone(h)+1)).join(' ')));
 await p.fill('[data-hzc="2"]','130');await p.dispatchEvent('[data-hzc="2"]','change');await p.waitForTimeout(200);console.log('   inválidas (155→130):',await p.evaluate(()=>document.querySelector('.hzwarn')&&document.querySelector('.hzwarn').textContent),'| zona',await p.evaluate(()=>__t.hrZone(150)));

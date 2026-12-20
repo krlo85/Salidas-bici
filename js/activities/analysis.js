@@ -4,7 +4,7 @@
 /* pendiente en un punto: subida/bajada en ±100 m alrededor (la misma en el mapa y en el gráfico). Antes ±40 m: con las alturas en escalones del
    modelo de terreno (rutas planificadas) daba picos falsos (24,5 % en una subida de máx. 11 %); 200 m es el mismo tramo de la pendiente máxima */
 function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<100&&S[a-1].sg===p.sg)a--;while(b<S.length-1&&S[b].d-p.d<100&&S[b+1].sg===p.sg)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
-function anlChart(el,S,key,col,unit,dec){
+function anlChart(el,S,key,col,unit,dec,opt){
   const pts=S.filter(p=>p[key]!=null);if(pts.length<2){el.closest('.ch').hidden=true;return}
   const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,D=S[S.length-1].d||1;
   let lo=Math.min(...pts.map(p=>p[key])),hi=Math.max(...pts.map(p=>p[key]));if(hi-lo<1)hi=lo+1;const pd=(hi-lo)*.08;lo=Math.max(0,lo-pd);hi+=pd;
@@ -14,7 +14,14 @@ function anlChart(el,S,key,col,unit,dec){
   /* un corte del GPS (sg distinto) empieza un trazo nuevo: no se dibuja el salto entre los dos lados */
   const ln=pts.map((p,i)=>(i&&p.sg===pts[i-1].sg?'L':'M')+x(p.d).toFixed(1)+','+y(p[key]).toFixed(1)).join('');
   /* desnivel: relleno pintado por pendiente (verde <3 %, amarillo 3–6, naranjo 6–9, rojo >9), como Komoot */
-  if(key==='e'){const G=pts.map((p,i)=>gradeAtS(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
+  /* hoja a pantalla completa (referencia «Navegación en ruta», 2026-12-20): perfil gris y las subidas en naranjo, con la principal rotulada */
+  if(key==='e'&&opt&&opt.gray){o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="var(--mute)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--mute)" stroke-opacity=".8" stroke-width="1.8"/>`;
+    const cl=opt.climbs||[],top=cl.slice().sort((a,b)=>b.score-a.score)[0];
+    cl.forEach(c=>{const q=pts.filter(p=>p.d>=c.s&&p.d<=c.e);if(q.length<2)return;const l2=q.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('');
+      o+=`<path d="${l2}L${x(q[q.length-1].d).toFixed(1)},${H-B0}L${x(q[0].d).toFixed(1)},${H-B0}Z" fill="var(--orange)" opacity=".2"/><path d="${l2}" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linejoin="round"/>`});
+    if(top){const q=pts.filter(p=>p.d>=top.s&&p.d<=top.e),pk=q[q.length-1]||pts[0],X=x(pk.d),Y=y(pk.e),t=`${opt.name?opt.name(top)+' ':''}${nf(top.avg,1)} %`,w=t.length*6.6+14,bx=Math.max(L0,Math.min(W-R0-w,X-w/2));
+      o+=`<line x1="${X}" x2="${X}" y1="${T0+18}" y2="${H-B0}" stroke="var(--orange)" stroke-dasharray="3 3"/><circle cx="${X}" cy="${Y}" r="4.5" fill="var(--orange)" stroke="#fff" stroke-width="2"/><rect x="${bx}" y="${T0}" width="${w}" height="18" rx="5" fill="var(--orange)"/><text x="${bx+w/2}" y="${T0+13}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`}}
+  else if(key==='e'){const G=pts.map((p,i)=>gradeAtS(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
     o+=`<path d="${ln}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`}
   else o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="${col}" opacity=".18"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
   el.innerHTML=o;

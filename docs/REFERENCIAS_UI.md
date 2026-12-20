@@ -176,7 +176,13 @@ Cada imagen se usa como referencia **de su pantalla**, no como diseño genérico
 3. **Colores por métrica:** **se mantienen** (velocidad azul, FC roja, altitud verde, etc.).
 4. **Barra inferior:** **se cambia** según las referencias; todas las funciones actuales deben seguir accesibles.
 
-## 9. Próximo paso propuesto (no iniciado)
+## 9. Implementación
+
+- **Etapa 1 (rama `claude/identidad-referencias`):** modo claro por defecto, acentos azul/naranjo por sección, tarjetas y
+  títulos, barra inferior nueva y hoja inferior de la ficha de salida (referencia 03). Ver ROADMAP.
+- **Siguientes etapas:** Inicio (04), Ciclocomputador (01/02), Navegación (03), Performance evolución (05) y análisis (06).
+
+### Plan original
 
 Cuando el usuario decida los puntos 1–3 de §8, la implementación iría por pantallas, en este orden y con
 regresiones visuales en claro y oscuro en cada una: Inicio (04), Ciclocomputador (01/02), Navegación (03),

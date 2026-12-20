@@ -129,11 +129,15 @@ function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=
   /* salida hecha: tiempo, distancia y desnivel del motor único (BUG-003); ruta planificada: estimación, como antes */
   const M=r.done?rideMetrics(r):null,km=M?M.dist:(A&&A.dist?A.dist:D);
   const up=M?M.up:A?A.up:Math.round(+r.up||0),tm=M?fmtDur(M.moving):A?fmtDur(A.moving):fmtH(hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)),vals=S.map(p=>p[k]).filter(v=>v!=null),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
-  $('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf(km/1000,1)} km</span>`+(k==='e'?`<span>${ic('climb')} ${up} m</span><span>∠ prom. ~${nf(km?up/km*100:0,1)} %</span>`:`<span>⌀ ${nf(avg,dec)} ${u}</span>`);
+  /* fila de 4 datos como la referencia: valor grande, unidad chica y etiqueta debajo */
+  const st=(v,un,lb)=>`<div><b class="num">${v}${un?` <small>${un}</small>`:''}</b><span>${lb}</span></div>`,mx=vals.length?Math.max(...vals):null;
+  $('#rvPT').textContent=r.name||'Salida';
+  const sec=M?M.moving:A?A.moving:hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)*3600,mi=Math.round(sec/60),hm=String(Math.floor(mi/60)).padStart(2,'0')+':'+String(mi%60).padStart(2,'0');
+  $('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(hm,'h','Tiempo')+(k==='e'?st('+'+up,'m','Desnivel')+st('~'+nf(km?up/km*100:0,1),'%','Pendiente prom.'):st(vals.length?nf(avg,dec):'–',u,n+' prom.')+st(mx!=null?nf(mx,dec):'–',u,'Máxima'));
   const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
-  const nd=$('#rvNoData');if(nd)nd.remove();
-  if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=`<span>${ic('timer')} ${tm}</span><span>${ic('long')} ${nf(km/1000,1)} km</span>`;el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
-  anlChart(el,S,k,c,u,dec);
+  const nd=$('#rvNoData');if(nd)nd.remove();$('#rvPGpx').hidden=!(r.act&&r.act.pts&&r.act.pts.length>1);
+  if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(tm,'','Tiempo');el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
+  anlChart(el,S,k,c,u,dec,k==='e'?{gray:true,climbs:findClimbsIn(S.filter(p=>p.e!=null).map(p=>({...p,sg:p.sg||0}))),name:()=>'Subida'}:null);
   /* desnivel en gris detrás de los otros gráficos */
   if(k!=='e'){const E=S.filter(p=>p.e!=null);if(E.length>1){const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,es=E.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es)+1;
     const ln=E.map((p,i)=>(i?'L':'M')+(L0+(W-L0-R0)*p.d/(D||1)).toFixed(1)+','+(T0+(H-T0-B0)*(1-(p.e-lo)/(hi-lo))).toFixed(1)).join('');el.insertAdjacentHTML('afterbegin',`<path d="${ln}" fill="none" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.6"/>`)}}
@@ -142,6 +146,8 @@ function rvFull(on){const rv=$('#rv');if(on)rv.scrollTop=0;rv.classList.toggle('
   if(on)rvDraw();else{$('#rvPan').hidden=true;rv.querySelectorAll('#rvBody svg[data-k]').length}
   setTimeout(()=>{rvMap.invalidateSize();if(rvLy){const b=L.latLngBounds([]);rvLy.eachLayer(l=>{if(l.getBounds)b.extend(l.getBounds())});if(b.isValid())rvMap.fitBounds(b,{paddingTopLeft:[24,on?90:24],paddingBottomRight:[24,on?($('#rvPan').offsetHeight||300)+24:24]})}if(on)rvDraw()},60)}
 $('#rvSel').onchange=()=>{rvK=$('#rvSel').value;rvDraw()};
+$('#rvPNav').onclick=()=>$('#rvNav').click();
+$('#rvPGpx').onclick=()=>{const r=load().find(x=>x.id===rvId);if(r&&r.act&&r.act.pts)shareGpx(r.name,r.act.pts)};
 const rvStep=d=>{const ks=rvKeys(),i=ks.findIndex(c=>c[0]===rvK);rvK=ks[(i+d+ks.length)%ks.length][0];rvDraw()};$('#rvPrev').onclick=()=>rvStep(-1);$('#rvNext').onclick=()=>rvStep(1);
 $('#rvClose').onclick=()=>{rvSaveName();rvFull(false);$('#rv').hidden=true};
 /* cambiar el nombre de una salida ya hecha */
@@ -261,13 +267,19 @@ $('#rides').addEventListener('click',e=>{
   if(b.dataset.x)delRide(b.dataset.x);
 });
 let curTab='plan',prevTab='plan',needFit=false;
-function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={home:['Inicio','Tu actividad y tus accesos'],plan:['Planificar','Arma tu ruta y prográmala'],mine:['Salidas','Planificadas, cronología y resumen'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-home').hidden=t!=='home';if(t==='home')renderHome();if(t==='mine'&&document.body.dataset.seg==='prog')renderPerf();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
+function showTab(t){curTab=t;document.body.dataset.tab=t;markers.forEach(m=>{if(m.dragging)m.dragging[t==='plan'?'enable':'disable']()});document.querySelectorAll('.bnav button[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#tab-set').hidden=t!=='set';if(t!=='set')prevTab=t;$('#bSet').setAttribute('aria-pressed',String(t==='set'));{const T={home:['Inicio','Tu actividad y tus accesos'],plan:['Rutas','Arma tu ruta y prográmala'],mine:['Historial','Planificadas, cronología y rendimiento'],set:['Ajustes','Navegación, sensores y seguridad']}[t];$('#secT').textContent=T[0];$('#secS').textContent=T[1]}if(t==='set'){renderSensors();offlineInfo();stRender();gdRender();setStatus()}scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(t==='plan'&&needFit){needFit=false;if(track.length>1)map.fitBounds(L.latLngBounds(track.map(p=>[p[0],p[1]])),{padding:[30,30]})}},60);$('#tab-plan').hidden=t!=='plan';$('#tab-mine').hidden=t!=='mine';$('#tab-home').hidden=t!=='home';if(t==='home')renderHome();if(t==='mine'&&document.body.dataset.seg==='prog')renderPerf();if(t==='plan')drawProfile();setTimeout(mapProfUpd,80)}
 $('#bSet').onclick=()=>showTab(curTab==='set'?prevTab:'set');
 /* al abrir la app se muestra Inicio, salvo que haya una ruta a medio armar o se esté navegando */
 {const link=/^#(r|live)=/.test(location.hash)||/[?&]state=bct-strava/.test(location.search);setTimeout(()=>{if(!link&&curTab==='plan'&&!nav&&!wps.length)showTab('home')},0)}
 document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='bGo'){openGo();return}
-  showTab(b.dataset.tab)});
+  /* barra de las referencias (2026-12-20): Performance abre el panel; Historial, la lista de salidas */
+  if(b.id==='bPerf'){showTab('mine');setSeg('G');bnavMark();return}
+  if(b.dataset.tab==='mine'&&document.body.dataset.seg==='prog')setSeg('H');
+  showTab(b.dataset.tab);bnavMark()});
+function bnavMark(){const m=document.body.dataset.tab==='mine',g=document.body.dataset.seg==='prog',P=$('#bPerf'),H=$('.bnav [data-tab=mine]');
+  if(P)P.toggleAttribute('aria-current',m&&g);if(H&&m&&g)H.removeAttribute('aria-current');
+  if(m){$('#secT').textContent=g?'Performance':'Historial';$('#secS').textContent=g?'Rendimiento, evolución y subidas':'Planificadas, cronología y rendimiento'}}
 $('#tab-plan .subnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('#tab-plan .subnav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const el=$('#'+b.dataset.go),side=document.querySelector('.side'),sub=$('#tab-plan .subnav');

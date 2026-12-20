@@ -25,7 +25,7 @@ let baseName='Calles';try{let v=localStorage.getItem('salidas-bici-capa');
 layers[baseName].addTo(map);
 /* modo claro / oscuro */
 const THK='salidas-bici-tema',mqLight=matchMedia('(prefers-color-scheme: light)');
-function themeApply(){const t=localStorage.getItem(THK)||'auto',light=t==='claro'||(t==='auto'&&mqLight.matches);document.documentElement.classList.toggle('light',light);
+function themeApply(){const t=localStorage.getItem(THK)||'claro',light=t==='claro'||(t==='auto'&&mqLight.matches);document.documentElement.classList.toggle('light',light);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f3f4f6':'#0b0d10';
   document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));const s=$('#ssTheme');if(s)s.textContent=(t==='auto'?'Automático · ':'')+(light?'Claro':'Oscuro');
   /* el mapa ya no cambia con el modo claro/oscuro: siempre es claro (se lee mejor al sol) */}

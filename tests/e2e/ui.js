@@ -15,7 +15,7 @@ for(const [theme,vw,tag] of [['claro',{width:390,height:844},'m-l'],['oscuro',{w
   await p.click('.hq [data-h="hist"]');await p.waitForTimeout(500);console.log(tag,'historial:',await p.evaluate(()=>document.body.dataset.tab+' tlHead '+!document.querySelector('#tlHead').hidden+' tarjetas '+document.querySelectorAll('.tlc').length+' badges '+document.querySelectorAll('.tlbadge').length+' pulso '+document.querySelectorAll('.hrc').length));
   await p.screenshot({path:OUT+`ui-hist-${tag}.png`});
   await p.selectOption('#tlSp','star');await p.waitForTimeout(300);console.log(tag,'destacadas:',await p.evaluate(()=>document.querySelectorAll('.tlc').length));await p.selectOption('#tlSp','');await p.fill('#tlQ','Sh1');await p.waitForTimeout(300);console.log(tag,'buscar Sh1:',await p.evaluate(()=>[...document.querySelectorAll('.tlc .t')].map(x=>x.textContent).join(',')));await p.fill('#tlQ','');
-  await p.click('.hq'?'.bnav [data-tab=set]':'');await p.waitForTimeout(400);console.log(tag,'ajustes:',await p.evaluate(()=>document.body.dataset.tab));await p.screenshot({path:OUT+`ui-set-${tag}.png`});
+  await p.click('.hq'?'#bSet':'');await p.waitForTimeout(400);console.log(tag,'ajustes:',await p.evaluate(()=>document.body.dataset.tab));await p.screenshot({path:OUT+`ui-set-${tag}.png`});
   await p.click('.bnav [data-tab=plan]');await p.waitForTimeout(500);await p.screenshot({path:OUT+`ui-plan-${tag}.png`});
   await p.click('.bnav [data-tab=home]');await p.waitForTimeout(400);await p.click('[data-h="food"]');await p.waitForTimeout(500);console.log(tag,'comer y beber:',await p.evaluate(()=>document.body.dataset.tab+' '+document.querySelector('#cNavS').classList.contains('open')));
   // modal

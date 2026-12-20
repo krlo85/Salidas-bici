@@ -289,7 +289,7 @@ $('#clh').addEventListener('change',e=>{const t=e.target;if(t.id==='clGSel'){clG
   if(t.dataset.clca){const k=t.dataset.clca;if(t.checked){if(clCa.s.length>=4){t.checked=false;toast('Máximo 4 intentos');return}clCa.s.push(k)}else clCa.s=clCa.s.filter(x=>x!==k);
     const g=clGs.find(g=>g.some(c=>clKey(c)===clGK));if(g){const ord=g.map(clKey);clCa.s.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b))}clHistRender()}});
 /* Salidas y Progreso juntos: tres segmentos en la misma sección */
-function setSeg(which){showDone=which==='H';const g=which==='G';
+function setSeg(which){showDone=which==='H';const g=which==='G';setTimeout(()=>{if(typeof bnavMark==='function')bnavMark()},0);
   [['#segP','P'],['#segH','H'],['#segG','G']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===which));
   $('#rides').hidden=g;$('#formBox').hidden=!g;$('#plHead').hidden=which!=='P';$('#tlHead').hidden=which!=='H';if(g){document.body.dataset.seg='prog';renderPerf();const sm=$('#sumMap');if(sm){const tr=load().filter(r=>r.done).map(r=>actOf(r).pts).filter(p=>p.length>1),key=tr.length+':'+tr.reduce((s,p)=>s+p.length,0);(miniC['all'+key]?Promise.resolve(miniC['all'+key]):miniMap(tr,640,320,0,true).then(u=>miniC['all'+key]=u)).then(u=>{const el=$('#sumMap');if(el&&u)el.innerHTML='<img alt="Mapa con todas tus salidas" src="'+u+'">'}).catch(()=>{})}}else{delete document.body.dataset.seg;renderRides()}
   setTimeout(()=>{map.invalidateSize();mapProfUpd()},60)}

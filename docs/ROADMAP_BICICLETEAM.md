@@ -1015,3 +1015,17 @@ Cada vez que se trabaje en un módulo:
   suavizado, números con contorno, fondo más opaco); sin botones de zoom en navegación (queda «Centrar» y el gesto de pellizco).
   Umbrales, colores de pendiente y avisos sin cambios.
 - Prueba nueva: `tests/e2e/cpro.js` (falla con el código anterior).
+
+### 2026-12-20 — Identidad de las referencias, etapa 1 (rama `claude/identidad-referencias`)
+- Decisiones del usuario: modo claro principal, azul y naranjo, colores por métrica se mantienen, barra inferior nueva.
+- Modo claro por defecto (si no hay preferencia guardada; quien eligió Oscuro o Automático lo conserva).
+- Acentos: azul `#0A5CFF` (Inicio, Historial, Ajustes, botones principales) y naranjo `#FF5A1F` (Rutas, Navegación,
+  Ciclocomputador, Performance, Ascensos y la ruta en el mapa). Tokens en `css/base/design-system.css` (`--blue`, `--orange`).
+- Tarjetas blancas con borde fino y títulos como etiqueta en mayúsculas; barra inferior con indicador superior del acento.
+- Barra inferior: Inicio · Rutas · Navegar · Performance · Historial. Ajustes pasa al engranaje del encabezado (y sigue en
+  los accesos de Inicio). Performance abre el panel de rendimiento; Historial, las salidas. Ninguna función se quitó.
+- Ficha de salida a pantalla completa (pedido con captura): hoja inferior como la referencia «Navegación en ruta»: nombre,
+  selector de gráfico, 4 datos (valor grande, unidad chica, etiqueta debajo), perfil compacto gris con las subidas en naranjo
+  (detector existente `findClimbsIn`) y la principal rotulada, botones «Exportar GPX» y «Navegar».
+- Prueba nueva: `tests/e2e/ref1.js` (falla con el código anterior). Pendiente: siguientes pantallas (Inicio, ciclocomputador,
+  navegación, evolución y análisis) y la prueba en el teléfono.
