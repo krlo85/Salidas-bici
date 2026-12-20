@@ -170,3 +170,6 @@ html.light .cc:not(.sun) .cct.alrt{background:#FDECEC;border-color:#D7263D}
 
 /* Performance ≠ Historial (2026-12-20): en Performance solo el panel; sin pestañas de la lista ni buscador de salidas */
 body[data-tab=mine][data-seg=prog] .seg[aria-label=Ver],body[data-tab=mine][data-seg=prog] #plHead,body[data-tab=mine][data-seg=prog] #tlHead{display:none!important}
+/* ficha de salida (captura 2026-12-20): el texto no pasa bajo la barra de estado y los botones de abajo no se mezclan con los gráficos */
+#rv:not([hidden])::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--sat,0px);background:var(--bg);z-index:4;pointer-events:none}
+.rvbar{background:var(--bg);border-top:1px solid var(--line)}
