@@ -163,7 +163,7 @@ html.light .cc:not(.sun) .cct.alrt{background:#FDECEC;border-color:#D7263D}
 .cc .cct small{margin-bottom:4px}
 
 /* referencia «Rutas» en la ficha de salida (2026-12-20): mapa gris sobrio, trazo fino, rótulos INICIO/FIN, título en su propia fila */
-.tgray{filter:grayscale(1) brightness(1.06) contrast(.9)}
+/* mapa en gris sobrio (.tgray) quitado a pedido del usuario (2026-12-20): el mapa vuelve a sus colores */
 .rvpin b{position:absolute;left:0;bottom:12px;transform:translateX(-50%);background:var(--orange);color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 7px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px #0003}
 .rvpin i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--orange);border:2.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px #0004}
 #rvPan .rvph{flex-wrap:wrap}#rvPan .rvpt{flex:1 1 100%;white-space:normal;line-height:1.2}#rvPan .rvph select{flex:1;max-width:none}

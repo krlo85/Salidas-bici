@@ -139,6 +139,12 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-20 — Mapa de vuelta a color (rama `claude/mapa-color`)
+
+- **Pedido del usuario**: «Devuélvelo a color». Se quita el filtro gris `.tgray` (agregado en «mapas más sobrios») de «Mapa» (Mapbox)
+  y «Calles» (OpenStreetMap) en `js/map/map.js` y su regla en `css/base/design-system.css`.
+- **Pruebas**: `tests/e2e/ref1.js` ahora exige el mapa sin filtro gris; validación rápida 130 OK y regresiones ref1 y ui OK. No probado en el teléfono.
+
 ### 2026-12-11 / 12-12 (antes de este documento, ya publicados en `main`)
 
 Resumen por tema, con los commits del 12 de diciembre (el historial completo está en git):
