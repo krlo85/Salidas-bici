@@ -139,6 +139,12 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-20 — Mapa de vuelta a color (rama `claude/mapa-color`)
+
+- **Pedido del usuario**: «Devuélvelo a color». Se quita el filtro gris `.tgray` (agregado en «mapas más sobrios») de «Mapa» (Mapbox)
+  y «Calles» (OpenStreetMap) en `js/map/map.js` y su regla en `css/base/design-system.css`.
+- **Pruebas**: `tests/e2e/ref1.js` ahora exige el mapa sin filtro gris; validación rápida 130 OK y regresiones ref1 y ui OK. No probado en el teléfono.
+
 ### 2026-12-11 / 12-12 (antes de este documento, ya publicados en `main`)
 
 Resumen por tema, con los commits del 12 de diciembre (el historial completo está en git):
@@ -1074,7 +1080,7 @@ Cada vez que se trabaje en un módulo:
 - Ahora usa el mismo `miniMap` de Historial (Mapbox «Mapa» → OpenStreetMap si falla; mapa claro), con caché. Mientras carga, o si no hay red, queda el trazo como antes.
 - Prueba nueva: `tests/e2e/home2.js` (falla con el código anterior). Pendiente: verlo en el teléfono.
 
-### 2026-12-20 — «Colorear la ruta» (Pendiente / Superficie / Viento) no se veía en el teléfono (rama `claude/brave-mayer-kb0jj9`, **sin publicar**)
+### 2026-12-20 — «Colorear la ruta» (Pendiente / Superficie / Viento) no se veía en el teléfono (rama `claude/brave-mayer-kb0jj9`, publicado, **Validado**)
 - Reporte del usuario: «Colorear la ruta no funciona según pendiente, viento y superficie».
 - Causa (probada con toques en un Pixel 7 simulado): el panel «Mapas» quedaba abierto y en el teléfono tapa casi todo el mapa
   visible, así que al elegir un color la ruta cambiaba detrás del panel y no se veía nada. Además el botón elegido quedaba
@@ -1084,7 +1090,7 @@ Cada vez que se trabaje en un módulo:
   volver al color normal; si falta el dato, la leyenda y un aviso dicen por qué (p. ej. «Elige fecha y hora… para ver el viento»);
   el botón elegido mantiene el color de acento. Sin cambios en el cálculo de colores (`segColors`) ni en los datos.
 - Prueba nueva: `tests/e2e/colorear.js` (falla con el código anterior). `validate --rapido` OK; regresiones `map4 ui cmp2 pl` OK.
-- Pendiente: probarlo en el teléfono.
+- **Validado** por el usuario en su teléfono Android (2026-12-20): funciona.
 
 ### 2026-12-20 — Planificador: tiempo según la pendiente y vuelta por tiempo (rama `claude/epic-wright-w1rwsd`, **sin publicar**)
 - Pedido del usuario: rescatar del planificador «Fogline» (artefacto propio) los puntos 2 y 3; el 3 va en el planificador de ruta.

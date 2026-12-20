@@ -32,7 +32,7 @@ const r=await p.evaluate(()=>({labs:[...document.querySelectorAll('#rvSum span')
 console.log(JSON.stringify(r));
 ok(r.labs.join()==='Distancia,Tiempo,Desnivel,Pendiente prom.','4 datos con etiqueta: '+r.labs.join(', '));ok(r.t==='San Cristóbal 19/12','nombre de la salida en la hoja');
 const mp=await p.evaluate(()=>({w:[...document.querySelectorAll('#rvMap path.leaflet-interactive')].map(e=>+e.getAttribute('stroke-width')),pins:[...document.querySelectorAll('#rvMap .rvpin b')].map(e=>e.textContent),gray:!!document.querySelector('#rvMap .tgray')}));
-ok(mp.w.length&&Math.max(...mp.w)<=6,'trazo fino en el mapa (máx. '+Math.max(...mp.w)+' px)');ok(mp.pins.join()==='INICIO,FIN','rótulos '+mp.pins.join(', '));ok(mp.gray,'mapa en gris sobrio');
+ok(mp.w.length&&Math.max(...mp.w)<=6,'trazo fino en el mapa (máx. '+Math.max(...mp.w)+' px)');ok(mp.pins.join()==='INICIO,FIN','rótulos '+mp.pins.join(', '));ok(!mp.gray,'mapa en colores (sin filtro gris, pedido del usuario)');
 ok(r.orange===1,'solo la subida principal en naranjo ('+r.orange+')');
 ok(r.orange>=1&&r.pill,'perfil gris con la subida en naranjo y rotulada');ok(r.btn.join()==='Exportar GPX,Navegar','botones: '+r.btn.join(', '));
 await p.screenshot({path:OUT+'ref1.png'});
