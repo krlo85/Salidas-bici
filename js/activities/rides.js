@@ -281,7 +281,7 @@ document.querySelector('.bnav').addEventListener('click',e=>{const b=e.target.cl
   showTab(b.dataset.tab);bnavMark()});
 function bnavMark(){const m=document.body.dataset.tab==='mine',g=document.body.dataset.seg==='prog',P=$('#bPerf'),H=$('.bnav [data-tab=mine]');
   if(P)P.toggleAttribute('aria-current',m&&g);if(H&&m&&g)H.removeAttribute('aria-current');
-  if(m){$('#secT').textContent=g?'Performance':'Historial';$('#secS').textContent=g?'Rendimiento, evolución y subidas':'Planificadas, cronología y rendimiento'}}
+  if(m){$('#secT').textContent=g?'Performance':'Historial';$('#secS').textContent=g?'Rendimiento, evolución y subidas':'Planificadas y cronología'}}
 $('#tab-plan .subnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('#tab-plan .subnav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const el=$('#'+b.dataset.go),side=document.querySelector('.side'),sub=$('#tab-plan .subnav');

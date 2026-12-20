@@ -13,7 +13,7 @@ async function seed(p){await p.evaluate(async()=>{
   const L=[mk('a',0,32,75,420,140),mk('b',2,55,130,900),mk('c',6,20,50,150,150),mk('d',9,80,200,1400),mk('e',16,40,95,300),mk('f',23,100,260,1800),
     mk('g',30,60,150,700),mk('h',37,25,60,200),mk('i',44,120,330,2200),mk('j',51,45,110,500),mk('k',400,70,180,1000)];
   await __t.storeNow(L)})}
-async function openPerf(p){await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#segG');await p.waitForTimeout(1200)}
+async function openPerf(p){await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#bPerf');await p.waitForTimeout(1200)}
 (async()=>{const b=await chromium.launch();
 for(const theme of ['claro','oscuro']){
   const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>fail(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::/.test(m.text()))fail('console: '+m.text())});

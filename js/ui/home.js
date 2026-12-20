@@ -34,7 +34,7 @@ function renderHome(){const box=$('#homeB');if(!box)return;let H='';
 const I_GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg>';
 $('#homeB').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const [k,id]=b.dataset.h.split(/:(.*)/);
   const seg=x=>{showTab('mine');$(x).click()};
-  if(k==='go')openGo();else if(k==='plan'&&id){viewRide(id)}else if(k==='plan')showTab('plan');else if(k==='ride')viewRide(id);else if(k==='hist')seg('#segH');else if(k==='perf')seg('#segG');
+  if(k==='go')openGo();else if(k==='plan'&&id){viewRide(id)}else if(k==='plan')showTab('plan');else if(k==='ride')viewRide(id);else if(k==='hist')seg('#segH');else if(k==='perf')$('#bPerf').click();
   else if(k==='climb')clHist();else if(k==='hz')hzOpen();else if(k==='cmp')cmOpen();else if(k==='tr')trOpen();else if(k==='set')showTab('set');
   else if(k==='food'){showTab('set');const t=$('#cNavS');if(t){if(t.classList.contains('fold')&&!t.classList.contains('open'))t.querySelector('.foldh').click();setTimeout(()=>($('#fDrink')||t).scrollIntoView({block:'center',behavior:'smooth'}),120)}}
   else if(k==='alt'){const a=(perfActs().acts.filter(x=>x.ok&&x.hasEl!==undefined)).slice(-1)[0];if(a)alOpen(a.id);else toast('Aún no hay salidas con altura para analizar')}});

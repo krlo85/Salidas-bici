@@ -14,7 +14,7 @@ const res=await p.evaluate(async()=>{
   L.push({id:'plan1',name:'Planificada',date:ymd(new Date()),time:'09:00',sport:'ruta',done:false,km:500,up:9000,wps:[],track:[],samples:[]});
   await __t.storeNow(L);const A=__t.perfActs();return {n:A.acts.length,bad:A.bad.map(x=>x.r.name+':'+x.why),dup:A.dup.map(x=>x.a.name+' = '+x.of.name)}});
 console.log(JSON.stringify(res));
-await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#segG');await p.waitForTimeout(1500);
+await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#bPerf');await p.waitForTimeout(1500);
 for(const f of ['week','month','90','year','all']){await p.click(`[data-pf="${f}"]`);await p.waitForTimeout(400);console.log(f,await p.evaluate(()=>[...document.querySelectorAll('.pk')].map(k=>k.querySelector('small').textContent+'='+k.querySelector('b').textContent+(k.querySelector('.pd')?' '+k.querySelector('.pd').textContent:'')).join(' | ')+' || '+(document.querySelector('.pcmp')?.textContent||'')))}
 await p.click('[data-pf="month"]');await p.waitForTimeout(500);await p.screenshot({path:OUT+'perf1.png',fullPage:false});
 await p.evaluate(()=>document.querySelector('#pcW').scrollIntoView({block:'center'}));await p.waitForTimeout(200);const fig=await p.$('#pcW');const bb=await fig.boundingBox();await p.mouse.move(bb.x+bb.width*0.9,bb.y+90);await p.waitForTimeout(200);await p.screenshot({path:OUT+'perf2.png'});

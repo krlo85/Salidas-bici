@@ -23,7 +23,7 @@ const res=await p.evaluate(async()=>{
   return {simAB:s1,simAC:s2,M:M.map(m=>({n:m.r.name,dist:Math.round(m.dist),v:m.v&&+m.v.toFixed(1),el:m.el,hr:m.hr,cad:m.cad,pw:m.pw,altMax:m.altMax,dn:m.dn,kcal:m.kcal,load:m.load&&m.load.v,zones:m.zones&&m.zones.map(Math.round),reg:m.reg&&+m.reg.toFixed(1),climbs:m.climbs}))}});
 console.log(JSON.stringify(res,null,0));
 // abrir desde Rendimiento
-await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#segG');await p.waitForTimeout(1200);await p.click('#pCmp');await p.waitForTimeout(300);
+await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#bPerf');await p.waitForTimeout(1200);await p.click('#pCmp');await p.waitForTimeout(300);
 console.log('lista:',await p.evaluate(()=>[...document.querySelectorAll('.cmpick b:not(.cmtag)')].map(x=>x.textContent).join(' | ')));
 for(const id of ['a','b'])await p.click(`[data-cms="${id}"]`),await p.waitForTimeout(500);
 await p.waitForTimeout(800);

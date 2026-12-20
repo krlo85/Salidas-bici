@@ -22,7 +22,7 @@ await p.evaluate(async()=>{
   await __t.storeNow([mk('A','Salida A','2026-11-20',A,-70.6,1),mk('B','Salida B','2026-12-05',B,-70.6,7),mk('C','Salida C','2026-12-01',C,-70.4,3)]);
   localStorage.setItem('t-orig',JSON.stringify(__t.load()))});
 await p.reload();await p.waitForTimeout(1200);
-await p.click('.bnav [data-tab=mine]');await p.click('#segG');await p.waitForTimeout(800);await p.click('#pClimbs');await p.waitForTimeout(1500);
+await p.click('.bnav [data-tab=mine]');await p.click('#bPerf');await p.waitForTimeout(800);await p.click('#pClimbs');await p.waitForTimeout(1500);
 ok(/BiciCleteam\s*Performance/i.test(await p.textContent('#clh .clhti small'))&&(await p.textContent('#clh .clhti h3'))==='Análisis de Ascensos','encabezado Performance + título');
 ok(await p.isVisible('[data-cltab=cmp]')&&await p.isVisible('[data-cltab=rec]'),'pestañas visibles');
 const kp=await p.evaluate(()=>[...document.querySelectorAll('.asck small')].map(x=>x.textContent));ok(JSON.stringify(kp)==='["Tiempo","Desnivel +","Distancia","Pendiente media"]','tarjeta de métricas: '+kp);

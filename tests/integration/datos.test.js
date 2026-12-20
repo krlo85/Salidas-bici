@@ -45,7 +45,9 @@ module.exports=[
    const T=new Date(),M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];const a=await st();
    t.eq(a.mes,M[T.getMonth()]+' '+T.getFullYear(),0,'mes actual');t.eq(a.dias,new Date(T.getFullYear(),T.getMonth()+1,0).getDate(),0,'días del mes');t.ok(a.sig,'no avanza más allá del mes actual')}},
  {name:'navegación entre pantallas sin errores',run:async(p,t)=>{await seed(p);for(const tab of ['home','plan','mine','set','home']){await p.click(tab==='set'?'#bSet':`.bnav [data-tab=${tab}]`);await p.waitForTimeout(250);t.eq(await p.evaluate(()=>document.body.dataset.tab),tab)}
-   for(const s of ['#segP','#segH','#segG']){await p.click('.bnav [data-tab=mine]');await p.click(s);await p.waitForTimeout(250)}
+   for(const s of ['#segP','#segH']){await p.click('.bnav [data-tab=mine]');await p.click(s);await p.waitForTimeout(250)}
+   /* Historial ya no repite «Rendimiento»: ese panel es el botón Performance (pedido del usuario, 2026-12-20) */
+   t.ok(!(await p.isVisible('#segG')),'Historial sin la pestaña Rendimiento repetida');
    await p.click('#bPerf');await p.waitForTimeout(300);t.eq(await p.evaluate(()=>document.body.dataset.seg),'prog',0,'Performance en la barra');
    for(const f of ['hzOpen','cmOpen','trOpen','clHist']){await p.evaluate(f=>__t[f](),f);await p.waitForTimeout(300);t.ok(await p.evaluate(()=>!!document.querySelector('.sheet:not([hidden])')),f+' abre');await p.evaluate(()=>document.querySelectorAll('.sheet').forEach(x=>x.hidden=true))}}},
 ];
