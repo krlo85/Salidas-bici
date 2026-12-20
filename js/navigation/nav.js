@@ -64,7 +64,7 @@ function startNav(forceFree){
   if(recPend&&!recResume){recShow();return}
   const free=forceFree===true||track.length<2;
   nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();
-  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nCop').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
+  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=free||!simOn();$('#nMoreBox').hidden=true;$('#nCop').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   locStop();if(locDot){locDot.remove();locAcc.remove();locDot=locAcc=null}try{photoG.clearLayers()}catch(e){}
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'meic',html:'<div class="me"><svg viewBox="0 0 30 30"><circle class="mec" cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><circle class="med" cx="15" cy="15" r="4" fill="#fff"/><path class="mea" d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);
@@ -324,7 +324,8 @@ function openGo(){
 }
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
 $('#goRoute').onclick=()=>{$('#mGo').hidden=true;startNav(false)};$('#goFree').onclick=()=>{$('#mGo').hidden=true;startNav(true)};$('#goClose').onclick=()=>$('#mGo').hidden=true;holdBtn($('#nStop'),stopNav,'Mantén presionado Terminar para cerrar la navegación');$('#nSim').onclick=toggleSim;$('#nBack').onclick=backToRoute;
-const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')==='1'}catch(e){return false}};
+/* «Simular» en Navegar → Más: activado de fábrica desde 2026-12-20 (pedido del usuario: tocar Navegar y poder simular); solo con ruta planificada */
+const simOn=()=>{try{return localStorage.getItem('salidas-bici-simular')!=='0'}catch(e){return true}};
 $('#simOn').checked=simOn();$('#cproOn').checked=cproOn();$('#cproOn').onchange=e=>{try{localStorage.setItem('salidas-bici-cpro',e.target.checked?'1':'0')}catch(x){}};$('#toneOn').checked=tonesOn();$('#toneOn').onchange=e=>{try{localStorage.setItem('salidas-bici-tonos',e.target.checked?'1':'0')}catch(x){}};
 $('#toneTest').onclick=()=>{audioOn();const k=['climb','turn','off','food'],L={climb:'Subida',turn:'Giro',off:'Fuera de ruta',food:'Comer'};k.forEach((x,i)=>setTimeout(()=>{cue(x);toast(L[x])},i*2200))};try{$('#dayOn').checked=localStorage.getItem('salidas-bici-dia')!=='0'}catch(e){}$('#dayOn').onchange=e=>{try{localStorage.setItem('salidas-bici-dia',e.target.checked?'1':'0')}catch(x){}};$('#simOn').onchange=e=>{try{localStorage.setItem('salidas-bici-simular',e.target.checked?'1':'0')}catch(x){}};
 $('#nMore').onclick=()=>{const b=$('#nMoreBox'),o=b.hidden;b.hidden=!o;$('#nMore').setAttribute('aria-expanded',String(o))};
