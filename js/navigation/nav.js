@@ -64,7 +64,7 @@ function startNav(forceFree){
   if(recPend&&!recResume){recShow();return}
   const free=forceFree===true||track.length<2;
   nav={forceFree:free,voice:true,follow:true,sim:null,watch:null,wake:null,spd:null,last:null,hdg:0,page:1,rec:newRec(Date.now())};navReset();findGhost();if(grp)grpWatchStop();
-  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
+  $('#nVoice').textContent='Voz: sí';$('#nSim').textContent='Simular';$('#nSim').hidden=!simOn();$('#nMoreBox').hidden=true;$('#nCop').hidden=true;$('#nMore').setAttribute('aria-expanded','false');
   document.body.classList.add('nav');document.body.classList.toggle('saver',saver);scrollTo(0,0);setTimeout(()=>map.invalidateSize(),60);
   locStop();if(locDot){locDot.remove();locAcc.remove();locDot=locAcc=null}try{photoG.clearLayers()}catch(e){}
   meM=L.marker(free?map.getCenter():[track[0][0],track[0][1]],{icon:L.divIcon({className:'meic',html:'<div class="me"><svg viewBox="0 0 30 30"><circle class="mec" cx="15" cy="15" r="12" fill="#1a73e8" stroke="#fff" stroke-width="3"/><circle class="med" cx="15" cy="15" r="4" fill="#fff"/><path class="mea" d="M15 6l6 13-6-3.5-6 3.5z" fill="#fff"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:1000}).addTo(map);

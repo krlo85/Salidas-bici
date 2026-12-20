@@ -55,4 +55,9 @@ Un bus mínimo, `navBus`, con `on` y `emit`, en `js/navigation/nav.js`. Se agreg
   - que el aviso visual de la curva se conserve;
   - que se abra una sola captura de GPS;
   - que un oyente que falla no detenga la navegación.
-- Pendiente: el módulo Smart Copilot en sí (recomendaciones). Debe escuchar `navBus` y hablar solo con `say()`.
+## Módulo de recomendaciones (2026-12-20, `js/navigation/copilot.js`)
+- Escucha `navBus` y muestra un consejo en la tarjeta «Copiloto» (`#nCop`, panel inferior de navegación) durante 25 s.
+- Voz: solo agrega un consejo corto con `say()` (antes de una subida, al empezar una subida con un tramo más duro adelante, en la cima y en la curva). Nunca repite el aviso existente.
+- Usa solo datos existentes: `c.avg`, `c.len`, `c.max`, los tramos de 500 m de ClimbPro (`climbSegs`) y `cv.ang`/`cv.side`.
+- Se apaga en «Más ▾ → Copiloto: no» (`salidas-bici-copiloto`). Los avisos, umbrales y tonos de siempre no cambian.
+- Prueba: `tests/e2e/copilot2.js`.

@@ -21,6 +21,7 @@ Orden de carga (el mismo del script original):
 15. js/routing/ports.js
 16. js/backup/backup.js
 17. js/routing/extras.js
+17a. js/navigation/copilot.js (Smart Copilot: consejos en navegación; solo escucha navBus y habla con say())
 18. js/share/share.js
 19. js/activities/fly3d.js
 20. js/activities/photos.js

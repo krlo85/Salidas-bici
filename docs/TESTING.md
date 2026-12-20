@@ -38,6 +38,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | perf2 | Performance M1: indicadores, evolución anual, tabla de salidas → comparador, colores oficiales por métrica claro/oscuro, extensiones, error controlado |
 | asc3 | Performance M3: Análisis de Ascensos (pestañas, colores del perfil, métricas on/off, lectura al tocar, nombre propio, comparador con sectores y conclusión, récords, salidas intactas), claro y oscuro |
 | copilot | Smart Copilot: eventos de navBus en orden (subida, km, últimos 400 m, cima, curva, llegada, tick), mismos avisos, un solo GPS, oyente con error |
+| copilot2 | Copiloto visible: tarjeta «Copiloto» con consejos antes y durante la subida, cima, curva y llegada; voz por la misma cola sin repetir avisos; «Más ▾ → Copiloto: no» la apaga y se guarda |
 | cpro | Vista de subida en navegación: sin «Faltan»/«Por subir», perfil chico, «Este tramo» visible, sin zoom en navegación |
 | ref1 | Identidad de las referencias: modo claro por defecto, barra Inicio · Rutas · Navegar · Performance · Historial (Ajustes en el engranaje), hoja de la ficha a pantalla completa con 4 datos, perfil gris con la subida en naranjo y botones  Trazo fino, INICIO/FIN, mapa gris, Performance sin buscador. |
 | ref2 | Ciclocomputador como la referencia «Ciclismo en vivo»: fondo blanco y recuadros grises, orden velocidad·potencia·FC·cadencia·desnivel, encabezado, GPS y sensores, media/máx., pulso con zona y barra, perfil con la posición, «Pausa» naranja, modo claro |

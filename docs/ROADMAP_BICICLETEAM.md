@@ -1062,3 +1062,9 @@ Cada vez que se trabaje en un módulo:
 - Performance ya no muestra las pestañas «Planificadas · Cronología · Rendimiento» ni el buscador de salidas (eso queda en Historial).
 - Diagnóstico Mapbox: el APK publicado no trae la clave (en GitHub el secreto `MAPBOX_PK` llega vacío) → usa OpenStreetMap. Falta crear el secreto (guía pendiente con el usuario).
 - Pruebas: `ref1` amplía 5 controles (fallan con el código anterior). Pendiente: teléfono.
+
+### 2026-12-20 — Smart Copilot visible: consejos en navegación (rama `claude/quirky-lovelace-ojr2pr`, **sin publicar**)
+- Pedido del usuario: «dónde veo el copiloto» → armar el módulo de recomendaciones.
+- `js/navigation/copilot.js`: tarjeta «Copiloto» en el panel de navegación con consejos antes y durante la subida, en la cima, en curvas cerradas en bajada, fuera de ruta y al llegar. Se integra a los avisos existentes vía `navBus`: no los cambia ni los repite; la voz suma un consejo corto por la misma cola.
+- Botón «Más ▾ → Copiloto: sí/no» (se recuerda). Detalle: `docs/SMART_COPILOT_AUDITORIA.md`.
+- Prueba nueva: `tests/e2e/copilot2.js` (falla con el código anterior). Pendiente: probarlo en el teléfono.
