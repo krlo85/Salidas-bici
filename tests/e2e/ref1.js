@@ -22,7 +22,10 @@ ok(await p.evaluate(()=>document.body.dataset.seg==='prog'&&/Panel de rendimient
 ok(!(await p.isVisible('#tlQ'))&&!(await p.isVisible('#plQ'))&&!(await p.isVisible('#segH')),'Performance no repite el buscador ni las pestañas del Historial');
 ok(await p.evaluate(()=>document.querySelector('#bPerf').hasAttribute('aria-current')&&document.querySelector('#secT').textContent==='Performance'),'Performance marcado y con su título');
 await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(500);ok(await p.evaluate(()=>document.body.dataset.seg!=='prog'&&!document.querySelector('#rides').hidden),'Historial muestra las salidas');
-await p.evaluate(()=>__t.viewRide('A'));await p.waitForTimeout(900);await p.click('#rvs-e button.rvsh2');await p.waitForTimeout(800);
+await p.evaluate(()=>__t.viewRide('A'));await p.waitForTimeout(900);
+{const g=await p.evaluate(()=>{const e=document.querySelector('#rvs-e svg[data-k]');return{or:e.querySelectorAll('path[stroke="var(--orange)"]').length,bands:[...e.querySelectorAll('path[opacity=".4"]')].length}});
+ ok(g.or===1&&g.bands===0,'perfil de la ficha como la referencia: gris con la subida en naranjo, sin bandas de colores ('+JSON.stringify(g)+')')}
+await p.click('#rvs-e button.rvsh2');await p.waitForTimeout(800);
 const r=await p.evaluate(()=>({labs:[...document.querySelectorAll('#rvSum span')].map(s=>s.textContent),t:document.querySelector('#rvPT').textContent,
   orange:document.querySelectorAll('#rvChart path[stroke="var(--orange)"]').length,pill:/Subida \d/.test(document.querySelector('#rvChart').textContent),
   btn:[...document.querySelectorAll('#rvPan .rvpb button')].filter(b=>!b.hidden).map(b=>b.textContent.trim())}));
