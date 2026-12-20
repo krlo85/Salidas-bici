@@ -6,21 +6,30 @@ const map=L.map('map',{zoomControl:false}).setView([-33.44,-70.62],12);
 const TCACHE='bicicleteam-teselas',tKey=u=>u.replace(/\/\/[abcd]\./,'//a.').replace('@2x.png','.png');/* @2x: sin señal se usa la tesela normal guardada */
 const CachedTiles=L.TileLayer.extend({createTile(c,done){
   const img=document.createElement('img'),url=this.getTileUrl(c);img.alt='';img.setAttribute('role','presentation');
+  L.DomEvent.on(img,'load',()=>{this._ok=(this._ok||0)+1});
+  /* respaldo: si una capa con «fb» (Mapbox) no carga ninguna tesela (sin cuota, clave rechazada, sin red), pasa a OpenStreetMap */
+  L.DomEvent.on(img,'error',()=>{const fb=this.options.fb;if(fb&&!this._ok&&(this._bad=(this._bad||0)+1)>=3){this.options.fb=null;Object.assign(this.options,{tileSize:256,zoomOffset:0,maxZoom:19,attribution:'© OpenStreetMap'});this.setUrl(fb)}});
   L.DomEvent.on(img,'load',L.Util.bind(this._tileOnLoad,this,done,img));L.DomEvent.on(img,'error',L.Util.bind(this._tileOnError,this,done,img));
   if(!('caches' in window)){img.src=url;return img}
   caches.open(TCACHE).then(ca=>ca.match(tKey(url))).then(r=>r&&r.blob()).then(b=>{if(b&&b.size){const o=URL.createObjectURL(b);img.addEventListener('load',()=>URL.revokeObjectURL(o),{once:true});img.src=o}else img.src=url}).catch(()=>{img.src=url});
   return img}});
 const tileLayer=(u,o)=>new CachedTiles(u,o);
+/* Mapbox (autorizado por el usuario el 2026-12-20, con su cuenta): clave PÚBLICA «pk.», hecha para ir dentro de apps y webs;
+   no da acceso a la cuenta. No está en el repositorio: tools/build.js la pone al armar la app (secreto MAPBOX_PK de GitHub o
+   archivo local .mapbox-pk). Sin clave no hay capa «Mapa» y se usa OpenStreetMap. Si Mapbox se rechaza o se acaba la cuota,
+   la capa pasa sola a OpenStreetMap («Calles»). */
+const MAPBOX_PK='__MAPBOX_PK__',MB=/^pk\./.test(MAPBOX_PK),OSM_URL='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const layers={
- /* Calles (predeterminado): OpenStreetMap. El «Oscuro» (mapa claro invertido con un filtro) se quitó a pedido del
+ /* Mapa (predeterminado): Mapbox Outdoors, claro, con senderos y curvas de nivel; Calles: OpenStreetMap. El «Oscuro» (mapa claro invertido con un filtro) se quitó a pedido del
     usuario (2026-12-20): se leía mal, sobre todo al sol.
     CARTO Voyager («Mapa») se quitó el 2026-12-20: en el teléfono mostraba «API KEY REQUIRED» y la app no lleva claves. */
- 'Calles':tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
+ ...(MB?{'Mapa':tileLayer('https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/512/{z}/{x}/{y}{r}?access_token='+MAPBOX_PK,{tileSize:512,zoomOffset:-1,maxZoom:20,keepBuffer:1,fb:OSM_URL,attribution:'© Mapbox © OpenStreetMap'})}:{}),
+ 'Calles':tileLayer(OSM_URL,{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
  'Ciclovías':tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
  'Topográfico':tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
-/* preferencia guardada: 'Oscuro' o 'Mapa' (ya no existen) o vacía → 'Calles'; las demás se respetan */
-let baseName='Calles';try{let v=localStorage.getItem('salidas-bici-capa');
+/* preferencia guardada: 'Oscuro' (ya no existe) o vacía → 'Mapa' (Mapbox); las demás se respetan */
+let baseName=MB?'Mapa':'Calles';try{let v=localStorage.getItem('salidas-bici-capa');
   if(layers[v])baseName=v;else if(v)localStorage.removeItem('salidas-bici-capa')}catch(e){}
 layers[baseName].addTo(map);
 /* modo claro / oscuro */
@@ -33,7 +42,7 @@ $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');i
 try{mqLight.addEventListener('change',themeApply)}catch(e){}
 setTimeout(themeApply,0);
 const colLayer=L.layerGroup();
-const LDESC={'Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
+const LDESC={'Mapa':'Mapbox: claro, senderos y relieve','Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
 function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy" src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');{const sw=$('#swCols');if(sw)sw.checked=map.hasLayer(colLayer)}}

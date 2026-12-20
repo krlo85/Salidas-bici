@@ -1029,3 +1029,14 @@ Cada vez que se trabaje en un módulo:
   (detector existente `findClimbsIn`) y la principal rotulada, botones «Exportar GPX» y «Navegar».
 - Prueba nueva: `tests/e2e/ref1.js` (falla con el código anterior). Pendiente: siguientes pantallas (Inicio, ciclocomputador,
   navegación, evolución y análisis) y la prueba en el teléfono.
+
+### 2026-12-20 — Mapa con Mapbox (misma rama)
+- Pedido del usuario: usar Mapbox. Creó su cuenta y entregó su clave pública `pk.` (excepción a «sin claves» autorizada por él;
+  la clave pública está hecha para ir en apps y no da acceso a la cuenta).
+- La clave NO está en el repositorio (GitHub la bloqueó al subirla): `tools/build.js` la pone al armar la app desde el
+  secreto `MAPBOX_PK` de GitHub Actions (workflows Pages y Android) o del archivo local `.mapbox-pk` (ignorado por git).
+  Sin clave no aparece «Mapa» y se usa OpenStreetMap.
+- «Mapa» = Mapbox Outdoors (claro, senderos, relieve), predeterminado; miniaturas y tarjetas también. Si Mapbox no responde
+  (cuota, clave rechazada, sin red), la capa pasa sola a OpenStreetMap. Siguen Calles, Ciclovías, Topográfico y Satélite.
+- Pruebas: `tests/integration/mapas.test.js` (4 casos) y `tests/e2e/map4.js`. No se pudo ver Mapbox real en el entorno de
+  pruebas (sin acceso a api.mapbox.com): pendiente verlo en el teléfono.

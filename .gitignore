@@ -3,3 +3,4 @@ dist/
 tests/out/
 node_modules/
 _prod.html
+.mapbox-pk

@@ -13,7 +13,9 @@ App de ciclismo (web + Android con Capacitor). El usuario escribe en español: r
 - La app se arma con `node tools/build.js <salida.html>` (une los módulos en un solo script, igual al original).
 - Salidas solo con `load()` / `store()` / `storeNow()` (`js/database/rides-store.js`). Sin cambios de esquema sin migración y respaldo.
 - Sin claves ni secretos en el frontend. Strava sigue sin habilitar (método manual con GPX).
-- Mapa: de imágenes; predeterminado OpenStreetMap («Calles»). CARTO se quitó: exige clave («API KEY REQUIRED»). Sin mapa oscuro (pedido del usuario, 2026-12-20). OpenFreeMap quedó en pausa en la rama `claude/ofm-fix`.
+- Mapa: de imágenes; predeterminado Mapbox Outdoors («Mapa») con la clave PÚBLICA `pk.` del usuario (excepción autorizada por él el
+  2026-12-20; nunca una clave `sk.`); la clave no va en el repo: la pone `tools/build.js` desde el secreto `MAPBOX_PK`
+  o `.mapbox-pk`; si Mapbox falla pasa solo a OpenStreetMap («Calles»). CARTO se quitó: exige clave. Sin mapa oscuro (pedido del usuario, 2026-12-20). OpenFreeMap quedó en pausa en la rama `claude/ofm-fix`.
 
 ## Pruebas (Playwright + Chromium)
 - Cambio chico (texto, estilo, un botón): `node tools/validate.js --rapido` (≈ 2 min) más las regresiones de la

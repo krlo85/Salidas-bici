@@ -21,6 +21,8 @@ jobs:
       - uses: actions/configure-pages@v5
       # Solo se publica la app web: nada de la carpeta android ni de los workflows
       - name: Armar el sitio y marcar versión
+        env:
+          MAPBOX_PK: ${{ secrets.MAPBOX_PK }}
         run: |
           mkdir -p _site
           node tools/build.js _site/index.html

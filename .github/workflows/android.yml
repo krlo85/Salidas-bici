@@ -37,6 +37,8 @@ jobs:
           node-version: '22'
       # La app web va dentro del APK (antes se cargaba desde GitHub Pages y sin señal no abría)
       - name: Copiar la app web al APK
+        env:
+          MAPBOX_PK: ${{ secrets.MAPBOX_PK }}
         run: |
           mkdir -p android/www
           node tools/build.js android/www/index.html
