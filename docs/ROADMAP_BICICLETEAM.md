@@ -1111,3 +1111,17 @@ Cada vez que se trabaje en un módulo:
 - Fuera de Rutas el generador automático de vueltas (distancia y tiempo usaban el mismo armado, con las mismas pendientes): sección en `index.html`, `makeLoop`/`trimSpurs`/`destPt` en `js/navigation/nav.js`, estilos `.lgen` y `tests/integration/vuelta.test.js`.
 - Se mantiene: planificación manual (paradas, «Cerrar circuito», «Invertir», «Abrir GPX») y el tiempo según la pendiente (`paceV`/`planHours`).
 - Prueba nueva: `tests/e2e/sinvuelta.js` (falla con el código anterior). Pendiente: teléfono.
+
+### 2026-12-20 — Simulación en el teléfono: no avanzaba y volvía a la posición real (rama `claude/zen-dirac-goxc7i`)
+- **Pedido del usuario** (video del teléfono, ⋮ › «Simular navegación» en «Yerba loca»): el marcador quedaba en su posición real, gris
+  y con el círculo de precisión del GPS (la simulación no corría) y no avanzaba por la ruta.
+- **Causas encontradas**: (1) la simulación avanzaba con `requestAnimationFrame` y con pasos de 0,1 s como máximo por cuadro: si el
+  teléfono no entrega cuadros, o un paso fallaba, quedaba quieta sin avisar; (2) si el GPS real ya te ponía sobre la ruta, partía desde
+  tu posición y no desde el inicio.
+- **Cambio** (`toggleSim`/`simStop` en `js/navigation/nav.js`): avanza con un reloj (`setInterval`, 200 ms) según el tiempo real a 10×;
+  un error en un paso no la detiene y se muestra una vez en pantalla («Simulación: …»); parte del inicio de la ruta salvo que ya hayas
+  pedaleado más de 200 m por ella. `simRide` (`js/activities/rides.js`) arranca la simulación aunque falle algo al abrir la navegación y
+  lo muestra («Navegación: …»). Sin cambios en las salidas guardadas.
+- **Pruebas**: `tests/e2e/sim-android.js` nueva (puente nativo simulado, GPS real fijo sobre la ruta cada segundo, toques de Pixel 7 y sin
+  cuadros de animación; por Navegar › Más › Simular y por ⋮ › «Simular navegación»): falla con el código anterior en las dos causas.
+  Regresión `sim sim-android ui cc copilot map4` OK. Android real **pendiente**: no se pudo reproducir la falla exacta del teléfono.
