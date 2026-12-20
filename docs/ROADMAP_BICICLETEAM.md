@@ -1127,7 +1127,7 @@ Cada vez que se trabaje en un módulo:
   Regresión `sim sim-android ui cc copilot map4` OK. Android real **pendiente**: no se pudo reproducir la falla exacta del teléfono.
 - **Publicado** el 2026-12-20 con autorización del usuario.
 
-### 2026-12-20 — Historial sin la pestaña «Rendimiento» repetida (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
+### 2026-12-20 — Historial sin la pestaña «Rendimiento» repetida (rama `claude/zen-dirac-goxc7i`; publicado el 2026-12-20 con autorización del usuario)
 - **Pedido del usuario**: «Performance e Historial › Rendimiento es lo mismo». Era el mismo panel por dos caminos.
 - **Cambio**: Historial queda con Planificadas y Cronología (`#segG` oculto en `index.html`, subtítulo «Planificadas y cronología»);
   el panel sigue en el botón Performance de la barra, y el acceso «Rendimiento» de Inicio abre Performance (`js/ui/home.js`). No se quita
