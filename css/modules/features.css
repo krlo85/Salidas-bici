@@ -129,7 +129,7 @@ html.light .tlc{background:#fff;border-color:var(--line)}
 html.light button{border-color:#d3d8df;color:var(--ink)}html.light button:hover{background:#0000000a}
 html.light button.pri{color:var(--on-pri)}
 html.light input,html.light textarea,html.light .sel,html.light select{background:#f6f7f9!important;color:var(--ink)!important;border-color:var(--line)!important}
-html.light .seg,html.light .tabs,html.light .sports button,html.light .mini div,html.light .wx div,html.light .wroute>div,html.light .bar,html.light .rides .d,html.light .gopt,html.light .gchip,html.light .gbar,html.light .lgen,html.light .cpt .sports button{background:#f1f3f6}
+html.light .seg,html.light .tabs,html.light .sports button,html.light .mini div,html.light .wx div,html.light .wroute>div,html.light .bar,html.light .rides .d,html.light .gopt,html.light .gchip,html.light .gbar,html.light .cpt .sports button{background:#f1f3f6}
 html.light .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0000001f}
 html.light .bnav{background:#fffffff2;border-top-color:var(--line);box-shadow:0 -2px 12px #0000000f}html.light .bnav .go .ic{border-color:#fff}html.light .bnav button{color:#6b7380}
 html.light .modal .box,html.light .lpick,html.light .leaflet-popup-content-wrapper,html.light .leaflet-popup-tip{background:#fff;color:var(--ink);border-color:var(--line)}
