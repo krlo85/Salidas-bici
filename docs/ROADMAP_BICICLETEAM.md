@@ -141,6 +141,16 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-20 — Entrenador: panel propio dentro de Performance (rama `claude/jolly-fermi-ktj6h7`, **sin publicar**)
+- **Pedido del usuario**: «quiero el entrenador en un panel diferente a rendimiento pero dentro de Performance».
+- **Cambio**: Performance tiene arriba un selector «Rendimiento | Entrenador». «Rendimiento» es el panel de siempre (sin cambios);
+  «Entrenador» muestra el entrenador completo en su propio panel. Nueva función `perfPane` en `js/statistics/performance.js` (registro de
+  paneles); se quitan la pantalla aparte `#cow` y la tarjeta del entrenador dentro del panel de rendimiento. Inicio (acceso y tarjeta de
+  la próxima sesión) abre Performance → Entrenador. Archivos: `index.html`, `js/statistics/performance.js`, `js/coach/ui.js`,
+  `css/modules/coach.css`, docs.
+- **Pruebas**: `tests/e2e/coach.js` exige el selector y los dos paneles separados (falla con el código anterior); `validate.js --rapido`
+  149 OK, 0 fallidas; regresión `coach perf perf2 home home2 ui ref1 tr cmp2 asc3 hz` OK. **Pendiente: teléfono.**
+
 ### 2026-12-20 — Planificador de entrenamiento + Entrenador inteligente IA (rama `claude/jolly-fermi-ktj6h7`; publicado el 2026-12-20 con autorización del usuario, app-v107)
 - **Pedido del usuario**: módulo único «Planificador de entrenamiento y Entrenador inteligente IA» (perfil deportivo, objetivos, planes
   con bloques, calendario, análisis de datos reales, adaptación con autorización, progreso, conversación, IA desacoplada con respaldo de

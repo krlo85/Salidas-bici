@@ -5,9 +5,10 @@ y conversa. Gratis, sin suscripción ni partes bloqueadas. **Orientación deport
 de la salud.**
 
 ## Dónde está
-- **Inicio → Accesos → Entrenador**, y la tarjeta «Entrenador · próxima sesión» de Inicio (si hay plan).
-- **Performance → tarjeta «Entrenador» → Abrir entrenador** (extensión `perfRegister`, no toca `renderPerf`).
-- Pantalla `#cow` con 7 secciones: **Resumen · Calendario · Plan · Progreso · Entrenador (conversación) · Objetivos · Perfil**.
+- **Performance → selector «Rendimiento | Entrenador» → Entrenador**: un panel propio dentro de Performance, distinto del panel de
+  rendimiento (pedido del usuario, 2026-12-20). Se registra con `perfPane` (`statistics/performance`); el panel de rendimiento no cambia.
+- **Inicio → Accesos → Entrenador** y la tarjeta «Entrenador · próxima sesión» de Inicio abren ese panel (`coOpen`).
+- 7 secciones: **Resumen · Calendario · Plan · Progreso · Entrenador (conversación) · Objetivos · Perfil**.
 
 ## Auditoría previa (2026-12-20)
 | Necesidad | Ya existía (se reutiliza) | Nuevo |
@@ -27,7 +28,7 @@ de la salud.**
 | `js/coach/coach.js` | datos (`co`, `coSave`), catálogos, perfil unido `coAth()` con origen de cada dato, `coSetProf`, zonas `coHz`/`coPz`, análisis `coAnalyze`, `coTrend`, `coSW`, `coReadyFor`, `coRecov`, reportes `coReport`/`coRep` |
 | `js/coach/planner.js` | `coPlan(kind, goal)`, `coGoalEval`, `coSes` (estructura de cada sesión), `coAccept`, seguimiento `coSt`/`coWeek`/`coNext`, cambios `coEdit`/`coExtra`, adaptación `coReview`/`coReviewRun`/`coDecide` |
 | `js/coach/chat.js` | proveedores `coAI`, reglas locales `coAnswer`, contexto `coCtx`, `coAsk` |
-| `js/coach/ui.js` | pantallas, ventanas (sesión, ¿cómo te sientes?, sesión fuera de plan), tarjeta de Performance |
+| `js/coach/ui.js` | panel «Entrenador» de Performance (`perfPane`), ventanas (sesión, ¿cómo te sientes?, sesión fuera de plan) |
 | `css/modules/coach.css` | estilos (solo tokens: sigue el tema claro/oscuro y los colores por métrica) |
 
 ## Datos

@@ -6,7 +6,9 @@ let coTab='res',coCalV='w',coCalA=null,coCalSel=null,coProgP=12,coPrev=null;
 const CO_TABS=[['res','Resumen'],['cal','Calendario'],['plan','Plan'],['prog','Progreso'],['chat','Entrenador'],['goal','Objetivos'],['prof','Perfil']];
 const CO_STL={done:['Completada','var(--ok)'],det:['Realizada (salida detectada)','var(--ok)'],skip:['Omitida','#9aa3ab'],miss:['Sin hacer','#d7263d'],pend:['Pendiente','var(--m-spd)'],rest:['Descanso','#9aa3ab']};
 const coIntC=ty=>ty==='descanso'?'#9aa3ab':ty==='rec'?'#9aa3ab':ty==='res'||ty==='largo'||ty==='b2b'?MC.alt:ty==='tempo'||ty==='fuerza'?MC.pw:ty==='evento'?'var(--route)':MC.hr;
-function coOpen(tab){if(tab)coTab=tab;$('#cow').hidden=false;$('#cow').scrollTop=0;if(co.plan)coReviewRun(false);coRender()}
+/* el Entrenador es un panel de Performance (selector «Rendimiento | Entrenador»); coOpen lo abre desde Inicio u otras pantallas */
+function coOpen(tab){if(tab)coTab=tab;perfPan='coach';$('#bPerf').click()}
+perfPane({id:'coach',n:'Entrenador',render:host=>{host.innerHTML='<h2 class="ptitle">Entrenador<small>BiciCleteam Performance</small></h2><nav class="cotabs" id="coTabs" aria-label="Secciones del entrenador"></nav><div id="coB"></div>';if(co.plan)coReviewRun(false);coRender()}});
 function coRender(){$('#coTabs').innerHTML=CO_TABS.map(([k,n])=>`<button data-co="tab:${k}"${coTab===k?' aria-current="page"':''}>${n}</button>`).join('');
   const b=$('#coB');try{b.innerHTML=({res:coHomeH,cal:coCalH,plan:coPlanH,prog:coProgH,chat:coChatH,goal:coGoalH,prof:coProfH}[coTab]||coHomeH)()}catch(e){b.innerHTML=`<div class="card"><p class="note">No se pudo mostrar esta sección (${esc(e.message)}). Tus datos no cambiaron.</p></div>`;console.error(e)}
   requestAnimationFrame(()=>{try{coAfter()}catch(e){}});const a=$('#coTabs [aria-current]');if(a)a.scrollIntoView({block:'nearest',inline:'center'})}
@@ -186,21 +188,20 @@ function coAfter(){const A=coAnalyze(),T=parseYmd(ymd(new Date()));
 
 /* ---------- eventos ---------- */
 const coVal=id=>{const e=$(id);return e?e.value:''};
-$('#cow').addEventListener('click',async e=>{const q=e.target.closest('[data-coq]');if(q){coTab='chat';await coSend(q.dataset.coq);return}
+$('#formBox').addEventListener('click',async e=>{if(!e.target.closest('#pPane #coB, #pPane #coTabs'))return;const q=e.target.closest('[data-coq]');if(q){coTab='chat';await coSend(q.dataset.coq);return}
   const d=e.target.closest('[data-cod]');if(d){d.setAttribute('aria-pressed',d.getAttribute('aria-pressed')==='true'?'false':'true');return}
   const b=e.target.closest('[data-co]');if(!b)return;coAct(b.dataset.co)});
 $('#coM').addEventListener('click',e=>{if(e.target.id==='coM'){$('#coM').hidden=true;return}const k=e.target.closest('[data-cork]');if(k){$('#coRK').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===k?'true':'false'));return}
   const b=e.target.closest('[data-co]');if(b)coAct(b.dataset.co)});
-$('#cowBack').onclick=()=>{$('#cow').hidden=true;$('#coM').hidden=true;try{renderHome()}catch(e){}};
-$('#cow').addEventListener('submit',e=>{if(e.target.id!=='coForm')return;e.preventDefault();const v=$('#coQ').value;$('#coQ').value='';coSend(v)});
-$('#cow').addEventListener('change',e=>{const g=e.target.closest('[data-cog2]');if(g){const L=new Set(coAth().g2);g.checked?L.add(g.dataset.cog2):L.delete(g.dataset.cog2);coSetProf({g2:[...L]})}});
+$('#formBox').addEventListener('submit',e=>{if(e.target.id!=='coForm')return;e.preventDefault();const v=$('#coQ').value;$('#coQ').value='';coSend(v)});
+$('#formBox').addEventListener('change',e=>{const g=e.target.closest('[data-cog2]');if(g){const L=new Set(coAth().g2);g.checked?L.add(g.dataset.cog2):L.delete(g.dataset.cog2);coSetProf({g2:[...L]})}});
 async function coSend(q){if(!String(q||'').trim())return;coTab='chat';const p=coAsk(q);coRender();const c=$('#coChat');if(c)c.insertAdjacentHTML('beforeend',`<div class="comsg u"><p>${esc(q)}</p></div><div class="comsg c wait"><p>…</p></div>`);
   await p;coRender();const c2=$('#coChat');if(c2&&c2.lastElementChild)c2.lastElementChild.scrollIntoView({block:'end'})}
 function coAct(a){const [k,v]=a.split(/:(.*)/);const close=()=>{$('#coM').hidden=true};
-  if(k==='tab'){coTab=v;coRender();$('#cow').scrollTop=0}
+  if(k==='tab'){coTab=v;coRender();const h=$('#pPane');if(h)h.scrollIntoView({block:'start'})}
   else if(k==='mclose')close();
   else if(k==='ses')coSesM(v);
-  else if(k==='ride'){close();$('#cow').hidden=true;viewRide(v)}
+  else if(k==='ride'){close();viewRide(v)}
   else if(k==='tr')trOpen();else if(k==='hz')hzOpen();
   else if(k==='rep')coRepM(v==='alarm'?'enfermedad':v);else if(k==='extra')coExtraM();
   else if(k==='calv'){coCalV=v;coCalSel=null;coRender()}
@@ -234,7 +235,3 @@ function coAct(a){const [k,v]=a.split(/:(.*)/);const close=()=>{$('#coM').hidden
       o.hrMax&&(o.hrMax<120||o.hrMax>230)?'FC máxima entre 120 y 230':o.hrRest&&(o.hrRest<30||o.hrRest>110)?'FC en reposo entre 30 y 110':o.lthr&&(o.lthr<90||o.lthr>220||o.hrMax&&o.lthr>=o.hrMax)?'Umbral entre 90 y 220 ppm y menor que la FC máxima':o.ftp&&(o.ftp<50||o.ftp>600)?'FTP entre 50 y 600 W':o.days.some(d=>o.rest.includes(d))&&o.days.filter(d=>!o.rest.includes(d)).length===0?'Deja al menos un día para entrenar':'';
     if(bad)return toast(bad);coSetProf(o);toast(coReady()?'Perfil guardado':'Perfil guardado. Faltan nivel, días u horas para crear un plan');coRender()}
   else if(k==='aisave'){const m=coVal('#coAiM'),u=coVal('#coAiU').trim();if(m!=='local'&&!/^https:\/\//.test(u))return toast('La dirección debe empezar con https://');co.ai={mode:m,url:u};coSave();toast('Servicio guardado')}}
-/* Inicio: acceso y tarjeta de la próxima sesión; Performance: tarjeta del entrenador (extensión perfRegister) */
-perfRegister({id:'coach',title:'Entrenador',order:5,html:()=>{const nx=coNext(),W=co.plan?coWeek(ymd(coMon(parseYmd(ymd(new Date()))))):null;
-  return `<p class="note" style="margin:0 0 8px">${nx?'Próxima sesión: '+esc(coDate(nx.date)+' · '+nx.ti)+(nx.min?' · '+fmtDur(nx.min*60):''):co.plan?'Sin sesiones pendientes.':'Plan de entrenamiento con tus datos reales.'}${W&&W.pl.length?` · esta semana ${W.done.length}/${W.pl.length}`:''}</p><button class="pri" data-coopen="1" style="width:100%">Abrir entrenador</button>`},
-  after:(c,el)=>{const b=el&&el.querySelector('[data-coopen]');if(b)b.onclick=()=>coOpen('res')}});

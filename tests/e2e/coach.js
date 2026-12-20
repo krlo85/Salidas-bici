@@ -16,7 +16,7 @@ for(const theme of ['claro','oscuro']){const p=await b.newPage({viewport:{width:
     await __t.storeNow(L);__t.renderHome()});
   const rides0=await p.evaluate(()=>JSON.stringify(__t.load()));
   await p.click('.bnav [data-tab=home]');await p.waitForTimeout(400);
-  await p.click('#homeB .hq [data-h=coach]');await p.waitForTimeout(400);ok(await p.isVisible('#cow'),theme+': Inicio → Accesos → Entrenador abre la pantalla');
+  await p.click('#homeB .hq [data-h=coach]');await p.waitForTimeout(400);ok(await p.isVisible('#pPane #coB')&&await p.evaluate(()=>document.body.dataset.seg==='prog'&&document.querySelector('[data-ppan=coach]').getAttribute('aria-pressed')==='true'),theme+': Inicio → Accesos → Entrenador abre el panel Entrenador dentro de Performance');
   ok(await p.isVisible('.coob'),'sin perfil: invita a configurarlo');
   const home=await p.textContent('#coB');ok(['Estado del entrenamiento','Próxima sesión','Evolución del rendimiento','Recuperación','Recomendación del entrenador','Calendario','Objetivos'].every(x=>home.includes(x)),'Resumen con estado, próxima sesión, evolución, recuperación, recomendación y accesos');
   /* perfil */
@@ -62,9 +62,12 @@ for(const theme of ['claro','oscuro']){const p=await b.newPage({viewport:{width:
   await p.click('[data-co="tab:prog"]');await p.waitForTimeout(600);ok(await p.evaluate(()=>['coPH','coPK','coPU','coPHR','coPV'].every(i=>document.querySelector('#'+i+' svg'))),'gráficos de progreso (horas, km, desnivel, pulso, velocidad)');
   ok(/Objetivos alcanzados/.test(await p.textContent('#coB'))&&/Distribución de intensidad/.test(await p.textContent('#coB')),'objetivos alcanzados e intensidad');await p.screenshot({path:OUT+`coach-${theme}-progreso.png`,fullPage:false});
   /* volver: Inicio muestra la próxima sesión; Performance, la tarjeta */
-  await p.click('#cowBack');await p.waitForTimeout(300);ok(await p.isHidden('#cow'),'volver cierra el entrenador');ok(!!await p.$('#homeB [data-h=coach].hnext'),'Inicio: tarjeta con la próxima sesión');
-  await p.click('#bPerf');await p.waitForTimeout(900);ok(!!await p.$('[data-pext=coach] [data-coopen]'),'Performance: tarjeta del entrenador');
-  await p.click('[data-pext=coach] [data-coopen]');await p.waitForTimeout(300);ok(await p.isVisible('#cow'),'Performance → Abrir entrenador');await p.click('#cowBack');
+  /* Performance: el selector cambia entre el panel de rendimiento y el del entrenador (paneles distintos) */
+  await p.click('.ppan [data-ppan=rend]');await p.waitForTimeout(700);ok(/Panel de rendimiento/.test(await p.textContent('#formBox'))&&!await p.$('#coB'),'Performance → «Rendimiento»: panel de rendimiento sin el entrenador');
+  ok(!await p.$('[data-pext=coach]'),'el entrenador ya no es una tarjeta dentro del panel de rendimiento');
+  await p.click('.ppan [data-ppan=coach]');await p.waitForTimeout(400);ok(await p.isVisible('#pPane #coB')&&!/Panel de rendimiento/.test(await p.textContent('#formBox')),'Performance → «Entrenador»: panel propio');
+  await p.click('.bnav [data-tab=home]');await p.waitForTimeout(400);await p.evaluate(()=>__t.renderHome());ok(!!await p.$('#homeB [data-h=coach].hnext'),'Inicio: tarjeta con la próxima sesión');
+  await p.click('#homeB [data-h=coach].hnext');await p.waitForTimeout(400);ok(await p.isVisible('#pPane #coB'),'tarjeta de Inicio → panel Entrenador');
   ok(await p.evaluate(b=>JSON.stringify(__t.load())===b,rides0),'las salidas guardadas no cambiaron');
   await p.close()}
 console.log('ERRORES',JSON.stringify(errs));await b.close()})();
