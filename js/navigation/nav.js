@@ -39,7 +39,12 @@ function audioOn(){try{if(!actx){const A=window.AudioContext||window.webkitAudio
 const tonesOn=()=>{try{return localStorage.getItem('salidas-bici-tonos')!=='0'}catch(e){return true}};
 function tones(seq){if(!actx||!tonesOn())return;try{let t=actx.currentTime+.02;seq.forEach(([f,d])=>{if(f){const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}t+=d})}catch(e){}}
 function cue(kind){const a=ALERTS[kind]||ALERTS.group;tones(a.n);vib(a.v)}
-function alertNav(t,kind){say(t);cue(kind||'group');const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
+/* navBus: eventos de navegación para Smart Copilot y módulos futuros (docs/SMART_COPILOT_AUDITORIA.md).
+   Solo informa lo que la navegación YA decidió (mismos umbrales, textos y vistas); quien escucha no recalcula pendiente, subidas ni curvas
+   y, si habla, usa say() (una sola cola de voz). on(tipo|'*',fn(datos,tipo)) devuelve la función para dejar de escuchar. Un error de un oyente no afecta la navegación. */
+const navBus={L:{},on(t,f){(this.L[t]=this.L[t]||[]).push(f);return()=>{this.L[t]=(this.L[t]||[]).filter(x=>x!==f)}},
+  emit(t,x){const fs=(this.L[t]||[]).concat(this.L['*']||[]);if(!fs.length)return;const ev={...x,d:nav.d,t:Date.now()};fs.forEach(f=>{try{f(ev,t)}catch(e){console.warn('navBus',t,e)}})}};
+function alertNav(t,kind,info){navBus.emit(info&&info.ev||kind||'group',{text:t,kind:kind||'group',...info});say(t);cue(kind||'group');const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
 async function wake(){try{if(!nav)return;if(CAP){await NP.KeepAwake.keepAwake();return}if('wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(nav&&document.visibilityState==='visible')wake()});
 function project(P,all){
@@ -132,7 +137,7 @@ function onPos(lat,lng,spd,hdg,sim,alt,acc){
   if(nav.free){nav.d=nav.rec.dist;nav.off=0;updNav();return}
   let pr=project(P,nav.all);if(!nav.all&&pr.off>80)pr=project(P,true);
   nav.k=pr.k;nav.dist=pr.off;nav.all=false;
-  if(pr.off<=60){nav.off=0;nav.d=pr.d;navDoneUpd()}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta','off')}
+  if(pr.off<=60){nav.off=0;nav.d=pr.d;navDoneUpd()}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta','off',{ev:'offRoute',dist:nav.dist})}
   checkAlerts();checkTurns();updNav();
 }
 function checkAlerts(){
@@ -140,23 +145,23 @@ function checkAlerts(){
   /* comer ~25 min antes de una subida larga: los carbohidratos tardan 20–30 min en hacer efecto */
   if($('#preEat')&&$('#preEat').checked&&nav.rec)climbs.forEach((c,i)=>{const f=nav.flags[i];if(!f||f.pre||d>=c.s)return;const dur=secAt(c.e)-secAt(c.s);if(c.gain<150&&dur<600)return;
     const tl=secAt(c.s)-secAt(d);if(tl<=25*60&&tl>=5*60){f.pre=1;const r=nav.rec,eat=(+$('#fEat').value||0)*60,drk=(+$('#fDrink').value||0)*60;if(eat)r.eatNext=r.moving+eat;if(drk)r.drinkNext=r.moving+drk;
-      alertNav(`En unos ${Math.round(tl/60)} minutos empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento. Come algo ahora y toma agua para llegar con energía`,'food')}});
+      alertNav(`En unos ${Math.round(tl/60)} minutos empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento. Come algo ahora y toma agua para llegar con energía`,'food',{ev:'climbFuel',c,i,tl})}});
   climbs.forEach((c,i)=>{const f=nav.flags[i],to=c.s-d;
     if(d<c.s){
-      if(!f.a&&to<=1000&&to>350){f.a=1;alertNav(`En 1 kilómetro empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento`,'climb')}
-      else if(!f.b&&to<=300){f.a=f.b=1;alertNav(`En ${kmV(to)} empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento, ${Math.round(c.gain)} metros de desnivel`,'climb')}
+      if(!f.a&&to<=1000&&to>350){f.a=1;alertNav(`En 1 kilómetro empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento`,'climb',{ev:'climbSoon',c,i,to})}
+      else if(!f.b&&to<=300){f.a=f.b=1;alertNav(`En ${kmV(to)} empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento, ${Math.round(c.gain)} metros de desnivel`,'climb',{ev:'climbSoon',c,i,to})}
     }else if(d<c.e){
       const left=c.e-d,lk=Math.ceil(left/1000);
-      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;f.t0=Date.now();const rc=climbRec(c);alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima${rc.best?'. Tu récord aquí: '+durV(rc.best):''}`,'climb')}
-      else if(cproOn()&&(()=>{const sg=c.segs||(c.segs=climbSegs(c)),k=Math.floor((d-c.s)/SEG);if(f.sk==null)f.sk=0;if(k>f.sk&&sg[k]&&left>300){f.sk=k;const g0=sg[k-1].g,g1=sg[k].g;if(Math.abs(g1-g0)>=2||g1>=8){say(`Próximos 500 metros al ${Math.round(g1)} por ciento`);return true}}return false})()){}
-      else if(lk<f.lk&&left>400){f.lk=lk;say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
-      else if(!f.h&&left<=400){f.h=1;f.lk=0;say('Últimos 400 metros de subida')}
+      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;f.t0=Date.now();const rc=climbRec(c);alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima${rc.best?'. Tu récord aquí: '+durV(rc.best):''}`,'climb',{ev:'climbStart',c,i,left,best:rc.best||null})}
+      else if(cproOn()&&(()=>{const sg=c.segs||(c.segs=climbSegs(c)),k=Math.floor((d-c.s)/SEG);if(f.sk==null)f.sk=0;if(k>f.sk&&sg[k]&&left>300){f.sk=k;const g0=sg[k-1].g,g1=sg[k].g;if(Math.abs(g1-g0)>=2||g1>=8){navBus.emit('climbSeg',{c,i,g0,g1,left});say(`Próximos 500 metros al ${Math.round(g1)} por ciento`);return true}}return false})()){}
+      else if(lk<f.lk&&left>400){f.lk=lk;navBus.emit('climbKm',{c,i,left,km:lk,g:gradeAvg(d,80)});say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
+      else if(!f.h&&left<=400){f.h=1;f.lk=0;navBus.emit('climbLast',{c,i,left});say('Últimos 400 metros de subida')}
     }else if(f.st&&!f.top){f.top=1;const dur=f.t0?(Date.now()-f.t0)/1000:null,rc=climbRec(c);let rt='';
       if(dur&&!nav.sim){rt=rc.best==null?` Tiempo: ${durV(dur)}. Queda como tu primera marca.`:dur<rc.best?` ¡Nuevo récord! ${durV(dur)}, ${durV(rc.best-dur)} menos que antes.`:` Tiempo: ${durV(dur)}, a ${durV(dur-rc.best)} de tu récord.`}
-      alertNav((c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!')+rt,'top')}
+      alertNav((c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!')+rt,'top',{ev:'climbTop',c,i,dur:dur&&!nav.sim?dur:null,best:rc.best??null})}
   });
   checkExtras();
-  if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino','arrive')}
+  if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino','arrive',{ev:'arrive'})}
 }
 /* ---- vista de subida (como ClimbPro de Garmin): la subida en tramos de 500 m coloreados por pendiente ---- */
 const SEG=500;
@@ -258,6 +263,7 @@ function updNav(){
   const mm=mc&&(mc===cur||mc.s-d<=3000)?mc:null;
   const mk=(mm?mm.s:'-')+'|'+Math.round(d/15);if(mk!==nav.miniK){nav.miniK=mk;drawMini(mm,d)}
   updClimbPro(d,cur,nx);placeNorth();
+  navBus.emit('tick',{g,cur,nx,off:nav.off,left:Math.max(0,D-d),spd:nav.spd});
   
 }
 function toggleSim(){

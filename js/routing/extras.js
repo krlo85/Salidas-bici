@@ -218,8 +218,8 @@ function ghostTxt(){const x=ghostDelta();if(x==null)return '';const s=Math.round
 function checkExtras(){
   const d=nav.d,D=nav.cum[nav.cum.length-1];
   descCurves.forEach((cv,i)=>{const to=cv.d-d,f=nav.cflags[i]||(nav.cflags[i]={});
-    if(!f.a&&to<=220&&to>70){f.a=1;say(`Atención: curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side} en ${Math.round(to/10)*10} metros, bajando al ${Math.round(cv.g)} por ciento`);cue('curve')}
-    else if(!f.b&&to<=80&&to>0){f.a=f.b=1;cue('curve');try{navigator.vibrate&&navigator.vibrate([200,100,200,100,200])}catch(e){}}});
+    if(!f.a&&to<=220&&to>70){f.a=1;say(`Atención: curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side} en ${Math.round(to/10)*10} metros, bajando al ${Math.round(cv.g)} por ciento`);cue('curve');navBus.emit('curve',{cv,i,to,fase:'pre'})}
+    else if(!f.b&&to<=80&&to>0){f.a=f.b=1;cue('curve');navBus.emit('curve',{cv,i,to,fase:'near'});try{navigator.vibrate&&navigator.vibrate([200,100,200,100,200])}catch(e){}}});
   water.forEach((w,i)=>{const to=w.d-d;if(nav.wflags[i]||to>300||to<0)return;nav.wflags[i]=1;
     const gap=(water[i+1]?water[i+1].d:D)-w.d;say(`Fuente de agua en ${kmV(to)}${gap>10000?`. Es la última en ${kmV(gap)}`:''}`)});
 }

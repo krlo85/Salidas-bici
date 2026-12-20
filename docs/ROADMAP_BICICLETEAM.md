@@ -981,3 +981,8 @@ Cada vez que se trabaje en un módulo:
 - Smart Copilot: auditoría de pendiente, cima, colores y curvas, y propuesta de interfaz `navBus` en `docs/SMART_COPILOT_AUDITORIA.md` (sin cambios de código; espera aprobación).
 - Pruebas: `tests/unit/ascensos.test.js` (9), `tests/e2e/asc3.js`; ajustadas `cl.js` y `perf2.js`.
 - Pendiente: prueba del usuario en el teléfono; Entrenador IA no existe aún (no se integró).
+
+### 2026-12-20 — Smart Copilot: interfaz `navBus` (rama `claude/smart-copilot-bus`)
+- Aprobado por el usuario. Bus de eventos en `js/navigation/nav.js` y una línea de emisión en cada aviso que ya existía (subida, km, últimos 400 m, cima, curva, fuera de ruta, llegada, tick) en `nav.js` y `routing/extras.js`.
+- Umbrales, textos, voz, tonos y vistas sin cambios. Un oyente con error no afecta la navegación. Detalle: `docs/SMART_COPILOT_AUDITORIA.md`.
+- Prueba nueva: `tests/e2e/copilot.js`. Pendiente: el módulo de recomendaciones y la prueba en el teléfono.

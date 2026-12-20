@@ -37,6 +37,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | perf | panel de rendimiento |
 | perf2 | Performance M1: indicadores, evolución anual, tabla de salidas → comparador, colores oficiales por métrica claro/oscuro, extensiones, error controlado |
 | asc3 | Performance M3: Análisis de Ascensos (pestañas, colores del perfil, métricas on/off, lectura al tocar, nombre propio, comparador con sectores y conclusión, récords, salidas intactas), claro y oscuro |
+| copilot | Smart Copilot: eventos de navBus en orden (subida, km, últimos 400 m, cima, curva, llegada, tick), mismos avisos, un solo GPS, oyente con error |
 | map4 | Módulo 4: mapa sin «Oscuro» (CARTO), encuadre, zoom, filtros y duplicar, tramo completado, precisión/rumbo/señal, seguimiento, un solo GPS con el ciclocomputador |
 | hz | zonas cardíacas |
 | cc | grabación simulada y ciclocomputador |

@@ -19,7 +19,7 @@ Auditoría hecha solo leyendo el código. **No se modificó nada.** Smart Copilo
 - **Flujo por cada punto GPS:** `onPos` → `project` → `checkAlerts` → `checkExtras` → `checkTurns` → `updNav` → `updData`/`updExtras`/`updClimbPro`. El ciclocomputador lee estos datos una vez por segundo y reutiliza `nav.rec`, sin una segunda captura GPS.
 - **Problema:** no se emite ningún evento. Momentos como «empieza la subida», «cima» o «curva» solo existen dentro de `alertNav`, `say` y `cue`.
 
-## Interfaz propuesta (a aprobar antes de tocar los componentes)
+## Interfaz `navBus` (aprobada por el usuario e implementada el 2026-12-20, rama `claude/smart-copilot-bus`)
 Un bus mínimo, `navBus`, con `on` y `emit`, en `js/navigation/nav.js`. Se agrega **una línea de emisión donde ya se decide cada aviso**, sin cambiar umbrales, textos, colores ni la vista:
 1. `alertNav(t,tipo)` → `navBus.emit(tipo,{texto:t,d:nav.d})`. Cubre subida, cima, fuera de ruta, comida y llegada.
 2. `checkExtras`, junto a `cue('curve')` → `navBus.emit('curve',{cv,fase:'pre'|'near'})`.
@@ -31,3 +31,28 @@ Un bus mínimo, `navBus`, con `on` y `emit`, en `js/navigation/nav.js`. Se agreg
 - Habla **solo con `say()`**, para tener una sola cola y las mismas prioridades. Así no hay voces superpuestas ni avisos contradictorios.
   - Si un aviso propio coincide con uno existente, por ejemplo la curva, no lo repite: solo agrega la recomendación.
 - No cambia umbrales sin autorización ni reemplaza indicadores visuales.
+
+## Eventos implementados
+`navBus.on(tipo|'*', fn(datos, tipo))` devuelve la función para dejar de escuchar. Todos los datos incluyen `d` (metros recorridos sobre la ruta) y `t` (hora).
+| Evento | Cuándo (umbral existente, sin cambios) | Datos |
+|---|---|---|
+| `climbFuel` | «Comer antes de la subida», de 25 a 5 min antes (si está activado) | `c, i, tl, text` |
+| `climbSoon` | 1 km antes (entre 1000 y 350 m) y a ≤300 m | `c, i, to, text` |
+| `climbStart` | Al empezar la subida | `c, i, left, best, text` |
+| `climbSeg` | ClimbPro: el próximo tramo de 500 m cambia ≥2 puntos o es ≥8 % | `c, i, g0, g1, left` |
+| `climbKm` | Cada km que falta para la cima | `c, i, left, km, g` |
+| `climbLast` | Últimos 400 m | `c, i, left` |
+| `climbTop` | Cima | `c, i, dur, best, text` |
+| `curve` | Curva cerrada en bajada: `fase:'pre'` (de 220 a 70 m, con voz) y `fase:'near'` (≤80 m) | `cv{d,ang,side,g}, i, to, fase` |
+| `offRoute` | 3 posiciones fuera de la ruta | `dist, text` |
+| `arrive` | 40 m antes del final | `text` |
+| `tick` | Cada posición, al final de `updNav` | `g, cur, nx, off, left, spd` |
+| `food`, `group` | Otros avisos de `alertNav` (comer o beber, grupo en vivo) | `text, kind` |
+
+- Prueba: `tests/e2e/copilot.js` recorre una ruta con subida y curva. Verifica:
+  - el orden de los eventos;
+  - el mismo texto de voz;
+  - que el aviso visual de la curva se conserve;
+  - que se abra una sola captura de GPS;
+  - que un oyente que falla no detenga la navegación.
+- Pendiente: el módulo Smart Copilot en sí (recomendaciones). Debe escuchar `navBus` y hablar solo con `say()`.
