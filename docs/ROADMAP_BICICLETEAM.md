@@ -972,7 +972,7 @@ Cada vez que se trabaje en un módulo:
 - Ahora un toque o un deslizamiento no hacen nada (el scroll pasa normal) y un toque suelto muestra el aviso «Toca dos veces el gráfico para ver el detalle». El doble toque abre el detalle; el título con «›» sigue abriéndolo con un toque.
 - Utilidad nueva `dblTap(el,fn,hint)` en `js/core/app.js` (reutilizable). Cambio en `js/activities/rides.js`.
 - Prueba nueva en `tests/integration/perfil-cursor.test.js` (falla con el código anterior). Validación rápida: 110 OK, 0 fallidas; regresiones alt, cl, cmp2, menu, pl, rvinfo, sim: OK.
-- Pendiente: probarlo en el teléfono.
+- **Validado** por el usuario en su teléfono Android (2026-12-20): funciona.
 
 ### 2026-12-20 — Performance · Módulo 3: Análisis de Ascensos + identidad visual global (rama `claude/ascensos-identidad`, **sin publicar**)
 - Identidad global (toda la app, claro y oscuro): paleta negra/grafito pedida, acento azul, colores oficiales por métrica (`MC`/`MCK` en JS = `--m-*` en CSS). Naranjos escritos a mano → tokens. Se conservan: ruta naranja y mapa claro, colores de dificultad/pendiente, zonas de FC, modo sol del ciclocomputador.
@@ -1069,7 +1069,7 @@ Cada vez que se trabaje en un módulo:
 - Botón «Más ▾ → Copiloto: sí/no» (se recuerda). Detalle: `docs/SMART_COPILOT_AUDITORIA.md`.
 - Prueba nueva: `tests/e2e/copilot2.js` (falla con el código anterior). Pendiente: probarlo en el teléfono.
 
-### 2026-12-20 — «Colorear la ruta» (Pendiente / Superficie / Viento) no se veía en el teléfono (rama `claude/brave-mayer-kb0jj9`, **sin publicar**)
+### 2026-12-20 — «Colorear la ruta» (Pendiente / Superficie / Viento) no se veía en el teléfono (rama `claude/brave-mayer-kb0jj9`, publicado, **Validado**)
 - Reporte del usuario: «Colorear la ruta no funciona según pendiente, viento y superficie».
 - Causa (probada con toques en un Pixel 7 simulado): el panel «Mapas» quedaba abierto y en el teléfono tapa casi todo el mapa
   visible, así que al elegir un color la ruta cambiaba detrás del panel y no se veía nada. Además el botón elegido quedaba
@@ -1079,7 +1079,7 @@ Cada vez que se trabaje en un módulo:
   volver al color normal; si falta el dato, la leyenda y un aviso dicen por qué (p. ej. «Elige fecha y hora… para ver el viento»);
   el botón elegido mantiene el color de acento. Sin cambios en el cálculo de colores (`segColors`) ni en los datos.
 - Prueba nueva: `tests/e2e/colorear.js` (falla con el código anterior). `validate --rapido` OK; regresiones `map4 ui cmp2 pl` OK.
-- Pendiente: probarlo en el teléfono.
+- **Validado** por el usuario en su teléfono Android (2026-12-20): funciona.
 
 ### 2026-12-20 — Planificador: tiempo según la pendiente y vuelta por tiempo (rama `claude/epic-wright-w1rwsd`, **sin publicar**)
 - Pedido del usuario: rescatar del planificador «Fogline» (artefacto propio) los puntos 2 y 3; el 3 va en el planificador de ruta.
