@@ -24,7 +24,7 @@ function impZeroAlt(P){const es=P.map(p=>p[2]).filter(v=>v!=null).sort((a,b)=>a-
 class ImpErr extends Error{}
 /* ---- lector FIT ---- */
 function fitRead(buf){const b=buf instanceof Uint8Array?buf:new Uint8Array(buf),v=new DataView(b.buffer,b.byteOffset,b.byteLength);
-  const out={files:[],records:[],sessions:[]};let p=0;
+  const out={files:[],records:[],sessions:[],laps:[]};let p=0;
   while(p<b.length){/* archivos encadenados: uno tras otro */
     if(b.length-p<12)break;const hs=b[p];if(hs!==12&&hs!==14)throw new ImpErr('no es un archivo FIT');
     if(String.fromCharCode(b[p+8],b[p+9],b[p+10],b[p+11])!=='.FIT')throw new ImpErr('no es un archivo FIT');
@@ -40,10 +40,10 @@ function fitRead(buf){const b=buf instanceof Uint8Array?buf:new Uint8Array(buf),
       else loc=h&0x0f;
       const d=defs[loc];if(!d)throw new ImpErr('el archivo FIT está dañado (mensaje sin definición)');
       if(q+d.sz>end)throw new ImpErr('el archivo FIT está incompleto');
-      const want=d.gl===0||d.gl===18||d.gl===20;let m=want?{}:null,o=q;
+      const want=d.gl===0||d.gl===18||d.gl===19||d.gl===20;let m=want?{}:null,o=q;
       for(const f of d.f){const val=want||f.n===253?fitVal(v,o,f,d.le):undefined;if(want&&val!=null)m[f.n]=val;if(f.n===253&&val!=null)lastTs=val;o+=f.s}
       q+=d.sz;if(!want)continue;if(ts!=null&&m[253]==null)m[253]=ts;
-      (d.gl===20?out.records:d.gl===18?out.sessions:out.files).push(m)}
+      (d.gl===20?out.records:d.gl===18?out.sessions:d.gl===19?out.laps:out.files).push(m)}
     p=end+2}
   return out}
 /* un campo numérico; null si trae el valor «no válido» de su tipo (o es texto/arreglo que no usamos) */
@@ -70,7 +70,16 @@ function fitToAct(F){
   if(F.files.some(x=>x[0]===6))return {route:true,pts:pts.map(p=>[p[0],p[1],p[2]]),name:''};
   const sub=S[6],sport=S[5]==null||S[5]===2?(sub===8||sub===9?'mtb':sub===11||sub===46?'gravel':'ruta'):null;
   return {pts,spd,sport,cycling:S[5]==null||S[5]===2,dev:{man:fid[1]??null,prod:fid[2]??null},srcId:'fit:'+(fid[3]??'')+':'+(fid[4]??(pts[0]?pts[0][3]:'')),
-    sess:{dist:S[9]!=null?S[9]/100:null,timer:S[8]!=null?S[8]/1000:null,elapsed:S[7]!=null?S[7]/1000:null,asc:S[22]??null,desc:S[23]??null}}}
+    sess:{dist:S[9]!=null?S[9]/100:null,timer:S[8]!=null?S[8]/1000:null,elapsed:S[7]!=null?S[7]/1000:null,asc:S[22]??null,desc:S[23]??null},ext:fitExt(F,S)}}
+/* datos del equipo que no caben en los puntos (iGPSPORT, 2026-12-20): calorías, potencia normalizada, cadencia máx., temperatura y vueltas.
+   Solo lo que trae el archivo (nada estimado); el archivo original queda guardado aparte (impRaw) con todas sus series */
+function fitExt(F,S){const o={};if(S[11]!=null)o.kcal=S[11];if(S[34]!=null)o.np=S[34];if(S[19]!=null)o.cadMax=S[19];
+  const tp=F.records.map(r=>r[13]).filter(v=>v!=null);if(S[57]!=null)o.tempAvg=S[57];else if(tp.length)o.tempAvg=Math.round(tp.reduce((a,b)=>a+b,0)/tp.length);
+  if(S[58]!=null)o.tempMax=S[58];else if(tp.length)o.tempMax=Math.max(...tp);
+  const L=F.laps.filter(l=>l[2]!=null||l[253]!=null).map(l=>{const x={start:((l[2]??l[253])+FIT_EPOCH)*1000};
+    [['elapsed',7,1000],['moving',8,1000],['dist',9,100],['kcal',11,1],['hrAvg',15,1],['hrMax',16,1],['cadAvg',17,1],['cadMax',18,1],['pwAvg',19,1],['pwMax',20,1],['up',21,1],['dn',22,1]]
+      .forEach(([k,f,d])=>{if(l[f]!=null)x[k]=Math.round(l[f]/d)});return x});
+  if(L.length>1)o.laps=L;return o}
 /* ---- GPX con horas (actividad, no ruta) ---- */
 function gpxToAct(text){const x=new DOMParser().parseFromString(text,'application/xml');if(x.querySelector('parsererror'))throw new ImpErr('el GPX no se puede leer');
   let tp=[...x.getElementsByTagName('trkpt')];if(!tp.length)tp=[...x.getElementsByTagName('rtept')];const pts=[];const num=(el,n)=>{const e=el.getElementsByTagNameNS('*',n)[0];const v=e?parseFloat(e.textContent):NaN;return isFinite(v)?v:null};
@@ -105,6 +114,8 @@ function actRide(A,fname){const P0=A.pts.slice().sort((a,b)=>a[3]-b[3]);const P=
   if(S.asc!=null&&S.asc>0){act.upSrc='equipo';if(S.desc!=null&&S.desc>=0){act.dn=Math.round(S.desc);act.dnSrc='equipo'}}
   else if(impCleanAlt(P)&&P.filter(p=>p[2]!=null).length>=P.length*.6){const g=gainOf(P.map(p=>p[2]),0.4);act.up=Math.round(g.up);act.dn=Math.round(g.dn);act.upSrc=act.dnSrc='barómetro'}/* todos los puntos, antes de reducirlos a 2.500 */
   else{const g=gpsGain(pts);if(g){act.up=Math.round(g.up);act.dn=Math.round(g.dn);act.dnSrc='calculado'}act.upSrc='calculado'}
+  if(A.ext)Object.assign(act,A.ext);
+  if(!act.cadMax&&cd.length)act.cadMax=Math.max(...cd);
   const sp=A.sport&&SPORTS[A.sport]?A.sport:'ruta';
   return {id:'imp-'+Date.now().toString(36)+rnd(3),name:A.name||('Salida '+d.getDate()+'/'+(d.getMonth()+1)),date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),
     spd:SPORTS[sp].v,notes:'',sport:sp,done:true,wps:[],imported:true,src:'archivo',track:pts.map(p=>[p[0],p[1],p[2]]),seg:[],samples:[],km:act.dist/1000,up:act.up,act}}
@@ -119,25 +130,40 @@ function routeRide(R,fname){const P=R.pts.filter((p,i)=>!i||p[0]!==R.pts[i-1][0]
 /* misma ruta: planificada, distancia ±2 % e inicio y final a menos de 100 m */
 function routeDup(all,r){const a=r.track,A0=a[0],A1=a[a.length-1];return all.find(x=>!x.done&&x.track&&x.track.length>1&&Math.abs((+x.km||0)-r.km)<=Math.max(+x.km||0,r.km)*.02&&hav(x.track[0],A0)<100&&hav(x.track[x.track.length-1],A1)<100)}
 /* lee un archivo (FIT o GPX) y devuelve la salida armada */
-async function actFromFile(f){const buf=new Uint8Array(await f.arrayBuffer());
+async function actFromFile(f,b0){const buf=b0||new Uint8Array(await f.arrayBuffer());
   if(buf.length>=12&&String.fromCharCode(buf[8],buf[9],buf[10],buf[11])==='.FIT'){const A=fitToAct(fitRead(buf));if(A.route)return {A,r:routeRide(A,f.name)};if(!A.cycling)A.notBike=true;return {A,r:actRide(A,f.name)}}
   const txt=new TextDecoder().decode(buf.subarray(0,Math.min(buf.length,4096)));
   if(/<gpx[\s>]/i.test(txt)){const A=gpxToAct(new TextDecoder().decode(buf));return {A,r:A.route?routeRide(A,f.name):actRide(A,f.name)}}
   if(/<TrainingCenterDatabase/i.test(txt))throw new ImpErr('los archivos TCX aún no se importan: exporta la salida en FIT o GPX');
   throw new ImpErr('no es un archivo FIT ni GPX')}
-/* importa uno o varios archivos; devuelve el resumen */
-async function importActs(files){const res={nuevas:[],rutas:[],repetidas:[],actualizadas:[],errores:[]};
-  for(const f of files){try{const {A,r}=await actFromFile(f);const all=load();
+/* huella del archivo original (SHA-256; FNV-1a si el navegador no tiene crypto.subtle): reconoce el mismo archivo aunque cambie de nombre */
+async function impHash(buf){try{if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',buf);return 'sha256:'+[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h=0x811c9dc5;for(let i=0;i<buf.length;i++){h^=buf[i];h=Math.imul(h,0x01000193)>>>0}return 'fnv:'+buf.length+':'+h.toString(16)}
+/* archivo original de una salida importada (todas sus series, vueltas y sensores, sin reducir a 2.500 puntos): IndexedDB 'raw:<id de la salida>'.
+   Si no se puede guardar, la salida queda igual (el resumen y los puntos ya están en la salida) */
+const RAW_MAX=15e6;
+async function impRaw(id,buf){if(!buf||buf.length>RAW_MAX)return false;try{return await IDB.set('raw:'+id,buf)}catch(e){return false}}
+async function impRawGet(id){try{return await IDB.get('raw:'+id)||null}catch(e){return null}}
+/* importa uno o varios archivos; devuelve el resumen.
+   o.meta(f) → campos extra de la salida (p. ej. {igps:<id de iGPSPORT>, via:'igpsport'}); o.auto: sin preguntas (sincronización en segundo plano:
+   lo que no es bicicleta se omite y queda en res.omitidas). Sin duplicados por: id de origen (igps), huella del archivo, srcId del FIT, inicio y distancia */
+async function importActs(files,o={}){const res={nuevas:[],rutas:[],repetidas:[],actualizadas:[],errores:[],omitidas:[]};
+  for(const f of files){try{const buf=new Uint8Array(await f.arrayBuffer()),M=o.meta?o.meta(f)||{}:{},h=await impHash(buf);
+      const {A,r}=await actFromFile(f,buf);const all=load();
+      if(!A.route){r.act.fitHash=h;Object.assign(r.act,M);
+        /* ya estaba (id de iGPSPORT o mismo archivo), salvo que se haya importado con un cálculo anterior: esa se actualiza más abajo */
+        const dupX=(M.igps&&all.find(x=>x.act&&x.act.igps===M.igps))||all.find(x=>x.act&&x.act.fitHash===h);
+        if(dupX&&!(dupX.act.src==='archivo'&&(dupX.act.impV||1)<IMP_V)){res.repetidas.push({f:f.name,r:dupX});continue}}
       if(A.route){const same=routeDup(all,r);if(same){res.repetidas.push({f:f.name,r:same});continue}
         if(!await storeNow([...all,r]))throw new ImpErr('no se pudo guardar en el teléfono');res.rutas.push(r);continue}
-      const same=(r.act.srcId&&all.find(x=>x.act&&x.act.srcId===r.act.srcId))||rideDup(all,r.act.start,r.act.dist);
+      const same=(r.act.igps&&all.find(x=>x.act&&x.act.igps===r.act.igps))||(r.act.fitHash&&all.find(x=>x.act&&x.act.fitHash===r.act.fitHash))||(r.act.srcId&&all.find(x=>x.act&&x.act.srcId===r.act.srcId))||rideDup(all,r.act.start,r.act.dist);
       /* importada antes con un cálculo anterior: se actualiza (mismo id; se conservan nombre editado, descripción, esfuerzo y fecha) */
       if(same&&same.act&&same.act.src==='archivo'&&(same.act.impV||1)<IMP_V){const i=all.findIndex(x=>x.id===same.id);
         const upd={...same,act:{...r.act},track:r.track,km:r.km,up:r.up,sport:same.sport||r.sport};const L=all.slice();L[i]=upd;
-        if(!await storeNow(L))throw new ImpErr('no se pudo guardar en el teléfono');res.actualizadas.push(upd);continue}
+        if(!await storeNow(L))throw new ImpErr('no se pudo guardar en el teléfono');await impRaw(upd.id,buf);res.actualizadas.push(upd);continue}
       if(same){res.repetidas.push({f:f.name,r:same});continue}
-      if(A.notBike&&!confirm(`«${f.name}» no es una salida en bicicleta según el archivo. ¿Importarla igual?`))continue;
-      if(!await storeNow([...all,r]))throw new ImpErr('no se pudo guardar en el teléfono');res.nuevas.push(r)}
+      if(A.notBike&&(o.auto||!confirm(`«${f.name}» no es una salida en bicicleta según el archivo. ¿Importarla igual?`))){if(o.auto)res.omitidas.push({f:f.name,m:'no es una salida en bicicleta'});continue}
+      if(!await storeNow([...all,r]))throw new ImpErr('no se pudo guardar en el teléfono');await impRaw(r.id,buf);res.nuevas.push(r)}
     catch(e){res.errores.push({f:f.name,m:e instanceof ImpErr?e.message:'no se pudo leer ('+(e&&e.message||e)+')'})}}
   if(res.nuevas.length||res.rutas.length||res.actualizadas.length){renderRides();try{buildPace();renderPace();checkGoals()}catch(e){}}
   return res}
@@ -146,6 +172,7 @@ function importMsg(R){const p=[];if(R.nuevas.length)p.push(R.nuevas.length===1?'
   if(R.rutas.length)p.push(R.rutas.length===1?'Ruta guardada en Planificadas: '+R.rutas[0].name:R.rutas.length+' rutas guardadas en Planificadas');
   if(R.repetidas.length)p.push(R.repetidas.length===1?`Ya estaba: «${R.repetidas[0].r.name}»${R.repetidas[0].r.date?' ('+R.repetidas[0].r.date.split('-').reverse().slice(0,2).join('/')+')':''}, no se duplicó`:R.repetidas.length+' ya estaban (no se duplicaron)');
   if(R.errores.length)p.push(R.errores.length===1?`«${R.errores[0].f}»: ${R.errores[0].m}`:R.errores.length+' archivos con problemas: '+R.errores.map(e=>`«${e.f}» ${e.m}`).join('; '));
+  if(R.omitidas&&R.omitidas.length)p.push(R.omitidas.length+' omitidas (no son de bicicleta)');
   return p.join(' · ')||'No se importó nada'}
 $('#tlImp').onclick=()=>$('#actFile').click();
 $('#actFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;toast('Importando…');

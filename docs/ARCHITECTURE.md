@@ -48,7 +48,8 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
 
 ### Almacenamiento (sin cambios de esquema)
 - **IndexedDB** `bicicleteam` v1, almacén `kv`: `rides` (salidas), `photos` (índice), `photo:<id>` (imágenes), `subidas` (caché del módulo 4),
-  `rec:meta` y `rec:c:<n>` (grabación en curso protegida, AUD-01; claves nuevas en el mismo almacén, sin subir la versión de la base).
+  `rec:meta` y `rec:c:<n>` (grabación en curso protegida, AUD-01; claves nuevas en el mismo almacén, sin subir la versión de la base),
+  `raw:<id>` (archivo original FIT/GPX de una salida importada, 2026-12-20; no va en el respaldo JSON; ver docs/IGPSPORT.md).
   Solo `js/database/rides-store.js` abre la base (`IDB.get/set/setMany/keys`; `del` en `activities/photos`).
 - **Almacenamiento con problemas (BUG-002)**: `IDB.open` reintenta 3 veces y no deja guardada una apertura fallida. Si no abre, modo
   degradado (`storeDeg`): las salidas nuevas van a localStorage, aviso `#stWarn` con «Reintentar», respaldo automático en pausa y reintentos

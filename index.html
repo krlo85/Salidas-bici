@@ -253,6 +253,8 @@
     <button class="sos-b" id="bSos" style="width:100%;margin-top:12px;background:#c62828;border-color:#c62828;color:#fff">SOS · enviar mi ubicación</button>
     <p class="note">Abre WhatsApp, SMS o una llamada con tu ubicación lista; tú confirmas el envío. Durante la navegación está el botón SOS.</p></div></details>
     <details class="srow" id="rowOff"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="stx"><b>Mapas sin señal</b><small id="ssOff"></small></span></summary><div class="sbody"><p class="note" id="offInfo" style="margin-top:0">Guarda el mapa de una ruta con “⤓ Guardar mapa para usar sin señal” en Planificar.</p><button id="bOffDel" style="width:100%;margin-top:8px">Borrar mapas guardados</button></div></details>
+    <details class="srow" id="rowIg"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span class="stx"><b>Integraciones y sincronización</b><small id="ssIg"></small></span></summary><div class="sbody"><div id="igBox"></div>
+    <input type="file" id="igFile" accept=".fit,.FIT,.gpx,application/octet-stream,application/vnd.ant.fit,application/gpx+xml" multiple hidden></div></details>
     <details class="srow" id="rowSt"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l5 10h-3.5L9 9.5 6.5 14H3z"/><path d="M14 14l2.5 5 2.5-5"/></svg></span><span class="stx"><b>Strava</b><small id="ssSt"></small></span></summary><div class="sbody"><div id="stBox"></div></div></details>
     <details class="srow" id="rowBk"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 11v5M10 14l2 2 2-2"/></svg></span><span class="stx"><b>Respaldo</b><small id="ssBk"></small></span></summary><div class="sbody"><h4 class="sub" style="margin-top:0">Google Drive</h4><div id="gdBox"></div><h4 class="sub">En un archivo</h4><div class="row"><button id="bBk">Exportar respaldo</button><button id="bBkIn">Importar respaldo</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -348,6 +350,7 @@
 <script src="js/activities/rides.js?v=__APPV__"></script>
 <script src="js/integrations/files.js?v=__APPV__"></script>
 <script src="js/integrations/act-import.js?v=__APPV__"></script>
+<script src="js/integrations/igpsport.js?v=__APPV__"></script>
 <script src="js/climbs/route-climbs.js?v=__APPV__"></script>
 <script src="js/navigation/nav.js?v=__APPV__"></script>
 <script src="js/cycling-computer/cc.js?v=__APPV__"></script>

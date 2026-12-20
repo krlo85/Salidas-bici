@@ -139,7 +139,7 @@ function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=
   const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
   const nd=$('#rvNoData');if(nd)nd.remove();$('#rvPGpx').hidden=!(r.act&&r.act.pts&&r.act.pts.length>1);
   if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(tm,'','Tiempo');el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
-  anlChart(el,S,k,c,u,dec,k==='e'?{gray:true,only:true,climbs:findClimbsIn(S.filter(p=>p.e!=null).map(p=>({...p,sg:p.sg||0}))),name:()=>'Subida'}:null);
+  anlChart(el,S,k,c,u,dec,k==='e'?{gray:true,climbs:findClimbsIn(S.filter(p=>p.e!=null).map(p=>({...p,sg:p.sg||0}))),name:()=>'Subida'}:null);
   /* desnivel en gris detrás de los otros gráficos */
   if(k!=='e'){const E=S.filter(p=>p.e!=null);if(E.length>1){const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,es=E.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es)+1;
     const ln=E.map((p,i)=>(i?'L':'M')+(L0+(W-L0-R0)*p.d/(D||1)).toFixed(1)+','+(T0+(H-T0-B0)*(1-(p.e-lo)/(hi-lo))).toFixed(1)).join('');el.insertAdjacentHTML('afterbegin',`<path d="${ln}" fill="none" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.6"/>`)}}

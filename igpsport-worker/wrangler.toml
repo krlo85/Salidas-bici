@@ -1,0 +1,15 @@
+name = "bicicleteam-igpsport"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Se completa SOLO cuando iGPSPORT apruebe el acceso y entregue la documentación (docs/IGPSPORT.md).
+[vars]
+IGPS_CLIENT_ID = ""
+IGPS_AUTH_URL = ""
+IGPS_TOKEN_URL = ""
+IGPS_REVOKE_URL = ""
+IGPS_SCOPE = ""
+ALLOWED_ORIGIN = "https://krlo85.github.io"
+ALLOWED_REDIRECT = "https://krlo85.github.io/Salidas-bici/"
+
+# El secreto NO va aquí:  npx wrangler secret put IGPS_CLIENT_SECRET

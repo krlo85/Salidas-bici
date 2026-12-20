@@ -24,7 +24,7 @@ ok(await p.evaluate(()=>document.querySelector('#bPerf').hasAttribute('aria-curr
 await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(500);ok(await p.evaluate(()=>document.body.dataset.seg!=='prog'&&!document.querySelector('#rides').hidden),'Historial muestra las salidas');
 await p.evaluate(()=>__t.viewRide('A'));await p.waitForTimeout(900);
 {const g=await p.evaluate(()=>{const e=document.querySelector('#rvs-e svg[data-k]');return{or:e.querySelectorAll('path[stroke="var(--orange)"]').length,bands:[...e.querySelectorAll('path[opacity=".4"]')].length}});
- ok(g.or===1&&g.bands===0,'perfil de la ficha como la referencia: gris con la subida en naranjo, sin bandas de colores ('+JSON.stringify(g)+')')}
+ ok(g.or===2&&g.bands===0,'perfil de la ficha: gris con TODAS las subidas en naranjo (2), sin bandas de colores ('+JSON.stringify(g)+')')}
 await p.click('#rvs-e button.rvsh2');await p.waitForTimeout(800);
 const r=await p.evaluate(()=>({labs:[...document.querySelectorAll('#rvSum span')].map(s=>s.textContent),t:document.querySelector('#rvPT').textContent,
   orange:document.querySelectorAll('#rvChart path[stroke="var(--orange)"]').length,pill:/Subida \d/.test(document.querySelector('#rvChart').textContent),
@@ -33,7 +33,8 @@ console.log(JSON.stringify(r));
 ok(r.labs.join()==='Distancia,Tiempo,Desnivel,Pendiente prom.','4 datos con etiqueta: '+r.labs.join(', '));ok(r.t==='San Cristóbal 19/12','nombre de la salida en la hoja');
 const mp=await p.evaluate(()=>({w:[...document.querySelectorAll('#rvMap path.leaflet-interactive')].map(e=>+e.getAttribute('stroke-width')),pins:[...document.querySelectorAll('#rvMap .rvpin b')].map(e=>e.textContent),gray:!!document.querySelector('#rvMap .tgray')}));
 ok(mp.w.length&&Math.max(...mp.w)<=6,'trazo fino en el mapa (máx. '+Math.max(...mp.w)+' px)');ok(mp.pins.join()==='INICIO,FIN','rótulos '+mp.pins.join(', '));ok(!mp.gray,'mapa en colores (sin filtro gris, pedido del usuario)');
-ok(r.orange===1,'solo la subida principal en naranjo ('+r.orange+')');
+ok(r.orange===2,'todas las subidas en naranjo, no solo la principal (pedido del usuario 2026-12-20): '+r.orange);
+ok(await p.evaluate(()=>(document.querySelector('#rvChart').textContent.match(/Subida \d/g)||[]).length)===1,'una sola etiqueta: la subida principal');
 ok(r.orange>=1&&r.pill,'perfil gris con la subida en naranjo y rotulada');ok(r.btn.join()==='Exportar GPX','botones (sin «Navegar», quitado el 2026-12-20): '+r.btn.join(', '));
 await p.screenshot({path:OUT+'ref1.png'});
 console.log(errs.length?'ERRORES '+JSON.stringify(errs):'OK');await b.close()})();

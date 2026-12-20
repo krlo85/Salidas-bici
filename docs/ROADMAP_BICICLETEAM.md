@@ -128,6 +128,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 11 | Integración avanzada con Strava | **Publicado sin efecto** 2026-12-12 · **bloqueado**: crear la app de la API de Strava exige suscripción pagada y el usuario no la tiene; sin `STRAVA_CLIENT_ID`/`STRAVA_WORKER` la app usa el método manual (GPX) y no hace solicitudes a Strava | Conexión OAuth (leer y subir), importar, exportar eligiendo salidas, sincronización automática y manual, sin duplicados (id de Strava + hora y distancia), cambios en Strava sin sobrescribir, errores con reintentos, límites de la API, panel con estado y cifras, historial. Detalle en `docs/STRAVA.md` | Publicar el Worker actualizado y completar `STRAVA_CLIENT_ID`/`STRAVA_WORKER`; probar con una cuenta real; Android sigue con el método manual |
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
 | 14 | Ciclocomputador externo (iGPSPORT BC200) | **Publicado** 2026-12-13 · pendiente de validar en el teléfono | Enviar rutas en FIT/GPX/TCX con giros y avisos (Compartir ruta); **importar salidas** FIT o GPX con horas exportadas desde la app de iGPSPORT (Salidas › Cronología › Importar), sin duplicados | Conexión directa por Bluetooth: no viable (protocolo de iGPSPORT no publicado). Recibir el archivo con «Compartir → BiciCleteam» desde la app de iGPSPORT (necesita cambio nativo). TCX |
+| 14b | Integración iGPSPORT Ride (vinculación y sincronización) | Archivos FIT: **Implementado** (rama `claude/ecstatic-babbage-bfyjfg`, sin publicar) · vía oficial: **bloqueada** (falta la aprobación de iGPSPORT) | Ajustes › «Integraciones y sincronización»: tarjeta iGPSPORT (estado, última sincronización, importadas, pendientes, historial); importar FIT conservando vueltas, calorías, temperatura, potencia normalizada y el archivo original; OAuth 2.0 vía `igpsport-worker` con renovación, revocación, reintentos y sin duplicados, probado solo contra un servidor simulado. Detalle en `docs/IGPSPORT.md` | Aprobación de iGPSPORT y su documentación; endpoints en el Worker; retorno nativo y WorkManager en Android; «Compartir → BiciCleteam»; prueba con cuenta real y en el teléfono |
 | — | Rediseño visual integral UI/UX (etapa final) | **Publicado** (app-v61), pendiente de validar en el teléfono | Sistema de diseño (tokens en `<style id="ds">`), Inicio, barra inferior de 5 secciones, historial con búsqueda y destacadas, contraste para sol en el ciclocomputador, gráficos y ventanas unificados (ver `docs/DISENO.md`) | Validar en Android; ver pendientes en §4 |
 | — | Modularización integral (arquitectura) | **Etapas 1–4/8 hechas, 3 parcial, 5 y 9 pendientes** (rama `claude/modular`, publicada en app-v62) | 34 módulos JS y 9 hojas CSS por dominio; `tools/build.js` arma un `index.html` idéntico al original; capa de datos de salidas en `js/database/rides-store.js`; pruebas en `tests/` (ver `docs/ARCHITECTURE.md`, `MIGRATION_PLAN.md`) | Repositorio de preferencias, eventos entre módulos, deduplicar CSS |
 | — | Sistema de pruebas, versiones y calidad (módulo 27) | **Implementado y publicado** (app-v63); validación en dispositivo real **pendiente** | 18 pruebas unitarias, 10 de integración, 9 de GPS simulado, 14 de regresión; `tools/validate.js` con informe (MD/JSON/HTML) y cobertura V8; workflow «Calidad»; `docs/TESTING.md`, `RELEASE_CHECKLIST.md`, `VERSION_CONTROL.md`, `QUALITY_REPORT.md` | Pruebas manuales en el teléfono; recuperación de la grabación tras cerrar la app (no existe) |
@@ -138,6 +139,27 @@ una parte «avanzada» pendiente; se registran por separado.
 
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
+
+### 2026-12-20 — Integración iGPSPORT Ride y todas las subidas en naranjo en el perfil (rama `claude/ecstatic-babbage-bfyjfg`, sin publicar)
+
+- **Pedido del usuario**: integración completa con iGPSPORT Ride (vincular una vez, sincronizar sola, FIT original, sin duplicados).
+- **Investigación**: igpsport.com no se pudo abrir desde el entorno. Según buscadores, la Open Platform es OAuth 2.0 con acceso aprobado por
+  correo y sin documentación pública de endpoints. No se inventaron URL ni se usaron las API privadas con contraseña (ver `docs/IGPSPORT.md`).
+- **Nuevo**: `js/integrations/igpsport.js` (tarjeta en Ajustes › «Integraciones y sincronización»: logotipo, Conectado/Desconectado,
+  última sincronización, importadas, pendientes, Vincular, Sincronizar ahora, Desconectar, indicador, errores claros e historial;
+  sincronización manual y automática al abrir/volver a la app con espera creciente 1 min → 6 h y pendientes que se reintentan);
+  `igpsport-worker/` (OAuth estándar con el secreto en el servidor; actividades y FIT responden 501 hasta tener la documentación).
+  Sin aprobación, «Vincular» queda desactivado y la tarjeta ofrece «Importar archivos FIT» (vía que funciona hoy).
+- **Modificado** `act-import.js` (solo agrega): lee vueltas (mensaje 19), calorías, potencia normalizada, temperatura y cadencia máx.
+  (`fitExt`); huella SHA-256 del archivo (`act.fitHash`) como criterio extra de duplicado; guarda el archivo original en IndexedDB
+  `raw:<id>` (`impRaw`); `importActs(files, {meta, auto})`. `rideKcal` usa las calorías del equipo si vienen. `BK_SKIP` + token de iGPSPORT.
+- **Perfil (pedido del usuario, captura de «San Cristóbal 19/12»)**: en la ficha de la salida/ruta el perfil marcaba en naranjo solo la
+  subida principal; ahora **todas las subidas** detectadas (`findClimbsIn`) van en naranjo, con la etiqueta solo en la principal
+  (`anlChart` sin `only`). `tests/e2e/ref1.js` actualizado: exige 2 subidas en naranjo y 1 etiqueta (falla con el código anterior: 1).
+- **Pruebas**: `tests/integration/igpsport.test.js` 10 casos OK (la vía oficial contra un servidor simulado). `validate.js` completo:
+  31/31 pantallas; marcó 2 fallas en bc200/metricas (la huella impedía actualizar salidas importadas con un cálculo anterior, `IMP_V`),
+  corregidas; después `validate.js --rapido` 138 OK, 0 fallidas, y regresión ref1, ref2, ui, ui3, perf OK.
+  **No probado con una cuenta real de iGPSPORT ni en el teléfono.**
 
 ### 2026-12-20 — Mapa de vuelta a color (rama `claude/mapa-color`)
 

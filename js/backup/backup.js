@@ -13,7 +13,7 @@
 /* (literales: Drive, grupo y «en vivo» se declaran en archivos que cargan después) */
 /* versión de la app que creó el respaldo (la publicación reemplaza el marcador; una sola vez por línea) */
 const BK_APPV='__APPV__';
-const BK_V=2,BK_SKIP=new Set([COLC,SVK,'salidas-bici-drive','salidas-bici-drive-ultimo','salidas-bici-envivo','salidas-bici-grupo','salidas-bici-autorespaldo-ultimo','salidas-bici-cuestas','salidas-bici-borradas-desde-respaldo']);
+const BK_V=2,BK_SKIP=new Set([COLC,SVK,'salidas-bici-drive','salidas-bici-drive-ultimo','salidas-bici-envivo','salidas-bici-grupo','salidas-bici-autorespaldo-ultimo','salidas-bici-cuestas','salidas-bici-borradas-desde-respaldo','salidas-bici-igpsport-token']);/* el token de iGPSPORT nunca va al respaldo */
 /* claves que se restauran solo si no existen (son de este teléfono, no una preferencia que el usuario quiera traer) */
 const BK_LOCAL=new Set([LSD,'salidas-bici-simular']);
 /* compatibilidad: lista de claves que restauraba el formato anterior (se conserva para quien la use) */

@@ -1,6 +1,6 @@
 /* BiciCleteam · capa de datos de salidas (repositorio único de las salidas)
    IndexedDB 'bicicleteam' v1, almacén 'kv' (claves: rides, photos, photo:<id>, subidas, rec:meta y rec:c:<n> = grabación en curso,
-   conflict:<id>:<huella> = versiones distintas de una salida, ls-orig:<huella> / ls-ilegible:<huella> = copias del localStorage original);
+   conflict:<id>:<huella> = versiones distintas de una salida, raw:<id> = archivo original de una salida importada (act-import), ls-orig:<huella> / ls-ilegible:<huella> = copias del localStorage original);
    si IndexedDB no abre (3 intentos): modo degradado en localStorage (LS) con aviso, y al recuperarlo se UNE (lsMerge), nunca se borra.
    Contrato: initDB() al arrancar · load() copia en memoria ·
      storeNow(lista) guarda y devuelve una promesa true/false que se cumple SOLO cuando IndexedDB confirmó la transacción

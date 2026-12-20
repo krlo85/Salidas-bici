@@ -5,8 +5,9 @@
    modelo de terreno (rutas planificadas) daba picos falsos (24,5 % en una subida de máx. 11 %); 200 m es el mismo tramo de la pendiente máxima */
 function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<100&&S[a-1].sg===p.sg)a--;while(b<S.length-1&&S[b].d-p.d<100&&S[b+1].sg===p.sg)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
 function anlChart(el,S,key,col,unit,dec,opt){
-  /* referencia (2026-12-20): todo perfil de altura es gris con la subida principal en naranjo; las bandas por pendiente solo si se piden (ficha de una subida) */
-  if(key==='e'&&!(opt&&opt.grade)&&!(opt&&opt.gray)){const E=S.filter(p=>p.e!=null);opt={...(opt||{}),gray:true,only:true,name:()=>'Subida',climbs:typeof findClimbsIn==='function'?findClimbsIn(E.map(p=>({...p,sg:p.sg||0}))):[]}}
+  /* referencia (2026-12-20): todo perfil de altura es gris con TODAS las subidas en naranjo (pedido del usuario 2026-12-20; antes solo la principal)
+     y la principal rotulada; las bandas por pendiente solo si se piden (ficha de una subida). opt.only: solo la principal */
+  if(key==='e'&&!(opt&&opt.grade)&&!(opt&&opt.gray)){const E=S.filter(p=>p.e!=null);opt={...(opt||{}),gray:true,name:()=>'Subida',climbs:typeof findClimbsIn==='function'?findClimbsIn(E.map(p=>({...p,sg:p.sg||0}))):[]}}
   const pts=S.filter(p=>p[key]!=null);if(pts.length<2){el.closest('.ch').hidden=true;return}
   const W=el.clientWidth,H=el.clientHeight,L0=40,R0=8,T0=8,B0=20,D=S[S.length-1].d||1;
   let lo=Math.min(...pts.map(p=>p[key])),hi=Math.max(...pts.map(p=>p[key]));if(hi-lo<1)hi=lo+1;const pd=(hi-lo)*.08;lo=Math.max(0,lo-pd);hi+=pd;
@@ -61,7 +62,8 @@ function rideS(P,D){
   for(let i=0;i<S.length;i++){let a=i,b=i;while(a>0&&S[i].t-S[a-1].t<=15)a--;while(b<S.length-1&&S[b+1].t-S[i].t<=15)b++;const dt=S[b].t-S[a].t;const v=dt>0?(S[b].d-S[a].d)/dt*3.6:null;S[i].v=v!=null&&v<90?v:null}
   return S}
 /* calorías estimadas: con potencia, por el trabajo mecánico (eficiencia 24 %); si no, MET según la velocidad media y tu peso. null sin peso o sin tiempo */
-function rideKcal(A){if(!A||!A.moving)return null;if(A.pwAvg)return Math.round(A.pwAvg*A.moving/1000/.24/4.184);if(!prof.kg)return null;const v=A.dist/A.moving*3.6,met=v<16?4:v<19?6:v<22?8:v<25?10:12;return Math.round(met*prof.kg*A.moving/3600)}
+/* calorías: las que midió el equipo (FIT importado, iGPSPORT) si vienen; si no, estimadas por potencia o por peso y velocidad */
+function rideKcal(A){if(!A||!A.moving)return null;if(A.kcal>0)return Math.round(A.kcal);if(A.pwAvg)return Math.round(A.pwAvg*A.moving/1000/.24/4.184);if(!prof.kg)return null;const v=A.dist/A.moving*3.6,met=v<16?4:v<19?6:v<22?8:v<25?10:12;return Math.round(met*prof.kg*A.moving/3600)}
 function openAnalysis(id,box){
   const r=load().find(x=>x.id===id);if(!r||!r.act)return;const A=r.act,P=A.pts||[];
   const S=rideS(P,A.dist);
