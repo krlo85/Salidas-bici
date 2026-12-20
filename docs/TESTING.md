@@ -51,6 +51,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | rvinfo | vista de salida: datos del punto bajo el perfil, sin globo sobre el mapa |
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |
 | cmp2 / tr / tr2 | comparador, carga y fatiga, respaldo |
+| coach | Entrenador por botones visibles (claro y oscuro): Inicio → Entrenador, perfil, objetivo con fecha, vista previa y aceptar plan, calendario semana/mes, mover/editar/completar, fuera de plan, fatiga → propuesta → aplicar, conversación, progreso, Performance |
 | ui / ui3 | Inicio, navegación, modos claro/oscuro, tamaños de pantalla |
 
 ## Cobertura
@@ -70,4 +71,5 @@ actualización · uso sin conexión (service worker, solo HTTPS) · mapas y BRou
 La recuperación de una grabación interrumpida (AUD-01) se prueba con recargas simuladas (`tests/gps/recuperacion.test.js`); el cierre
 forzado real en Android queda como prueba manual (docs/RELEASE_CHECKLIST.md).
 
+- `tests/unit/entrenador.test.js` (Entrenador): disponibilidad y progresión ≤ 10 %, tipos de plan y brevet, sin alta intensidad sin datos ni en nivel inicial, origen de los datos, análisis con salidas reales (iGPSPORT/FIT), sin salidas no inventa, adaptación solo propuesta, síntomas de alarma, calendario, conversación con proveedor de IA simulado y respaldo local, integridad de las salidas.
 - `tests/unit/ascensos.test.js` (Módulo 3): ruido GPS, bajadas, repechos, pendientes variables, calidad de altura, esfuerzo con/sin sensores, W/kg solo con peso, recorridos ligeramente distintos, récord solo si es comparable, sectores, evolución, nombres propios y colores JS = CSS.
