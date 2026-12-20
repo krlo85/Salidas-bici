@@ -25,8 +25,10 @@ await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(400);ok(!(await p.isV
 await p.evaluate(()=>__t.viewRide('r1'));await p.waitForTimeout(600);await p.click('#rvMore');await p.waitForTimeout(200);
 await p.click('.tlpop button:has-text("Simular navegación")');await p.waitForTimeout(1500);ok(await p.evaluate(()=>!!(__t.nav&&__t.nav.sim)),'también desde ⋯ de la vista de la ruta');
 await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(300);
-/* desde el botón Navegar de la ruta abierta: Más → Simular aparece sin activar nada en Ajustes y la navegación avanza sola */
-await p.evaluate(()=>__t.viewRide('r1'));await p.waitForTimeout(600);const nb=await p.isVisible('#rvNav')?'#rvNav':'#rvPNav';await p.click(nb);await p.waitForTimeout(800);ok(await p.evaluate(()=>!!__t.nav&&!__t.nav.free&&!__t.nav.sim),'Navegar desde la vista de la ruta ('+nb+')');
+/* la vista de la ruta ya no tiene «Navegar» (no funcionaba en el teléfono); queda «Simular navegación» en ⋯ */
+await p.evaluate(()=>__t.viewRide('r1'));await p.waitForTimeout(600);ok(!(await p.$('#rvNav'))&&!(await p.$('#rvPNav'))&&await p.isVisible('#rvEdit'),'vista de la ruta sin «Navegar», con «Editar ruta»');await p.click('#rvBack');await p.waitForTimeout(300);
+/* navegación con ruta: Más → Simular aparece sin activar nada en Ajustes y la navegación avanza sola */
+await p.evaluate(()=>{__t.openRide('r1')});await p.waitForTimeout(500);await p.evaluate(()=>__t.startNav(false));await p.waitForTimeout(800);ok(await p.evaluate(()=>!!__t.nav&&!__t.nav.free&&!__t.nav.sim),'navegación con ruta');
 await p.click('#nMore');await p.waitForTimeout(200);ok(await p.isVisible('#nSim'),'Navegar → Más muestra «Simular» con el ajuste de fábrica');
 await p.click('#nSim');await p.waitForTimeout(1500);const s2=await p.evaluate(()=>({sim:!!__t.nav.sim,d:__t.nav.d}));ok(s2.sim&&s2.d>20,'Navegar → Simular avanza: '+Math.round(s2.d)+' m');
 await p.evaluate(()=>__t.stopNav());await p.waitForTimeout(300);

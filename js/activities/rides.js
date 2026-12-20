@@ -106,7 +106,7 @@ function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=S
   $('#rvBody').querySelectorAll('.rvph2 [data-pid]').forEach(async b=>{const u=await photoSrc(b.dataset.pid);if(u)b.style.backgroundImage=`url(${u})`;b.onclick=()=>openPhoto(b.dataset.pid)});
   const th=$('#rvThumb');th.hidden=!ph.length;$('#rvPhAdd').hidden=!done;if(ph.length){photoSrc(ph[0].id).then(u=>{if(u)th.style.backgroundImage=`url(${u})`});th.onclick=()=>$('#rvs-f').scrollIntoView({behavior:'smooth'})}
   const pin=$('#rvPhIn');if(pin)pin.onclick=()=>$('#rvPh').click();const an=$('#rvAnl');if(an)an.onclick=()=>openAnalysis(r.id);
-  $('#rvEdit').hidden=done;$('#rvPh').hidden=!done;if(!done&&r.date)rvWxFill(r)}
+  $('#rvEdit').hidden=done;$('.rvbar').hidden=done;$('#rvPh').hidden=!done;if(!done&&r.date)rvWxFill(r)}
 async function rvWxFill(r){const box=$('#rvWx');if(!box)return;const P=$('#rvWxP');if(P)P.onclick=()=>openProg(r.id);
   const days=Math.round((parseYmd(r.date)-parseYmd(ymd(new Date())))/864e5);
   if(days<0){box.innerHTML='<p class="note">Esa fecha ya pasó.</p>';return}if(days>15){box.innerHTML=`<p class="note">El pronóstico llega hasta 16 días: el clima aparece desde el ${(()=>{const d=new Date(parseYmd(r.date).getTime()-15*864e5);return d.getDate()+'/'+(d.getMonth()+1)})()}.</p>`;return}
@@ -148,7 +148,6 @@ function rvFull(on){const rv=$('#rv');if(on)rv.scrollTop=0;rv.classList.toggle('
   if(on)rvDraw();else{$('#rvPan').hidden=true;rv.querySelectorAll('#rvBody svg[data-k]').length}
   setTimeout(()=>{rvMap.invalidateSize();if(rvLy){const b=L.latLngBounds([]);rvLy.eachLayer(l=>{if(l.getBounds)b.extend(l.getBounds())});if(b.isValid())rvMap.fitBounds(b,{paddingTopLeft:[24,on?90:24],paddingBottomRight:[24,on?($('#rvPan').offsetHeight||300)+24:24]})}if(on)rvDraw()},60)}
 $('#rvSel').onchange=()=>{rvK=$('#rvSel').value;rvDraw()};
-$('#rvPNav').onclick=()=>$('#rvNav').click();
 $('#rvPGpx').onclick=()=>{const r=load().find(x=>x.id===rvId);if(r&&r.act&&r.act.pts)shareGpx(r.name,r.act.pts)};
 const rvStep=d=>{const ks=rvKeys(),i=ks.findIndex(c=>c[0]===rvK);rvK=ks[(i+d+ks.length)%ks.length][0];rvDraw()};$('#rvPrev').onclick=()=>rvStep(-1);$('#rvNext').onclick=()=>rvStep(1);
 $('#rvClose').onclick=()=>{rvSaveName();rvFull(false);$('#rv').hidden=true};
@@ -159,7 +158,8 @@ async function rvSaveName(){const box=$('.rvn');if(!box.hasAttribute('data-ed'))
 $('#rvRen').onclick=()=>{const inp=$('#rvIn');inp.value=$('#rvT').textContent;$('.rvn').setAttribute('data-ed','');inp.hidden=false;inp.focus();inp.select()};
 $('#rvIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rvSaveName()}if(e.key==='Escape'){$('#rvIn').value='';$('.rvn').removeAttribute('data-ed');$('#rvIn').hidden=true}});
 $('#rvIn').addEventListener('blur',rvSaveName);
-$('#rvNav').onclick=()=>{const id=rvId,r=load().find(x=>x.id===id);$('#rv').hidden=true;if(!r)return;openRide(id);if(r.done){editId=null;saveDraft()}setTimeout(()=>startNav(false),150)};
+/* «Navegar» de la vista de la ruta se quitó (2026-12-20, pedido del usuario: en el teléfono no funcionaba); queda «Simular navegación» en ⋯
+   y la navegación real desde el botón central Navegar → «Navegar la ruta» */
 $('#rvBack').onclick=()=>{if($('#rv').classList.contains('full')){rvFull(false);return}$('#rvClose').click()};
 $('#rvPh').onclick=()=>{photoRide=rvId;$('#phRideFile').click()};
 /* menú ⋯ de la vista: cambiar nombre, editar, compartir, GPX, borrar */

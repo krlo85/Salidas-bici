@@ -233,7 +233,7 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 .rvfx{position:absolute;z-index:1000;right:10px;top:10px}
 #rv.full{overflow:hidden}#rv.full .rvmap{position:fixed;inset:0;height:auto;border-radius:0;border:0;z-index:4;top:0}
 #rv.full .shead{position:fixed;left:0;right:0;top:0;z-index:6;background:none;padding:calc(12px + var(--sat)) 16px 0;pointer-events:none}#rv.full .shead::after{display:none}#rv.full .shead .rvic{pointer-events:auto}#rv.full .rvn{visibility:hidden}
-#rv.full .rvfx{top:auto;bottom:calc(var(--rvph,300px) + 16px)}#rv.full .rvbar{display:none}
+#rv.full .rvfx{top:auto;bottom:calc(var(--rvph,300px) + 16px)}#rv.full .rvbar{display:none}.rvbar[hidden]{display:none}
 .rvpan{position:fixed;z-index:7;left:10px;right:10px;bottom:calc(10px + var(--sab));max-width:740px;margin:0 auto;background:var(--card);border-radius:22px;padding:12px 14px 8px;box-shadow:0 -4px 24px #0005}.rvpan[hidden]{display:none}#rv:not(.full) .rvpan{display:none}
 .rvph{display:flex;gap:8px;align-items:center}.rvph select{flex:1;min-height:44px;border-radius:14px;font-weight:700;font-size:16px;padding:0 12px;width:auto}.rvph .rvic{box-shadow:none;background:var(--soft);border:0}.rvph .rvic:disabled{opacity:.4}
 .rvsum{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 2px 4px;font-weight:700;font-size:16px}.rvsum span{white-space:nowrap}

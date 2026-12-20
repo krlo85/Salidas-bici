@@ -14,7 +14,7 @@ await p.goto('http://localhost:8765/_test.html');await p.waitForFunction(()=>win
 /* ruta recta hacia el norte de 5,5 km; la posición real (-33.42) queda sobre la ruta, a ~1,1 km del inicio */
 await p.evaluate(async()=>{const tr=[];for(let i=0;i<100;i++)tr.push([-33.43+i*0.0005,-70.65,500+i]);await __t.storeNow([{id:'r1',name:'Yerba loca',date:'',time:'',sport:'ruta',spd:25,done:false,km:5.5,up:100,wps:[{lat:tr[0][0],lng:tr[0][1],name:''},{lat:tr[99][0],lng:tr[99][1],name:''}],imported:false,track:tr,seg:[],samples:tr.map((q,i)=>({d:i*55.6,lat:q[0],lng:q[1],e:q[2]}))}])});
 await p.reload();await p.waitForFunction(()=>window.__t&&document.querySelector('.bnav'));await p.waitForTimeout(800);
-await p.evaluate(()=>__t.viewRide('r1'));await p.waitForTimeout(600);await p.tap(await p.isVisible('#rvNav')?'#rvNav':'#rvPNav');await p.waitForTimeout(2500);
+await p.evaluate(()=>{__t.openRide('r1')});await p.waitForTimeout(500);await p.evaluate(()=>__t.startNav(false));await p.waitForTimeout(2500);
 const st=()=>p.evaluate(()=>({sim:!!(__t.nav&&__t.nav.sim),d:__t.nav?Math.round(__t.nav.d):null,lat:__t.meM?__t.meM.getLatLng().lat:null}));
 const s0=await st();ok(Math.abs(s0.lat+33.42)<1e-4,'antes de simular el marcador está en la posición real');
 await p.evaluate(()=>{window.requestAnimationFrame=()=>0});/* sin cuadros de animación */

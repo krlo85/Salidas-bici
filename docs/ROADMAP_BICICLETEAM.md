@@ -1202,3 +1202,13 @@ Cada vez que se trabaje en un módulo:
 - **Estilos**: `.psecs`/`.psec` en `css/modules/features.css` (2 columnas en teléfono, 3 desde 620 px; color de cada métrica).
 - **Pruebas**: `tests/e2e/perf2.js` con dashboards cerrados y apertura al tocar (falla con el código anterior); `perf`, `cmp2`, `tr`, `hz`,
   `asc3` y `cl` abren la sección antes de tocar sus botones. Capturas en `docs/capturas/perf-dash-*.png`. Pendiente: teléfono.
+
+### 2026-12-20 — Se quita «Navegar» de la vista de la ruta (rama `claude/fervent-johnson-68n90e`, **sin publicar**)
+- **Pedido del usuario** (capturas de «Sancri»): «para una misma ruta, botón Navegar no funciona y Simular navegación sí funciona;
+  elimina el que no funciona».
+- **Cambio**: fuera `#rvNav` (barra inferior, junto a «Editar ruta») y `#rvPNav` (panel a pantalla completa, junto a «Exportar GPX») en
+  `index.html` y sus manejadores en `js/activities/rides.js`. En salidas hechas la barra inferior queda vacía y se oculta
+  (`.rvbar[hidden]`). Siguen: «Simular navegación» en ⋯ y la navegación real desde el botón central Navegar → «Navegar la ruta».
+  No se investigó por qué fallaba en el teléfono (en Chromium funcionaba).
+- **Pruebas**: `sim.js` comprueba que la vista ya no tiene «Navegar» (falla con el código anterior); `sim-android.js` y `ref1.js`
+  ajustadas. Regresión `sim sim-android ui alt cl ref1 rvinfo` OK. Pendiente: teléfono.
