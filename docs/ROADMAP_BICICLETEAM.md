@@ -992,3 +992,12 @@ Cada vez que se trabaje en un módulo:
 - Causas: miniaturas (historial, inicio, resumen) y tarjetas para compartir pedían teselas de OpenStreetMap y en tema oscuro las invertían (el mapa oscuro que se pidió quitar); quien tenía guardado «Calles» (OSM) seguía viéndolo, también en la ficha de la salida.
 - Cambio: `cardTile` (share.js) usa CARTO Voyager («Mapa») con OSM de respaldo; miniaturas y tarjetas sin filtro invertido; una sola vez, «Calles» guardado pasa a «Mapa» (después se respeta la elección). Se quitó la clase `.tdark` sin uso.
 - Prueba nueva: `tests/integration/mapas.test.js` (3 casos, fallan con el código anterior). Pendiente: verlo en el teléfono.
+
+### 2026-12-20 — Inventario de referencias visuales (rama `claude/referencias-ui`)
+- Pedido del usuario: analizar las imágenes de `Referencias_UI/` y generar `REFERENCIAS_UI.md` antes de implementar.
+- La carpeta no existía: se creó con las 7 imágenes de diseño enviadas (más una captura del estado anterior, como contexto).
+- `docs/REFERENCIAS_UI.md`: inventario, clasificación por módulo y pantalla, componentes, paleta, tipografía, reglas e
+  inconsistencias (claro vs. oscuro, acento azul vs. naranjo, monocromo vs. colores por métrica, barra inferior).
+- Sin cambios de código.
+- Decisiones del usuario (2026-12-20): 1) modo claro como apariencia principal; 2) se mantienen los dos acentos,
+  azul y naranjo; 3) se mantienen los colores por métrica; 4) cambiar la barra inferior. Pendiente: implementarlas.
