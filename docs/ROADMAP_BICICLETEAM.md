@@ -1142,3 +1142,14 @@ Cada vez que se trabaje en un módulo:
   antes se veían desde 500 m y 3 km antes, también en bajada. El aviso «Próxima: … · Empieza en …» sigue arriba.
 - **Pruebas**: `tests/e2e/bajada.js` nueva (2 km bajando al 5 %, 400 m planos y subida al 6 %: sin perfil bajando ni en plano, con perfil
   al empezar la subida; falla con el código anterior). Regresión `bajada cpro copilot sim map4 ui cc` OK. Pendiente: teléfono.
+
+### 2026-12-20 — La APK avisaba «Hay una versión nueva» sin haberla (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
+- **Pedido del usuario**: «me aparecen muchas veces que existe una actualización».
+- **Causa**: el aviso (script al final de `index.html`) compara la versión de la APK con `version.json` de la web, y las dos eran el commit
+  (`GITHUB_SHA::8`). La web se publica con cada push a `main`, pero la APK solo cuando cambian archivos de la app: tras un push solo de
+  `docs/` la web quedaba con otra versión y la APK al día avisaba «versión nueva»; al descargarla llegaba la misma APK y el aviso volvía.
+- **Cambio** (`.github/workflows/android.yml` y `pages.yml`): la versión es la huella de los archivos de la app (`git ls-tree HEAD` de
+  `index.html`, `js`, `css`, `tools`, `manifest.json`, `vendor`, `android`, `icon-*.png`), igual en los dos workflows. Un cambio solo
+  en `docs/` ya no cambia la versión.
+- **Prueba**: con el historial, `bb2b9a5` (app) y el commit siguiente (solo roadmap) dan la misma versión `4029635b`; con el commit daban
+  versiones distintas. El aviso aparecerá una vez más al publicar esto (la APK nueva sí cambia). Pendiente: teléfono.

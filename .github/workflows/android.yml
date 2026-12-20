@@ -44,7 +44,9 @@ jobs:
           node tools/build.js android/www/index.html
           cp manifest.json icon-*.png android/www/
           cp -r vendor android/www/
-          V=${GITHUB_SHA::8}
+          # versión = huella de los archivos de la app (igual en «Publicar en GitHub Pages»), no del commit: un cambio solo en docs/
+          # publica la web pero no genera APK, y con el commit la APK avisaba «versión nueva» sin haberla (2026-12-20)
+          V=$(git ls-tree HEAD | grep -E $'\t(index\\.html|js|css|tools|manifest\\.json|vendor|android|icon-[^/]*\\.png)$' | sha1sum | cut -c1-8)
           sed -i "s/__APPV__/$V/" android/www/index.html
           echo "{\"v\":\"$V\"}" > android/www/version.json
       - name: Instalar Capacitor y plugins
