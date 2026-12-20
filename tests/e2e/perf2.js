@@ -19,7 +19,15 @@ for(const theme of ['claro','oscuro']){
   const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>fail(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::/.test(m.text()))fail('console: '+m.text())});
   await p.addInitScript(t=>{localStorage.setItem('salidas-bici-tema',t)},theme);
   await p.goto('http://localhost:8765/_test.html');await p.waitForTimeout(1200);await seed(p);await openPerf(p);
+  /* dashboards por sección: cerrados muestran solo el resumen; al tocar se despliega el detalle */
+  const secs=await p.$$eval('.psec',S=>S.map(s=>s.dataset.psec+(s.open?'*':'')));console.log(theme,'secciones',secs.join(' '));
+  ok(['dist','time','spd','up','act'].every(k=>secs.includes(k)),'dashboards distancia, tiempo, velocidad, desnivel y actividades');
+  ok(!(await p.isVisible('#pcW'))&&!(await p.isVisible('#pAct')),'detalle oculto hasta tocar el dashboard');
+  ok(/km/.test(await p.textContent('.psec[data-psec=dist] > summary b')),'resumen de distancia con km');
+  await p.click('.psec[data-psec=dist] > summary');await p.waitForTimeout(300);ok(await p.isVisible('#pcW'),'al tocar Distancia se ve su gráfico');
   await p.click('[data-pf="90"]');await p.waitForTimeout(600);
+  ok(await p.isVisible('#pcW'),'la sección sigue abierta al cambiar el período');
+  await p.click('.psec[data-psec=act] > summary');await p.waitForTimeout(300);
   /* indicadores de rendimiento */
   const ind=await p.evaluate(()=>{const c=document.querySelector('.pind');return c?[...c.querySelectorAll('.pk')].map(k=>k.querySelector('small').textContent+'='+k.querySelector('b').textContent).join(' | '):null});
   console.log(theme,'indicadores',ind);ok(ind&&/Semanas con salidas=\d+ de 12/.test(ind)&&/Distancia semanal=/.test(ind)&&/Racha actual=/.test(ind),'tarjeta de indicadores');

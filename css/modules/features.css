@@ -428,6 +428,17 @@ body.nav:not(.saver) .nmore button{background:rgba(13,15,19,.62)!important;borde
 .perfx .pd.up{color:var(--st-ok)}.perfx .pd.dn{color:var(--st-bad)}
 .perfx .pwarn{border-left:3px solid var(--ink);padding-left:8px}
 .perfx .sub{margin:10px 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+/* dashboards por sección (2026-12-20): resumen breve; al tocar se despliega el detalle */
+.psecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.psec[open]{grid-column:1/-1}
+.psec{padding:0;overflow:hidden}.psec>summary{list-style:none;cursor:pointer;display:block;padding:12px 26px 12px 12px;min-height:96px;position:relative}
+.psec>summary::-webkit-details-marker{display:none}.psec>summary:active{transform:scale(.98)}
+.psi{width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:6px;background:color-mix(in srgb,var(--psc,var(--pri-bg)) 16%,transparent);color:var(--psc,var(--pri-bg));font-size:16px}.psi .ic{width:14px;height:14px}
+.pst{min-width:0;display:flex;flex-direction:column}.pst small{color:var(--mute);font-size:12.5px;font-weight:700}.pst b{font:700 22px/1.2 var(--num,inherit);margin-top:4px}.pst b.psm{font-size:17px}
+.pst em{font-style:normal;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.3}.pst .pd{font-size:12px}
+.pchv{position:absolute;right:10px;top:12px;color:var(--mute);font-size:18px;transition:transform .2s}.psec[open] .pchv{transform:rotate(90deg)}
+.psec[open]>summary{border-bottom:1px solid var(--line)}.psb{padding:10px 12px 12px}.psb>.card{box-shadow:none;border:1px solid var(--line);margin:10px 0 0}.psb>.pgrp{margin:0}
+.psec[data-psec=dist]{--psc:var(--m-dist)}.psec[data-psec=time]{--psc:var(--m-time)}.psec[data-psec=spd]{--psc:var(--m-spd)}.psec[data-psec=up]{--psc:var(--m-grade)}.psec[data-psec=hr]{--psc:var(--m-hr)}
+@media(min-width:620px){.psecs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pact th,.pact td{padding:6px 7px}.pact td:first-child,.pact th:first-child{padding-left:0}.pact .pnm{text-align:left;max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .pact .pnm .plink{white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;display:block;text-align:left}
 .psort{border:0;background:none;padding:0;min-height:36px;font:inherit;font-weight:700;color:var(--mute);white-space:nowrap}.psort[aria-sort=ascending],.psort[aria-sort=descending]{color:var(--ink)}

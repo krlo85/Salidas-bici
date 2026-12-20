@@ -1188,3 +1188,17 @@ Cada vez que se trabaje en un módulo:
   botones usan `--ink` y quedan legibles.
 - **Pruebas**: `tests/e2e/perfil-ref.js` nueva (solo gris y naranjo, etiqueta por subida, panel claro con texto oscuro; falla con el código
   anterior). Regresión `perfil-ref ui pl map4 ref1 colorear alt cl` OK. Pendiente: teléfono.
+
+### 2026-12-20 — Panel de rendimiento por dashboards de sección (rama `claude/fervent-johnson-68n90e`, **sin publicar**)
+- **Pedido del usuario**: «no muestres toda la pantalla, divídelo por dashboard de sección (distancia, tiempo, desnivel) con un breve
+  resumen; al tocar el dashboard se despliegan los datos».
+- **Cambio** (`perfRender` en `js/statistics/performance.js`): bajo el filtro de período, una grilla de dashboards (`<details class="psec">`):
+  Distancia, Tiempo, Velocidad, Desnivel, Actividades, Pulso y potencia, Carga y fatiga (si hay estado) y Récords. Cerrado muestra el valor
+  del período, el % frente al período anterior y una línea de resumen; al tocar se abre a todo el ancho con sus tarjetas y gráficos de antes
+  (mismos cálculos, nada se quitó): Distancia → km/semana, km/mes, distancia por salida y evolución anual; Tiempo → horas por semana/mes y
+  duración por salida; Velocidad → velocidad semanal; Desnivel → desnivel acumulado y montaña; Actividades → indicadores, calendario,
+  comparación de períodos, tabla de salidas y comparador; Pulso → FC, zonas, cadencia y potencia. Las secciones abiertas se mantienen al
+  cambiar período o filtros (`perfOpen`) y los gráficos se redibujan al abrir (`perfRedraw`). Extensiones, Metas y Tu mapa quedan igual.
+- **Estilos**: `.psecs`/`.psec` en `css/modules/features.css` (2 columnas en teléfono, 3 desde 620 px; color de cada métrica).
+- **Pruebas**: `tests/e2e/perf2.js` con dashboards cerrados y apertura al tocar (falla con el código anterior); `perf`, `cmp2`, `tr`, `hz`,
+  `asc3` y `cl` abren la sección antes de tocar sus botones. Capturas en `docs/capturas/perf-dash-*.png`. Pendiente: teléfono.

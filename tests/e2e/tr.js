@@ -40,7 +40,7 @@ r=await p.evaluate(async()=>{const bk=JSON.parse(JSON.stringify(await __t.buildB
 await p.evaluate(()=>{__t.lastSavedRide='h0';document.querySelector('#mDone').hidden=false});await p.click('[data-mdr="7"]');await p.waitForTimeout(300);console.log('rápido:',await p.textContent('#mdRl'),await p.evaluate(()=>__t.load().find(r=>r.id==='h0').esf.rpe));await p.screenshot({path:OUT+'tr5.png'});await p.click('#mdClose');await p.evaluate(()=>document.querySelector('#trw').hidden=true);
 // Rendimiento y comparador
 await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(200);await p.click('#bPerf');await p.waitForTimeout(1200);console.log('rendimiento:',await p.evaluate(()=>document.querySelector('#pTr')?.closest('.card').textContent.slice(0,160)));
-await p.click('#pTr');await p.waitForTimeout(400);console.log('abre desde rendimiento:',await p.evaluate(()=>!document.querySelector('#trw').hidden));await p.click('#trwBack');
+await p.click('.psec[data-psec=load] > summary');await p.click('#pTr');await p.waitForTimeout(400);console.log('abre desde rendimiento:',await p.evaluate(()=>!document.querySelector('#trw').hidden));await p.click('#trwBack');
 console.log('comparador:',await p.evaluate(()=>{const m=__t.cmMetrics(__t.load().find(r=>r.id==='r5'));return m.lRpe+' / '+m.lHr}));
 // menú
 await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(300);await p.click('#segH');await p.waitForTimeout(600);await p.click('.tlmore[data-menu="r5"]');await p.waitForTimeout(200);console.log('menú:',await p.$$eval('.tlpop button',x=>x.map(b=>b.textContent.trim()).filter(t=>/Esfuerzo/.test(t)).join()));

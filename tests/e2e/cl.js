@@ -27,7 +27,7 @@ console.log('7/10 historial: subidas',all1,'| al reprocesar',all2,'| caché por 
 // 9 segmentos repetidos
 console.log('9 segmentos: grupos con repeticiones',await p.evaluate(async()=>__t.clGroups(await __t.clAll()).filter(g=>g.length>1).map(g=>g.map(c=>c.rid+'#'+c.n).join('=')).join(' ; ')),'| la de C no se junta con A:',await p.evaluate(async()=>{const L=await __t.clAll();const a=L.find(c=>c.rid==='A'&&c.len>5000),c=L.find(c=>c.rid==='C');return !__t.clSame(a,c)}));
 // interfaz: historial, récords, filtros, comparación
-await p.click('.bnav [data-tab=mine]');await p.click('#bPerf');await p.waitForTimeout(800);await p.click('#pClimbs');await p.waitForTimeout(1200);
+await p.click('.bnav [data-tab=mine]');await p.click('#bPerf');await p.waitForTimeout(800);await p.click('.psec[data-psec=up] > summary');await p.click('#pClimbs');await p.waitForTimeout(1200);
 /* Módulo 3: récords y repetidas en la pestaña «Récords»; lista, filtros y comparación libre en «Ascensos» */
 await p.click('[data-cltab=rec]');await p.waitForTimeout(500);
 console.log('9 récords:',await p.evaluate(()=>[...document.querySelectorAll('#clhB .recs .rec')].map(b=>b.innerText.replace(/\n/g,' ')).join(' || ')));
