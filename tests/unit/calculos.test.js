@@ -37,6 +37,21 @@ module.exports=[
  {name:'rendimiento: perfSum usa Σ distancia / Σ tiempo en movimiento',run:async(p,t)=>{
    const s=await E(p,()=>__t.perfSum([{ok:true,dist:30000,mov:3600,el:4000,up:100,vmax:40},{ok:true,dist:10000,mov:1800,el:2000,up:50,vmax:35},{ok:false,dist:50,mov:0,el:0,up:0,vmax:0}]));
    t.eq(+s.v.toFixed(2),26.67,0.01,'velocidad media');t.eq(s.n,2,0,'salidas válidas');t.eq(+s.km.toFixed(2),40.05,0.01,'km');t.eq(s.vmax,40,0,'máxima')}},
+ {name:'performance: tendencia (mínimos cuadrados) sube, baja, estable y sin datos suficientes',run:async(p,t)=>{
+   const r=await E(p,()=>{const f=__t.perfTrendOf;return {up:f([10,20,30,40]),dn:f([40,30,20,10]),flat:f([20,20,20,20,20]),few:f([10,null,30,null,null]),gap:f([10,null,20,30,40])}});
+   t.eq(r.up.dir,1,0,'sube');t.eq(Math.round(r.up.pct),120,0,'10→40: +30 sobre promedio 25 = +120 %');t.eq(r.dn.dir,-1,0,'baja');t.eq(r.flat.dir,0,0,'estable');
+   t.eq(r.few,null,0,'menos de 4 valores → sin datos');t.eq(r.gap.n,4,0,'los null no cuentan')}},
+ {name:'performance: evolución anual con años sin salidas y comparación a la misma fecha',run:async(p,t)=>{
+   const r=await E(p,()=>{const y=new Date().getFullYear(),a=(d,km)=>({ok:true,date:d,dist:km*1000,mov:3600,el:3600,up:100,vmax:30});
+     const Y=__t.perfYears([a((y-2)+'-03-01',50),a(y+'-01-01',20),a((y-1)+'-01-01',10),a((y-1)+'-12-31',40)]);return Y.map(x=>({y:x.y-y,km:Math.round(x.s.km),n:x.s.n,prev:x.prev?Math.round(x.prev.km):null,ytd:x.ytdPrev?Math.round(x.ytdPrev.km):null,now:x.now}))});
+   t.eq(r,[{y:-2,km:50,n:1,prev:null,ytd:null,now:false},{y:-1,km:50,n:2,prev:50,ytd:null,now:false},{y:0,km:20,n:1,prev:50,ytd:10,now:true}])}},
+ {name:'performance: indicadores de 12 semanas (volumen, regularidad, racha) y sin datos suficientes',run:async(p,t)=>{
+   const r=await E(p,()=>{const T=new Date();T.setHours(12,0,0,0);const w0=new Date(T);w0.setDate(T.getDate()-((T.getDay()+6)%7));const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+     const at=(wAgo,km,min)=>{const d=new Date(w0);d.setDate(w0.getDate()-7*wAgo+2);return {ok:true,date:ymd(d),dist:km*1000,mov:min*60,el:min*60,up:km*10,vmax:40}};
+     const L=[];for(let i=1;i<=6;i++)L.push(at(i,20+i*-2+12,60));/* semanas 1..6 atrás: 30,28,…,20 km → sube hacia hoy */
+     const I=__t.perfIndic(L),I2=__t.perfIndic([at(1,30,60),at(2,30,60)]);return {act:I.act,st:I.streak,cur:I.curHas,km:+I.volKm.toFixed(2),h:+I.volH.toFixed(3),dir:I.tr.km.dir,few:I2.tr.km,st2:I2.streak}});
+   t.eq(r.act,6,0,'6 de 12 semanas');t.eq(r.st,6,0,'racha de 6 (esta semana aún sin salida)');t.eq(r.cur,false);t.eq(r.km,(30+28+26+24+22+20)/12,0.01,'km por semana');
+   t.eq(r.h,0.5,0.001,'6 h en 12 semanas');t.eq(r.dir,1,0,'distancia semanal en aumento');t.eq(r.few,null,0,'2 semanas con salidas → sin datos suficientes');t.eq(r.st2,2)}},
  {name:'carga: sRPE = minutos × RPE; sin RPE no se estima',run:async(p,t)=>{
    const r=await E(p,()=>[__t.trLoad({act:{moving:3600,pts:[]},esf:{rpe:5}}).rpe,__t.trLoad({act:{moving:3600,pts:[]}}).rpe]);
    t.eq(r,[300,null])}},

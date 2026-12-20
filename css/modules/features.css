@@ -417,3 +417,21 @@ body.nav:not(.saver) .nmore button{background:rgba(13,15,19,.62)!important;borde
 
 /* datos del punto marcado, bajo el gráfico (reemplaza el globo sobre el mapa) */
 .rvinfo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:30px;font-size:13px;color:var(--mute)}.rvinfo:empty{min-height:0}#rvPan .rvinfo{min-height:30px}.rvinfo b{color:var(--ink);font-weight:700}.rvinfo .rvclb{display:inline-flex;align-items:center;width:auto;margin:0;min-height:30px;padding:0 10px}
+/* ===== BiciCleteam Performance · panel de rendimiento monocromo (blanco, negro y grises; claro y oscuro) =====
+   Solo dentro del panel (#formBox.perfx): Inicio, carga y demás pantallas conservan sus colores. Los gráficos leen --perf-c/--perf-c2. */
+.perfx{--perf-c:var(--ink);--perf-c2:color-mix(in srgb,var(--ink) 42%,var(--card));--pri:var(--ink)}
+.perfx .ptitle{display:flex;flex-direction:column;letter-spacing:-.02em}.perfx .ptitle small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.perfx .card>h3:first-child::before,.perfx .card>h3:first-of-type::before{background:var(--ink)}
+.perfx .pd.up{color:var(--ink)}.perfx .pd.dn{color:var(--mute)}.perfx .pnew{color:var(--ink)}
+.perfx .rec>span:first-child svg.ic{color:var(--ink)}
+.perfx button.pri{background:var(--ink)!important;color:var(--card)!important;border-color:var(--ink)!important}
+.perfx .pcg .l1,.perfx .pcl-leg .l1{background:color-mix(in srgb,var(--ink) 22%,transparent)}.perfx .pcg .l2,.perfx .pcl-leg .l2{background:color-mix(in srgb,var(--ink) 42%,transparent)}
+.perfx .pcg .l3,.perfx .pcl-leg .l3{background:color-mix(in srgb,var(--ink) 68%,transparent)}.perfx .pcg .l4,.perfx .pcl-leg .l4{background:var(--ink)}.perfx .pcg button.l3,.perfx .pcg button.l4{color:var(--card)}
+.perfx .pwarn{border-left:3px solid var(--ink);padding-left:8px}
+.perfx .sub{margin:10px 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pact th,.pact td{padding:6px 7px}.pact td:first-child,.pact th:first-child{padding-left:0}.pact .pnm{text-align:left;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.pact .pnm .plink{white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;display:block;text-align:left}
+.psort{border:0;background:none;padding:0;min-height:36px;font:inherit;font-weight:700;color:var(--mute);white-space:nowrap}.psort[aria-sort=ascending],.psort[aria-sort=descending]{color:var(--ink)}
+.pact input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--ink);vertical-align:middle}.pact td{vertical-align:middle}
+.pactu{margin:4px 0 8px}.pactb{gap:8px}.pactb button{flex:1}
+.pyr .pnow td{font-weight:700}.pyr td:first-child,.pyr th:first-child{text-align:left}

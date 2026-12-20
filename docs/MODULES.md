@@ -84,7 +84,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `live/live` | 149 | 42 | core/app, climbs/route-climbs, map/map, routing/extras, navigation/nav, activities/rides, emergency/sos, routing/ports | GK, extrasAfterPaint, grp, grpNavChip, grpSelf, grpWatchStart, grpWatchStop, joinGroup, live, liveSelf, liveStop, openLiveView, renderGrp |
 | `heart-rate/zones` | 125 | 36 | core/app, statistics/performance, sensors/ble, navigation/nav, database/rides-store, map/map, training/legacy-load, activities/rides, climbs/route-climbs | HZ_N, ZC, hrAgg, hrTimes, hrValid, hrZone, hrZones, hzBarHtml, hzLive, hzOpen, hzSt, prof, renderProfile, zoneBars … (+1) |
 | `training/legacy-load` | 14 | 2 | heart-rate/zones, core/app, routing/route | showForm |
-| `statistics/performance` | 196 | 34 | core/app, map/map, activities/timeline, live/live, heart-rate/zones, climbs/climbs, database/rides-store, training/load, navigation/nav, routing/route, activities/analysis, statistics/goals, activities/rides, comparisons/compare | MESC, PERF_C, PF_D, addD, fmtHrs, monthsIn, niceMax, perfActs, perfAxes, perfCol, perfDer, perfSum, renderPerf, weeksIn |
+| `statistics/performance` | 196 | 34 | core/app, map/map, activities/timeline, live/live, heart-rate/zones, climbs/climbs, database/rides-store, training/load, navigation/nav, routing/route, activities/analysis, statistics/goals, activities/rides, comparisons/compare | MESC, PERF_C, PF_D, addD, fmtHrs, monthsIn, niceMax, perfActs, perfAxes, perfCol, perfDer, perfSum, renderPerf, weeksIn; Performance M1: perfRegister (extensiones), perfIndic, perfTrendOf, perfYears |
 | `ui/home` | 39 | 2 | core/app, statistics/performance, map/map, activities/rides, backup/backup, strava/strava, database/rides-store, training/load, activities/timeline, navigation/nav, sensors/ble, climbs/climbs, heart-rate/zones, comparisons/compare, elevation/profile | renderHome |
 | `training/load` | 132 | 21 | core/app, statistics/performance, map/map, heart-rate/zones, database/rides-store, activities/photos, activities/rides | TR_LV, TR_M, esOpen, trLoad, trOpen, trState |
 | `comparisons/compare` | 96 | 20 | core/app, map/map, heart-rate/zones, statistics/performance, database/rides-store, activities/rides, activities/analysis, elevation/profile, training/load, climbs/climbs, navigation/nav | cmOpen |
@@ -104,6 +104,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 3. Las salidas se leen con `load()` y se guardan con `storeNow()`/`store()` (`database/rides-store`), nunca con IndexedDB directo.
 4. Los cálculos compartidos tienen una sola fuente: zonas (`hrZone`, `hrTimes`), carga (`trLoad`, `trState`), subidas
    (`findClimbsIn`, `clForRide`), altimetría (`alAnalyze`, `gradeAt`), métricas (`perfActs`, `perfDer`), series (`rideS`).
+   Tarjetas nuevas en el panel de rendimiento: con `perfRegister` (contrato en `docs/PERFORMANCE_M1.md`), no editando `renderPerf`.
 5. Después de cambiar: `bash tests/run.sh`.
 
 ## Estado de los módulos funcionales (detalle en ROADMAP_BICICLETEAM.md)

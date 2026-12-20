@@ -17,7 +17,8 @@ const cmSimC=new Map();
 function cmSim(ra,rb){const k=ra.id+'|'+rb.id;if(cmSimC.has(k))return cmSimC.get(k);const pa=(ra.act&&ra.act.pts||ra.track||[]),pb=(rb.act&&rb.act.pts||rb.track||[]);if(pa.length<2||pb.length<2)return null;
   const A=thinIdx(pa.length,250).map(i=>pa[i]),B=thinIdx(pb.length,500).map(i=>pb[i]),cov=(X,Y)=>X.filter(p=>Y.some(q=>Math.abs(p[0]-q[0])<.002&&Math.abs(p[1]-q[1])<.003&&hav(p,q)<=100)).length/X.length;
   const o={ab:cov(A,B),ba:cov(B.filter((_,i)=>i%2===0),A)};o.same=o.ab>=.8&&o.ba>=.8;cmSimC.set(k,o);cmSimC.set(rb.id+'|'+ra.id,{ab:o.ba,ba:o.ab,same:o.same});return o}
-function cmOpen(pre){cmSel=pre?[pre]:cmSel.filter(id=>load().some(r=>r.id===id));$('#cmw').hidden=false;$('#cmw').scrollTop=0;cmRender()}
+/* pre: una salida (id) o, desde el panel de rendimiento, una lista de 2 a 4 ids */
+function cmOpen(pre){cmSel=Array.isArray(pre)?pre.filter(id=>load().some(r=>r.id===id)).slice(0,4):pre?[pre]:cmSel.filter(id=>load().some(r=>r.id===id));$('#cmw').hidden=false;$('#cmw').scrollTop=0;cmRender()}
 const cmRides=()=>load().filter(r=>r.done&&r.act&&(r.act.dist||0)>=100).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));
 function cmRender(){const all=cmRides(),box=$('#cmB');
   if(!all.length){box.innerHTML='<div class="rvnone">⇄<p>Todavía no hay salidas para comparar.<small>Cuando grabes o importes al menos dos salidas, aquí podrás compararlas.</small></p></div>';return}

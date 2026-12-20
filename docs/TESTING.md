@@ -35,6 +35,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 |---|---|
 | boot | arranque de producción y de pruebas sin errores |
 | perf | panel de rendimiento |
+| perf2 | Performance M1: indicadores, evolución anual, tabla de salidas → comparador, monocromo claro/oscuro, extensiones, error controlado |
 | hz | zonas cardíacas |
 | cc | grabación simulada y ciclocomputador |
 | cl / alt | subidas / perfil altimétrico |

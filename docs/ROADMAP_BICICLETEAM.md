@@ -117,7 +117,7 @@ una parte «avanzada» pendiente; se registran por separado.
 |---|---|---|---|---|
 | 1 | Respaldo automático y recuperación | Base: **Publicado** · Drive: **Implementado, no operativo** | Exportar/importar archivo JSON (`buildBackup`, `importBackup`; une salidas por `id`, sin sobrescribir ajustes existentes); código de respaldo automático en Google Drive | Configurar `GDRIVE_CLIENT_ID`; `importBackup` no restaura la clave `salidas-bici-rendimiento` (no está en `BK_KEYS`); unir salidas por `id` puede duplicar la misma salida restaurada desde otro teléfono |
 | 2 | Zonas cardíacas | **Publicado** (app-v60), pendiente de validar en el teléfono | Fuente única (`hrZone`, `hrZones`, `hrTimes`, `hrAgg`) con 3 métodos (% FC máx., Karvonen, personalizadas) y validación; FC máx. marcada como medida/estimada/por defecto; pantalla «Zonas cardíacas» con tabla, avisos en ruta y análisis histórico con filtros, evolución y comparación; tiempo «sin datos» aparte; consumida por navegación, ciclocomputador, subidas, Rendimiento y carga. Detalle en `docs/ZONAS.md` | Validar en el teléfono con pulsómetro real |
-| 3 | Panel de rendimiento | **Publicado** (app-v60), pendiente de validar en el teléfono | Panel de rendimiento: indicadores agrupados (distancia, tiempo, velocidad, desnivel, actividades) con diferencia absoluta y %, 10 períodos, filtros, lista de salidas por indicador, 10 gráficos, récords (incluye pulso, cadencia y potencia), tarjetas de pulso (módulo 2), cadencia/potencia y montaña (módulo 4), calendario, metas, mapa. Detalle en `docs/RENDIMIENTO.md` | Validar con las salidas reales del usuario en el teléfono; medir rendimiento con cientos de salidas |
+| 3 | Panel de rendimiento (= Módulo 1 de BiciCleteam Performance) | **Publicado** (app-v60) · ampliación Performance M1 **Implementado** (rama `claude/performance-panel`, sin publicar) · pendiente de validar en el teléfono | Indicadores de rendimiento (volumen, regularidad, tendencias), evolución anual, tabla de salidas → comparador, estilo monocromo del panel, extensiones `perfRegister` (ver `docs/PERFORMANCE_M1.md`). Panel de rendimiento: indicadores agrupados (distancia, tiempo, velocidad, desnivel, actividades) con diferencia absoluta y %, 10 períodos, filtros, lista de salidas por indicador, 10 gráficos, récords (incluye pulso, cadencia y potencia), tarjetas de pulso (módulo 2), cadencia/potencia y montaña (módulo 4), calendario, metas, mapa. Detalle en `docs/RENDIMIENTO.md` | Validar con las salidas reales del usuario en el teléfono; medir rendimiento con cientos de salidas |
 | 4 | Análisis avanzado de subidas | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Base anterior + subidas en salidas grabadas con tiempo en movimiento, velocidad, VAM, pulso, cadencia y potencia; umbrales configurables; 5 niveles de dificultad (índice configurable); ficha con mapa, perfil y sensores; segmentos repetidos, récords, filtros y comparador; resultados en IndexedDB con versión del algoritmo. Detalle en `docs/SUBIDAS.md` | Validar con salidas reales en el teléfono; nombres de subidas |
 | 5 | Perfil altimétrico avanzado | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Pantalla «Análisis altimétrico» (salidas y rutas): estadísticas completas, perfil interactivo pintado por 6 categorías, selección de tramo, mapa sincronizado en ambos sentidos, distribución por pendiente, tramos, subidas (módulo 4) y bajadas, comparación de perfiles con distancia normalizada opcional; filtro de picos y sin alturas inventadas. Detalle en `docs/PERFIL.md` | Validar en el teléfono con salidas reales |
 | 6 | Comparador de salidas | Base parcial: **Publicado** · comparador avanzado: **Publicado** (app-v60), pendiente de validar | «Planificado vs. real» en el Análisis; fantasma en la misma ruta; comparador de 2 a 4 salidas (ver `docs/COMPARADOR.md`) | Validar en el teléfono con salidas reales |
@@ -768,6 +768,24 @@ calendario chocaba con el estilo de las listas desplegables.
 - Con autorización del usuario, la rama `claude/rendimiento` (respaldada en GitHub) pasa a
   `main`: se publican la web y un APK nuevo. Estado del módulo 3: *En pruebas → Publicado*
   (pendiente de validar en el teléfono).
+
+### 2026-12-20 — BiciCleteam Performance · Módulo 1: panel de rendimiento (rama `claude/performance-panel`, **sin publicar**)
+
+- **Pedido**: evolucionar BiciCleteam hacia BiciCleteam Performance empezando por el panel de rendimiento (su «Módulo 1» = nuestro
+  módulo 3), reutilizando lo existente. Auditoría, diseño y equivalencia de numeración en `docs/PERFORMANCE_M1.md`.
+- **Reutilizado sin cambios**: `perfActs`, `perfDer`, `perfSum`, `perfRange`, filtros, KPIs, comparación entre períodos, gráficos
+  semanales/mensuales, récords, calendario, metas, `rideMetrics`, `hrTimes`, importación FIT/GPX.
+- **Nuevo** (`js/statistics/performance.js`): «Indicadores de rendimiento» (volumen, regularidad, racha, tendencias por mínimos cuadrados
+  en 12 semanas), «Evolución anual» (gráfico y tabla con comparación a la misma fecha), «Salidas del período» (tabla ordenable con FC
+  media/máx., elegir 2–4 → comparador), extensiones `perfRegister` para los módulos siguientes, límite de errores con «Reintentar».
+- **Modificado**: `perfCol`/`perfLine` leen el color de `--perf-c`/`--perf-c2` (naranjo por defecto; monocromo dentro del panel,
+  clase `.perfx` en `css/modules/features.css`); `perfLine` ajusta el margen del eje (antes «10.000» quedaba cortado); zonas del panel
+  con `Map` en vez de `load().find` por salida; `cmOpen` (comparador) acepta una lista de ids además de un id.
+- **Datos**: no cambia el formato de las salidas ni se escriben datos. Sin migraciones ni dependencias nuevas.
+- **Pruebas**: 3 unitarias nuevas (tendencia, evolución anual, indicadores) y regresión `tests/e2e/perf2.js` (claro y oscuro).
+  `node tools/validate.js`: 109 OK, 0 fallidas, 3 pendientes; regresión 17 de 17; cobertura 54,1 %; compilación web correcta
+  (antes del cambio: 106 OK, 0 fallidas, 3 pendientes). **No probado en el teléfono.**
+- **Pendiente**: validar con las salidas reales en Android; decidir si el monocromo y el nombre «Performance» se extienden a toda la app.
 
 ---
 

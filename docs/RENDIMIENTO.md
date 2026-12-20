@@ -112,3 +112,19 @@ módulo 4 (`clAll`, `clGroups`, `clOpen`); desnivel − → `gpsGain` (el mismo 
 **Rendimiento**: las métricas derivadas de cada salida (desnivel −, pulso, cadencia, potencia) se calculan una
 vez y quedan en caché en memoria (`perfDer`), por salida y cantidad de puntos; las subidas usan la caché de
 IndexedDB del módulo 4. Las salidas no se modifican.
+
+## BiciCleteam Performance · Módulo 1 (20-12-2026, tercera versión)
+
+Detalle de la auditoría, el diseño y el contrato de extensiones en `docs/PERFORMANCE_M1.md`. Se agregó, sin quitar nada:
+
+- **Indicadores de rendimiento** (últimas 12 semanas completas, con los filtros, independiente del período): volumen (horas, km y
+  desnivel por semana), regularidad (semanas con salidas, racha actual, salidas por semana) y tendencias de distancia, horas, desnivel
+  y velocidad media (pendiente por mínimos cuadrados; «estable» si varía menos de 5 %; con menos de 4 semanas con salidas, «sin datos
+  suficientes»).
+- **Evolución anual**: kilómetros por año (gráfico) y tabla con km, horas, desnivel +, salidas, velocidad media y variación de km frente
+  al año anterior; el año en curso también se compara con el anterior hasta la misma fecha.
+- **Salidas del período**: tabla con fecha, km, tiempo en movimiento y total, velocidad media y máxima, desnivel +, pulso medio y máximo
+  («–» si falta); se ordena tocando la columna, el nombre abre la salida y se eligen de 2 a 4 para abrir el comparador con ellas.
+- **Estilo monocromo** solo en el panel (clase `.perfx`): barras y líneas con el color del texto (la semana/mes en curso en tono pleno,
+  el resto en gris), variaciones ▲/▼ sin rojo ni verde, calendario en escala de grises. Inicio y Carga conservan el naranjo.
+- **Extensiones** `perfRegister(...)` para los módulos siguientes; **manejo de errores**: si el panel falla, aviso con «Reintentar».
