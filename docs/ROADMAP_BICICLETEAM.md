@@ -1001,3 +1001,17 @@ Cada vez que se trabaje en un módulo:
 - Sin cambios de código.
 - Decisiones del usuario (2026-12-20): 1) modo claro como apariencia principal; 2) se mantienen los dos acentos,
   azul y naranjo; 3) se mantienen los colores por métrica; 4) cambiar la barra inferior. Pendiente: implementarlas.
+
+### 2026-12-20 — Mapas: se quita CARTO («API KEY REQUIRED» en el teléfono) (rama `claude/mapa-sin-carto`)
+- Reporte del usuario (captura de Monse): el mapa y las miniaturas mostraban «API KEY REQUIRED · carto.com/basemaps/apikey».
+- CARTO exige clave y la app no lleva claves: se quitó la capa «Mapa»; vuelve OpenStreetMap («Calles») como predeterminado,
+  también en miniaturas y tarjetas. «Mapa» guardado pasa a «Calles». Siguen Ciclovías, Topográfico y Satélite.
+- Pruebas: `tests/integration/mapas.test.js` (2 casos fallan con el código anterior) y `tests/e2e/map4.js` ajustado.
+
+### 2026-12-20 — Navegación: vista de subida más chica y sin zoom (misma rama)
+- Pedido del usuario (captura del teléfono): botones amontonados, perfil de subida muy grande, «Faltan» y «Por subir» vacíos,
+  brújula y zoom en la misma posición.
+- Cambio: se quitan «Faltan» y «Por subir»; «Este tramo» pasa al encabezado; perfil de 150 a 84 px, más nítido (bordes sin
+  suavizado, números con contorno, fondo más opaco); sin botones de zoom en navegación (queda «Centrar» y el gesto de pellizco).
+  Umbrales, colores de pendiente y avisos sin cambios.
+- Prueba nueva: `tests/e2e/cpro.js` (falla con el código anterior).

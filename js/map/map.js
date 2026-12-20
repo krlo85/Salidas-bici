@@ -12,18 +12,15 @@ const CachedTiles=L.TileLayer.extend({createTile(c,done){
   return img}});
 const tileLayer=(u,o)=>new CachedTiles(u,o);
 const layers={
- /* Mapa (predeterminado): CARTO Voyager, sobrio y de buen contraste (caminos jerarquizados, parques y agua visibles, etiquetas legibles);
-    en pantallas de alta densidad pide teselas @2x (más nítidas). El «Oscuro» (mapa claro invertido con un filtro) se quitó a pedido del
-    usuario (2026-12-20): se leía mal, sobre todo al sol. */
- 'Mapa':tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,keepBuffer:1,attribution:'© OpenStreetMap · © CARTO'}),
+ /* Calles (predeterminado): OpenStreetMap. El «Oscuro» (mapa claro invertido con un filtro) se quitó a pedido del
+    usuario (2026-12-20): se leía mal, sobre todo al sol.
+    CARTO Voyager («Mapa») se quitó el 2026-12-20: en el teléfono mostraba «API KEY REQUIRED» y la app no lleva claves. */
  'Calles':tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,attribution:'© OpenStreetMap'}),
  'Ciclovías':tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap · CyclOSM'}),
  'Topográfico':tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · SRTM · © OpenTopoMap'}),
  'Satélite':tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
-/* preferencia guardada: 'Oscuro' (ya no existe) o vacía → 'Mapa'; las demás se respetan */
-let baseName='Mapa';try{let v=localStorage.getItem('salidas-bici-capa');
-  /* una vez: quien tenía guardado «Calles» (OpenStreetMap, el mapa anterior) pasa al mapa nuevo «Mapa»; después se respeta lo que elija */
-  if(v==='Calles'&&!localStorage.getItem('salidas-bici-capa-m4')){localStorage.removeItem('salidas-bici-capa');v=null}localStorage.setItem('salidas-bici-capa-m4','1');
+/* preferencia guardada: 'Oscuro' o 'Mapa' (ya no existen) o vacía → 'Calles'; las demás se respetan */
+let baseName='Calles';try{let v=localStorage.getItem('salidas-bici-capa');
   if(layers[v])baseName=v;else if(v)localStorage.removeItem('salidas-bici-capa')}catch(e){}
 layers[baseName].addTo(map);
 /* modo claro / oscuro */
@@ -36,7 +33,7 @@ $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');i
 try{mqLight.addEventListener('change',themeApply)}catch(e){}
 setTimeout(themeApply,0);
 const colLayer=L.layerGroup();
-const LDESC={'Mapa':'Claro y sobrio','Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
+const LDESC={'Calles':'Calles y lugares','Ciclovías':'Ciclovías y rutas en bici','Topográfico':'Curvas de nivel','Satélite':'Imagen aérea'};
 function tileFor(n){const z=13,c=map.getCenter(),x=Math.floor((c.lng+180)/360*2**z),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);
   return layers[n]._url.replace('{s}','a').replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{r}','')}
 function renderPicker(){$('#lgrid').innerHTML=Object.keys(layers).map(n=>`<button data-l="${n}" aria-pressed="${n===baseName}"><img alt="" loading="lazy" src="${tileFor(n)}" onerror="this.style.visibility='hidden'"><span>${n}</span></button>`).join('');{const sw=$('#swCols');if(sw)sw.checked=map.hasLayer(colLayer)}}

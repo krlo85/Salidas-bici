@@ -177,7 +177,7 @@ body.nav:not(.saver) .navtop::before{content:"";position:absolute;z-index:-1;lef
 body.nav:not(.saver) .navtop,body.nav:not(.saver) .navtop *{text-shadow:0 2px 3px #000,0 0 14px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.8)}
 body.nav:not(.saver) .navtop .turn{background:rgba(255,106,0,.62)!important;color:#fff!important;border:1px solid rgba(255,160,90,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 body.nav:not(.saver) .navtop .turn *{color:#fff!important}
-body.nav:not(.saver) .cpro{background:rgba(13,15,19,.38)!important;border-color:rgba(255,255,255,.12)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.nav:not(.saver) .cpro{background:rgba(13,15,19,.86)!important;border-color:rgba(255,255,255,.12)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
 /* color según la pendiente al subir */
 body.nav.gcol:not(.saver) .navbot .num,body.nav.gcol:not(.saver) .navtop .l2,body.nav.gcol:not(.saver) .navtop .l1{color:var(--gc)!important;transition:color .4s}
@@ -458,7 +458,7 @@ body.nav .navbot #nCenter.pri{background:var(--pri,var(--pri-bg))!important;bord
 .mzc button{width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:0;background:#fff;color:#15181d;font:600 26px/1 system-ui,sans-serif}
 .mzc button+button{border-top:1px solid #e3e6ea}.mzc button:active{background:#eef0f3}
 body.nav .mzc{background:rgba(17,20,26,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}body.nav .mzc button{background:transparent;color:#fff}body.nav .mzc button+button{border-top-color:rgba(255,255,255,.25)}
-body.ccon .mzc,body.saver .mzc{display:none}
+body.ccon .mzc,body.saver .mzc,body.nav .mzc{display:none}
 @media(max-width:900px){body:not(.nav):not([data-tab=plan]) .mzc{display:none}}
 .plf2{margin-top:8px}
 /* ===== BiciCleteam Performance · Módulo 3: Análisis de Ascensos (js/climbs/ascents.js) ===== */

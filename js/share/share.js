@@ -36,9 +36,9 @@ async function shareGo(){if(!$('#shGroup').checked)return true;const n=$('#shNam
 $('#shWa').addEventListener('click',async e=>{if(!$('#shGroup').checked)return;if(!$('#shName').value.trim()){e.preventDefault();await shareGo();return}shareGo()});
 /* ---- 14 · tarjeta de la ruta para WhatsApp (como las de Strava): mapa, datos y perfil en una imagen ---- */
 const CARD_W=1080,CARD_H=1350;
-/* teselas para miniaturas y tarjetas: el mismo mapa claro de la app («Mapa», CARTO Voyager); si no carga, OpenStreetMap */
+/* teselas para miniaturas y tarjetas: OpenStreetMap, el mapa predeterminado de la app (sin mapa oscuro invertido) */
 function cardTile(z,x,y){return new Promise(res=>{const n=2**z;x=((x%n)+n)%n;if(y<0||y>=n)return res(null);
-  const urls=[`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,`https://tile.openstreetmap.org/${z}/${x}/${y}.png`];
+  const urls=[`https://tile.openstreetmap.org/${z}/${x}/${y}.png`];
   const tryU=k=>{if(k>=urls.length)return res(null);const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>{im.src='';tryU(k+1)},8000);
     im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);tryU(k+1)};im.src=urls[k]};tryU(0)})}
 const wPx=(lat,lng,z)=>{const s=256*2**z,r=lat*Math.PI/180;return [(lng+180)/360*s,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s]};

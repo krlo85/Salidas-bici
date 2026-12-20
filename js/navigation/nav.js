@@ -173,15 +173,14 @@ function updClimbPro(d,cur,nx){
   el.hidden=!show;document.body.classList.toggle('cpro-on',show);if(!show)return;
   const segs=c.segs||(c.segs=climbSegs(c)),inC=d>=c.s,k=inC?Math.min(segs.length-1,Math.floor((d-c.s)/SEG)):-1,sg=segs[Math.max(0,k)],nxs=segs[k+1];
   $('#cpN').textContent=cName(c);$('#cpS').textContent=inC?`${fmtKm(c.len)} al ${nf(c.avg,1)} % · máx. ${Math.round(c.max)} %`:`Empieza en ${fmtKm(c.s-d)}`;
-  $('#cpL').textContent=fmtKm(Math.max(0,c.e-Math.max(d,c.s)));$('#cpU').innerHTML=`${Math.max(0,Math.round(c.top-eAtD(Math.max(d,c.s))))}<small>m</small>`;
   const gE=$('#cpG');gE.textContent=Math.round(sg.g)+' %';gE.style.color=GC(sg.g);
   $('#cpNx').innerHTML=inC?(nxs?`Siguientes 500 m: <b style="color:${GC(nxs.g)}">${Math.round(nxs.g)} %</b>`:'Último tramo: ¡ya llegas a la cima!'):`Primer tramo: <b style="color:${GC(segs[0].g)}">${Math.round(segs[0].g)} %</b>`;
   const key=c.s+'|'+Math.round(d/10);if(key===nav.cproK)return;nav.cproK=key;
-  const s=$('#cpSvg'),W=s.clientWidth||340,H=s.clientHeight||150,lo=eAtD(c.s)-5,hi=c.top+12,x=v=>(v-c.s)/(c.e-c.s)*W,y=v=>14+(H-30)*(1-(v-lo)/Math.max(1,hi-lo));
+  const s=$('#cpSvg'),W=s.clientWidth||340,H=s.clientHeight||84,lo=eAtD(c.s)-5,hi=c.top+12,x=v=>(v-c.s)/(c.e-c.s)*W,y=v=>14+(H-30)*(1-(v-lo)/Math.max(1,hi-lo));
   let o='';segs.forEach(q=>{const n=8,pts=[];for(let i=0;i<=n;i++){const dd=q.a+(q.b-q.a)*i/n;pts.push(x(dd).toFixed(1)+','+y(eAtD(dd)).toFixed(1))}
-    o+=`<path d="M${pts.join('L')}L${x(q.b).toFixed(1)},${H-14}L${x(q.a).toFixed(1)},${H-14}Z" fill="${GC(q.g)}" stroke="#0b0d10" stroke-width="1"/>`;
-    if(x(q.b)-x(q.a)>22)o+=`<text x="${((x(q.a)+x(q.b))/2).toFixed(1)}" y="${(y(eAtD((q.a+q.b)/2))-6).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${Math.round(q.g)}</text>`});
-  for(let km=1;km*1000<c.len;km++)o+=`<text x="${x(c.s+km*1000).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="11" fill="#aab3c0">${km}</text>`;
+    o+=`<path d="M${pts.join('L')}L${x(q.b).toFixed(1)},${H-14}L${x(q.a).toFixed(1)},${H-14}Z" fill="${GC(q.g)}" stroke="#0b0d10" stroke-width="1" shape-rendering="crispEdges"/>`;
+    if(x(q.b)-x(q.a)>22)o+=`<text paint-order="stroke" stroke="#0b0d10" stroke-width="3" x="${((x(q.a)+x(q.b))/2).toFixed(1)}" y="${(y(eAtD((q.a+q.b)/2))-6).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${Math.round(q.g)}</text>`});
+  for(let km=1;km*1000<c.len;km++)o+=`<text x="${x(c.s+km*1000).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="11" fill="#dfe3e8">${km}</text>`;
   if(inC){const px=x(d);o+=`<line x1="${px}" x2="${px}" y1="0" y2="${H-14}" stroke="#fff" stroke-width="2"/><circle cx="${px}" cy="${y(eAtD(d))}" r="6" fill="#fff" stroke="#1a73e8" stroke-width="3"/>`}
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
 $('#cPro').onclick=()=>{if(!nav)return;const c=climbs.find(c=>nav.d>=c.s&&nav.d<c.e)||climbs.find(c=>c.s>nav.d);if(c){nav.cproHide=c.s;nav.cproK='';updNav()}};

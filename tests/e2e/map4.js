@@ -17,15 +17,15 @@ async function seed(p){await p.evaluate(async()=>{const mk=(id,name,lat0,km,up,d
   await __t.storeNow([mk('r1','Yerba loca',-33.43,3.5,60),mk('r2','Farellones',-33.20,45,1600),mk('r3','Costanera',-33.60,120,300,'2027-01-10')])});
   await p.reload();await p.waitForFunction(()=>window.__t&&document.querySelector('.bnav'));await p.waitForTimeout(600)}
 (async()=>{const b=await chromium.launch();
-/* 1. mapa: sin «Oscuro», CARTO por defecto, preferencia antigua migrada, claro también con la app en modo oscuro */
+/* 1. mapa: sin «Oscuro» ni CARTO, OpenStreetMap por defecto, preferencia antigua migrada, claro también con la app en modo oscuro */
 {const p=await page(b,'oscuro',{'salidas-bici-capa':'Oscuro'});
   const s=await p.evaluate(()=>({base:__t.baseName,names:Object.keys(__t.layers),saved:localStorage.getItem('salidas-bici-capa'),bg:getComputedStyle(document.querySelector('#map')).backgroundColor,inv:[...document.querySelectorAll('#map img')].some(i=>getComputedStyle(i).filter!=='none')}));
-  ok(!s.names.includes('Oscuro')&&s.names[0]==='Mapa','capas sin «Oscuro»: '+s.names.join(', '));ok(s.base==='Mapa'&&!s.saved,'«Oscuro» guardado pasa a «Mapa»');
+  ok(!s.names.includes('Oscuro')&&!s.names.includes('Mapa')&&s.names[0]==='Calles','capas sin «Oscuro» ni CARTO: '+s.names.join(', '));ok(s.base==='Calles'&&!s.saved,'«Oscuro» guardado pasa a «Calles»');
   ok(s.bg==='rgb(238, 240, 234)','fondo del mapa claro en modo oscuro: '+s.bg);ok(!s.inv,'teselas sin filtro de inversión');
-  await p.click('.bnav [data-tab=plan]');await p.waitForTimeout(600);ok(p.tiles.some(u=>/basemaps\.cartocdn\.com\/rastertiles\/voyager/.test(u)),'teselas de CARTO Voyager');
-  await p.click('#bLayers');await p.waitForTimeout(300);const L=await p.$$eval('#lgrid button span',x=>x.map(e=>e.textContent));ok(L.join()==='Mapa,Calles,Ciclovías,Topográfico,Satélite','selector: '+L.join(', '));
-  await p.click('#lgrid [data-l="Calles"]');await p.waitForTimeout(200);ok(await p.evaluate(()=>__t.baseName==='Calles'&&localStorage.getItem('salidas-bici-capa')==='Calles'),'cambiar a Calles y recordarlo');
-  await p.click('#lgrid [data-l="Mapa"]');await p.waitForTimeout(200);await p.click('#lClose');
+  await p.click('.bnav [data-tab=plan]');await p.waitForTimeout(600);ok(p.tiles.some(u=>/tile\.openstreetmap\.org/.test(u))&&!p.tiles.some(u=>/cartocdn/.test(u)),'teselas de OpenStreetMap, sin CARTO');
+  await p.click('#bLayers');await p.waitForTimeout(300);const L=await p.$$eval('#lgrid button span',x=>x.map(e=>e.textContent));ok(L.join()==='Calles,Ciclovías,Topográfico,Satélite','selector: '+L.join(', '));
+  await p.click('#lgrid [data-l="Ciclovías"]');await p.waitForTimeout(200);ok(await p.evaluate(()=>__t.baseName==='Ciclovías'&&localStorage.getItem('salidas-bici-capa')==='Ciclovías'),'cambiar a Ciclovías y recordarlo');
+  await p.click('#lgrid [data-l="Calles"]');await p.waitForTimeout(200);await p.click('#lClose');
   const z0=await p.evaluate(()=>__t.map.getZoom());await p.click('#zIn');await p.waitForTimeout(400);const z1=await p.evaluate(()=>__t.map.getZoom());await p.click('#zOut');await p.waitForTimeout(400);
   ok(z1===z0+1&&await p.evaluate(()=>__t.map.getZoom())===z0,'zoom con botones');
   ok(await p.evaluate(()=>{const t=__t.tKey('https://c.basemaps.cartocdn.com/rastertiles/voyager/14/1/2@2x.png');return t==='https://a.basemaps.cartocdn.com/rastertiles/voyager/14/1/2.png'}),'sin señal, la tesela @2x usa la guardada normal');
