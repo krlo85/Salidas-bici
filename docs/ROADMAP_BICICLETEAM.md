@@ -981,3 +981,10 @@ Cada vez que se trabaje en un módulo:
 - Smart Copilot: auditoría de pendiente, cima, colores y curvas, y propuesta de interfaz `navBus` en `docs/SMART_COPILOT_AUDITORIA.md` (sin cambios de código; espera aprobación).
 - Pruebas: `tests/unit/ascensos.test.js` (9), `tests/e2e/asc3.js`; ajustadas `cl.js` y `perf2.js`.
 - Pendiente: prueba del usuario en el teléfono; Entrenador IA no existe aún (no se integró).
+
+### 2026-12-20 — Inventario de referencias visuales (rama `claude/referencias-ui`)
+- Pedido del usuario: analizar las imágenes de `Referencias_UI/` y generar `REFERENCIAS_UI.md` antes de implementar.
+- La carpeta no existía: se creó con las 7 imágenes de diseño enviadas (más una captura del estado anterior, como contexto).
+- `docs/REFERENCIAS_UI.md`: inventario, clasificación por módulo y pantalla, componentes, paleta, tipografía, reglas e
+  inconsistencias (claro vs. oscuro, acento azul vs. naranjo, monocromo vs. colores por métrica, barra inferior).
+- Sin cambios de código. Pendiente: decisiones del usuario antes de implementar.
