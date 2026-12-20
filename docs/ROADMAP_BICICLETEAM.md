@@ -1074,6 +1074,18 @@ Cada vez que se trabaje en un módulo:
 - Ahora usa el mismo `miniMap` de Historial (Mapbox «Mapa» → OpenStreetMap si falla; mapa claro), con caché. Mientras carga, o si no hay red, queda el trazo como antes.
 - Prueba nueva: `tests/e2e/home2.js` (falla con el código anterior). Pendiente: verlo en el teléfono.
 
+### 2026-12-20 — «Colorear la ruta» (Pendiente / Superficie / Viento) no se veía en el teléfono (rama `claude/brave-mayer-kb0jj9`, **sin publicar**)
+- Reporte del usuario: «Colorear la ruta no funciona según pendiente, viento y superficie».
+- Causa (probada con toques en un Pixel 7 simulado): el panel «Mapas» quedaba abierto y en el teléfono tapa casi todo el mapa
+  visible, así que al elegir un color la ruta cambiaba detrás del panel y no se veía nada. Además el botón elegido quedaba
+  blanco sobre gris (el `:hover` queda pegado tras tocar en el teléfono), sin mostrar cuál estaba activo. Cuando faltaba el
+  dato (ruta sin superficie, sin altura o sin pronóstico) la ruta seguía naranja sin explicación.
+- Arreglo: al elegir un color el panel se cierra; leyenda flotante sobre el mapa (`#rcLeg`) con los colores y una × para
+  volver al color normal; si falta el dato, la leyenda y un aviso dicen por qué (p. ej. «Elige fecha y hora… para ver el viento»);
+  el botón elegido mantiene el color de acento. Sin cambios en el cálculo de colores (`segColors`) ni en los datos.
+- Prueba nueva: `tests/e2e/colorear.js` (falla con el código anterior). `validate --rapido` OK; regresiones `map4 ui cmp2 pl` OK.
+- Pendiente: probarlo en el teléfono.
+
 ### 2026-12-20 — Planificador: tiempo según la pendiente y vuelta por tiempo (rama `claude/epic-wright-w1rwsd`, **sin publicar**)
 - Pedido del usuario: rescatar del planificador «Fogline» (artefacto propio) los puntos 2 y 3; el 3 va en el planificador de ruta.
 - Tiempo estimado (`js/activities/pace.js`, fuente única `paceV` → `secCumArr`/`secAt`/`planHours`): sin ritmo aprendido, la velocidad por tramo sale de un modelo físico (`phyV`): fuerza sostenida a la velocidad en plano, roce del aire y del suelo según la bici (ruta/gravel/MTB), peso del Perfil (o 75 kg), más esfuerzo en subida, freno en bajada con tope (ruta 40 km/h a −3 %, menos en pendientes fuertes; MTB más prudente). Antes la bajada daba como máximo 28 km/h. El ritmo aprendido de las salidas sigue mandando cuando existe. `hours()` (salidas sin perfil, solo km y desnivel) no cambia.
