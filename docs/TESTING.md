@@ -35,7 +35,8 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 |---|---|
 | boot | arranque de producción y de pruebas sin errores |
 | perf | panel de rendimiento |
-| perf2 | Performance M1: indicadores, evolución anual, tabla de salidas → comparador, monocromo claro/oscuro, extensiones, error controlado |
+| perf2 | Performance M1: indicadores, evolución anual, tabla de salidas → comparador, colores oficiales por métrica claro/oscuro, extensiones, error controlado |
+| asc3 | Performance M3: Análisis de Ascensos (pestañas, colores del perfil, métricas on/off, lectura al tocar, nombre propio, comparador con sectores y conclusión, récords, salidas intactas), claro y oscuro |
 | map4 | Módulo 4: mapa sin «Oscuro» (CARTO), encuadre, zoom, filtros y duplicar, tramo completado, precisión/rumbo/señal, seguimiento, un solo GPS con el ciclocomputador |
 | hz | zonas cardíacas |
 | cc | grabación simulada y ciclocomputador |
@@ -63,3 +64,5 @@ GPS real y en segundo plano con pantalla apagada · sensores Bluetooth reales ·
 actualización · uso sin conexión (service worker, solo HTTPS) · mapas y BRouter reales · Google Drive real · Strava (sin habilitar).
 La recuperación de una grabación interrumpida (AUD-01) se prueba con recargas simuladas (`tests/gps/recuperacion.test.js`); el cierre
 forzado real en Android queda como prueba manual (docs/RELEASE_CHECKLIST.md).
+
+- `tests/unit/ascensos.test.js` (Módulo 3): ruido GPS, bajadas, repechos, pendientes variables, calidad de altura, esfuerzo con/sin sensores, W/kg solo con peso, recorridos ligeramente distintos, récord solo si es comparable, sectores, evolución, nombres propios y colores JS = CSS.

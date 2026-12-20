@@ -17,7 +17,7 @@ const BK_V=2,BK_SKIP=new Set([COLC,SVK,'salidas-bici-drive','salidas-bici-drive-
 /* claves que se restauran solo si no existen (son de este teléfono, no una preferencia que el usuario quiera traer) */
 const BK_LOCAL=new Set([LSD,'salidas-bici-simular']);
 /* compatibilidad: lista de claves que restauraba el formato anterior (se conserva para quien la use) */
-const BK_KEYS=['salidas-bici-beber','salidas-bici-precomer','salidas-bici-casa','salidas-bici-sos','salidas-bici-comer','salidas-bici-capa','salidas-bici-pantallas','salidas-bici-tonos','salidas-bici-dia','salidas-bici-cpro','salidas-bici-trafico','salidas-bici-perfil','salidas-bici-ritmo','salidas-bici-metas','salidas-bici-nombre','salidas-bici-carga'];
+const BK_KEYS=['salidas-bici-beber','salidas-bici-precomer','salidas-bici-casa','salidas-bici-sos','salidas-bici-comer','salidas-bici-capa','salidas-bici-pantallas','salidas-bici-tonos','salidas-bici-dia','salidas-bici-cpro','salidas-bici-trafico','salidas-bici-perfil','salidas-bici-ritmo','salidas-bici-metas','salidas-bici-nombre','salidas-bici-carga','salidas-bici-ascensos-nombres'];
 const bkTick=()=>new Promise(r=>setTimeout(r,0));
 const blobB64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>ko(r.error);r.readAsDataURL(b)});
 function b64Blob(s,type){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||'image/jpeg'})}

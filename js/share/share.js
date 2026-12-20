@@ -86,7 +86,7 @@ async function makeCard(){
   await drawCardMap(ctx,0,0,CARD_W,780,thinIdx(track.length,1500).map(i=>track[i]));
   const S=stats(),name=$('#fName').value.trim()||'Salida en bici',sp=SPORTS[sport];
   /* encabezado: marca y nombre */
-  ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle='#ff7a1a';ctx.font='800 34px Satoshi,sans-serif';ctx.fillText('BICICLETEAM',56,82);
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle=MC.spd;ctx.font='800 34px Satoshi,sans-serif';ctx.fillText('BICICLETEAM',56,82);
   ctx.fillStyle='#fff';let fs=64;ctx.font=`800 ${fs}px Satoshi,sans-serif`;while(ctx.measureText(name).width>CARD_W-112&&fs>36){fs-=4;ctx.font=`800 ${fs}px Satoshi,sans-serif`}
   ctx.fillText(name,56,82+fs+8);
   const dt=$('#fDate').value;if(dt){const d=new Date(dt+'T12:00');ctx.fillStyle='#c9d0d8';ctx.font='600 32px Satoshi,sans-serif';

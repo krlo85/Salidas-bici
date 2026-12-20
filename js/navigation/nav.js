@@ -305,7 +305,7 @@ function openGo(){
   if(!has&&!R.length){startNav(true);return}
   $('#goRoute').hidden=!has;if(has)$('#goRouteTx').textContent=`${$('#fName').value.trim()||'Ruta actual'} · ${fmtKm(S.D)} · ↑${Math.round(S.up)} m`;
   $('#goSavedBox').hidden=!R.length;
-  $('#goSaved').innerHTML=R.slice(0,30).map(r=>`<li><button data-id="${esc(r.id)}"><span class="cn" style="background:${r.done?'#5b6372':'#ff7a1a'}">${r.done?ic('check'):ic('play')}</span><span><b>${esc(r.name)}</b><small>${r.date?esc(r.date.split('-').reverse().join('/'))+' · ':''}${nf(r.act?r.act.dist/1000:+r.km||0,1)} km · ↑${Math.round(r.act?r.act.up:+r.up||0)} m${r.done?' · hecha':''}</small></span></button></li>`).join('');
+  $('#goSaved').innerHTML=R.slice(0,30).map(r=>`<li><button data-id="${esc(r.id)}"><span class="cn" style="background:${r.done?'#5b6372':'var(--pri-bg)'}">${r.done?ic('check'):ic('play')}</span><span><b>${esc(r.name)}</b><small>${r.date?esc(r.date.split('-').reverse().join('/'))+' · ':''}${nf(r.act?r.act.dist/1000:+r.km||0,1)} km · ↑${Math.round(r.act?r.act.up:+r.up||0)} m${r.done?' · hecha':''}</small></span></button></li>`).join('');
   $('#mGo').hidden=false;
 }
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});

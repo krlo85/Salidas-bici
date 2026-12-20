@@ -4,9 +4,8 @@
   --fs-xs:12px;--fs-s:13.5px;--fs-m:15px;--fs-l:18px;--fs-xl:24px;--fs-num:30px;
   --sh1:0 1px 2px #0007,0 1px 0 #ffffff08 inset;--sh2:0 10px 30px #000a;--ease:cubic-bezier(.2,.8,.2,1);
   --st-ok:#3ccf7a;--st-warn:#f2b33d;--st-bad:#ff6b5d;--st-info:#5aa9ff;
-  --ch-1:#ff7a1a;--ch-2:#338ced;--ch-3:#00a888;--ch-4:#d28e05;--ch-grid:var(--line);--ch-axis:var(--mute)}
-html.light{--sh1:0 1px 2px #1118270d,0 2px 8px #11182710;--sh2:0 12px 32px #11182726;--st-ok:#1f8f4e;--st-warn:#b7791f;--st-bad:#c62828;--st-info:#1f6fd1;
-  --ch-1:#ff6a00;--ch-2:#257de0;--ch-3:#00b894;--ch-4:#f2a600}
+  --ch-1:var(--pri-bg);--ch-2:var(--m-hr);--ch-3:var(--m-alt);--ch-4:var(--m-pw);--ch-grid:var(--line);--ch-axis:var(--mute)}
+html.light{--sh1:0 1px 2px #1118270d,0 2px 8px #11182710;--sh2:0 12px 32px #11182726;--st-ok:#1f8f4e;--st-warn:#b7791f;--st-bad:#c62828;--st-info:#1f6fd1;}
 /* tarjetas, títulos y textos */
 .card{border-radius:var(--r3);box-shadow:var(--sh1)}
 html.light .card{background:var(--card)}
@@ -73,7 +72,7 @@ body[data-tab=home] .side{margin-top:0;border-radius:0;box-shadow:none}body[data
 .tlf{display:flex;gap:8px;align-items:center;margin:8px 0 4px}.tlf .plq{flex:1;margin:0}.tlf select{flex:none;width:auto}
 /* ===== Ciclocomputador: contraste para sol directo ===== */
 .cc.sun{background:#fff;color:#000}.cc.sun .cct{background:#fff;border:2px solid #000}.cc.sun .cct small,.cc.sun .cct .num small{color:#222}.cc.sun .cct .na{color:#444}
-.cc.sun .ccb button{background:#f1f1f1!important;border:2px solid #000!important;color:#000!important}.cc.sun .ccb .ccbig{background:#ff6a00!important;color:#000!important;border-color:#000!important}.cc.sun .ccb .ccbig.on{background:#1f8f4e!important;color:#fff!important}.cc.sun .ccb .ccend{background:#fff!important;color:#b00!important;border-color:#b00!important}
+.cc.sun .ccb button{background:#f1f1f1!important;border:2px solid #000!important;color:#000!important}.cc.sun .ccb .ccbig{background:var(--pri-bg)!important;color:#000!important;border-color:#000!important}.cc.sun .ccb .ccbig.on{background:#1f8f4e!important;color:#fff!important}.cc.sun .ccb .ccend{background:#fff!important;color:#b00!important;border-color:#b00!important}
 .cc.sun .ccbat,.cc.sun .ccclk{color:#222}.cc.sun .ccgps{color:#0a7a35}.cc.sun .ccprof{background:#fff!important;color:#000!important;border:2px solid #000!important}.cc.sun .cct.alrt{background:#ffd5cf;border-color:#c00}
 
 /* perfil altimétrico: hoja de ruta (inicio → tramos → término) */

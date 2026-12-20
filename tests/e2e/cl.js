@@ -28,9 +28,12 @@ console.log('7/10 historial: subidas',all1,'| al reprocesar',all2,'| caché por 
 console.log('9 segmentos: grupos con repeticiones',await p.evaluate(async()=>__t.clGroups(await __t.clAll()).filter(g=>g.length>1).map(g=>g.map(c=>c.rid+'#'+c.n).join('=')).join(' ; ')),'| la de C no se junta con A:',await p.evaluate(async()=>{const L=await __t.clAll();const a=L.find(c=>c.rid==='A'&&c.len>5000),c=L.find(c=>c.rid==='C');return !__t.clSame(a,c)}));
 // interfaz: historial, récords, filtros, comparación
 await p.click('.bnav [data-tab=mine]');await p.click('#segG');await p.waitForTimeout(800);await p.click('#pClimbs');await p.waitForTimeout(1200);
+/* Módulo 3: récords y repetidas en la pestaña «Récords»; lista, filtros y comparación libre en «Ascensos» */
+await p.click('[data-cltab=rec]');await p.waitForTimeout(500);
 console.log('9 récords:',await p.evaluate(()=>[...document.querySelectorAll('#clhB .recs .rec')].map(b=>b.innerText.replace(/\n/g,' ')).join(' || ')));
 console.log('   repetidas:',await p.evaluate(()=>[...document.querySelectorAll('.clrep li')].map(l=>l.innerText.replace(/\n/g,' ')).join(' || ')));
 await p.screenshot({path:OUT+'cl1.png'});
+await p.click('[data-cltab=asc]');await p.waitForTimeout(800);
 await p.click('[data-clf="gain:c"]');await p.waitForTimeout(300);console.log('   filtro desnivel 300–600:',await p.evaluate(()=>document.querySelectorAll('.clall li').length),'| todas:',await p.evaluate(()=>{return 1}));await p.click('[data-clf="gain:"]');await p.waitForTimeout(200);
 // 8 comparar: las dos repeticiones y luego con la de C
 const ids=await p.evaluate(()=>[...document.querySelectorAll('[data-cls]')].map(x=>x.dataset.cls));
@@ -39,7 +42,7 @@ console.log('8 comparar A y B (misma subida):',await p.textContent('#clCmpBox .n
 await p.screenshot({path:OUT+'cl2.png'});
 await p.check(`[data-cls="C|0"]`);await p.click('#clCmp');await p.waitForTimeout(300);console.log('   + subida de C (distinta):',await p.textContent('#clCmpBox .note'));
 // 5/11 ficha con mapa y perfil (módulo 5)
-await p.click('.clrep button');await p.waitForTimeout(1200);
+await p.click('[data-cltab=rec]');await p.waitForTimeout(500);await p.click('.clrep button');await p.waitForTimeout(1200);
 console.log('ficha:',await p.textContent('#clT'),'|',await p.textContent('#clS'),'| gráficos con datos',await p.evaluate(()=>[...document.querySelectorAll('#clB .ch')].filter(c=>!c.hidden).map(c=>c.querySelector('b').textContent).join(',')),'| perfil por pendiente (colores):',await p.evaluate(()=>new Set([...document.querySelectorAll('#clPr path[fill]')].map(x=>x.getAttribute('fill'))).size),'| veces en el segmento',await p.evaluate(()=>document.querySelectorAll('.cllist li').length));
 await p.screenshot({path:OUT+'cl3.png'});await p.evaluate(()=>document.querySelector('#clf').scrollTop=600);await p.waitForTimeout(200);await p.screenshot({path:OUT+'cl4.png'});
 await p.click('#clBack');await p.click('#clhBack');

@@ -20,6 +20,12 @@ if(CAP)document.documentElement.classList.add('native');
 /* dirección pública de la app: los links compartidos desde la app Android deben abrir la web, no https://localhost */
 const WEB_URL='https://krlo85.github.io/Salidas-bici/';
 const ROUTE='#e8572a';
+/* Colores oficiales por métrica (identidad BiciCleteam Performance, 2026-12): fuente única para gráficos JS.
+   Deben coincidir con --m-* de css/base/base.css (lo verifica una prueba). Velocidad azul, FC roja, altitud verde,
+   cadencia violeta, potencia naranja, desnivel/pendiente turquesa, distancia gris azulado, tiempo gris. */
+const MC={spd:'#2585E8',hr:'#E53945',alt:'#269B69',cad:'#9B6AD6',pw:'#E99528',grade:'#16A6A0',dist:'#64748B',time:'#A1A1AA'};
+/* clave de serie de rideS → color: e elevación, v velocidad, hr pulso, cad cadencia, pw potencia, g pendiente */
+const MCK={e:MC.alt,v:MC.spd,hr:MC.hr,cad:MC.cad,pw:MC.pw,g:MC.grade};
 const BIKE='<svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="7" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="13" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13l5-8h7l4 8M12 5l5 8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const SPORTS={
  ruta:{n:'Ruta',v:25,m:1,cl:800,p:['fastbike']},

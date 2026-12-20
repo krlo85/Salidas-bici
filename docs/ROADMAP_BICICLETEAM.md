@@ -973,3 +973,11 @@ Cada vez que se trabaje en un módulo:
 - Utilidad nueva `dblTap(el,fn,hint)` en `js/core/app.js` (reutilizable). Cambio en `js/activities/rides.js`.
 - Prueba nueva en `tests/integration/perfil-cursor.test.js` (falla con el código anterior). Validación rápida: 110 OK, 0 fallidas; regresiones alt, cl, cmp2, menu, pl, rvinfo, sim: OK.
 - Pendiente: probarlo en el teléfono.
+
+### 2026-12-20 — Performance · Módulo 3: Análisis de Ascensos + identidad visual global (rama `claude/ascensos-identidad`, **sin publicar**)
+- Identidad global (toda la app, claro y oscuro): paleta negra/grafito pedida, acento azul, colores oficiales por métrica (`MC`/`MCK` en JS = `--m-*` en CSS). Naranjos escritos a mano → tokens. Se conservan: ruta naranja y mapa claro, colores de dificultad/pendiente, zonas de FC, modo sol del ciclocomputador.
+- El panel de rendimiento (M1) deja el monocromo y usa los colores por métrica (decisión que el usuario había dejado abierta; la imagen de referencia lo pide).
+- Pantalla «Análisis de Ascensos» con pestañas Ascensos / Comparador / Récords; nombres propios (respaldados), tipo repecho/subida continua, calidad de la altura, perfil multimétrica con escalas independientes, análisis del esfuerzo (W/kg solo con potencia y peso), comparador con sectores y conclusión, récord solo si es comparable, evolución mensual/anual. Detalle: `docs/ASCENSOS_M3.md`.
+- Smart Copilot: auditoría de pendiente, cima, colores y curvas, y propuesta de interfaz `navBus` en `docs/SMART_COPILOT_AUDITORIA.md` (sin cambios de código; espera aprobación).
+- Pruebas: `tests/unit/ascensos.test.js` (9), `tests/e2e/asc3.js`; ajustadas `cl.js` y `perf2.js`.
+- Pendiente: prueba del usuario en el teléfono; Entrenador IA no existe aún (no se integró).

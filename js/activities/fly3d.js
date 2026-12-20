@@ -79,7 +79,7 @@ function flyFrame(d,prep){
   const c=fly.ctx,W=FLY_W,H=FLY_H,F=fly.F;c.drawImage(fly.map.getCanvas(),0,0,W,H);
   let g=c.createLinearGradient(0,0,0,170);g.addColorStop(0,'#0b0d10d9');g.addColorStop(1,'#0b0d1000');c.fillStyle=g;c.fillRect(0,0,W,170);
   g=c.createLinearGradient(0,H-330,0,H);g.addColorStop(0,'#0b0d1000');g.addColorStop(.35,'#0b0d10cc');g.addColorStop(1,'#0b0d10f2');c.fillStyle=g;c.fillRect(0,H-330,W,330);
-  c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#ff7a1a';c.font='800 26px Satoshi,sans-serif';c.fillText('BICICLETEAM',36,58);
+  c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=MC.spd;c.font='800 26px Satoshi,sans-serif';c.fillText('BICICLETEAM',36,58);
   c.fillStyle='#fff';let fs=42;c.font=`800 ${fs}px Satoshi,sans-serif`;while(c.measureText(fly.name).width>W-72&&fs>26){fs-=2;c.font=`800 ${fs}px Satoshi,sans-serif`}c.fillText(fly.name,36,58+fs+6);
   if(prep)return;
   const S=fly.src,I=S.info(d)||{},pr=S.prof,hasE=!!(pr&&pr.length>1),el=I.el,gr=I.gr;

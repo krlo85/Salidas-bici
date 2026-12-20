@@ -1,0 +1,33 @@
+# Smart Copilot · auditoría de los sistemas de navegación existentes (2026-12-20)
+
+Auditoría hecha solo leyendo el código. **No se modificó nada.** Smart Copilot debe consumir estos sistemas y no duplicarlos.
+
+## Lo que existe hoy
+| Sistema | Dónde | Cálculo | Estado / salida |
+|---|---|---|---|
+| Pendiente con ruta | `gradeAvg(d,w)` (js/climbs/route-climbs.js), `updNav` (js/navigation/nav.js) | Diferencia de elevación interpolada (`eAtD`, muestras cada 30 m) en ±60 m. La voz usa ±80 m. | `nav.g` |
+| Pendiente sin ruta | `freeGrade()` (nav.js) | Últimos 150 m de `nav.rec.pts` | `nav.g` |
+| Subidas de la ruta | `findClimbsIn(samples)` al planificar | Suavizado de 5 muestras; mínimos de 500 m, 15 m y 3 % | `climbs[]` `{s,e,len,gain,avg,max,top,score}` |
+| Distancia a la cima | `updNav` | `cur=climbs.find(c=>d>=c.s&&d<c.e)`. Faltan `cur.e-nav.d` metros y `cur.top-eAtD(d)` m de desnivel. | `#nL2`, ClimbPro `#cpL`/`#cpU` |
+| Niveles y colores | `GC(g)` (js/core/app.js) | Verde <3 %, amarillo 3–6 %, naranjo 6–9 %, rojo ≥9 % | `body.gcol` con `--gc` (navegación); campo `g` del ciclocomputador; `#cpG`/`#cpSvg` |
+| ClimbPro | `climbSegs(c,500)`, `updClimbPro` | Tramos de 500 m. Aparece 500 m antes de la subida. | Voz si el tramo cambia ≥2 puntos o es ≥8 % |
+| Curvas cerradas | `findDescCurves()` (js/routing/extras.js) en `navReset` | Cambio de rumbo ≥55° (±25 m) en bajada (≤−4 %). Muy cerrada: ≥110°. | `descCurves[]` `{d,ang,side,g}` |
+| Alertas de curva | `checkExtras()` | Voz de 220 a 70 m antes; tono y vibración a ≤80 m. Marcadores `nav.cflags`. | `#nCurve`, `body.curvewarn`, `.edgewarn` |
+| Anticipación de subida | `checkAlerts()` (nav.js) | Aviso a 1000 m, a 300 m y al empezar; cada km; «últimos 400 m»; al coronar con récord. «Comer antes» de 25 a 5 min. | `nav.flags[i]` |
+| Voz y tonos | `say(t)`, `cue(tipo)`, `alertNav(t,tipo)` | Cola de 4 avisos; se descartan a los 8 s; los urgentes pasan primero. TextToSpeech nativo o `speechSynthesis`. | `nav.voice` (botón); tonos según `salidas-bici-tonos` |
+
+- **Flujo por cada punto GPS:** `onPos` → `project` → `checkAlerts` → `checkExtras` → `checkTurns` → `updNav` → `updData`/`updExtras`/`updClimbPro`. El ciclocomputador lee estos datos una vez por segundo y reutiliza `nav.rec`, sin una segunda captura GPS.
+- **Problema:** no se emite ningún evento. Momentos como «empieza la subida», «cima» o «curva» solo existen dentro de `alertNav`, `say` y `cue`.
+
+## Interfaz propuesta (a aprobar antes de tocar los componentes)
+Un bus mínimo, `navBus`, con `on` y `emit`, en `js/navigation/nav.js`. Se agrega **una línea de emisión donde ya se decide cada aviso**, sin cambiar umbrales, textos, colores ni la vista:
+1. `alertNav(t,tipo)` → `navBus.emit(tipo,{texto:t,d:nav.d})`. Cubre subida, cima, fuera de ruta, comida y llegada.
+2. `checkExtras`, junto a `cue('curve')` → `navBus.emit('curve',{cv,fase:'pre'|'near'})`.
+3. Las ramas de `checkAlerts` que llaman directo a `say` → `'climbKm'`, `'climbSeg'` y `'climbLast'` con `{c,left,g}`.
+4. Al final de `updNav` → `navBus.emit('tick',{d,g,cur,nx,off})`, una vez por punto.
+
+### Reglas para Smart Copilot
+- Solo escucha `navBus` y lee `nav.*`, `climbs`, `descCurves`, `eAtD` y `GC`. **No recalcula** pendiente, subidas ni curvas.
+- Habla **solo con `say()`**, para tener una sola cola y las mismas prioridades. Así no hay voces superpuestas ni avisos contradictorios.
+  - Si un aviso propio coincide con uno existente, por ejemplo la curva, no lo repite: solo agrega la recomendación.
+- No cambia umbrales sin autorización ni reemplaza indicadores visuales.

@@ -1,5 +1,5 @@
 /* Regresión · BiciCleteam Performance, Módulo 1 (panel de rendimiento): indicadores, evolución anual, salidas del período
-   (ordenar, abrir, elegir y comparar), estilo monocromo solo en el panel (claro y oscuro), extensiones y error controlado.
+   (ordenar, abrir, elegir y comparar), colores oficiales por métrica (claro y oscuro), extensiones y error controlado.
    Recorre el camino real: barra inferior → Salidas → Rendimiento. */
 const OUT=require('path').join(__dirname,'..','out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');
@@ -42,15 +42,16 @@ for(const theme of ['claro','oscuro']){
   const sel=await p.evaluate(()=>__t.cmSel);ok(JSON.stringify(sel.slice().sort())==='["a","b","c"]','el comparador abre con las 3 elegidas: '+JSON.stringify(sel));
   ok(await p.evaluate(()=>!document.querySelector('#cmw').hidden),'comparador visible');
   await p.evaluate(()=>{document.querySelector('#cmw').hidden=true});
-  /* monocromo: barras del panel con el color del texto; Inicio conserva el naranjo */
+  /* identidad 2026-12: km = distancia (#64748B), velocidad azul (#2585E8), horas gris (#A1A1AA) */
   const col=await p.evaluate(()=>{const bar=document.querySelector('#pcW path[style]'),ink=getComputedStyle(document.body).color;return {bar:bar&&getComputedStyle(bar).fill,ink:getComputedStyle(document.querySelector('#formBox')).getPropertyValue('--perf-c').trim(),inkC:ink}});
-  console.log(theme,'colores',JSON.stringify(col));ok(col.bar&&!/255, 1|242, 107|255, 106/.test(col.bar),'barras sin naranjo en el panel: '+col.bar);
+  console.log(theme,'colores',JSON.stringify(col));const cv0=await p.evaluate(()=>Object.fromEntries(['pcW','pcH','pcV','pcU','hW'].map(id=>{const e=document.getElementById(id);return [id,e?getComputedStyle(e).getPropertyValue('--perf-c').trim().toUpperCase():null]})));
+  ok(cv0.pcW==='#64748B','km por semana con el color de distancia: '+cv0.pcW);ok(cv0.pcH==='#A1A1AA','horas en gris de tiempo: '+cv0.pcH);ok(cv0.pcV==='#2585E8','velocidad azul: '+cv0.pcV);ok(cv0.pcU==='#16A6A0','desnivel turquesa: '+cv0.pcU);
   await p.evaluate(()=>document.querySelector('.pind').scrollIntoView({block:'start'}));await p.waitForTimeout(150);await p.screenshot({path:OUT+`perf2-indicadores-${theme}.png`});
   await p.evaluate(()=>document.querySelector('#pcW').scrollIntoView({block:'start'}));await p.waitForTimeout(150);await p.screenshot({path:OUT+`perf2-graficos-${theme}.png`});
   await p.evaluate(()=>document.querySelector('#pcY').scrollIntoView({block:'start'}));await p.waitForTimeout(150);await p.screenshot({path:OUT+`perf2-anual-${theme}.png`});
   await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:OUT+`perf2-arriba-${theme}.png`});
   await p.click('.bnav [data-tab=home]');await p.waitForTimeout(800);
-  const home=await p.evaluate(()=>{const b=document.querySelector('#hW path[style]');return b&&getComputedStyle(b).fill});ok(home&&/255, 1|242, 107|255, 106|255, 122/.test(home),'Inicio conserva el naranjo: '+home);
+  const home=await p.evaluate(()=>{const e=document.getElementById('hW');return e&&getComputedStyle(e).getPropertyValue('--perf-c').trim().toUpperCase()});ok(home==='#64748B','Inicio usa el mismo color de distancia: '+home);
   /* extensiones: una tarjeta registrada aparece; una que falla no rompe el panel */
   await p.evaluate(()=>{__t.perfRegister({id:'demo',title:'Módulo futuro',order:1,html:c=>`<p class="note" id="extOk">${c.ok.length} salidas válidas</p>`,after:(c,el)=>{el.dataset.after='1'}});__t.perfRegister({id:'roto',html:()=>{throw new Error('falla a propósito')}})});
   const errN=errs.length;await openPerf(p);

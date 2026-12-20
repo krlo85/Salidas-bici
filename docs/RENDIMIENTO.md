@@ -125,6 +125,6 @@ Detalle de la auditoría, el diseño y el contrato de extensiones en `docs/PERFO
   al año anterior; el año en curso también se compara con el anterior hasta la misma fecha.
 - **Salidas del período**: tabla con fecha, km, tiempo en movimiento y total, velocidad media y máxima, desnivel +, pulso medio y máximo
   («–» si falta); se ordena tocando la columna, el nombre abre la salida y se eligen de 2 a 4 para abrir el comparador con ellas.
-- **Estilo monocromo** solo en el panel (clase `.perfx`): barras y líneas con el color del texto (la semana/mes en curso en tono pleno,
+- *(Reemplazado el 2026-12-20 por la identidad global con colores por métrica: ver `docs/ASCENSOS_M3.md`.)* **Estilo monocromo** solo en el panel (clase `.perfx`): barras y líneas con el color del texto (la semana/mes en curso en tono pleno,
   el resto en gris), variaciones ▲/▼ sin rojo ni verde, calendario en escala de grises. Inicio y Carga conservan el naranjo.
 - **Extensiones** `perfRegister(...)` para los módulos siguientes; **manejo de errores**: si el panel falla, aviso con «Reintentar».

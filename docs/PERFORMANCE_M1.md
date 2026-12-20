@@ -109,6 +109,6 @@ Ver la sección de pruebas en `docs/ROADMAP_BICICLETEAM.md` (2026-12-20) y `docs
 ## Pendiente
 - **Validar en el teléfono** con las salidas reales (ningún módulo se marca «Validado» sin esa prueba).
 - Medir el tiempo de apertura del panel con cientos de salidas reales.
-- Decidir si el estilo monocromo se extiende al resto de la app (hoy solo el panel) y si el nombre «BiciCleteam Performance» pasa al
+- *(Resuelto el 2026-12-20: identidad global con colores por métrica, `docs/ASCENSOS_M3.md`.)* Decidir si el estilo monocromo se extiende al resto de la app (hoy solo el panel) y si el nombre «BiciCleteam Performance» pasa al
   ícono/APK (hoy solo aparece en el panel).
 - TCX: la importación de salidas sigue siendo FIT y GPX (TCX solo para exportar rutas).

@@ -120,7 +120,7 @@ $('#rvDescIn').addEventListener('blur',async()=>{const t=$('#rvDescIn'),all=load
 $('#rvPhAdd').onclick=()=>$('#rvPh').click();
 $('#rvShare').onclick=()=>{const r=load().find(x=>x.id===rvId);if(!r)return;if(r.done&&r.act&&r.act.pts)shareGpx(r.name,r.act.pts);else{$('#rv').hidden=true;shareRide(r.id)}};
 /* mapa a pantalla completa con panel de gráficos abajo (como Komoot): desnivel, velocidad, pulso… */
-const RVCH=[['e','Desnivel','#ff7a1a','m',0],['v','Perfil de velocidad','#3fb6ff','km/h',1],['hr','Frecuencia cardíaca','#d7263d','ppm',0],['cad','Cadencia','#1a73e8','rpm',0],['pw','Potencia','#8e44ad','W',0]];
+const RVCH=[['e','Desnivel','m',0],['v','Perfil de velocidad','km/h',1],['hr','Frecuencia cardíaca','ppm',0],['cad','Cadencia','rpm',0],['pw','Potencia','W',0]].map(([k,n,u,d])=>[k,n,MCK[k],u,d]);
 let rvK='e';
 function rvKeys(){const S=rvS||[],r=load().find(x=>x.id===rvId),done=!!(r&&r.done&&r.act);return RVCH.filter(([k])=>S.filter(p=>p[k]!=null).length>1||(done&&(k==='hr'||k==='cad')))}
 function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=true;return}$('#rvPan').hidden=false;if(!ks.some(c=>c[0]===rvK))rvK=ks[0][0];
