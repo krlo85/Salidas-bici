@@ -215,13 +215,18 @@ function drawProfileIn(P){
   const x=d=>L0+(W-L0-R0)*d/D,y=e=>T0+(H-T0-B0)*(1-(e-lo)/(hi-lo));
   P.geo={x,y,D,L0,R0,W};
   let o='';
-  climbs.forEach((c,i)=>{const a=x(c.s),b=x(c.e);o+=`<rect x="${a}" y="${T0}" width="${Math.max(1,b-a)}" height="${H-T0-B0}" fill="var(--ink)" opacity=".07"/><text x="${(a+b)/2}" y="${T0+12}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--mute)">${i+1}</text>`});
   const nl=sm?2:3;for(let i=0;i<=nl;i++){const v=lo+(hi-lo)*i/nl,yy=y(v);o+=`<line x1="${L0}" x2="${W-R0}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L0-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v)}</text>`}
   const km=D/1000,stp=[0.5,1,2,5,10,20,25,50].find(v=>km/v<=(W<520?4:W<900?7:10))||100;
   for(let k=0;k<=km+1e-9;k+=stp)o+=`<text x="${x(k*1000)}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mute)">${+k.toFixed(1)}${k===0?'':' km'}</text>`;
-  {const cols=profColors();let run=null;const flush=()=>{if(run&&run.p.length>1){const p=run.p;o+=`<path d="M${p.map(q=>x(q.d).toFixed(1)+','+y(q.e).toFixed(1)).join('L')}L${x(p[p.length-1].d).toFixed(1)},${H-B0}L${x(p[0].d).toFixed(1)},${H-B0}Z" fill="${run.c}" opacity=".85"/>`}};
-    for(let i=1;i<samples.length;i++){const a=samples[i-1],b=samples[i],c=cols[i-1];if(!run||run.c!==c){flush();run={c,p:[a]}}run.p.push(b)}flush()}
-  o+=`<path d="${samples.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  /* como la referencia 03 (Referencias_UI/BiciCleteam/03_navegacion_en_ruta.jpg, pedido del usuario 2026-12-20): perfil gris (área
+     clara + línea gris) y cada subida resaltada en naranjo, con su número en una etiqueta naranja. Antes: relleno por colores de
+     pendiente (verde/amarillo/rojo) y línea negra. Los colores por pendiente siguen en el detalle de cada subida (drawClimbIn) */
+  const pth=S=>S.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join(''),area=S=>`${pth(S)}L${x(S[S.length-1].d).toFixed(1)},${H-B0}L${x(S[0].d).toFixed(1)},${H-B0}Z`;
+  o+=`<path d="${area(samples)}" fill="var(--prof-fill,#9aa3af)" fill-opacity=".22"/>`;
+  climbs.forEach(c=>{const S=samples.filter(p=>p.d>=c.s&&p.d<=c.e);if(S.length>1)o+=`<path d="${area(S)}" fill="${ROUTE}" fill-opacity=".16"/>`});
+  o+=`<path d="${pth(samples)}" fill="none" stroke="var(--prof-line,#8a93a0)" stroke-width="2" stroke-linejoin="round"/>`;
+  climbs.forEach((c,i)=>{const S=samples.filter(p=>p.d>=c.s&&p.d<=c.e);if(S.length<2)return;o+=`<path d="${pth(S)}" fill="none" stroke="${ROUTE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const a=x(c.s),b=x(c.e),cx=(a+b)/2,t=String(i+1),w=8+t.length*7;o+=`<g font-size="11" font-weight="800"><rect x="${(cx-w/2).toFixed(1)}" y="${T0}" width="${w}" height="16" rx="5" fill="${ROUTE}"/><text x="${cx.toFixed(1)}" y="${T0+12}" text-anchor="middle" fill="#fff">${t}</text></g>`});
   o+=`<g class="cur" style="display:none"><line class="cl" y1="${T0}" y2="${H-B0}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle class="cc" r="5" fill="${ROUTE}" stroke="#fff" stroke-width="2"/></g>`;
   P.svg.innerHTML=o;if(!P.map)geo=P.geo}
 function drawProfile(){PROFS.forEach(drawProfileIn);mapProfUpd()}

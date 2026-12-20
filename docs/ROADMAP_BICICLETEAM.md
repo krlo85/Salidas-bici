@@ -1176,3 +1176,15 @@ Cada vez que se trabaje en un módulo:
   o grabar». No se quita ninguna función.
 - **Pruebas**: `cc.js` comprueba que Navegar ya no muestra la opción repetida; las pruebas de grabación (`tests/gps/*`, `cc`, `ref2`) entran
   por «Comenzar a grabar» y, si hace falta, el botón naranjo. Pendiente: teléfono.
+
+### 2026-12-20 — Perfil de la ruta como la referencia 03 y panel del mapa legible (rama `claude/zen-dirac-goxc7i`, **sin publicar**)
+- **Pedidos del usuario** (capturas): «ese perfil no está según las referencias» (perfil de Planificar en verde con franjas rojas/amarillas
+  y línea negra) y «textos no se ven» (panel del perfil sobre el mapa: fondo oscuro con textos y botones oscuros en modo claro).
+- **Cambio** (`drawProfileIn` en `js/routing/route.js`): como `Referencias_UI/BiciCleteam/03_navegacion_en_ruta.jpg`, área gris clara y
+  línea gris; cada subida con área y línea naranjas (`ROUTE`) y su número en etiqueta naranja. El mismo dibujo se usa en Perfil y subidas y
+  en el perfil sobre el mapa. `profColors` queda sin uso aquí; los colores por pendiente siguen en el detalle de cada subida (`drawClimbIn`)
+  y en la leyenda.
+- **Panel del mapa** (`css/layouts/app.css`, `.mprof` y `.mpshow`): tarjeta clara (`--card`, borde `--line`, sombra suave); los textos y
+  botones usan `--ink` y quedan legibles.
+- **Pruebas**: `tests/e2e/perfil-ref.js` nueva (solo gris y naranjo, etiqueta por subida, panel claro con texto oscuro; falla con el código
+  anterior). Regresión `perfil-ref ui pl map4 ref1 colorear alt cl` OK. Pendiente: teléfono.

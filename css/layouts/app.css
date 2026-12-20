@@ -68,10 +68,10 @@ body.nav .cpro:not([hidden]){display:block}body.nav.cpro-on .navtop{display:none
 #cpSvg{display:block;width:100%;height:84px;margin-top:6px;border-radius:8px;background:#ffffff0d}#cPro p{margin:4px 0 0;font-size:14px;color:#dfe3e8}
 #lowRow[hidden]{display:none}#lowRow{margin-top:6px}
 /* perfil sobre el mapa, al centro abajo */
-.mprof{position:absolute;z-index:520;left:50%;bottom:14px;transform:translateX(-50%);width:min(920px,calc(100% - 24px));background:#0d0f13eb;border:1px solid #2a303a;border-radius:16px;padding:6px 10px 4px;box-shadow:0 6px 24px #000a;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.mprof[hidden]{display:none}
+.mprof{position:absolute;z-index:520;left:50%;bottom:14px;transform:translateX(-50%);width:min(920px,calc(100% - 24px));background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:16px;padding:6px 10px 4px;box-shadow:0 6px 20px #0000002e;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.mprof[hidden]{display:none}
 .mph{display:flex;align-items:center;gap:8px;min-height:30px;font-size:14px;color:var(--mute)}.mph span{flex:1}.mph b{color:var(--ink)}.mph button{min-height:36px;width:44px;padding:0;border-radius:10px;font-size:16px}
 .fig3{position:relative;height:130px;touch-action:none}.fig3 svg{position:absolute;inset:0;width:100%;height:100%}
-.mpshow{position:absolute;z-index:520;left:50%;bottom:14px;transform:translateX(-50%);min-height:44px;background:#15181de6;border:1px solid #2a303a;box-shadow:0 4px 14px #0007}.mpshow[hidden]{display:none}
+.mpshow{position:absolute;z-index:520;left:50%;bottom:14px;transform:translateX(-50%);min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px #00000029}.mpshow[hidden]{display:none}
 body[data-tab=mine][data-seg=prog] .mprof,body[data-tab=set] .mprof,body[data-tab=mine][data-seg=prog] .mpshow,body[data-tab=set] .mpshow,body.nav .mprof,body.nav .mpshow{display:none}
 @media(max-width:900px){.mprof{bottom:30px;padding:4px 8px 2px}.fig3{height:96px}.mph{font-size:13px}.mpshow{bottom:30px;left:auto;right:10px;transform:none}body:not(.mprof-on) .mpshow~.hint{bottom:auto}}
 .rarr{width:16px;height:16px;pointer-events:none}.rarr svg{display:block;width:16px;height:16px}
