@@ -981,3 +981,9 @@ Cada vez que se trabaje en un módulo:
 - Smart Copilot: auditoría de pendiente, cima, colores y curvas, y propuesta de interfaz `navBus` en `docs/SMART_COPILOT_AUDITORIA.md` (sin cambios de código; espera aprobación).
 - Pruebas: `tests/unit/ascensos.test.js` (9), `tests/e2e/asc3.js`; ajustadas `cl.js` y `perf2.js`.
 - Pendiente: prueba del usuario en el teléfono; Entrenador IA no existe aún (no se integró).
+
+### 2026-12-20 — Mapas: las salidas hechas y las miniaturas usan el mapa nuevo (rama `claude/mapas-carto`)
+- Pedido del usuario: «No cambiaste los mapas» / «En rutas ya hechas veo el mismo mapa».
+- Causas: miniaturas (historial, inicio, resumen) y tarjetas para compartir pedían teselas de OpenStreetMap y en tema oscuro las invertían (el mapa oscuro que se pidió quitar); quien tenía guardado «Calles» (OSM) seguía viéndolo, también en la ficha de la salida.
+- Cambio: `cardTile` (share.js) usa CARTO Voyager («Mapa») con OSM de respaldo; miniaturas y tarjetas sin filtro invertido; una sola vez, «Calles» guardado pasa a «Mapa» (después se respeta la elección). Se quitó la clase `.tdark` sin uso.
+- Prueba nueva: `tests/integration/mapas.test.js` (3 casos, fallan con el código anterior). Pendiente: verlo en el teléfono.
