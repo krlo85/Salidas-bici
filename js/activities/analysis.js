@@ -18,6 +18,10 @@ function anlChart(el,S,key,col,unit,dec,opt){
   /* las métricas que saltan mucho (velocidad, pulso, cadencia, potencia) se dibujan suavizadas (media móvil del trazo, no de los valores que se leen) */
   const sw=key==='e'?0:Math.max(0,Math.round(pts.length/160)),sv=i=>{if(!sw)return pts[i][key];let a=0,n=0;for(let j=Math.max(0,i-sw);j<=Math.min(pts.length-1,i+sw);j++)if(pts[j].sg===pts[i].sg){a+=pts[j][key];n++}return a/n};
   const ln=pts.map((p,i)=>(i&&p.sg===pts[i-1].sg?'L':'M')+x(p.d).toFixed(1)+','+y(sv(i)).toFixed(1)).join('');
+  /* relleno bajo la línea: cada tramo se cierra contra el suelo por separado (antes se cerraba como uno solo y, con un corte del GPS,
+     salían triángulos diagonales grises sobre el gráfico; reporte del usuario 2026-12-20, «Lo Vasquez 2026») */
+  const area=()=>{let a='',j0=0;for(let i=1;i<=pts.length;i++){if(i<pts.length&&pts[i].sg===pts[i-1].sg)continue;const q=pts.slice(j0,i);
+    if(q.length>1)a+=q.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(sv(j0+j)).toFixed(1)).join('')+`L${x(q[q.length-1].d).toFixed(1)},${H-B0}L${x(q[0].d).toFixed(1)},${H-B0}Z`;j0=i}return a};
   /* opt.bgE: la cuesta de fondo (perfil de altura en gris, con su propia escala) detrás de velocidad, pulso, cadencia o potencia
      (pedido del usuario 2026-12-20, ficha de la subida): se ve qué pasa con cada dato mientras sube */
   if(key!=='e'&&opt&&opt.bgE){const E=S.filter(p=>p.e!=null);if(E.length>1){const es=E.map(p=>p.e);let a=Math.min(...es),b=Math.max(...es);if(b-a<1)b=a+1;
@@ -25,7 +29,7 @@ function anlChart(el,S,key,col,unit,dec,opt){
     o+=`<path class="bge" d="${le}L${x(E[E.length-1].d).toFixed(1)},${H-B0}L${x(E[0].d).toFixed(1)},${H-B0}Z" fill="#9aa3ae" fill-opacity=".22" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.4"/>`}}
   /* desnivel: relleno pintado por pendiente (verde <3 %, amarillo 3–6, naranjo 6–9, rojo >9), como Komoot */
   /* hoja a pantalla completa (referencia «Navegación en ruta», 2026-12-20): perfil gris y las subidas en naranjo, con la principal rotulada */
-  if(key==='e'&&opt&&opt.gray){o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="var(--mute)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--mute)" stroke-opacity=".8" stroke-width="1.8"/>`;
+  if(key==='e'&&opt&&opt.gray){o+=`<path class="pfill" d="${area()}" fill="var(--mute)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--mute)" stroke-opacity=".8" stroke-width="1.8"/>`;
     const cl=opt.climbs||[],top=cl.slice().sort((a,b)=>b.score-a.score)[0];
     (opt.only&&top?[top]:cl).forEach(c=>{const q=pts.filter(p=>p.d>=c.s&&p.d<=c.e);if(q.length<2)return;const l2=q.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('');
       o+=`<path d="${l2}L${x(q[q.length-1].d).toFixed(1)},${H-B0}L${x(q[0].d).toFixed(1)},${H-B0}Z" fill="var(--orange)" opacity=".2"/><path d="${l2}" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linejoin="round"/>`});
@@ -33,7 +37,7 @@ function anlChart(el,S,key,col,unit,dec,opt){
       o+=`<line x1="${X}" x2="${X}" y1="${T0+18}" y2="${H-B0}" stroke="var(--orange)" stroke-dasharray="3 3"/><circle cx="${X}" cy="${Y}" r="4.5" fill="var(--orange)" stroke="#fff" stroke-width="2"/><rect x="${bx}" y="${T0}" width="${w}" height="18" rx="5" fill="var(--orange)"/><text x="${bx+w/2}" y="${T0+13}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`}}
   else if(key==='e'){const G=pts.map((p,i)=>gradeAtS(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
     o+=`<path d="${ln}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`}
-  else o+=`<path d="${ln}L${x(pts[pts.length-1].d)},${H-B0}L${x(pts[0].d)},${H-B0}Z" fill="${col}" opacity=".1"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  else o+=`<path class="pfill" d="${area()}" fill="${col}" opacity=".1"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
   el.innerHTML=o;
   const vals=pts.map(p=>p[key]),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
   const sm=el.closest('.ch').querySelector('small'),txt=`prom. ${nf(avg,dec)} · máx. ${nf(Math.max(...vals),dec)} ${unit}`;sm.textContent=txt;
