@@ -1,9 +1,9 @@
 /* Conectividad de dispositivos (iGPSPORT BSC200) por el camino real (botones visibles), en claro y oscuro, con un BSC200 SIMULADO:
    Ajustes › Conectividad de dispositivos → Conectar → batería y serie → Recorridos en el BSC200 → Enviar recorrido (elegir ruta)
-   → Transferencia completada · Planificar › Compartir › «Enviar directo al BSC200» · Modo brevet › Inicio › «Enviar al BSC200».
+   → Transferencia completada · «Sincronizar ahora» descarga actividades al historial · Planificar › Compartir › «Enviar directo al BSC200» · Modo brevet › Inicio › «Enviar al BSC200».
    Además: los sensores Bluetooth siguen sin cambios. No reemplaza la prueba con el dispositivo físico. */
 const OUT=require('path').join(__dirname,'..','out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
-const {chromium}=require('playwright'),{mock,route}=require('../unit/bsc200.test.js');
+const {chromium}=require('playwright'),{mock,route,fits,putActs}=require('../unit/bsc200.test.js');
 (async()=>{const b=await chromium.launch(),errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)errs.push('paso: '+m)};
 const until=async(p,fn,ms)=>{for(let i=0;i<(ms||8000)/100;i++){if(await p.evaluate(fn))return true;await p.waitForTimeout(100)}return false};
 for(const theme of ['claro','oscuro']){console.log('Tema',theme);
@@ -18,12 +18,26 @@ ok(await p.isVisible('#dvw'),'abre la pantalla');ok((await p.textContent('#dvPil
 ok(await p.isDisabled('[data-dv=send]'),'«Enviar recorrido» desactivado sin conexión');
 await p.click('[data-dv=on]');ok(await until(p,()=>document.querySelector('#dvPill').textContent==='Conectado'&&/87 %/.test(document.querySelector('#dvB').textContent)),'Conectar → «Conectado» con la batería');
 ok(/serie SN-TEST-001/.test(await p.textContent('#dvB')),'número de serie');await p.screenshot({path:OUT+`bsc200-${theme}-conectado.png`});
+/* actividades del BSC200: «Sincronizar ahora» las descarga al historial y la lista dice cuáles ya están */
+await putActs(p,fits().slice(0,2));await p.click('[data-dv=sync]');
+ok(await until(p,()=>document.querySelector('#dvPill').textContent==='Completada'&&/2 salidas importadas/.test(document.querySelector('#dvMsg').textContent),15000),'«Sincronizar ahora» → 2 salidas importadas');
+ok((await p.evaluate(()=>__t.load().filter(r=>r.act&&r.act.via==='bsc200').length))===2,'quedan en el historial');
+await p.click('[data-dv=acts]');ok(await until(p,()=>document.querySelectorAll('#dvActs li').length===2&&[...document.querySelectorAll('#dvActs li')].every(li=>/En BiciCleteam/.test(li.textContent))),'«Actividades en el BSC200»: ya están en BiciCleteam');
+await p.screenshot({path:OUT+`bsc200-${theme}-actividades.png`,fullPage:true});
+/* textos legibles: la descripción de cada botón contrasta con su fondo (≥ 4.5) */
+const cr=await p.evaluate(()=>{const L=c=>{const m=c.match(/[\d.]+/g).map(Number),f=c.startsWith('color(')?m.slice(0,3).map(v=>v*255):m.slice(0,3);return f.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)};
+  /* fondo real: se mezclan los fondos semitransparentes (p. ej. al pasar el dedo o el mouse) con los de abajo */
+  const bg=e=>{const st=[];for(;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor,m=c.match(/[\d.]+/g).map(Number),f=c.startsWith('color(')?m.slice(0,3).map(v=>v*255):m.slice(0,3),al=m.length>3?m[3]:1;if(al>0)st.push([f,al]);if(al>=1)break}
+    let r=[255,255,255];for(const [f,al] of st.reverse())r=r.map((v,i)=>v*(1-al)+f[i]*al);return `rgb(${r.join(',')})`};
+  return Math.min(...[...document.querySelectorAll('.dvact button')].map(b=>{const a=L(bg(b)),c=L(getComputedStyle(b.querySelector('small')).color);return (Math.max(a,c)+.05)/(Math.min(a,c)+.05)}))});
+ok(cr>=4.5,'descripciones de los botones de Transferencia legibles (contraste mínimo '+cr.toFixed(1)+')');
+await p.click('[data-dv=sync]');ok(await until(p,()=>/Sin actividades nuevas/.test(document.querySelector('#dvMsg').textContent)),'sincronizar otra vez no duplica');
 /* rutas del BSC200 */
-await p.click('[data-dv=list]');ok(await until(p,()=>document.querySelectorAll('.dvlist li').length===3),'«Recorridos en el BSC200» muestra 3 rutas');
+await p.click('[data-dv=list]');ok(await until(p,()=>document.querySelectorAll('.dvlist:not(#dvActs) li').length===3),'«Recorridos en el BSC200» muestra 3 rutas');
 /* enviar recorrido: elegir una ruta guardada */
 await p.click('[data-dv=send]');await p.waitForTimeout(200);ok(await p.isVisible('#dvM'),'elige la ruta');await p.click('#dvM [data-dvp=R30]');
 ok(await until(p,()=>!document.querySelector('#dvw').hidden&&document.querySelector('#dvPill').textContent==='Completada',15000),'Transferencia completada (estado «Completada»)');
-ok(/Vuelta al cerro\.fit · \d+ kB · completada/.test(await p.textContent('#dvB')),'historial de transferencias');ok(await until(p,()=>document.querySelectorAll('.dvlist li').length===4),'la ruta aparece en el BSC200');
+ok(/Vuelta al cerro\.fit · \d+ kB · completada/.test(await p.textContent('#dvB')),'historial de transferencias');ok(await until(p,()=>document.querySelectorAll('.dvlist:not(#dvActs) li').length===4),'la ruta aparece en el BSC200');
 await p.screenshot({path:OUT+`bsc200-${theme}-enviado.png`,fullPage:true});
 /* ficha de la ruta › Compartir › Enviar directo al BSC200 */
 await p.click('#dvBack');await p.evaluate(()=>__t.viewRide('R30'));await p.waitForTimeout(500);await p.click('#rvShare');await p.waitForTimeout(800);

@@ -1,15 +1,16 @@
-/* BiciCleteam · Device Bridge: conexión directa con el ciclocomputador iGPSPORT BSC200 (etapa 1: conexión, diagnóstico y envío de rutas).
+/* BiciCleteam · Device Bridge: conexión directa con el ciclocomputador iGPSPORT BSC200 (conexión, diagnóstico, rutas y descarga de actividades).
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/BSC200.md y docs/MODULES.md
    · INDEPENDIENTE de los sensores (js/sensors/ble.js): otra conexión, otra cola y otros listeners. No toca sens, BT ni bleInit.
    · Cola propia: una operación GATT a la vez (DV.cfg.maxOps), con tiempo límite y reintentos solo en lecturas.
    · Una sola conexión con el BSC200 (DV_MAXCONN). Nunca se fuerza la desconexión de otra app.
-   · Estado en 'salidas-bici-dispositivos' (entra solo en el respaldo): dispositivo, ajustes, registro y transferencias. */
-const DVK='salidas-bici-dispositivos',DV_MAXCONN=1,DV_TO=8000;
-let DV={dev:null,cfg:{reconnect:true,notify:true,maxOps:1},log:[],xf:[]};
-try{const v=JSON.parse(localStorage.getItem(DVK)||'null');if(v)DV={...DV,...v,cfg:{...DV.cfg,...(v.cfg||{})}}}catch(e){}
+   · Estado en 'salidas-bici-dispositivos' (entra solo en el respaldo): dispositivo, ajustes, registro, transferencias y actividades ya revisadas (acts).
+   · Las actividades descargadas entran por importActs (mismo motor que los archivos FIT): sin duplicados, con el FIT original guardado. */
+const DVK='salidas-bici-dispositivos',DV_MAXCONN=1,DV_TO=8000,DV_DLTO=20000,DV_TRIES=3;
+let DV={dev:null,cfg:{reconnect:true,notify:true,auto:true,maxOps:1},log:[],xf:[],acts:{},lastSync:0};
+try{const v=JSON.parse(localStorage.getItem(DVK)||'null');if(v)DV={...DV,...v,cfg:{...DV.cfg,...(v.cfg||{})},acts:v.acts||{}}}catch(e){}
 const dvSave=()=>{DV.log=DV.log.slice(0,80);DV.xf=DV.xf.slice(0,40);try{localStorage.setItem(DVK,JSON.stringify(DV))}catch(e){}};
 /* estado en memoria (no se guarda): idle · buscando · detectado · conectando · conectado · sincronizando · ok · error */
-const dvS={st:'idle',msg:'',id:null,name:'',mtu:23,routes:null,busy:null,prog:0,want:false,err:''};
+const dvS={st:'idle',msg:'',id:null,name:'',mtu:23,routes:null,acts:null,busy:null,prog:0,want:false,err:'',stop:false};
 let dvT=null;/* transporte BLE: Capacitor (Android) o Web Bluetooth; las pruebas ponen uno simulado */
 function dvLog(msg,ok){DV.log.unshift({t:Date.now(),ok:ok!==false,msg:String(msg||'').slice(0,200)});dvSave();if(typeof dvRender==='function')dvRender()}
 function dvSet(st,msg){dvS.st=st;if(msg!=null)dvS.msg=msg;if(st==='error'){dvS.err=dvS.msg;DV.lastErr={t:Date.now(),msg:dvS.msg};dvSave()}if(typeof dvRender==='function')dvRender()}
@@ -69,7 +70,7 @@ async function dvSetup(){const t=dvT,id=dvS.id;
   if(!sv.includes(BSC_G.cmd.svc)||!sv.includes(BSC_G.rt.svc)){throw new Error('El dispositivo no tiene los servicios del BSC200: puede ser otro modelo o firmware')}
   dvS.mtu=await t.mtu(id);
   for(const k of Object.keys(BSC_G)){const g=BSC_G[k];if(!sv.includes(g.svc))continue;const asm=bscAsm();
-    await dvQ(()=>dvWait(t.notify(id,g.svc,g.rx,b=>asm(b).forEach(dvOnFrame)),DV_TO))}
+    await dvQ(()=>dvWait(t.notify(id,g.svc,g.rx,b=>{if(k==='act'&&dvDlFeed(b))return;asm(b).forEach(dvOnFrame)}),DV_TO))}
   const d=DV.dev&&DV.dev.id===id?DV.dev:{id,name:dvS.name};d.name=dvS.name||d.name;d.lastConn=Date.now();d.services=sv.length;DV.dev=d;dvSave()}
 /* datos del dispositivo: lecturas estándar y comandos del protocolo; ninguno es obligatorio */
 async function dvInfo(){const t=dvT,id=dvS.id,d=DV.dev;if(!d)return;
@@ -90,11 +91,12 @@ async function dvConnect(){if(dvS.id&&/conect|sincron/.test(dvS.st))return;const
 async function dvOpen(id,re){const t=dvT;dvS.id=id;dvS.want=true;dvSet('conectando',re?'Reconectando con el BSC200…':'Conectando con el BSC200…');
   await dvWait(t.connect(id,()=>dvLost(id)),20000,'El BSC200 no aceptó la conexión. Si iGPSPORT Ride está conectado a él, ciérralo e intenta otra vez.');
   await dvSetup();dvSet('conectado','Conectado');dvLog(re?'Reconectado':'Conectado'+(dvS.name?' a '+dvS.name:''));
-  if(t.bonded){const b=await t.bonded(id);if(DV.dev)DV.dev.bonded=b}dvInfo()}
-async function dvDisconnect(){const id=dvS.id;dvS.want=false;dvS.id=null;dvS.routes=null;dvWaiters.splice(0).forEach(w=>w.ko(new Error('Desconectado')));
+  if(t.bonded){const b=await t.bonded(id);if(DV.dev)DV.dev.bonded=b}
+  dvInfo().then(()=>{if(DV.cfg.auto&&dvS.id===id&&!dvS.busy)dvSync(false)})}
+async function dvDisconnect(){const id=dvS.id;dvS.want=false;dvS.id=null;dvS.routes=null;dvS.stop=true;dvWaiters.splice(0).forEach(w=>w.ko(new Error('Desconectado')));dvDlAbort('Desconectado');
   if(id&&dvT)await dvT.close(id);dvSet('idle','Desconectado');dvLog('Desconectado por el usuario')}
 /* pérdida de la conexión: lo que estaba en curso queda como fallido (se puede reintentar) y se reconecta si está activado */
-async function dvLost(id){if(dvS.id!==id)return;dvS.id=null;dvWaiters.splice(0).forEach(w=>w.ko(new Error('Se perdió la conexión con el BSC200')));const x=DV.xf.find(x=>x.st==='curso');if(x){x.st='error';x.msg='Se cortó la conexión durante el envío';dvSave()}
+async function dvLost(id){if(dvS.id!==id)return;dvS.id=null;dvWaiters.splice(0).forEach(w=>w.ko(new Error('Se perdió la conexión con el BSC200')));dvDlAbort('Se perdió la conexión con el BSC200');const x=DV.xf.find(x=>x.st==='curso');if(x){x.st='error';x.msg='Se cortó la conexión durante el envío';dvSave()}
   dvS.busy=null;dvSet('error','Se perdió la conexión con el BSC200');dvLog('Se perdió la conexión',false);
   if(!dvS.want||!DV.cfg.reconnect)return;
   for(let i=1;i<=3;i++){await new Promise(r=>setTimeout(r,2000*Math.pow(2,i-1)));if(!dvS.want||dvS.id)return;try{await dvOpen(id,true);return}catch(e){dvS.id=null}}
@@ -120,3 +122,53 @@ async function dvUpload(name,ext,bytes,src){if(!dvS.id)throw new Error('Conecta 
     dvSave();dvS.busy=null;dvSet('ok','Transferencia completada: '+nm);dvLog(`Ruta enviada: ${nm} (${ext.toUpperCase()}, ${Math.ceil(bytes.length/1024)} kB)`);
     if(DV.cfg.notify){toast('Ruta enviada al BSC200');try{vib&&vib([60,60,60])}catch(e){}}return x}
   catch(e){x.st='error';x.msg=String(e&&e.message||e);dvSave();dvS.busy=null;if(dvS.id)dvSet('error',x.msg);dvLog('Envío de ruta: '+x.msg,false);if(DV.cfg.notify)toast('No se pudo enviar la ruta: '+x.msg);throw e}}
+/* ---------- actividades del BSC200 (etapa 2) ---------- */
+/* descarga en curso: todas las notificaciones del canal 3 van al armador hasta completar el archivo (como hace la app oficial) */
+let dvDl=null;
+function dvDlFeed(b){const X=dvDl;if(!X)return false;if(!X.dl.active()&&!X.dl.start(b))return false;
+  const r=X.dl.push(b);X.touch();if(X.onProg)X.onProg(r.prog);if(r.done){dvDl=null;X.ok({data:X.dl.data(),info:r.info})}return true}
+function dvDlAbort(msg){const X=dvDl;dvDl=null;if(X)X.ko(new Error(msg))}
+function dvActGet(a,onProg){return new Promise((ok,ko)=>{let tm;
+  const X={dl:bscDl(),onProg,ok:v=>{clearTimeout(tm);ok(v)},ko:e=>{clearTimeout(tm);ko(e)},
+    touch:()=>{clearTimeout(tm);tm=setTimeout(()=>{if(dvDl===X){dvDl=null;X.ko(new Error('El BSC200 dejó de enviar la actividad'))}},DV_DLTO)}};
+  dvDl=X;X.touch();dvSend('act',BSC_M.cyGet(a.ts)).catch(e=>{if(dvDl===X)dvDl=null;X.ko(e)})})}
+async function dvActList(){if(!dvS.id)throw new Error('Conecta el BSC200');const o=await dvAsk('act',BSC_M.cyList(),BSC_S.CYCLING,BSC_OP.CY_LIST_SEND,15000);
+  const L=BSC_R.cyList(o.msg||{}).sort((a,b)=>b.ts-a.ts);dvS.acts=L;dvRender&&dvRender();return L}
+const dvActDate=a=>new Date(bscTsMs(a.ts)).toLocaleString('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dvActFile=a=>{const d=new Date(bscTsMs(a.ts)),z=n=>String(n).padStart(2,'0');return `BSC200 ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}-${z(d.getMinutes())}.fit`};
+/* ¿ya está en BiciCleteam? por lo descargado antes o por una salida que empieza a la misma hora (±2 min, p. ej. importada desde iGPSPORT) */
+function dvActKnown(a,all){const x=DV.acts[a.ts];if(x&&(x.st==='ok'||x.st==='dup'||x.st==='skip')&&(!x.id||all.some(r=>r.id===x.id)))return x;
+  const ms=bscTsMs(a.ts),r=all.find(r=>r.act&&(r.act.bsc===String(a.ts)||(r.act.start&&Math.abs(r.act.start-ms)<=120000)));
+  if(r)return DV.acts[a.ts]={st:'dup',id:r.id,t:Date.now()};return null}
+/* una actividad: descarga el FIT original, comprueba que llegó entero y lo pasa por el importador común */
+async function dvActOne(a,onProg){const t0=Date.now(),{data,info}=await dvActGet(a,onProg);
+  if(info&&info.size&&data.length!==info.size)throw new Error('La actividad llegó incompleta');
+  if(data.length<14||String.fromCharCode(data[8],data[9],data[10],data[11])!=='.FIT')throw new Error('El BSC200 no envió un archivo FIT');
+  const nm=dvActFile(a),R=await importActs([new File([data],nm)],{auto:true,meta:()=>({via:'bsc200',bsc:String(a.ts)})});
+  const r=R.nuevas[0]||R.actualizadas[0]||(R.repetidas[0]&&R.repetidas[0].r),prev=DV.acts[a.ts]||{};
+  const x={id:'x'+Date.now(),t:Date.now(),kind:'actividad',name:nm.replace(/\.fit$/,''),ext:'fit',size:data.length,src:{k:'act',ts:a.ts}};
+  if(r){DV.acts[a.ts]={st:R.nuevas.length?'ok':'dup',id:r.id,t:Date.now(),size:data.length};x.st='ok';x.msg=(R.nuevas.length?'Importada: ':'Ya estaba: ')+r.name+` · ${Math.round((Date.now()-t0)/1000)} s`}
+  else if(R.omitidas.length){DV.acts[a.ts]={st:'skip',t:Date.now(),msg:R.omitidas[0].m};x.st='ok';x.msg='Omitida: '+R.omitidas[0].m}
+  else{const m=R.errores[0]?R.errores[0].m:'no se pudo importar';DV.acts[a.ts]={st:'err',t:Date.now(),msg:m,n:(prev.n||0)+1};x.st='error';x.msg=m}
+  DV.xf.unshift(x);dvSave();return R}
+/* sincroniza: lista las actividades del BSC200 y descarga solo las que no están en BiciCleteam (o las elegidas en «only») */
+async function dvSync(manual,only){if(!dvS.id){if(manual)toast('Conecta el BSC200');return null}if(dvS.busy){if(manual)toast('Ya hay una transferencia en curso');return null}
+  const tot={nuevas:[],repetidas:[],actualizadas:[],rutas:[],errores:[],omitidas:[]};let todo=[],done=0;
+  dvS.stop=false;dvS.busy={name:'actividades',kind:'act'};dvS.prog=0;dvSet('sincronizando','Buscando actividades en el BSC200…');
+  try{const L=only||await dvActList(),all=load();
+    todo=only?L:L.filter(a=>{const k=dvActKnown(a,all),x=DV.acts[a.ts];return !k&&!(x&&x.st==='err'&&(x.n||0)>=DV_TRIES)}).sort((a,b)=>a.ts-b.ts);
+    for(let i=0;i<todo.length;i++){if(dvS.stop||!dvS.id)break;const a=todo[i];dvS.busy={name:dvActDate(a),kind:'act'};
+      dvSet('sincronizando',`Descargando actividad ${i+1} de ${todo.length}: ${dvActDate(a)}`);
+      try{const R=await dvActOne(a,p=>{dvS.prog=(i+p)/todo.length;dvRender&&dvRender()});['nuevas','repetidas','actualizadas','omitidas','errores'].forEach(k=>tot[k].push(...R[k]))}
+      catch(e){const prev=DV.acts[a.ts]||{};DV.acts[a.ts]={st:'err',t:Date.now(),msg:e.message,n:(prev.n||0)+1};
+        DV.xf.unshift({id:'x'+Date.now(),t:Date.now(),kind:'actividad',name:dvActFile(a).replace(/\.fit$/,''),ext:'fit',size:a.size||0,st:'error',msg:e.message,src:{k:'act',ts:a.ts}});
+        tot.errores.push({f:dvActDate(a),m:e.message});if(!dvS.id)break}
+      done++;dvSave()}
+    DV.lastSync=Date.now();dvSave();
+    const m=!todo.length?'Sin actividades nuevas en el BSC200':(dvS.stop&&done<todo.length?`Detenida (${done} de ${todo.length}) · `:'')+importMsg(tot);
+    dvLog((manual?'Sincronización: ':'Sincronización automática: ')+m,!tot.errores.length);dvS.busy=null;
+    if(dvS.id)dvSet(tot.errores.length?'error':'ok',m);
+    if(manual||tot.nuevas.length){toast('BSC200: '+m);if(DV.cfg.notify&&tot.nuevas.length)try{vib&&vib([60,60,60])}catch(e){}}
+    return tot}
+  catch(e){const m='No se pudo sincronizar: '+(e&&e.message||e);dvLog(m,false);dvS.busy=null;if(dvS.id)dvSet('error',m);if(manual)toast(m);return null}
+  finally{dvS.busy=null;dvS.prog=0;dvSave();dvRender&&dvRender()}}

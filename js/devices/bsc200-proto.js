@@ -64,6 +64,9 @@ const BSC_M={
   rtUse:r=>bscFrame(BSC_S.ROUTE,0xff,BSC_OP.RT_USE,pbEnc([[1,'v',BSC_S.ROUTE],[2,'v',BSC_OP.RT_USE],[5,'m',BSC_M.rtInfo(r)]])),
   rtDel:r=>bscFrame(BSC_S.ROUTE,0xff,BSC_OP.RT_DEL,pbEnc([[1,'v',BSC_S.ROUTE],[2,'v',BSC_OP.RT_DEL],[5,'m',BSC_M.rtInfo(r)]])),
   /* ruta nueva: general_file_operation{servicio 21, ADD, tipo ruta, tamaño, id, nombre sin extensión, extensión} + archivo */
+  /* actividades (canal 3): lista y pedido de un archivo, con [3]=55 como en la app oficial; el BSC200 identifica cada actividad por su hora de inicio (FIT) */
+  cyList:()=>bscFrame(BSC_S.CYCLING,0xff,BSC_OP.CY_LIST_GET,pbEnc([[1,'v',BSC_S.CYCLING],[2,'v',BSC_OP.CY_LIST_GET]]),true),
+  cyGet:ts=>bscFrame(BSC_S.CYCLING,0xff,BSC_OP.CY_FILE_GET,pbEnc([[1,'v',BSC_S.CYCLING],[2,'v',BSC_OP.CY_FILE_GET],[3,'m',[[1,'v',ts]]]]),true),
   rtUp:(name,ext,data,id)=>bscFileFrame(BSC_S.FILEOP,0xff,BSC_OP.FILE_ADD,pbEnc([[1,'v',BSC_S.FILEOP],[2,'v',BSC_OP.FILE_ADD],[3,'v',BSC_OP.FT_ROUTE],[4,'v',data.length],[5,'v',id],[6,'s',name],[7,'s',ext]]),data)};
 /* respuestas → datos */
 const BSC_R={
@@ -71,7 +74,21 @@ const BSC_R={
   sn:m=>{const s=m[3]&&pbDec(m[3][0]);return s&&s[1]?pbStr(s[1][0]):''},
   fw:m=>{const d=m[3]&&pbDec(m[3][0]);return d?{mcu:d[1]?d[1][0]:null,ble:d[2]?d[2][0]:null}:null},
   rtNum:m=>{const l=m[12]&&pbDec(m[12][0]);return {num:l&&l[1]?l[1][0]:0,max:l&&l[2]?l[2][0]:0}},
+  cyList:m=>(m[3]||[]).map(x=>{const r=pbDec(x);return {ts:r[1]?r[1][0]:0,size:r[2]?r[2][0]:0}}).filter(a=>a.ts>0),
   rtList:m=>(m[5]||[]).map(x=>{const r=pbDec(x);return {id:r[1]?r[1][0]:0,type:r[2]?r[2][0]:0,ext:BSC_RTTYPE[r[2]?r[2][0]:0]||'',name:pbStr(r[3]&&r[3][0]),
     dist:r[4]?r[4][0]:null,lon:r[5]?r[5][0]:null,lat:r[6]?r[6][0]:null,status:r[7]?r[7][0]:null}})};
+/* hora FIT (segundos desde 1989-12-31 UTC) → milisegundos */
+const bscTsMs=ts=>(ts+631065600)*1000;
+/* descarga de un archivo (canal 3): 1.ª notificación con cabecera [0]=01 [3]=55 servicio 6 op. 4, luego 4 bytes con el largo del protobuf,
+   file_download{1:tamaño, 2:tipo, 3:id, 4:nombre} y los bytes del archivo, que siguen llegando en notificaciones sin cabecera hasta completar el total */
+function bscDl(){let buf=null,len=0,pbN=-1,total=0,info=null;
+  const grow=p=>{if(len+p.length>buf.length){const n=new Uint8Array(Math.max(buf.length*2,len+p.length));n.set(buf.subarray(0,len));buf=n}buf.set(p,len);len+=p.length};
+  return {start:p=>p.length>=20&&p[0]===1&&p[3]===0x55&&p[1]===BSC_S.CYCLING&&p[4]===BSC_OP.CY_FILE_SEND,
+    active:()=>!!buf,
+    push(p){p=p instanceof Uint8Array?p:new Uint8Array(p);if(!buf){buf=new Uint8Array(Math.max(4096,p.length));len=0}grow(p);
+      if(pbN<0&&len>=24)pbN=new DataView(buf.buffer,20,4).getUint32(0);
+      if(!total&&pbN>=0&&len>=24+pbN){const d=pbDec(buf.subarray(24,24+pbN));info={size:d[1]?d[1][0]:0,type:d[2]?d[2][0]:0,name:d[4]?pbStr(d[4][0]):''};total=24+pbN+info.size}
+      return {done:!!total&&len>=total,prog:total?Math.min(1,len/total):0,info,len,total}},
+    data:()=>buf.slice(24+pbN,total)}}
 /* nombre que reconoce el perfil BSC200 (no BSC200S, BSC300, etc.) */
 const bscIs200=n=>/BSC200(?!S)/i.test(String(n||''));

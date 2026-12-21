@@ -6,9 +6,9 @@
 .dvpill{flex:0 0 auto;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .dvpill.dvon{color:#269B69;border-color:#269B69}.dvpill.dvbad{color:#E53945;border-color:#E53945}.dvpill.dvwait{color:#2585E8;border-color:#2585E8}
 .dvbar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;margin:8px 0}.dvbar i{display:block;height:100%;background:#2585E8;transition:width .3s}
-.dvkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.dvkpi div{background:var(--soft);border-radius:12px;padding:8px 10px;min-width:0}
+.dvkpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.dvkpi div{background:var(--soft);border-radius:12px;padding:8px 10px;min-width:0}
 .dvkpi small{display:block;color:var(--mute);font-size:12px;font-weight:600}.dvkpi b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dvkpi span{font-size:12px;color:var(--mute)}
-.dvact{display:grid;gap:8px}.dvact button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:56px}.dvact small{color:var(--mute);font-weight:500;white-space:normal}
+.dvact{display:grid;gap:8px}.dvact button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:56px}.dvact small{color:var(--mute);font-weight:500;white-space:normal}.dvact button.dvmain{border:2px solid var(--pri-bg)}html.light .dvact small{color:#4b5563}
 .dvlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dvlist li{display:flex;gap:6px;align-items:center;background:var(--soft);border-radius:12px;padding:6px 6px 6px 12px}
 .dvlist li div{flex:1;min-width:0}.dvlist li b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dvlist small{color:var(--mute)}
 .dvdl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:14px}.dvdl dt{font-weight:700;color:var(--mute)}.dvdl dd{margin:0;min-width:0;overflow-wrap:anywhere}

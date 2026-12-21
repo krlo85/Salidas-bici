@@ -3,8 +3,10 @@
    · La conexión, las rutas y los envíos usan un BSC200 SIMULADO que responde según el protocolo documentado: prueban la lógica de la app,
      no reemplazan la prueba con el dispositivo físico. */
 const E=(page,fn,arg)=>page.evaluate(fn,arg);
+const {makeFit,EPOCH}=require('../lib/fit-make.js');
 /* BSC200 simulado: une los trozos por canal, responde batería, serie, lista de rutas (en trozos de 20 bytes) y confirma rutas nuevas */
-const mock=p=>E(p,()=>{const M=window.__M={w:[],frames:[],files:[],routes:[{id:11,type:2,name:'Vuelta corta'},{id:12,type:3,name:'Cerro'},{id:13,type:3,name:'Costa'}],max:2,cutAfter:0,writes:0,ids:[],lost:null,cb:{},buf:{},name:'BSC200 4F2A',rejectConnect:0,silent:false};
+const mock=p=>E(p,()=>{const M=window.__M={w:[],frames:[],files:[],routes:[{id:11,type:2,name:'Vuelta corta'},{id:12,type:3,name:'Cerro'},{id:13,type:3,name:'Costa'}],max:2,cutAfter:0,writes:0,ids:[],lost:null,cb:{},buf:{},name:'BSC200 4F2A',rejectConnect:0,silent:false,acts:[],gets:[],dlCut:0};
+  __t.DV.cfg.auto=false;/* la sincronización al conectar se prueba aparte */
   const G=__t.BSC_G,chanOf=svc=>Object.keys(G).find(k=>G[k].svc===svc),pbEnc=__t.pbEnc,F=__t.bscFrame,pbDec=__t.pbDec;
   const send=(chan,f,n)=>{const cb=M.cb[chan];if(!cb)return;n=n||f.length;for(let i=0;i<f.length;i+=n){const part=f.slice(i,i+n);setTimeout(()=>cb(part),2)}};
   const reply=(chan,f)=>{M.frames.push({chan,f});if(M.silent)return;const o=__t.bscParse(f);
@@ -16,6 +18,13 @@ const mock=p=>E(p,()=>{const M=window.__M={w:[],frames:[],files:[],routes:[{id:1
     else if(o.main===7&&o.op===7)send(chan,F(7,0xff,7,pbEnc([[1,'v',7],[2,'v',7],[12,'m',[[1,'v',M.routes.length],[2,'v',M.max]]]])));
     else if(o.main===7&&o.op===1){const l=pbDec(o.msg[12][0]),a=l[3]?l[3][0]:0,b=l[4][0];
       send(chan,F(7,0xff,2,pbEnc([[1,'v',7],[2,'v',2],...M.routes.slice(a,b+1).map(r=>[5,'m',[[1,'v',r.id],[2,'v',r.type],[3,'s',r.name],[4,'v',12345],[7,'v',2]]])])),20)}
+    /* actividades (canal 3, [3]=55): lista en trozos de 20 bytes; archivo = cabecera 55/op 4 + largo + file_download + FIT, en trozos de 244 */
+    else if(o.main===6&&f[3]===0x55){const pb=pbDec(f.subarray(20,20+((f[7]<<8)|f[8])));
+      if(o.op===1)send(chan,F(6,0xff,2,pbEnc([[1,'v',6],[2,'v',2],...M.acts.map(a=>[3,'m',[[1,'v',a.ts],[2,'v',a.data.length]]])])),20);
+      else if(o.op===3){const ts=pbDec(pb[3][0])[1][0],a=M.acts.find(x=>x.ts===ts);M.gets.push(ts);
+        const info=pbEnc([[1,'v',a.data.length],[2,'v',3],[3,'v',ts],[4,'s',ts+'.fit']]),h=__t.bscHead(6,0xff,0x55,4);h[19]=__t.bscCrc8(h.subarray(0,19));
+        const all=new Uint8Array(24+info.length+a.data.length);all.set(h);new DataView(all.buffer).setUint32(20,info.length);all.set(info,24);all.set(a.data,24+info.length);
+        if(M.dlCut){M.dlCut=0;send(chan,all.slice(0,all.length>>1),244);setTimeout(()=>M.lost(),60);return}send(chan,all,244)}}
     else if(o.main===7&&o.op===3){M.routes=M.routes.filter(r=>r.id!==pbDec(o.msg[5][0])[1][0]);const r=new Uint8Array(20).fill(0xff);r[0]=2;r[1]=7;r[4]=3;r[7]=0;send(chan,r)}};
   /* une los trozos de cada canal en tramas completas (comando: 20 + largo; archivo: 24 + protobuf + tamaño del archivo) */
   const feed=(chan,b)=>{let a=M.buf[chan];a=a?Uint8Array.from([...a,...b]):b.slice();
@@ -96,5 +105,40 @@ module.exports=[
        crc:__t.fitCrc(d.subarray(0,d.length-2),0)===(d[d.length-2]|d[d.length-1]<<8),xf:__t.DV.xf[0].src}});
    t.eq(r.name,'Fondo 30',0,'nombre del brevet');t.ok(r.c1&&r.lleg,'controles como puntos del recorrido');t.ok(r.rest,'descanso como punto');
    t.eq(r.t0,r.t0p,0,'la hora del curso es la de salida del plan');t.ok(r.crc,'CRC del FIT correcto');t.eq(r.xf,{k:'brevet',id:r.xf.id},0,'queda para reintentar desde el brevet')}}];
+/* actividades FIT de prueba (generadas, sin datos reales): {s: inicio Unix, d: bytes} */
+const fits=()=>[{s:1796000000,n:600,hr:140},{s:1796100000,n:900,hr:150},{s:1796200000,n:300,hr:130}].map(o=>({s:o.s,d:Array.from(makeFit({start:o.s,n:o.n,hr:o.hr}))}));
+const putActs=(p,F)=>E(p,F=>{__M.acts=F.map(x=>({ts:x.s-631065600,data:Uint8Array.from(x.d)}))},F);
+module.exports.push(
+ {name:'BSC200: descarga solo las actividades nuevas, completas, al historial y con el FIT original',run:async(p,t)=>{await mock(p);const F=fits();await putActs(p,F);
+   const r=await E(p,async F=>{/* la 3.ª ya estaba (importada antes desde iGPSPORT): no se descarga */
+     await __t.importActs([new File([Uint8Array.from(F[2].d)],'ig.fit')],{auto:true,meta:()=>({igps:'999',via:'igpsport'})});
+     await __t.dvConnect();const R1=await __t.dvSync(true),gets1=__M.gets.slice(),list=__t.dvS.acts.map(a=>a.ts);
+     const B=__t.load().filter(r=>r.act&&r.act.via==='bsc200').sort((a,b)=>a.act.start-b.act.start),raw=await __t.impRawGet(B[0].id);
+     const R2=await __t.dvSync(true);
+     return {n1:R1.nuevas.length,gets1,gets2:__M.gets.length,n2:R2.nuevas.length,list,bsc:B.map(r=>r.act.bsc),start:B.map(r=>r.act.start),dist:B.map(r=>r.act.dist),
+       raw:raw?Array.from(raw).every((v,i)=>v===F[0].d[i])&&raw.length===F[0].d.length:false,total:__t.load().filter(r=>r.act).length,
+       st:__t.dvS.st,msg:__t.dvS.msg,acts:__t.DV.acts,xf:__t.DV.xf.slice(0,2).map(x=>[x.kind,x.st]),ls:!!JSON.parse(localStorage.getItem('salidas-bici-dispositivos')).acts,last:__t.DV.lastSync>0}},F);
+   const ts=F.map(x=>x.s-EPOCH);
+   t.eq(r.list,[ts[2],ts[1],ts[0]],0,'lista del BSC200, más reciente primero');t.eq(r.gets1,[ts[0],ts[1]],0,'descarga solo las 2 que faltan, de la más antigua a la más nueva');
+   t.eq(r.n1,2,0,'2 salidas nuevas');t.eq(r.bsc,[String(ts[0]),String(ts[1])],0,'cada salida recuerda su actividad del BSC200');
+   t.eq(r.start,[F[0].s*1000,F[1].s*1000],0,'hora de inicio del FIT');t.eq(r.dist,[3594,5394],0,'distancia del FIT (599 × 6 m y 899 × 6 m)');
+   t.ok(r.raw,'FIT original guardado byte a byte');t.eq(r.total,3,0,'sin duplicar la que ya estaba');t.eq(r.acts[ts[2]].st,'dup',0,'la de iGPSPORT se reconoce por la hora');
+   t.eq(r.gets2,2,0,'la 2.ª sincronización no vuelve a descargar');t.eq(r.n2,0,0,'ni importa nada');t.ok(/Sin actividades nuevas/.test(r.msg),r.msg);
+   t.eq(r.xf,[['actividad','ok'],['actividad','ok']],0,'historial de transferencias');t.ok(r.ls&&r.last,'estado guardado en el teléfono')}},
+ {name:'BSC200: si la descarga se corta no importa nada a medias y se retoma al reconectar (sincronización al conectar)',run:async(p,t)=>{await mock(p);const F=fits();await putActs(p,[F[0]]);
+   const r=await E(p,async()=>{__t.DV.cfg.reconnect=false;await __t.dvConnect();__M.dlCut=1;const R=await __t.dvSync(true);const ts=__M.acts[0].ts;
+     const a={err:R.errores.length,st:__t.DV.acts[ts].st,msg:__t.DV.acts[ts].msg,rides:__t.load().filter(r=>r.act).length,conn:__t.dvS.id,xf:__t.DV.xf[0].st};
+     __t.DV.cfg.auto=true;await __t.dvConnect();const t0=Date.now();for(let i=0;i<300&&!(__t.DV.acts[ts].st==='ok'&&!__t.dvS.busy);i++)await new Promise(r=>setTimeout(r,50));
+     return {a,b:{st:__t.DV.acts[ts].st,msg:__t.DV.acts[ts].msg,ms:Date.now()-t0,rides:__t.load().filter(r=>r.act).length,gets:__M.gets.length}}});
+   t.eq(r.a.rides,0,0,'nada importado a medias');t.eq(r.a.st,'err',0,'queda pendiente');t.ok(/conexión/.test(r.a.msg),r.a.msg);t.eq(r.a.conn,null,0,'desconectado');t.eq(r.a.xf,'error',0,'historial: falló');
+   t.eq(r.b.st,'ok',0,'al reconectar se sincroniza sola ('+r.b.ms+' ms'+(r.b.msg?', '+r.b.msg:'')+')');t.eq(r.b.rides,1,0,'una salida');t.eq(r.b.gets,2,0,'segundo intento')}},
+ {name:'BSC200: tramas de actividades (lista y pedido) y armado de la descarga',run:async(p,t)=>{
+   const r=await E(p,()=>{const hx=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join(''),L=__t.BSC_M.cyList(),G=__t.BSC_M.cyGet(1092299406);
+     const D=__t.bscDl(),info=__t.pbEnc([[1,'v',5],[2,'v',3]]),h=__t.bscHead(6,0xff,0x55,4),all=new Uint8Array(24+info.length+5);all.set(h);new DataView(all.buffer).setUint32(20,info.length);all.set(info,24);all.set([1,2,3,4,5],24+info.length);
+     const st=D.start(all.subarray(0,20)),a=D.push(all.subarray(0,10)),b=D.push(all.subarray(10));
+     return {L:hx(L),G:hx(G.subarray(0,5)),Gpb:__t.pbDec(G.subarray(20)),Gts:__t.pbDec(__t.pbDec(G.subarray(20))[3][0])[1][0],st,a:a.done,b:[b.done,b.prog,b.info.size],data:Array.from(D.data()),ms:__t.bscTsMs(1092299406)}});
+   t.eq(r.L.slice(0,10),'0106ff5501',0,'lista: servicio 6, [3]=55, op. 1');t.eq(r.L.slice(14,18),'0004',0,'largo del protobuf');t.eq(r.L.slice(40),'08061001',0,'cycling_data_msg{6, LIST_GET}');
+   t.eq(r.G,'0106ff5503',0,'pedido: op. 3 (FILE_GET)');t.eq(r.Gts,1092299406,0,'hora de la actividad');t.ok(r.st,'reconoce la 1.ª notificación');t.eq(r.a,false,0,'espera el resto');
+   t.eq(r.b,[true,1,5],0,'completa');t.eq(r.data,[1,2,3,4,5],0,'solo los bytes del archivo');t.eq(r.ms,Date.UTC(2024,7,11,8,30,6),0,'hora FIT → fecha')}});
 /* lo usa también la prueba de pantalla tests/e2e/bsc200.js */
-module.exports.mock=mock;module.exports.route=route;
+module.exports.mock=mock;module.exports.route=route;module.exports.fits=fits;module.exports.putActs=putActs;
