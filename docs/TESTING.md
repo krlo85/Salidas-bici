@@ -52,6 +52,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |
 | cmp2 / tr / tr2 | comparador, carga y fatiga, respaldo |
 | ui / ui3 | Inicio, navegación, modos claro/oscuro, tamaños de pantalla |
+| brevet | Modo brevet por los botones visibles, claro y oscuro: Inicio → Brevet → BRM 200 → Salida → Tiempos → Comida y agua → Controles → En vivo (ciclocomputador con perfil Brevet, «Comí», «Control») → guardar → Informe → Historial; ⋯ de una ruta → «Preparar brevet» |
 
 ## Cobertura
 Medida real de V8 (Chromium): porcentaje de **bytes del script principal ejecutados** durante las pruebas funcionales. No es cobertura
@@ -70,4 +71,8 @@ actualización · uso sin conexión (service worker, solo HTTPS) · mapas y BRou
 La recuperación de una grabación interrumpida (AUD-01) se prueba con recargas simuladas (`tests/gps/recuperacion.test.js`); el cierre
 forzado real en Android queda como prueba manual (docs/RELEASE_CHECKLIST.md).
 
+- `tests/unit/brevet.test.js` (Módulo 9): horarios ACP comprobados a mano (km 50, 200, 300, 600, 890 y 1.000), tiempos de un 200 km que
+  cuadran (movimiento + pausas + controles = total), 300/600/1.000 km con sueño y alertas, ruta con subida, alimentación e hidratación
+  (60 g/h, 600 ml/h, 300 mg/h de sodio, tolerancia, 32 °C, bidones), persistencia, en vivo con la grabación real, informe con parada de
+  60 min y deriva del pulso, puntos de la ruta como controles, preparación según el historial.
 - `tests/unit/ascensos.test.js` (Módulo 3): ruido GPS, bajadas, repechos, pendientes variables, calidad de altura, esfuerzo con/sin sensores, W/kg solo con peso, recorridos ligeramente distintos, récord solo si es comparable, sectores, evolución, nombres propios y colores JS = CSS.

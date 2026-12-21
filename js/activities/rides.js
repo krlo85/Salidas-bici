@@ -168,6 +168,8 @@ $('#rvMore').onclick=e=>{e.stopPropagation();const btn=$('#rvMore'),open=btn.get
   add(ic('edit')+' Cambiar nombre',()=>$('#rvRen').click());
   if(r.done){add('⇄ Comparar con otras salidas',()=>cmOpen(r.id));add('💪 Esfuerzo percibido',()=>esOpen(r.id));add(ic('swap')+' Editar como ruta nueva',()=>$('#rvEdit').click());if(r.act){add(ic('film')+' Ver en 3D',()=>{$('#rv').hidden=true;flyFit();openFly(r.id)});add(ic('download')+' Descargar GPX',()=>shareGpx(r.name,r.act.pts))}if(r.track&&r.track.length>1)add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
   else{add(ic('calendar')+' '+(r.date?'Cambiar fecha':'Programar'),()=>{$('#rv').hidden=true;openProg(r.id)});add(ic('share')+' Compartir',()=>{$('#rv').hidden=true;shareRide(r.id)});add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
+  /* Modo brevet: preparar una salida larga con esta ruta, o ver el informe si la salida está unida a un brevet */
+  if(typeof brFromRoute==='function'){const bl=r.done&&BR.list.find(b=>b.rideId===r.id);if(bl)add('🏁 Informe de brevet',()=>{$('#rv').hidden=true;brOpen('rep',bl.id)});else if(r.track&&r.track.length>1)add('🏁 Preparar brevet o salida larga',()=>{$('#rv').hidden=true;brFromRoute(r.id)})}
   tlPop.append(document.createElement('hr'));add(r.done?'Borrar salida':'Borrar ruta',()=>delRide(r.id),'del');
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const rc=btn.getBoundingClientRect(),w=tlPop.offsetWidth;tlPop.style.left=Math.max(8,rc.right-w)+'px';tlPop.style.top=(rc.bottom+4)+'px'};
 $('#rvEdit').onclick=()=>{const r=load().find(x=>x.id===rvId);$('#rv').hidden=true;if(!r)return;

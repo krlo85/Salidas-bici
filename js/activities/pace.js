@@ -22,8 +22,9 @@ function paceFor(k){if(k in paceCache)return paceCache[k];
    g en %; devuelve m/s. Tabla de −20 % a +20 % cada 0,5 %, recalculada solo si cambia la bici, la velocidad en plano o el peso. */
 const PHY={ruta:{bk:8,cda:.36,crr:.005,dn:11.1},gravel:{bk:10,cda:.40,crr:.010,dn:9.7},mtb:{bk:13,cda:.45,crr:.020,dn:7.5}};
 let phyKey='',phyTab=null;
-function phyV(g){
-  const flat=Math.max(5,+$('#fSpd').value||SPORTS[sport].v)/3.6,c=PHY[sport]||PHY.ruta,w=typeof prof==='object'&&prof.kg>=30&&prof.kg<=200?+prof.kg:75,m=w+c.bk,k=sport+':'+flat+':'+m;
+/* fl (km/h) y sp opcionales: el Modo brevet calcula con su propia velocidad en plano y tipo de bici (mismo motor, sin duplicarlo) */
+function phyV(g,fl,sp){sp=PHY[sp]?sp:sport;
+  const flat=(fl>=5?fl:Math.max(5,+$('#fSpd').value||SPORTS[sport].v))/3.6,c=PHY[sp]||PHY.ruta,w=typeof prof==='object'&&prof.kg>=30&&prof.kg<=200?+prof.kg:75,m=w+c.bk,k=sp+':'+flat+':'+m;
   if(k!==phyKey){phyKey=k;phyTab=new Float64Array(81);const rho=1.19,G=9.81,P0=flat*m*G*c.crr+.5*rho*c.cda*flat**3;
     for(let i=0;i<81;i++){const gr=(i-40)/200,th=Math.atan(gr),F=m*G*(Math.sin(th)+c.crr*Math.cos(th)),P=P0*(gr>0?1+Math.min(.45,gr*7.5):gr<-.02?.5:1);
       let lo=.3,hi=30;for(let j=0;j<40;j++){const v=(lo+hi)/2;if(v*F+.5*rho*c.cda*v**3>P)hi=v;else lo=v}

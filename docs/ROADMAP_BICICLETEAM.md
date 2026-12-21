@@ -123,7 +123,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 6 | Comparador de salidas | Base parcial: **Publicado** · comparador avanzado: **Publicado** (app-v60), pendiente de validar | «Planificado vs. real» en el Análisis; fantasma en la misma ruta; comparador de 2 a 4 salidas (ver `docs/COMPARADOR.md`) | Validar en el teléfono con salidas reales |
 | 7 | Carga de entrenamiento y fatiga | **Publicado** (app-v60), pendiente de validar en el teléfono | Registro de esfuerzo (RPE, piernas, recuperación, cansancio, comentario) al guardar o desde ⋮/⋯; carga sRPE (RPE × min) y TRIMP por zonas, nunca mezcladas; aguda 7 d / crónica 28 d; señales de fatiga y recomendaciones prudentes; panel «Carga y fatiga» (ver `docs/CARGA.md`). `rideLoad` queda sin uso en pantallas (mezclaba métodos) | Validar en el teléfono con salidas reales; potencia/FTP sigue desactivado |
 | 8 | Alimentación e hidratación inteligente | Base: **Publicado** · inteligente: **Pendiente** | Recordatorios de comer y de beber por tiempo, aviso de comer ~25 min antes de subidas largas, fuentes de agua en la ruta, calorías estimadas en el Análisis | Recomendaciones según duración, clima y desnivel |
-| 9 | Planificador inteligente de brevet | **Pendiente** | Nada específico (sí hay ruta, clima, agua, puntos de interés y tiempos estimados que puede reutilizar) | Todo |
+| 9 | Modo brevet / salida larga PRO (planificador inteligente de brevet) | **Implementado** 2026-12-21 (rama `claude/jolly-fermi-ktj6h7`, sin publicar) | 8 pantallas (Inicio, Salida, Tiempos, Comida y agua, Controles y descansos, En vivo, Informe, Historial); BRM 200–1000 y salidas de 100 km o más; tiempos por tramo con tu ritmo por pendiente, fatiga, noche y detenciones, tres escenarios; horarios ACP; comida, líquido, sodio y bidones; sueño; en vivo en el ciclocomputador (perfil Brevet y registro rápido); informe planificado vs real. Detalle en `docs/BREVET.md` | Probar en el teléfono; temperatura por tramo; puntos de agua como relleno; exportar el informe |
 | 10 | Modo ciclocomputador profesional | **Publicado** 2026-12-12 · pendiente de validar en el teléfono | Pantalla de ciclocomputador sobre la navegación: 30 indicadores, perfiles Básico/Entrenamiento/Montaña/Completo/Personalizado, columnas, tamaño, unidades km/mi, pausa manual, bloqueo táctil, confirmación al terminar, aviso de GPS, alertas de velocidad y zona de pulso. Usa el mismo registro (`nav.rec`). Detalle en `docs/CICLOCOMPUTADOR.md` | Probar en Android: pantalla apagada, sensores reales, batería, orientación; validar con salidas reales |
 | 11 | Integración avanzada con Strava | **Publicado sin efecto** 2026-12-12 · **bloqueado**: crear la app de la API de Strava exige suscripción pagada y el usuario no la tiene; sin `STRAVA_CLIENT_ID`/`STRAVA_WORKER` la app usa el método manual (GPX) y no hace solicitudes a Strava | Conexión OAuth (leer y subir), importar, exportar eligiendo salidas, sincronización automática y manual, sin duplicados (id de Strava + hora y distancia), cambios en Strava sin sobrescribir, errores con reintentos, límites de la API, panel con estado y cifras, historial. Detalle en `docs/STRAVA.md` | Publicar el Worker actualizado y completar `STRAVA_CLIENT_ID`/`STRAVA_WORKER`; probar con una cuenta real; Android sigue con el método manual |
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
@@ -140,6 +140,26 @@ una parte «avanzada» pendiente; se registran por separado.
 
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
+
+### 2026-12-21 — Modo brevet / salida larga PRO (módulo 9) (rama `claude/jolly-fermi-ktj6h7`, **sin publicar**)
+- **Pedido del usuario**: módulo «Modo brevet / salida larga PRO»: planificar, ejecutar, supervisar y analizar salidas largas y brevet de
+  200 a 1.000 km (configuración, tiempos por tramo con tres escenarios, controles, alimentación e hidratación, fatiga, sueño, centro de
+  control en vivo, planificado vs real, informe e historial), integrado a la app y sin duplicar motores.
+- **Auditoría**: se reutilizan el ritmo por pendiente (`paceFor`/`phyV`), la grabación de la navegación (`nav.rec`), los sensores (`sv`), el
+  ciclocomputador (`FIELDS`, perfiles), las salidas (`rideMetrics`, `rideS`, `perfActs`), el pronóstico (`pgForecast`) y la hora del sol (`sunTimes`).
+- **Decisión de diseño**: el «centro de control en vivo» va en el ciclocomputador (perfil «Brevet» y barra «Comí / Bebí / Control / Parada /
+  Sueño»), la pantalla que se usa al pedalear, no en una pantalla aparte (aprendizaje del Entrenador eliminado).
+- **Archivos nuevos**: `js/brevet/brevet.js` (datos y motor), `js/brevet/brevet-ui.js` (pantallas), `css/modules/brevet.css`, `docs/BREVET.md`,
+  `tests/unit/brevet.test.js`, `tests/e2e/brevet.js`.
+- **Archivos modificados**: `index.html` (hoja `#brw`, ventanas `#brM`/`#brQ`, barra `#ccBv`, scripts y hoja de estilo),
+  `js/activities/pace.js` (`phyV` acepta velocidad en plano y bici; sin cambio para Planificar), `js/navigation/nav.js` (con un brevet en vivo
+  sus avisos reemplazan los de comer/beber; al guardar la salida se une al brevet), `js/cycling-computer/cc.js` (perfil «Brevet»),
+  `js/ui/home.js` (acceso «Brevet»), `js/activities/rides.js` (⋯ «Preparar brevet o salida larga» / «Informe de brevet»), docs.
+- **Datos**: clave nueva `salidas-bici-brevet` (entra sola en el respaldo); solo ids de ruta y salida. Sin cambios en salidas ni rutas.
+- **Pruebas**: `tests/unit/brevet.test.js` 10 casos (ACP comprobado a mano, 200/300/600/1.000 km, ruta con subida, comida e hidratación,
+  persistencia, en vivo con la grabación real, informe, puntos de ruta, preparación); `tests/e2e/brevet.js` por los botones visibles en
+  claro y oscuro. Error encontrado y corregido durante las pruebas: el informe daba «Cumplido» a una salida incompleta.
+  **Pendiente: teléfono.**
 
 ### 2026-12-21 — Entrenador eliminado (rama `claude/jolly-fermi-ktj6h7`; publicado el 2026-12-21 con autorización del usuario, app-v110)
 - **Pedido del usuario**: «Elimina el entrenador, no le veo utilidad, pensé que sería en la pantalla del ciclo me aparecerían los

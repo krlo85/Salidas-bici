@@ -45,6 +45,7 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
 | Análisis | `statistics/*`, `heart-rate/zones`, `climbs/*`, `elevation/profile`, `comparisons/compare`, `training/*` | cálculos derivados, siempre desde los datos guardados |
 | Integraciones | `strava/strava`, `backup/backup`, `integrations/files`, `share/share`, `live/live`, `sensors/ble` | servicios externos y archivos |
 | Interfaz | `ui/home`, `map/map`, `cycling-computer/cc`, css/ | pantallas, mapa y estilos |
+| Brevet (módulo 9) | `brevet/brevet` (datos y motor), `brevet/brevet-ui` (pantallas) | planificar, ejecutar en vivo (lee `nav.rec`) y analizar salidas largas; ver docs/BREVET.md |
 
 ### Almacenamiento (sin cambios de esquema)
 - **IndexedDB** `bicicleteam` v1, almacén `kv`: `rides` (salidas), `photos` (índice), `photo:<id>` (imágenes), `subidas` (caché del módulo 4),
@@ -62,7 +63,8 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
   memoria si se guardó; `store` la cambia al instante y, si falla, la deja pendiente (`storeDirty`) y reintenta (`storeRetry`) en la próxima
   escritura o al pasar la app a segundo plano. Para avisar «guardado» hay que esperar: `if(await store(x))`. Crear algo nuevo: `storeNow`.
 - **localStorage**, prefijo `salidas-bici-` (preferencias): tema, perfil, zonas, carga, rendimiento, ciclocomputador, pantallas,
-  casa, sos, metas, ritmo, drive, strava, strava-sync, grupo, envivo, borrador, subidas, unidades, orientación, poi, etc.
+  casa, sos, metas, ritmo, drive, strava, strava-sync, grupo, envivo, borrador, subidas, unidades, orientación, poi,
+  brevet (`salidas-bici-brevet`: planes, controles, descansos, comida y registros en vivo; solo guarda el id de la ruta y de la salida), etc.
   (`salidas-bici-v1` es el formato antiguo de salidas: se migra a IndexedDB al arrancar).
 - **Respaldo (AUD-03, formato v2)**: `buildBackup` (asíncrona) incluye las salidas, todas las claves `salidas-bici-*` salvo secretos,
   sesiones y cachés (`BK_SKIP`), el índice de fotos (con `rid` = salida) y las imágenes en base64, versión, fecha y verificación (`sum`,

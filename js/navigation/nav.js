@@ -345,6 +345,8 @@ function record(P,spd,now){
   recTick();
   const lap=Math.floor(r.dist/5000);
   if(lap>r.lap){r.lap=lap;const lt=r.moving-r.lapT;r.lapT=r.moving;if(lt>0)say(`Kilómetro ${lap*5}. Últimos 5 kilómetros en ${Math.round(lt/60)} minutos, promedio ${Math.round(5000/lt*3.6)} kilómetros por hora`+ghostTxt())}
+  /* Modo brevet en vivo: sus avisos de comer y beber reemplazan a estos (no se duplican) */
+  if(typeof brLive==='function'&&brLive()){brTick();return}
   const eat=(+$('#fEat').value||0)*60;
   const drk=(+$('#fDrink').value||0)*60,eatNow=eat&&r.moving>=r.eatNext,drinkNow=drk&&r.moving>=(r.drinkNext||drk);
   if(eatNow){r.eatNext=r.moving+eat;if(drk)r.drinkNext=r.moving+drk;alertNav('Hora de comer algo y tomar agua','food')}
@@ -370,6 +372,7 @@ $('#mSave').onclick=async()=>{
   $('#mAct').hidden=true;$('#mGpx').hidden=true;pendingAct=null;
   /* IndexedDB confirmó la salida: recién ahora se borra la copia de la grabación */
   recClear();
+  if(typeof brSaved==='function')brSaved(r.id);
   /* respaldo automático (teléfono + ofrecer Drive) con la salida ya incluida */
   bkAfterRide();
   {renderRides();buildPace();renderPace();checkGoals();lastSavedRide=r.id;$('#mDone').querySelectorAll('[data-mdr]').forEach(x=>x.setAttribute('aria-pressed','false'));$('#mdRl').textContent='';if(stOk()&&stGet()&&SY.cfg.autoOut&&stCan('write'))setTimeout(()=>{stMark(r.id,{dir:'out',st:'pend',n:0});stSync({manual:false,force:true})},2500);$('#mDoneT').textContent=a.planId?'¡Ruta completada!':'Salida guardada';$('#mDone').hidden=false}

@@ -12,6 +12,7 @@ Orden de carga (el mismo del script original):
  6c. js/integrations/igpsport.js (iGPSPORT Ride: vinculación OAuth vía igpsport-worker y sincronización; usa importActs. docs/IGPSPORT.md)
  7. js/climbs/route-climbs.js
  8. js/navigation/nav.js
+ 8b. js/brevet/brevet.js (módulo 9: datos y motor del Modo brevet; antes de cc para registrar sus datos del ciclocomputador. docs/BREVET.md)
  9. js/cycling-computer/cc.js
  9b. js/navigation/rec-store.js (AUD-01: grabación en curso protegida; después de nav y cc)
 10. js/sensors/ble.js
@@ -40,6 +41,7 @@ Orden de carga (el mismo del script original):
 31. js/activities/pace.js
 32. js/statistics/goals.js
 33. js/activities/schedule.js
+33b. js/brevet/brevet-ui.js (módulo 9: pantallas del Modo brevet y barra de registro rápido del ciclocomputador)
 34. js/core/boot.js
 
 Hojas de estilo:
@@ -52,7 +54,8 @@ Hojas de estilo:
  6. css/modules/weather.css
  7. css/modules/rides.css
  8. css/modules/features.css
- 9. css/base/design-system.css
+ 9. css/modules/brevet.css (módulo 9)
+10. css/base/design-system.css
 
 ## Tabla de módulos
 Generada con un analizador de JavaScript (acorn) sobre el código real: líneas, nombres de nivel superior, de qué módulos depende y
@@ -97,6 +100,8 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `activities/pace` | 48 | 16 | map/map, core/app, routing/route, database/rides-store | buildPace, paceFor, paceNote, paceOn, paceV, phyV, planHours, renderPace, secAt |
 | `statistics/goals` | 32 | 12 | core/app, map/map, statistics/performance, database/rides-store, routing/ports | checkGoals, goalsHtml, tripLayer |
 | `activities/schedule` | 81 | 15 | core/app, map/map, database/rides-store, activities/rides, routing/extras, navigation/nav, routing/route | openProg, wxWhenTx |
+| `brevet/brevet` | 222 | ~50 | navigation/nav (FIELDS, nav, say, vib, cue), activities/pace (paceFor, phyV, GB), statistics/metrics (rideMetrics), activities/analysis (rideS), statistics/performance (perfActs), database/rides-store (load), navigation/nav (sunTimes) | BR, brPlan, brNut, brAcp, brReport, brReady, brLive, brNow, brLog, brTick, brSaved, brStartLive, brCoachCtx |
+| `brevet/brevet-ui` | 221 | ~40 | brevet/brevet, activities/rides (openRide, viewRide), navigation/nav (startNav), cycling-computer/cc (ccOpen, ccCfg), activities/schedule (pgForecast) | brOpen, brFromRoute, brCcTick |
 | `core/boot` | 17 | 0 | map/map, core/app, routing/route, activities/rides, database/rides-store, activities/photos, activities/pace, live/live, climbs/climbs, activities/schedule, statistics/goals |  |
 
 ## Reglas para agregar o cambiar un módulo
@@ -113,6 +118,8 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 5. Después de cambiar: `bash tests/run.sh`.
 
 ## Estado de los módulos funcionales (detalle en ROADMAP_BICICLETEAM.md)
-Implementados: 1 respaldo, 2 zonas, 3 rendimiento, 4 subidas, 5 perfil, 6 comparador, 7 carga, 10 ciclocomputador, 12 emergencia (SOS),
-13 navegación GPS. **Pendientes**: 8 alimentación inteligente (hoy solo recordatorios de comer/beber en navegación), 9 brevet,
-detección de caídas (12). **Strava (11)**: código presente, sin habilitar (requiere suscripción); se usa el método manual con GPX.
+Implementados: 1 respaldo, 2 zonas, 3 rendimiento, 4 subidas, 5 perfil, 6 comparador, 7 carga, 9 brevet (Modo brevet / salida larga PRO,
+incluye su plan de comida e hidratación), 10 ciclocomputador, 12 emergencia (SOS), 13 navegación GPS. **Pendientes**: 8 alimentación
+inteligente general (fuera del brevet solo hay recordatorios de comer/beber en navegación), detección de caídas (12).
+Tiempos del brevet: con `paceFor`/`phyV` (`activities/pace`, `phyV(g, velocidad en plano, bici)`); no crear otro modelo de velocidad.
+**Strava (11)**: código presente, sin habilitar (requiere suscripción); se usa el método manual con GPX.

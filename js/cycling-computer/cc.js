@@ -10,6 +10,7 @@ const CC_PROF={vivo:{n:'En vivo',f:['v:xl','pw','hr','cad','up']},
   basico:{n:'Básico',f:['v:xl','done','tt','t','avg','clock']},
   entreno:{n:'Entrenamiento',f:['v:xl','hr','hrz','cad','pw','pw3','avg','t']},
   montana:{n:'Montaña',f:['g:xl','v','alt','up','dn','done','tt','vmax']},
+  brevet:{n:'Brevet',f:['v:xl','brDif','brEta','brCtl','brEat','hr']},
   completo:{n:'Completo',f:['v:xl','avg','done','tt','up','g','hr','cad','pw','vmax','alt','t','stop','dn','hrz','hra','hrm','cada','cadm','pwa','pwm','clock','bat']},
   custom:{n:'Personalizado',f:null}};
 let ccCfg={prof:'vivo',custom:['v:xl','avg','done','tt','up','g','hr','cad','pw','vmax','alt','t'],cols:0,size:'n',auto:false,aV:0,aZ:0};
@@ -33,7 +34,7 @@ function ccTick(){if(!nav||$('#cc').hidden)return;const r=nav.rec,now=Date.now()
   if(age==null){gp.textContent='GPS …';gp.className='ccgps w';msg.hidden=false;msg.textContent='Buscando señal GPS…'}
   else if(age>15){gp.textContent='Sin GPS';gp.className='ccgps x';msg.hidden=false;msg.textContent=`Sin señal GPS hace ${Math.round(age)} s: la distancia se retoma cuando vuelva`}
   else{gp.textContent='GPS';gp.className='ccgps';msg.hidden=true}
-  ccSubs();ccProUpd();
+  ccSubs();ccProUpd();if(typeof brCcTick==='function')brCcTick();
   {const sn=['hr','cad','pw'].filter(k=>sens.dev&&sens.dev[k]).map(k=>({hr:'FC',cad:'Cad.',pw:'Pot.'})[k]);if(!gp.classList.contains('x')&&!gp.classList.contains('w')&&sn.length)gp.textContent='GPS • '+sn.join(' • ')}
   $('#ccBat').textContent=batLv!=null?'🔋 '+batLv+' %':'';const d=new Date();$('#ccClk').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
   /* alertas visuales (vibración corta, como máximo una por minuto cada una) */
@@ -66,7 +67,7 @@ function ccPause(){if(!nav)return;const r=nav.rec;r.hold=!r.hold;if(!r.hold){r.l
 function ccLock(on){$('#ccLockL').hidden=!on;$('#ccLock').setAttribute('aria-pressed',String(!!on))}
 holdBtn($('#ccLockL'),()=>ccLock(false),'Mantén presionado para desbloquear',1500);
 $('#ccLock').onclick=()=>ccLock(true);$('#ccMap').onclick=ccClose;$('#ccMapR').onclick=ccClose;$('#ccPause').onclick=ccPause;
-$('#ccProf').onclick=()=>{const k=Object.keys(CC_PROF).filter(k=>k!=='custom'||ccCfg.custom.length),i=k.indexOf(ccCfg.prof);ccCfg.prof=k[(i+1)%k.length];ccSave();ccBuild();ccTick();renderCcCfg()};
+$('#ccProf').onclick=()=>{const k=Object.keys(CC_PROF).filter(k=>(k!=='custom'||ccCfg.custom.length)&&(k!=='brevet'||ccCfg.prof==='brevet'||(typeof brLive==='function'&&brLive()))),i=k.indexOf(ccCfg.prof);ccCfg.prof=k[(i+1)%k.length];ccSave();ccBuild();ccTick();renderCcCfg()};
 $('#ccEnd').onclick=()=>{if(!nav)return;const r=nav.rec;$('#ccEndTx').textContent=`${nf(r.dist/1000,2)} km · ${fmtDur(r.moving)} en movimiento. Después podrás guardar o descartar la salida.`;$('#mCcEnd').hidden=false};
 $('#ccEndNo').onclick=()=>$('#mCcEnd').hidden=true;$('#ccEndOk').onclick=()=>{$('#mCcEnd').hidden=true;ccClose();stopNav()};
 $('#nCcB').onclick=ccOpen;
