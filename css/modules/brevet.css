@@ -1,6 +1,6 @@
 /* BiciCleteam · Modo brevet / salida larga PRO (módulo 9). Solo tokens del sistema de diseño; colores de métricas por --br-c (MC) */
 .brsh .sbox{padding-bottom:calc(24px + var(--sab,0px))}
-.brsub{display:block;font-weight:500;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brsh .shead h3{display:block;min-width:0}.brsub{display:block;font-weight:500;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.brtabs::-webkit-scrollbar{display:none}
 .brtabs button{flex:0 0 auto;border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;white-space:nowrap}
 .brtabs button[aria-pressed=true]{background:var(--pri-bg)!important;border-color:var(--pri-bg)!important;color:var(--on-pri)!important;opacity:1}
@@ -23,7 +23,7 @@
 .brg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.brg3{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px}
 @media(max-width:380px){.brg2{grid-template-columns:1fr}.brg3{grid-template-columns:1fr 1fr}}
 .brpre{display:flex;flex-wrap:wrap;gap:6px}.brpre button{flex:1 1 auto;min-height:44px;font-weight:700}.brpre button[aria-pressed=true]{border-color:var(--pri);color:var(--pri)}
-.brtb{font-size:13px}.brtb td,.brtb th{white-space:nowrap}.brtb .brrec td{white-space:normal;color:var(--mute);font-size:12.5px;padding-top:0;border-top:0}
+.brtb{font-size:13px}.brctl th:nth-child(2),.brctl td:nth-child(2){text-align:left;white-space:normal;min-width:110px}.brtb td,.brtb th{white-space:nowrap}.brtb .brrec td{white-space:normal;color:var(--mute);font-size:12.5px;padding-top:0;border-top:0}
 .brbad td{background:color-mix(in srgb,#E53945 10%,transparent)}
 .brlv{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:var(--br-c);border:1px solid var(--br-c);text-transform:capitalize}
 .brfig{min-height:130px}.brh4{margin:12px 0 4px;font-size:14px}

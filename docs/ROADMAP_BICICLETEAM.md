@@ -159,6 +159,13 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/unit/brevet.test.js` 10 casos (ACP comprobado a mano, 200/300/600/1.000 km, ruta con subida, comida e hidratación,
   persistencia, en vivo con la grabación real, informe, puntos de ruta, preparación); `tests/e2e/brevet.js` por los botones visibles en
   claro y oscuro. Error encontrado y corregido durante las pruebas: el informe daba «Cumplido» a una salida incompleta.
+  Validación completa: 148 OK, 0 fallidas, 3 pendientes; regresión 33 de 33.
+- **Prueba con la ruta real del usuario** («Brevet 200 km vuelta a Chacabuco», GPX de Komoot, no se guarda en el repositorio): Planificar →
+  Abrir GPX → guardar → ⋯ → «Preparar brevet»: 212,6 km, +1.599 m, reconocido como BRM 200 (límite 13:30). Saliendo a las 06:00, hora de
+  Chile, sin salidas propias (velocidad estimada de 25 km/h en plano): llegada 17:04 realista (conservador 18:56, optimista 16:06), cuesta
+  del km 80–100 (+707 m) marcada como exigencia alta, 40 min de noche, controles sugeridos con horario ACP (km 70: abre 08:04, cierra 10:40).
+  Con la hora del servidor en UTC daba 3 h 20 min de noche: no es un error de la app (en el teléfono se usa la hora de Chile).
+  Ajustes por las capturas: título en una línea, columna «Control» a la izquierda, tabla de sueño solo desde 400 km o más de 18 h.
   **Pendiente: teléfono.**
 
 ### 2026-12-21 — Entrenador eliminado (rama `claude/jolly-fermi-ktj6h7`; publicado el 2026-12-21 con autorización del usuario, app-v110)
