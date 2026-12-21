@@ -40,10 +40,6 @@ Orden de carga (el mismo del script original):
 31. js/activities/pace.js
 32. js/statistics/goals.js
 33. js/activities/schedule.js
-33a. js/coach/coach.js (Entrenador: perfil deportivo, análisis; docs/ENTRENADOR.md)
-33b. js/coach/planner.js (planificador, seguimiento y adaptación propuesta)
-33c. js/coach/chat.js (entrenador conversacional: reglas locales y proveedor de IA configurable)
-33d. js/coach/ui.js (pantallas del entrenador; tarjeta en Performance con perfRegister)
 34. js/core/boot.js
 
 Hojas de estilo:
@@ -100,7 +96,6 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `activities/timeline` | 69 | 10 | core/app, activities/rides, map/map, share/share, activities/photos, climbs/climbs, database/rides-store, statistics/performance, navigation/nav, heart-rate/zones | MESL, actOf, miniC, miniIO, miniMap, renderTimeline, ridePhotos, trackSvg |
 | `activities/pace` | 48 | 16 | map/map, core/app, routing/route, database/rides-store | buildPace, paceFor, paceNote, paceOn, paceV, phyV, planHours, renderPace, secAt |
 | `statistics/goals` | 32 | 12 | core/app, map/map, statistics/performance, database/rides-store, routing/ports | checkGoals, goalsHtml, tripLayer |
-| `coach/coach`, `coach/planner`, `coach/chat`, `coach/ui` | ≈ 420 | — | statistics/performance (perfActs, perfCol, perfLine, weeksIn, perfRegister), training/load (trState, trLoad, TR_LV, esOpen), heart-rate/zones (prof, hzCfg, hrZones, hrAgg, zoneBars, hzTable, hzOpen), climbs/climbs (clForRide), database/rides-store (load), statistics/goals (goals, goalProgress), activities/rides (viewRide) | coOpen, coNext, coDate (ui/home); perfPane('coach'); coPlan, coAnalyze, coAsk, coAI (proveedores) |
 | `activities/schedule` | 81 | 15 | core/app, map/map, database/rides-store, activities/rides, routing/extras, navigation/nav, routing/route | openProg, wxWhenTx |
 | `core/boot` | 17 | 0 | map/map, core/app, routing/route, activities/rides, database/rides-store, activities/photos, activities/pace, live/live, climbs/climbs, activities/schedule, statistics/goals |  |
 
@@ -112,7 +107,6 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 3. Las salidas se leen con `load()` y se guardan con `storeNow()`/`store()` (`database/rides-store`), nunca con IndexedDB directo.
 4. Los cálculos compartidos tienen una sola fuente: zonas (`hrZone`, `hrTimes`), carga (`trLoad`, `trState`), subidas
    (`findClimbsIn`, `clForRide`), altimetría (`alAnalyze`, `gradeAt`), métricas (`perfActs`, `perfDer`), series (`rideS`).
-   Paneles nuevos de Performance (al lado de «Rendimiento», con selector): `perfPane({id, n, render(host)})`; hoy el Entrenador.
    Tarjetas nuevas en el panel de rendimiento: con `perfRegister` (contrato en `docs/PERFORMANCE_M1.md`), no editando `renderPerf`.
    Colores de métricas: `MC`/`MCK` (`core/app`) y `--m-*` (`css/base/base.css`), iguales (lo prueba `tests/unit/ascensos.test.js`); no escribir
    colores de métricas a mano en un módulo. Ascensos: `clSeg`, `clEffort`, `clSectors`, `clQual`, `clComparable`, `clRecord` (`climbs/climbs`, Módulo 3).
@@ -120,6 +114,5 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 
 ## Estado de los módulos funcionales (detalle en ROADMAP_BICICLETEAM.md)
 Implementados: 1 respaldo, 2 zonas, 3 rendimiento, 4 subidas, 5 perfil, 6 comparador, 7 carga, 10 ciclocomputador, 12 emergencia (SOS),
-Entrenador (planificador + entrenador inteligente, docs/ENTRENADOR.md),
 13 navegación GPS. **Pendientes**: 8 alimentación inteligente (hoy solo recordatorios de comer/beber en navegación), 9 brevet,
 detección de caídas (12). **Strava (11)**: código presente, sin habilitar (requiere suscripción); se usa el método manual con GPX.

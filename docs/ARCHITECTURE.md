@@ -44,7 +44,6 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
 | GPS y actividades | `navigation/nav` (motor único de grabación), `activities/*` | grabación, guardado, vista, análisis, fotos, Cronología |
 | Análisis | `statistics/*`, `heart-rate/zones`, `climbs/*`, `elevation/profile`, `comparisons/compare`, `training/*` | cálculos derivados, siempre desde los datos guardados |
 | Integraciones | `strava/strava`, `backup/backup`, `integrations/files`, `share/share`, `live/live`, `sensors/ble` | servicios externos y archivos |
-| Entrenador | `coach/*` | perfil deportivo, análisis, plan, calendario, adaptación propuesta y conversación; solo lee salidas (`perfActs`) |
 | Interfaz | `ui/home`, `map/map`, `cycling-computer/cc`, css/ | pantallas, mapa y estilos |
 
 ### Almacenamiento (sin cambios de esquema)
@@ -62,7 +61,7 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
   confirmó la transacción (`oncomplete`, durabilidad `strict` donde existe); las escrituras van en cola, en orden. `storeNow` solo cambia la
   memoria si se guardó; `store` la cambia al instante y, si falla, la deja pendiente (`storeDirty`) y reintenta (`storeRetry`) en la próxima
   escritura o al pasar la app a segundo plano. Para avisar «guardado» hay que esperar: `if(await store(x))`. Crear algo nuevo: `storeNow`.
-- **localStorage**, prefijo `salidas-bici-` (preferencias): tema, perfil, zonas, carga, rendimiento, entrenador (plan y seguimiento, docs/ENTRENADOR.md), ciclocomputador, pantallas,
+- **localStorage**, prefijo `salidas-bici-` (preferencias): tema, perfil, zonas, carga, rendimiento, ciclocomputador, pantallas,
   casa, sos, metas, ritmo, drive, strava, strava-sync, grupo, envivo, borrador, subidas, unidades, orientación, poi, etc.
   (`salidas-bici-v1` es el formato antiguo de salidas: se migra a IndexedDB al arrancar).
 - **Respaldo (AUD-03, formato v2)**: `buildBackup` (asíncrona) incluye las salidas, todas las claves `salidas-bici-*` salvo secretos,
