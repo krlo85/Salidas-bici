@@ -39,10 +39,16 @@ await p.click('[data-dv=send]');await p.waitForTimeout(200);ok(await p.isVisible
 ok(await until(p,()=>!document.querySelector('#dvw').hidden&&document.querySelector('#dvPill').textContent==='Completada',15000),'Transferencia completada (estado «Completada»)');
 ok(/Vuelta al cerro\.fit · \d+ kB · completada/.test(await p.textContent('#dvB')),'historial de transferencias');ok(await until(p,()=>document.querySelectorAll('.dvlist:not(#dvActs) li').length===4),'la ruta aparece en el BSC200');
 await p.screenshot({path:OUT+`bsc200-${theme}-enviado.png`,fullPage:true});
+/* etapa 3: elegir GPX en «Enviar recorrido» (la ruta se revisa antes) y volver a FIT */
+await p.click('[data-dv=send]');await p.waitForTimeout(200);await p.check('#dvM input[value=gpx]');await p.screenshot({path:OUT+`bsc200-${theme}-formato.png`});await p.click('#dvM [data-dvp=R30]');
+ok(await until(p,()=>__M.files.length===2&&__M.files[1].ext==='gpx'&&!document.querySelector('#dvw').hidden&&/\.gpx · \d+ kB · completada/.test(document.querySelector('#dvB').textContent),15000),'Enviar recorrido en GPX');
+ok((await p.textContent('#dvPill'))==='Completada'&&/Vuelta al cerro\.gpx · \d+ kB · completada/.test(await p.textContent('#dvB')),'historial: GPX completado');ok(/\d+ puntos · 30,\d km/.test(await p.textContent('#dvB')),'muestra la revisión (puntos y km)');
+ok(/formato: GPX/.test(await p.textContent('[data-dv=send]')),'recuerda el formato elegido');
+await p.click('[data-dv=send]');await p.waitForTimeout(200);await p.check('#dvM input[value=fit]');await p.click('#dvM [data-dvx]');ok(/formato: FIT/.test(await p.textContent('[data-dv=send]')),'vuelve a FIT');
 /* ficha de la ruta › Compartir › Enviar directo al BSC200 */
 await p.click('#dvBack');await p.evaluate(()=>__t.viewRide('R30'));await p.waitForTimeout(500);await p.click('#rvShare');await p.waitForTimeout(800);
 ok(await p.isVisible('#bBsc'),'Compartir ruta trae «Enviar directo al BSC200»');
-await p.click('#bBsc');ok(await until(p,()=>__M.files.length===2,15000),'Compartir › «Enviar directo al BSC200»');ok(await p.isHidden('#mShare'),'cierra Compartir y muestra el avance');
+await p.click('#bBsc');ok(await until(p,()=>__M.files.length===3,15000),'Compartir › «Enviar directo al BSC200»');ok(await p.isHidden('#mShare'),'cierra Compartir y muestra el avance');
 await p.click('#dvBack');
 /* Modo brevet › Inicio › Enviar al BSC200 */
 await p.click('.bnav [data-tab=home]');await p.waitForTimeout(200);await p.click('#homeB [data-h=brev]');await p.waitForTimeout(300);await p.click('[data-br="new:120"]');await p.waitForTimeout(300);
@@ -50,9 +56,9 @@ await p.selectOption('#brf-route','R30');await p.click('[data-br-form=cfg] butto
 await p.click('[data-br="tab:ctl"]');await p.waitForTimeout(250);await p.click('[data-br=cadd]');await p.waitForTimeout(200);await p.fill('#brc-km','15');await p.fill('#brc-name','Cima');await p.click('#brMB button[type=submit]');await p.waitForTimeout(300);
 await p.click('[data-br="tab:res"]');await p.waitForTimeout(300);
 ok(/Ruta al ciclocomputador/.test(await p.textContent('#brB')),'tarjeta «Ruta al ciclocomputador» en el brevet');ok(/BSC200 conectado/.test(await p.textContent('#brBscSt')),'muestra que el BSC200 está conectado');
-await p.click('#brB [data-br=bsc]');ok(await until(p,()=>__M.files.length===3,15000),'«Enviar al BSC200» desde el brevet');
+await p.click('#brB [data-br=bsc]');ok(await until(p,()=>__M.files.length===4,15000),'«Enviar al BSC200» desde el brevet');
 ok(await until(p,()=>/último envío: completado/.test(document.querySelector('#brBscSt').textContent)),'estado del envío en el brevet');
-const fit=await p.evaluate(()=>new TextDecoder('latin1').decode(__M.files[2].data));ok(/C1 Cima/.test(fit),'el curso trae los controles del brevet');
+const fit=await p.evaluate(()=>new TextDecoder('latin1').decode(__M.files[3].data));ok(/C1 Cima/.test(fit),'el curso trae los controles del brevet');
 await p.locator('#brB .card',{hasText:'Ruta al ciclocomputador'}).screenshot({path:OUT+`bsc200-${theme}-brevet.png`});
 await p.click('#brBack');
 ok((await p.textContent('#sensList'))===sens0,'los sensores Bluetooth siguen igual');

@@ -52,7 +52,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |
 | cmp2 / tr / tr2 | comparador, carga y fatiga, respaldo |
 | ui / ui3 | Inicio, navegación, modos claro/oscuro, tamaños de pantalla |
-| bsc200 | Conectividad de dispositivos con un BSC200 SIMULADO, claro y oscuro: Ajustes → Conectar → batería y serie → «Sincronizar ahora» (2 salidas importadas, lista «En BiciCleteam», sin duplicar al repetir; contraste de los botones) → rutas del BSC200 → Enviar recorrido → Completada; Compartir › «Enviar directo al BSC200»; Modo brevet › «Enviar al BSC200» con un control agregado; los sensores no cambian |
+| bsc200 | Conectividad de dispositivos con un BSC200 SIMULADO, claro y oscuro: Ajustes → Conectar → batería y serie → «Sincronizar ahora» (2 salidas importadas, lista «En BiciCleteam», sin duplicar al repetir; contraste de los botones) → rutas del BSC200 → Enviar recorrido en GPX (revisión de puntos y km) y vuelta a FIT → Enviar recorrido → Completada; Compartir › «Enviar directo al BSC200»; Modo brevet › «Enviar al BSC200» con un control agregado; los sensores no cambian |
 | brevet | Modo brevet por los botones visibles, claro y oscuro: Inicio → Brevet → BRM 200 → Salida → Tiempos → Comida y agua → Controles → En vivo (ciclocomputador con perfil Brevet, «Comí», «Control») → guardar → Informe → Historial; ⋯ de una ruta → «Preparar brevet» |
 
 ## Cobertura
@@ -82,5 +82,6 @@ forzado real en Android queda como prueba manual (docs/RELEASE_CHECKLIST.md).
   con reconexión y reintento, cola sin mezclar operaciones, y curso del modo brevet con controles y la hora de salida del plan.
   Actividades: tramas de lista y pedido, armado de la descarga, descarga solo de las que faltan (FIT original byte a byte, sin duplicar una
   que ya venía de iGPSPORT) y corte a mitad de la descarga con reanudación al reconectar (archivos FIT generados por `tests/lib/fit-make.js`).
+  Rutas: revisión antes de enviar (8 casos de rutas malas que no se envían) y envío en GPX y TCX bien formados y completos.
   No reemplaza la prueba con el BSC200 físico.
 - `tests/unit/ascensos.test.js` (Módulo 3): ruido GPS, bajadas, repechos, pendientes variables, calidad de altura, esfuerzo con/sin sensores, W/kg solo con peso, recorridos ligeramente distintos, récord solo si es comparable, sectores, evolución, nombres propios y colores JS = CSS.

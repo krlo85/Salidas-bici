@@ -6,7 +6,7 @@
    · Estado en 'salidas-bici-dispositivos' (entra solo en el respaldo): dispositivo, ajustes, registro, transferencias y actividades ya revisadas (acts).
    · Las actividades descargadas entran por importActs (mismo motor que los archivos FIT): sin duplicados, con el FIT original guardado. */
 const DVK='salidas-bici-dispositivos',DV_MAXCONN=1,DV_TO=8000,DV_DLTO=20000,DV_TRIES=3;
-let DV={dev:null,cfg:{reconnect:true,notify:true,auto:true,maxOps:1},log:[],xf:[],acts:{},lastSync:0};
+let DV={dev:null,cfg:{reconnect:true,notify:true,auto:true,fmt:'fit',maxOps:1},log:[],xf:[],acts:{},lastSync:0};
 try{const v=JSON.parse(localStorage.getItem(DVK)||'null');if(v)DV={...DV,...v,cfg:{...DV.cfg,...(v.cfg||{})},acts:v.acts||{}}}catch(e){}
 const dvSave=()=>{DV.log=DV.log.slice(0,80);DV.xf=DV.xf.slice(0,40);try{localStorage.setItem(DVK,JSON.stringify(DV))}catch(e){}};
 /* estado en memoria (no se guarda): idle · buscando · detectado · conectando · conectado · sincronizando · ok · error */
@@ -110,15 +110,32 @@ async function dvRouteList(){if(!dvS.id)throw new Error('Conecta el BSC200');con
   dvS.routes=L;dvRender&&dvRender();return L}
 async function dvRouteUse(r){await dvSend('rt',BSC_M.rtUse(r));dvLog(`Ruta «${r.name}» activada en el BSC200`)}
 async function dvRouteDel(r){const w=dvExpect(o=>o.type===2&&o.main===BSC_S.ROUTE&&o.op===BSC_OP.RT_DEL,DV_TO);await dvSend('rt',BSC_M.rtDel(r));await w.catch(()=>{});dvLog(`Ruta «${r.name}» borrada del BSC200`);await dvRouteList()}
+/* revisa una ruta antes de enviarla (etapa 3): geometría, coordenadas, distancia y que el archivo armado se lea bien.
+   f = {ext, bytes, text?, pts: [[lat, lng, ele]], dist (m)} · devuelve {ok, errs, info} */
+const DV_MAXB=4e6;
+function dvCheck(f){const e=[],P=(f&&f.pts)||[];
+  if(P.length<2)e.push('la ruta tiene menos de 2 puntos');
+  const bad=P.filter(p=>!(isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180)||(p[0]===0&&p[1]===0)).length;if(bad)e.push(`${bad} puntos con coordenadas no válidas`);
+  let d=0,jump=0;for(let i=1;i<P.length;i++){const s=hav(P[i-1],P[i]);d+=s;if(s>5000)jump++}
+  if(P.length>1&&d<100)e.push('la ruta mide menos de 100 m');if(d>2.5e6)e.push('la ruta mide más de 2.500 km');if(jump)e.push(`${jump} saltos de más de 5 km entre puntos seguidos`);
+  if(f&&f.dist&&d&&Math.abs(d-f.dist)>Math.max(50,f.dist*.05))e.push('la distancia del archivo no coincide con la de la ruta');
+  const b=f&&f.bytes;if(!b||!b.length)e.push('el archivo está vacío');else if(b.length>DV_MAXB)e.push(`el archivo pesa ${Math.round(b.length/1048576)} MB`);
+  else if(f.ext==='fit'){if(String.fromCharCode(b[8],b[9],b[10],b[11])!=='.FIT'||fitCrc(b.subarray(0,b.length-2),0)!==(b[b.length-2]|b[b.length-1]<<8))e.push('el curso FIT no pasa su verificación')}
+  else{const x=new DOMParser().parseFromString(f.text||new TextDecoder().decode(b),'application/xml'),n=x.getElementsByTagName(f.ext==='gpx'?'trkpt':'Trackpoint').length;
+    if(x.getElementsByTagName('parsererror').length)e.push('el '+f.ext.toUpperCase()+' está mal formado');else if(n!==P.length)e.push(`el ${f.ext.toUpperCase()} trae ${n} puntos de ${P.length}`)}
+  return {ok:!e.length,errs:e,info:{pts:P.length,km:d/1000}}}
 /* envía un archivo de ruta (FIT de curso, GPX o TCX). src: de dónde salió, para reintentar */
-async function dvUpload(name,ext,bytes,src){if(!dvS.id)throw new Error('Conecta el BSC200');if(dvS.busy)throw new Error('Ya hay una transferencia en curso');
+/* chk (opcional): resultado de dvCheck; si la ruta no pasa la revisión, no se envía nada */
+async function dvUpload(name,ext,bytes,src,chk){if(!dvS.id)throw new Error('Conecta el BSC200');if(dvS.busy)throw new Error('Ya hay una transferencia en curso');
   const nm=fileName(name).slice(0,40),id=1+Math.floor(Math.random()*0x7ffffffe),x={id:'x'+Date.now(),t:Date.now(),kind:'ruta',name:nm,ext,size:bytes.length,st:'curso',src:src||null};
+  if(chk&&!chk.ok){x.st='error';x.msg='No se envió: '+chk.errs.join('; ');DV.xf.unshift(x);dvSave();dvSet('error',x.msg);dvLog('Ruta «'+nm+'» no enviada: '+chk.errs.join('; '),false);if(DV.cfg.notify)toast(x.msg);throw new Error(x.msg)}
+  if(chk)x.chk=`${chk.info.pts} puntos · ${nf(chk.info.km,1)} km`;
   DV.xf.unshift(x);dvSave();dvS.busy=x;dvS.prog=0;dvSet('sincronizando',`Enviando «${nm}» (${Math.ceil(bytes.length/1024)} kB)`);
   try{const w=dvExpect(o=>o.type===2&&o.main===BSC_S.FILEOP&&o.op===BSC_OP.FILE_ADD,120000+bytes.length,'El BSC200 no confirmó la ruta');
     await dvSend('rt',BSC_M.rtUp(nm,ext,bytes,id),p=>{dvS.prog=p;dvRender&&dvRender()});
     const o=await w;if(o.result!==0)throw new Error('El BSC200 rechazó la ruta (código '+o.result+')');
-    x.st='ok';x.msg='El BSC200 confirmó la ruta';
-    try{const L=await dvRouteList();if(L.some(r=>r.name===nm))x.msg+=' · aparece en su lista de rutas'}catch(e){}
+    x.st='ok';x.msg='El BSC200 confirmó la ruta'+(x.chk?' ('+x.chk+')':'');
+    try{const L=await dvRouteList(),r=L.find(r=>r.name===nm);if(r)x.msg+=' · aparece en su lista de rutas'+(r.ext&&r.ext!==ext?` (como ${r.ext.toUpperCase()})`:'');else x.msg+=' · todavía no aparece en su lista'}catch(e){}
     dvSave();dvS.busy=null;dvSet('ok','Transferencia completada: '+nm);dvLog(`Ruta enviada: ${nm} (${ext.toUpperCase()}, ${Math.ceil(bytes.length/1024)} kB)`);
     if(DV.cfg.notify){toast('Ruta enviada al BSC200');try{vib&&vib([60,60,60])}catch(e){}}return x}
   catch(e){x.st='error';x.msg=String(e&&e.message||e);dvSave();dvS.busy=null;if(dvS.id)dvSet('error',x.msg);dvLog('Envío de ruta: '+x.msg,false);if(DV.cfg.notify)toast('No se pudo enviar la ruta: '+x.msg);throw e}}

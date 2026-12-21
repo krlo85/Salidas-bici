@@ -17,7 +17,7 @@ function dvHtml(){const d=DV.dev,[sl0,sc]=DV_ST[dvS.st]||DV_ST.idle,sl=dvS.st===
   <div class="card"><h3>Transferencia</h3>
     <div class="dvact"><button class="dvmain" data-dv="sync"${on&&!dvS.busy?'':' disabled'}><b>Sincronizar ahora</b><small>Descarga las actividades nuevas del BSC200 (FIT original)</small></button>
       <button data-dv="acts"${on&&!dvS.busy?'':' disabled'}><b>Actividades en el BSC200</b><small>Ver cuáles ya están en BiciCleteam y descargar una</small></button>
-      <button data-dv="send"${on&&!dvS.busy?'':' disabled'}><b>Enviar recorrido</b><small>Una ruta guardada, como curso FIT con avisos de giro</small></button>
+      <button data-dv="send"${on&&!dvS.busy?'':' disabled'}><b>Enviar recorrido</b><small>Una ruta guardada, revisada antes de enviar · formato: ${DV_FMT[dvFmt()]}</small></button>
       <button data-dv="list"${on&&!dvS.busy?'':' disabled'}><b>Recorridos en el BSC200</b><small>Ver, activar o borrar los que tiene guardados</small></button>
       <button data-dv="imp"><b>Importar archivos</b><small>FIT del BSC200 por cable USB (OTG) o desde Archivos</small></button></div>
     ${A?`<h4 class="sub">Actividades en el BSC200 (${A.length})</h4>${A.length?`<ul class="dvlist" id="dvActs">${A.slice(0,40).map((a,i)=>{const k=dvActKnown(a,all),x=DV.acts[a.ts],r=k&&k.id&&all.find(y=>y.id===k.id);
@@ -47,9 +47,12 @@ async function dvLoadRoute(id){const r=load().find(x=>x.id===id);if(!r)return fa
   openRide(id);if(r.done){editId=null;saveDraft()}/* una salida hecha usada como ruta no queda en edición (igual que brGo) */
   for(let i=0;i<40;i++){await new Promise(q=>setTimeout(q,150));if(track.length>1&&samples.length)break}return dvSameTrack(r)}
 async function dvEnsure(){if(dvS.id)return true;await dvConnect();return !!dvS.id&&dvS.st==='conectado'}
+/* formato elegido en «Enviar recorrido» (FIT de curso recomendado: lleva los avisos; GPX y TCX están en la lista del protocolo del BSC200) */
+const DV_FMT={fit:'FIT (curso)',gpx:'GPX',tcx:'TCX'},dvFmt=()=>DV_FMT[DV.cfg.fmt]?DV.cfg.fmt:'fit';
+async function dvSendEditor(src){const f=editorRoute(dvFmt());if(!f)return toast('No hay ruta para enviar');
+  try{await dvUpload(f.name,f.ext,f.bytes,src,dvCheck(f))}catch(e){}}
 async function dvSendRoute(id){const r=load().find(x=>x.id===id);if(!r)return;if(!await dvEnsure())return toast(dvS.msg||'Conecta el BSC200');
-  if(!await dvLoadRoute(id))return toast('La ruta no tiene recorrido');const f=editorFit();if(!f)return;
-  try{await dvUpload(f.name,'fit',f.bytes,{k:'route',id})}catch(e){}}
+  if(!await dvLoadRoute(id))return toast('La ruta no tiene recorrido');await dvSendEditor({k:'route',id})}
 /* curso FIT del brevet: la ruta con sus avisos + controles y descansos como puntos, con las horas de paso del escenario realista */
 async function brCourse(B){const r=brRoute(B);if(!r||!r.track||r.track.length<2)throw new Error('Elige una ruta en «Salida» para enviarla');
   if(!await dvLoadRoute(r.id))throw new Error('La ruta no tiene recorrido');
@@ -58,10 +61,11 @@ async function brCourse(B){const r=brRoute(B);if(!r||!r.track||r.track.length<2)
   const P=routePOIs(),cp=(km,nm)=>{const d=Math.max(0,Math.min(D,km*1000/k)),q=trackAt(d);return {d,lat:q[0],lng:q[1],ty:'Generic',sym:'Flag, Blue',nm:nm.slice(0,15),txt:nm}};
   p.ctl.forEach((x,i)=>P.push(cp(x.km,x.c.name==='Llegada'?'Llegada':`C${i+1} ${x.c.name||'Control'}`)));
   (B.rest||[]).forEach(x=>P.push(cp(+x.km,(x.sleep?'Sueño ':'Descanso ')+(x.min||0)+'m')));P.sort((a,b)=>a.d-b.d);
-  return {name:B.name||r.name,bytes:routeFit(B.name||r.name,idx.map(i=>[track[i][0],track[i][1],track[i][2]??eAtD(c[i])]),idx.map(i=>c[i]),P,tf)}}
+  const pts=idx.map(i=>[track[i][0],track[i][1],track[i][2]??eAtD(c[i])]);
+  return {name:B.name||r.name,ext:'fit',pts,dist:c[idx[idx.length-1]],bytes:routeFit(B.name||r.name,pts,idx.map(i=>c[i]),P,tf)}}
 async function brBscSend(B,share){if(!B)return;let f;try{f=await brCourse(B)}catch(e){return toast(e.message)}
   if(share)return shareBin(fileName(f.name)+'.fit',f.bytes,'application/vnd.ant.fit',f.name);
-  if(!await dvEnsure())return toast(dvS.msg||'Conecta el BSC200');try{await dvUpload(f.name,'fit',f.bytes,{k:'brevet',id:B.id})}catch(e){}brRender()}
+  if(!await dvEnsure())return toast(dvS.msg||'Conecta el BSC200');try{await dvUpload(f.name,'fit',f.bytes,{k:'brevet',id:B.id},dvCheck(f))}catch(e){}brRender()}
 function dvBrSt(){if(dvS.busy)return `${dvS.busy.kind==='act'?'Descargando':'Enviando'} «${esc(dvS.busy.name)}»… ${Math.round(dvS.prog*100)} %`;const x=DV.xf.find(x=>x.src&&x.src.k==='brevet'&&typeof brCur!=='undefined'&&x.src.id===brCur);
   return (dvS.id?'BSC200 conectado':'BSC200 sin conectar: se conecta al enviar')+(x?` · último envío: ${x.st==='ok'?'completado':'falló'} ${dvAgo(x.t)}`:'')}
 function brBscH(B){const rt=brRoute(B);return `<div class="card"><h3>Ruta al ciclocomputador</h3>${rt?`<p class="note">«${esc(rt.name)}» con sus avisos de giro, los controles y descansos como puntos del recorrido, y las horas de paso del escenario realista.</p>
@@ -69,8 +73,9 @@ function brBscH(B){const rt=brRoute(B);return `<div class="card"><h3>Ruta al cic
   :'<p class="note">Elige una ruta en «Salida» para enviarla al BSC200.</p>'}</div>`}
 /* ---------- eventos ---------- */
 function dvPickM(){const R=load().filter(r=>!r.done&&r.track&&r.track.length>1).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  $('#dvMB').innerHTML=`<h3>Enviar recorrido al BSC200</h3>${R.length?`<ul class="brpick">${R.map(r=>`<li><button data-dvp="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc(r.date||'')}${r.km?' · '+nf(+r.km,1)+' km':''}</small></button></li>`).join('')}</ul>`:'<p class="note">No tienes rutas guardadas. Crea una en Planificar.</p>'}
-  <p class="note">Se abre en Planificar para incluir los avisos de giro, subidas, agua y curvas.</p><div class="row"><button data-dvx>Cancelar</button></div>`;$('#dvM').hidden=false}
+  $('#dvMB').innerHTML=`<h3>Enviar recorrido al BSC200</h3><h4 class="sub">Formato</h4><div class="dvfmt" role="radiogroup">${Object.entries(DV_FMT).map(([k,l])=>`<label><input type="radio" name="dvfmt" value="${k}"${dvFmt()===k?' checked':''}> ${l}${k==='fit'?' · recomendado':''}</label>`).join('')}</div>
+  <h4 class="sub">Ruta</h4>${R.length?`<ul class="brpick">${R.map(r=>`<li><button data-dvp="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc(r.date||'')}${r.km?' · '+nf(+r.km,1)+' km':''}</small></button></li>`).join('')}</ul>`:'<p class="note">No tienes rutas guardadas. Crea una en Planificar.</p>'}
+  <p class="note">Se abre en Planificar para incluir los avisos de giro, subidas, agua y curvas (en GPX van como puntos). Antes de enviar se revisan los puntos, las coordenadas, la distancia y el archivo.</p><div class="row"><button data-dvx>Cancelar</button></div>`;$('#dvM').hidden=false}
 $('#dvw').addEventListener('click',async e=>{const b=e.target.closest('[data-dv]');if(!b||b.disabled)return;const [k,v]=b.dataset.dv.split(/:(.*)/);
   if(k==='on')dvConnect();else if(k==='off')dvDisconnect();else if(k==='bond')dvBond();
   else if(k==='send')dvPickM();else if(k==='imp')$('#igFile').click();
@@ -83,10 +88,11 @@ $('#dvw').addEventListener('click',async e=>{const b=e.target.closest('[data-dv]
   else if(k==='ride'){$('#dvw').hidden=true;viewRide(v)}
   else if(k==='retry'){const x=DV.xf.find(y=>y.id===v);if(!x||!x.src)return;if(x.src.k==='act'){const a=(dvS.acts||[]).find(y=>y.ts===x.src.ts)||{ts:x.src.ts,size:x.size};dvSync(true,[a])}else if(x.src.k==='brevet')brBscSend(brGet(x.src.id));else dvSendRoute(x.src.id)}});
 $('#dvw').addEventListener('change',e=>{const c=e.target.closest('[data-dvcfg]');if(c){DV.cfg[c.dataset.dvcfg]=c.checked;dvSave()}});
+$('#dvM').addEventListener('change',e=>{if(e.target.name==='dvfmt'){DV.cfg.fmt=e.target.value;dvSave();dvRender()}});
 $('#dvM').addEventListener('click',e=>{if(e.target.id==='dvM'||e.target.closest('[data-dvx]')){$('#dvM').hidden=true;return}const b=e.target.closest('[data-dvp]');if(!b)return;$('#dvM').hidden=true;
   const id=b.dataset.dvp;$('#dvw').hidden=true;toast('Abriendo la ruta y enviándola al BSC200…');dvSendRoute(id).then(()=>{$('#dvw').hidden=false;dvRender()})});
 $('#dvBack').onclick=()=>{$('#dvw').hidden=true};
 $('#bDev').onclick=dvOpenSheet;
-$('#bBsc').onclick=async()=>{const f=editorFit();if(!f)return toast('No hay ruta para enviar');$('#mShare').hidden=true;dvOpenSheet();if(!await dvEnsure())return toast(dvS.msg||'Conecta el BSC200');
-  try{await dvUpload(f.name,'fit',f.bytes,editId?{k:'route',id:editId}:null)}catch(e){}};
+$('#bBsc').onclick=async()=>{if(track.length<2)return toast('No hay ruta para enviar');$('#mShare').hidden=true;dvOpenSheet();if(!await dvEnsure())return toast(dvS.msg||'Conecta el BSC200');
+  await dvSendEditor(editId?{k:'route',id:editId}:null)};
 dvRender();

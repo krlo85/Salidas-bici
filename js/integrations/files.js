@@ -7,11 +7,7 @@ $('#bExp').onclick=()=>{
   const eAt=d=>{if(!samples.length||samples[0].e==null)return null;const i=samples.findIndex(p=>p.d>=d);if(i<=0)return samples[Math.max(0,i)].e;const a=samples[i-1],b=samples[i];return a.e+(b.e-a.e)*(d-a.d)/Math.max(1,b.d-a.d)};
   shareGpx(name,track.map((p,i)=>[p[0],p[1],p[2]??eAt(c[i])]),false,routePOIs());
 };
-$('#bTcx').onclick=()=>{
-  if(track.length<2)return toast('No hay ruta para exportar');
-  const name=$('#fName').value.trim()||'Salida en bici',c=cum(track),idx=thinIdx(track.length,3000);
-  const xml=routeTcx(name,idx.map(i=>[track[i][0],track[i][1],track[i][2]??eAtD(c[i])]),idx.map(i=>c[i]),routePOIs());
-  shareText(fileName(name)+'.tcx',xml,'application/vnd.garmin.tcx+xml',name,false)};
+$('#bTcx').onclick=()=>{const f=editorRoute('tcx');if(!f)return toast('No hay ruta para exportar');shareText(fileName(f.name)+'.tcx',f.text,'application/vnd.garmin.tcx+xml',f.name,false)};
 /* ---- curso FIT (formato nativo de Garmin, Wahoo e iGPSPORT): ruta + avisos de giro, cimas, agua y curvas ---- */
 const FIT_CRC=[0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
 function fitCrc(bytes,crc=0){for(const b of bytes){let t=FIT_CRC[crc&15];crc=(crc>>4)&0x0FFF;crc=crc^t^FIT_CRC[b&15];t=FIT_CRC[crc&15];crc=(crc>>4)&0x0FFF;crc=crc^t^FIT_CRC[(b>>4)&15]}return crc}
@@ -48,6 +44,12 @@ async function shareBin(fn,bytes,mime,title){
 /* curso FIT de la ruta abierta en Planificar (lo usan «Enviar FIT» y el envío directo al BSC200, js/devices) */
 function editorFit(){if(track.length<2)return null;const name=$('#fName').value.trim()||'Salida en bici',c=cum(track),idx=thinIdx(track.length,3000);
   return {name,bytes:routeFit(name,idx.map(i=>[track[i][0],track[i][1],track[i][2]??eAtD(c[i])]),idx.map(i=>c[i]),routePOIs())}}
+/* la ruta de Planificar en el formato pedido (los mismos generadores de «Compartir»): {name, ext, bytes, text?, pts (puntos enviados), dist (m)} */
+function editorRoute(fmt){if(track.length<2)return null;const name=$('#fName').value.trim()||'Salida en bici',c=cum(track);
+  if(fmt==='gpx'){const P=track.map((p,i)=>[p[0],p[1],p[2]??eAtD(c[i])]),text=gpxText(name,P,routePOIs());return {name,ext:'gpx',text,bytes:new TextEncoder().encode(text),pts:P,dist:c[c.length-1]}}
+  const idx=thinIdx(track.length,3000),P=idx.map(i=>[track[i][0],track[i][1],track[i][2]??eAtD(c[i])]),C=idx.map(i=>c[i]);
+  if(fmt==='tcx'){const text=routeTcx(name,P,C,routePOIs());return {name,ext:'tcx',text,bytes:new TextEncoder().encode(text),pts:P,dist:C[C.length-1]}}
+  return {name,ext:'fit',bytes:routeFit(name,P,C,routePOIs()),pts:P,dist:C[C.length-1]}}
 $('#bFit').onclick=()=>{const f=editorFit();if(!f)return toast('No hay ruta para exportar');shareBin(fileName(f.name)+'.fit',f.bytes,'application/vnd.ant.fit',f.name)};
 /* giros, subidas, cimas, agua y curvas de la ruta, para exportarlos al ciclocomputador */
 function routePOIs(){

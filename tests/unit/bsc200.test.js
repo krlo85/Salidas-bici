@@ -11,7 +11,7 @@ const mock=p=>E(p,()=>{const M=window.__M={w:[],frames:[],files:[],routes:[{id:1
   const send=(chan,f,n)=>{const cb=M.cb[chan];if(!cb)return;n=n||f.length;for(let i=0;i<f.length;i+=n){const part=f.slice(i,i+n);setTimeout(()=>cb(part),2)}};
   const reply=(chan,f)=>{M.frames.push({chan,f});if(M.silent)return;const o=__t.bscParse(f);
     if(f[3]===0xaa){const pl=new DataView(f.buffer,f.byteOffset+20,4).getUint32(0),pb=pbDec(f.subarray(24,24+pl)),data=f.slice(24+pl);
-      M.files.push({pb,data,name:new TextDecoder().decode(pb[6][0]),ext:new TextDecoder().decode(pb[7][0])});M.routes.push({id:pb[5][0],type:3,name:new TextDecoder().decode(pb[6][0])});
+      M.files.push({pb,data,name:new TextDecoder().decode(pb[6][0]),ext:new TextDecoder().decode(pb[7][0])});M.routes.push({id:pb[5][0],type:{gpx:2,fit:3,tcx:4}[new TextDecoder().decode(pb[7][0])]||3,name:new TextDecoder().decode(pb[6][0])});
       const r=new Uint8Array(20).fill(0xff);r[0]=2;r[1]=21;r[4]=3;r[7]=0;send(chan,r);return}
     if(o.main===11&&o.op===6)send(chan,F(11,0xff,6,pbEnc([[1,'v',11],[2,'v',6],[6,'m',[[1,'v',4010],[2,'v',87]]]])));
     else if(o.main===11&&o.op===1)send(chan,F(11,0xff,1,pbEnc([[1,'v',11],[2,'v',1],[3,'m',[[1,'s','SN-TEST-001']]]])));
@@ -140,5 +140,27 @@ module.exports.push(
    t.eq(r.L.slice(0,10),'0106ff5501',0,'lista: servicio 6, [3]=55, op. 1');t.eq(r.L.slice(14,18),'0004',0,'largo del protobuf');t.eq(r.L.slice(40),'08061001',0,'cycling_data_msg{6, LIST_GET}');
    t.eq(r.G,'0106ff5503',0,'pedido: op. 3 (FILE_GET)');t.eq(r.Gts,1092299406,0,'hora de la actividad');t.ok(r.st,'reconoce la 1.ª notificación');t.eq(r.a,false,0,'espera el resto');
    t.eq(r.b,[true,1,5],0,'completa');t.eq(r.data,[1,2,3,4,5],0,'solo los bytes del archivo');t.eq(r.ms,Date.UTC(2024,7,11,8,30,6),0,'hora FIT → fecha')}});
+module.exports.push(
+ {name:'BSC200 etapa 3: revisa la ruta antes de enviar (puntos, coordenadas, distancia, archivo) y no envía una mala',run:async(p,t)=>{await mock(p);await route(p);await connect(p);
+   const r=await E(p,async()=>{__t.openRide('R30');await new Promise(r=>setTimeout(r,800));
+     const out={};for(const k of ['fit','gpx','tcx']){const f=__t.editorRoute(k),c=__t.dvCheck(f);out[k]={ok:c.ok,errs:c.errs,pts:c.info.pts,km:Math.round(c.info.km*10)/10,ext:f.ext}}
+     const f=__t.editorRoute('fit'),bad=(o)=>__t.dvCheck({...f,...o}).errs;
+     const crc=f.bytes.slice();crc[40]^=0xff;const gx=__t.editorRoute('gpx');
+     out.bad={one:bad({pts:[f.pts[0]]}),coord:bad({pts:f.pts.map((p,i)=>i===5?[95,10,0]:p)}),zero:bad({pts:f.pts.map((p,i)=>i===7?[0,0,0]:p)}),jump:bad({pts:f.pts.map((p,i)=>i===9?[p[0]+.2,p[1],p[2]]:p)}),
+       dist:bad({dist:f.dist*1.2}),crc:bad({bytes:crc}),gpx:(()=>{const tx=gx.text.replace('</trkseg>','');return __t.dvCheck({...gx,text:tx,bytes:new TextEncoder().encode(tx)}).errs})(),empty:bad({bytes:new Uint8Array(0)})};
+     const n0=__M.files.length,w0=__M.w.length;let e='';try{await __t.dvUpload(f.name,'fit',f.bytes,null,__t.dvCheck({...f,pts:[f.pts[0]]}))}catch(x){e=x.message}
+     out.sent={files:__M.files.length-n0,writes:__M.w.length-w0,e,xf:[__t.DV.xf[0].st,__t.DV.xf[0].msg]};return out});
+   for(const k of ['fit','gpx','tcx']){t.ok(r[k].ok,k+' válida: '+r[k].errs.join('; '));t.eq(r[k].ext,k,0,'extensión '+k);t.ok(Math.abs(r[k].km-30)<.5,k+': 30 km ('+r[k].km+')')}
+   t.eq(r.gpx.pts>r.fit.pts||r.gpx.pts===r.fit.pts,true,0,'GPX con todos los puntos');
+   const B=r.bad;t.ok(/menos de 2 puntos/.test(B.one),'una sola posición');t.ok(/coordenadas no válidas/.test(B.coord),'latitud 95');t.ok(/coordenadas no válidas/.test(B.zero),'punto 0,0');
+   t.ok(/saltos de más de 5 km/.test(B.jump),'salto de 22 km');t.ok(/no coincide/.test(B.dist),'distancia distinta');t.ok(/no pasa su verificación/.test(B.crc),'FIT con un byte cambiado');
+   t.ok(/mal formado|puntos de/.test(B.gpx),'GPX roto: '+B.gpx);t.ok(/vacío/.test(B.empty),'archivo vacío');
+   t.eq(r.sent.files,0,0,'una ruta mala no llega al BSC200');t.eq(r.sent.writes,0,0,'ni se escribe nada');t.ok(/No se envió/.test(r.sent.e),r.sent.e);t.eq(r.sent.xf[0],'error',0,'queda en el historial')}},
+ {name:'BSC200 etapa 3: envía la ruta en GPX y en TCX y comprueba que aparece en su lista',run:async(p,t)=>{await mock(p);await route(p);await connect(p);
+   const r=await E(p,async()=>{const o=[];for(const k of ['gpx','tcx']){__t.DV.cfg.fmt=k;await __t.dvSendRoute('R30');const F=__M.files[__M.files.length-1],x=__t.DV.xf[0],txt=new TextDecoder().decode(F.data);
+       const doc=new DOMParser().parseFromString(txt,'application/xml');o.push({ext:F.ext,st:x.st,msg:x.msg,pts:doc.getElementsByTagName(k==='gpx'?'trkpt':'Trackpoint').length,ok:!doc.getElementsByTagName('parsererror').length,same:F.data.length===x.size})}
+     return o});
+   for(const x of r){t.eq(x.st,'ok',0,x.ext+' confirmado');t.ok(x.ok&&x.pts>100,x.ext+' bien formado ('+x.pts+' puntos)');t.ok(x.same,x.ext+' llega completo');t.ok(/\d+ puntos · 30,\d km/.test(x.msg)&&/aparece en su lista/.test(x.msg),x.msg)}
+   t.eq(r.map(x=>x.ext),['gpx','tcx'],0,'extensión que recibe el BSC200')}});
 /* lo usa también la prueba de pantalla tests/e2e/bsc200.js */
 module.exports.mock=mock;module.exports.route=route;module.exports.fits=fits;module.exports.putActs=putActs;

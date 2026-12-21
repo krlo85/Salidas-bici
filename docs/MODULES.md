@@ -107,7 +107,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `brevet/brevet` | 222 | ~50 | navigation/nav (FIELDS, nav, say, vib, cue), activities/pace (paceFor, phyV, GB), statistics/metrics (rideMetrics), activities/analysis (rideS), statistics/performance (perfActs), database/rides-store (load), navigation/nav (sunTimes) | BR, brPlan, brNut, brAcp, brReport, brReady, brLive, brNow, brLog, brTick, brSaved, brStartLive, brCoachCtx |
 | `brevet/brevet-ui` | 221 | ~40 | brevet/brevet, activities/rides (openRide, viewRide), navigation/nav (startNav), cycling-computer/cc (ccOpen, ccCfg), activities/schedule (pgForecast) | brOpen, brFromRoute, brCcTick |
 | `devices/bsc200-proto` | 94 | ~20 | — (solo bytes) | bscFrame, bscFileFrame, bscCrc8, pbEnc, pbDec, bscAsm, bscDl, bscTsMs, BSC_M, BSC_R |
-| `devices/bridge` | 174 | ~40 | devices/bsc200-proto, core/app (CAP, NP, toast), integrations/files (fileName), integrations/act-import (importActs, importMsg), navigation/nav (vib) | dvConnect, dvUpload, dvRouteList, dvSync, dvActList, DV, dvS |
+| `devices/bridge` | 191 | ~40 | devices/bsc200-proto, core/app (CAP, NP, toast), integrations/files (fileName), integrations/act-import (importActs, importMsg), navigation/nav (vib) | dvConnect, dvUpload, dvCheck, dvRouteList, dvSync, dvActList, DV, dvS |
 | `devices/bridge-ui` | 83 | ~15 | devices/bridge, integrations/files (editorFit, routeFit, routePOIs, shareBin), activities/rides (openRide), brevet/brevet (brPlan, brRoute) | dvRender, brBscH, brBscSend |
 | `core/boot` | 17 | 0 | map/map, core/app, routing/route, activities/rides, database/rides-store, activities/photos, activities/pace, live/live, climbs/climbs, activities/schedule, statistics/goals |  |
 
