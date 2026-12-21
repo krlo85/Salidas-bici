@@ -162,5 +162,42 @@ module.exports.push(
      return o});
    for(const x of r){t.eq(x.st,'ok',0,x.ext+' confirmado');t.ok(x.ok&&x.pts>100,x.ext+' bien formado ('+x.pts+' puntos)');t.ok(x.same,x.ext+' llega completo');t.ok(/\d+ puntos · 30,\d km/.test(x.msg)&&/aparece en su lista/.test(x.msg),x.msg)}
    t.eq(r.map(x=>x.ext),['gpx','tcx'],0,'extensión que recibe el BSC200')}});
+/* BSC200 por cable USB (etapa 4) SIMULADO: el complemento BiciUsb con una carpeta en memoria (iGPSPORT/Activities y Courses).
+   Prueba la lógica de la app; el complemento nativo se compila aparte (workflow «Comprobar APK») y falta la prueba física. */
+const usbMock=(p,F,tree)=>E(p,({F,tree})=>{const fs=tree==='otra'?{DCIM:{},Music:{}}:{iGPSPORT:{Activities:{},Courses:{}}};
+  if(tree!=='otra')F.forEach((x,i)=>fs.iGPSPORT.Activities[`act${i}.fit`]=Uint8Array.from(x.d));
+  const U=window.__U={fs,cut:null,ev:null,writes:0,reads:0},isF=v=>v instanceof Uint8Array;
+  const at=(path,mk)=>{let n=fs;for(const s of String(path||'').split('/').filter(Boolean)){const k=Object.keys(n).find(x=>x.toLowerCase()===s.toLowerCase()&&!isF(n[x]));if(!k){if(!mk)return null;n[s]={};n=n[s]}else n=n[k]}return n};
+  __t.dvU={addListener:async(e,cb)=>{U.ev=cb;return {remove(){}}},devices:async()=>({devices:[]}),pickFolder:async()=>({uri:'content://simulado/tree',name:'BSC200'}),
+    list:async({path})=>{const n=at(path);if(!n)return {found:false,files:[]};return {found:true,files:Object.entries(n).map(([k,v])=>({uri:(path?path+'/':'')+k,name:k,dir:!isF(v),size:isF(v)?v.length:0,mtime:0}))}},
+    read:async({uri})=>{U.reads++;if(U.cut==='read'){U.cut=null;throw new Error('No se pudo leer el archivo: USB desconectado')}const q=uri.split('/'),nm=q.pop(),n=at(q.join('/'));return {data:__t.dvB64(n[nm]),size:n[nm].length}},
+    write:async({path,name,data})=>{U.writes++;if(U.cut==='write'){U.cut=null;throw new Error('No se pudo escribir en el ciclocomputador: USB desconectado')}const n=at(path,true);n[name]=__t.dvUnB64(data);return {name,size:n[name].length,uri:path+'/'+name}}};
+  __t.dvUsbS.ready=false},{F,tree});
+module.exports.push(
+ {name:'BSC200 por USB: elige la carpeta, importa solo las actividades nuevas, sin duplicar y con el FIT original; avisa el cable',run:async(p,t)=>{const F=fits();await usbMock(p,F.slice(0,2));
+   const r=await E(p,async F=>{/* el aviso del cable llega antes de que termine la lectura inicial de dispositivos: no se pierde */const ini=__t.dvUsbInit();__U.ev({attached:true,vendorId:1234,productId:1,classes:[8]});await ini;const dev=__t.dvUsbKind(__t.dvUsbS.dev);
+     const pick=await __t.dvUsbPick(),R1=await __t.dvUsbImport(),reads1=__U.reads,B=__t.load().filter(r=>r.act&&r.act.via==='bsc200-usb').sort((a,b)=>a.act.start-b.act.start);
+     const raw=await __t.impRawGet(B[0].id),R2=await __t.dvUsbImport();__U.ev({attached:false});
+     return {dev,pick,n1:R1.nuevas.length,reads1,reads2:__U.reads,n2:R2.nuevas.length,start:B.map(r=>r.act.start),raw:!!raw&&raw.length===F[0].d.length&&Array.from(raw).every((v,i)=>v===F[0].d[i]),
+       saved:JSON.parse(localStorage.getItem('salidas-bici-dispositivos')).usb,devAfter:__t.dvUsbS.dev,log:__t.DV.log.slice(0,6).map(l=>l.msg).join(' | '),msg:__t.dvS.msg}},F);
+   t.eq(r.dev,'almacenamiento USB',0,'reconoce el cable como almacenamiento');t.eq([r.pick.act,r.pick.crs],['iGPSPORT/Activities','iGPSPORT/Courses'],0,'encuentra las carpetas');
+   t.eq(r.n1,2,0,'2 salidas importadas');t.eq(r.start,[F[0].s*1000,F[1].s*1000],0,'horas del FIT');t.ok(r.raw,'FIT original guardado byte a byte');
+   t.eq(r.reads2,r.reads1,0,'la 2.ª vez no vuelve a leer');t.eq(r.n2,0,0,'ni duplica');t.ok(/Sin actividades nuevas/.test(r.msg),r.msg);
+   t.eq(r.saved.uri,'content://simulado/tree',0,'la carpeta queda guardada');t.eq(r.devAfter,null,0,'al desconectar el cable lo registra');t.ok(/Cable USB desconectado/.test(r.log),'registro')}},
+ {name:'BSC200 por USB: copia la ruta a Courses y la verifica; si se desconecta el cable no deja nada a medias y se puede reintentar',run:async(p,t)=>{await usbMock(p,[]);await route(p);
+   const r=await E(p,async()=>{await __t.dvUsbPick();__t.openRide('R30');await new Promise(r=>setTimeout(r,800));const f=__t.editorRoute('gpx');__U.cut='write';let e='';
+     try{await __t.dvUsbSend(f,{k:'route',id:'R30'})}catch(x){e=x.message}const a={e,xf:[__t.DV.xf[0].st,__t.DV.xf[0].via,__t.DV.xf[0].src],files:Object.keys(__U.fs.iGPSPORT.Courses)};
+     const x=await __t.dvUsbSend(f,{k:'route',id:'R30'}),w=__U.fs.iGPSPORT.Courses['Vuelta al cerro.gpx'];
+     /* una ruta mala no se copia */let e2='';try{await __t.dvUsbSend({...f,pts:[f.pts[0]]},null)}catch(y){e2=y.message}
+     return {a,x:[x.st,x.msg],same:!!w&&w.length===f.bytes.length&&w.every((v,i)=>v===f.bytes[i]),files:Object.keys(__U.fs.iGPSPORT.Courses),e2,writes:__U.writes}});
+   t.ok(/desconectado/.test(r.a.e),'el corte se informa: '+r.a.e);t.eq(r.a.xf[0],'error',0,'queda fallido');t.eq(r.a.xf[1],'usb',0,'marcado como USB');t.eq(r.a.xf[2],{k:'route',id:'R30',via:'usb'},0,'para reintentar por USB');
+   t.eq(r.a.files,[],0,'no queda un archivo a medias');t.eq(r.x[0],'ok',0,'el reintento funciona');t.ok(/verificada/.test(r.x[1])&&/iGPSPORT\/Courses/.test(r.x[1]),r.x[1]);
+   t.ok(r.same,'el GPX queda idéntico en el BSC200');t.eq(r.files,['Vuelta al cerro.gpx'],0,'un solo archivo');t.ok(/No se envió/.test(r.e2),'ruta mala: '+r.e2);t.eq(r.writes,2,0,'la ruta mala no se escribió')}},
+ {name:'BSC200 por USB: si se corta la lectura para sin importar a medias; si la carpeta no es del BSC200 lo dice',run:async(p,t)=>{const F=fits();await usbMock(p,F.slice(0,2));
+   const r=await E(p,async()=>{await __t.dvUsbPick();__U.cut='read';const R=await __t.dvUsbImport();const a={err:R.errores.length,rides:__t.load().filter(r=>r.act).length,st:__t.dvS.st};
+     const R2=await __t.dvUsbImport();return {a,n2:R2.nuevas.length}});
+   t.eq(r.a.rides,0,0,'nada importado a medias');t.eq(r.a.err,1,0,'informa el error');t.eq(r.a.st,'error',0,'estado de error');t.eq(r.n2,2,0,'la próxima vez importa las 2');
+   await usbMock(p,[],'otra');const o=await E(p,async()=>{const f=await __t.dvUsbPick();await __t.dvUsbImport();return {f,msg:__t.dvS.msg}});
+   t.eq([o.f.act,o.f.crs],[null,null],0,'sin carpetas del BSC200');t.ok(/No se encontró la carpeta de actividades/.test(o.msg)&&/DCIM, Music/.test(o.msg),o.msg)}});
 /* lo usa también la prueba de pantalla tests/e2e/bsc200.js */
-module.exports.mock=mock;module.exports.route=route;module.exports.fits=fits;module.exports.putActs=putActs;
+module.exports.mock=mock;module.exports.route=route;module.exports.fits=fits;module.exports.putActs=putActs;module.exports.usbMock=usbMock;

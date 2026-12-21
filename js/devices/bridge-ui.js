@@ -24,12 +24,13 @@ function dvHtml(){const d=DV.dev,[sl0,sc]=DV_ST[dvS.st]||DV_ST.idle,sl=dvS.st===
       return `<li><div><b>${esc(dvActDate(a))}</b><small>${a.size?Math.ceil(a.size/1024)+' kB · ':''}${r?'En BiciCleteam: '+esc(r.name):k&&k.st==='skip'?'Omitida: '+esc(k.msg||''):x&&x.st==='err'?'Falló: '+esc(x.msg||''):'Nueva'}</small></div>${r?`<button data-dv="ride:${esc(r.id)}">Ver</button>`:`<button data-dv="get:${i}"${on&&!dvS.busy?'':' disabled'}>Descargar</button>`}</li>`}).join('')}</ul>${A.length>40?`<p class="note">Se muestran las 40 más recientes.</p>`:''}`:'<p class="note">El BSC200 no tiene actividades guardadas.</p>'}`:''}
     ${R?`<h4 class="sub">En el BSC200 (${R.length})</h4>${R.length?`<ul class="dvlist">${R.map((r,i)=>`<li><div><b>${esc(r.name||'Sin nombre')}</b><small>${(r.ext||'').toUpperCase()}${r.dist?' · '+fmtKm(r.dist):''}${r.status===1?' · en uso':''}</small></div><button data-dv="use:${i}">Usar</button><button data-dv="del:${i}">Borrar</button></li>`).join('')}</ul>`:'<p class="note">No tiene rutas guardadas.</p>'}`:''}
     <p class="note">Las actividades descargadas entran a tu historial, Performance, ascensos, comparador, zonas y modo brevet, sin duplicarse y guardando el FIT original.</p></div>
+  ${dvUsbHtml()}
   <div class="card"><h3>Conexión</h3><dl class="dvdl">
     <dt>Bluetooth BLE</dt><dd>${t?esc(t.kind)+(on?' · conectado, MTU '+dvS.mtu:''):'No disponible en este navegador'}</dd>
-    <dt>USB OTG</dt><dd>Conecta el BSC200 con un cable OTG. Si Android lo muestra como almacenamiento, usa «Importar actividades» y busca la carpeta <i>iGPSPORT/Activities</i>.</dd>
+    <dt>USB OTG</dt><dd>${dvUsbP()?(dvUsbS.dev?'Cable conectado: '+esc(dvUsbKind(dvUsbS.dev)||'dispositivo USB'):'Sin cable conectado')+(DV.usb?' · carpeta '+esc(DV.usb.name||'elegida'):''):'Solo en la app Android; aquí usa «Importar archivos»'}</dd>
     <dt>Permisos</dt><dd>${CAP?'Android pide «Dispositivos cercanos» la primera vez que conectas.':'El navegador pide elegir el dispositivo cada vez.'}${d&&d.bonded!=null?' · '+(d.bonded?'vinculado':'sin vincular'):''}</dd>
     <dt>Último error</dt><dd>${DV.lastErr?esc(DV.lastErr.msg)+' · '+dvAgo(DV.lastErr.t):'Ninguno'}</dd></dl>
-    <h4 class="sub">Historial de transferencias</h4>${DV.xf.length?`<ul class="dvlog">${DV.xf.slice(0,10).map(x=>`<li class="${x.st==='ok'?'ok':x.st==='error'?'bad':''}"><b>${esc(x.name)}.${esc(x.ext)}</b> · ${Math.ceil(x.size/1024)} kB · ${x.st==='ok'?'completada':x.st==='error'?'falló':'en curso'} · ${dvAgo(x.t)}${x.msg?`<small>${esc(x.msg)}</small>`:''}${x.st==='error'&&x.src&&on&&!dvS.busy?`<button data-dv="retry:${x.id}">Reintentar</button>`:''}</li>`).join('')}</ul>`:'<p class="note">Sin transferencias.</p>'}
+    <h4 class="sub">Historial de transferencias</h4>${DV.xf.length?`<ul class="dvlog">${DV.xf.slice(0,10).map(x=>`<li class="${x.st==='ok'?'ok':x.st==='error'?'bad':''}"><b>${esc(x.name)}.${esc(x.ext)}</b>${x.via==='usb'?' · USB':''} · ${Math.ceil(x.size/1024)} kB · ${x.st==='ok'?'completada':x.st==='error'?'falló':'en curso'} · ${dvAgo(x.t)}${x.msg?`<small>${esc(x.msg)}</small>`:''}${x.st==='error'&&x.src&&(on||x.src.via==='usb')&&!dvS.busy?`<button data-dv="retry:${x.id}">Reintentar</button>`:''}</li>`).join('')}</ul>`:'<p class="note">Sin transferencias.</p>'}
     <h4 class="sub">Registro</h4>${DV.log.length?`<ul class="dvlog">${DV.log.slice(0,12).map(l=>`<li class="${l.ok?'':'bad'}">${esc(l.msg)} · ${dvAgo(l.t)}</li>`).join('')}</ul>`:'<p class="note">Sin eventos.</p>'}</div>
   <div class="card"><h3>Configuración</h3>
     <label class="dvsw"><input type="checkbox" data-dvcfg="reconnect"${DV.cfg.reconnect?' checked':''}> Reconectar solo si se corta la conexión</label>
@@ -72,13 +73,27 @@ function brBscH(B){const rt=brRoute(B);return `<div class="card"><h3>Ruta al cic
   <div class="row"><button class="pri" data-br="bsc"${dvS.busy?' disabled':''}>Enviar al BSC200</button><button data-br="bscfit">Compartir FIT</button></div><p class="note" id="brBscSt">${dvBrSt()}</p>`
   :'<p class="note">Elige una ruta en «Salida» para enviarla al BSC200.</p>'}</div>`}
 /* ---------- eventos ---------- */
-function dvPickM(){const R=load().filter(r=>!r.done&&r.track&&r.track.length>1).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  $('#dvMB').innerHTML=`<h3>Enviar recorrido al BSC200</h3><h4 class="sub">Formato</h4><div class="dvfmt" role="radiogroup">${Object.entries(DV_FMT).map(([k,l])=>`<label><input type="radio" name="dvfmt" value="${k}"${dvFmt()===k?' checked':''}> ${l}${k==='fit'?' · recomendado':''}</label>`).join('')}</div>
+/* tarjeta «Cable USB (OTG)»: carpeta del BSC200, importar actividades y enviar recorridos por cable */
+function dvUsbHtml(){const P=dvUsbP(),u=DV.usb,b=dvUsbS.busy||!!dvS.busy,dev=dvUsbS.dev;
+  if(!P)return `<div class="card"><h3>Cable USB (OTG)</h3><p class="note">Disponible en la app Android. En el navegador usa «Importar archivos» para leer los FIT del BSC200 conectado por cable.</p></div>`;
+  const where=(v,n)=>v==null?'<b>no encontrada</b>':esc(v||n);
+  return `<div class="card"><h3>Cable USB (OTG)</h3><dl class="dvdl" id="dvUsb">
+    <dt>Dispositivo</dt><dd>${dev?esc(dvUsbKind(dev)||'dispositivo USB')+(dev.product?' · '+esc(dev.product):''):'Sin cable conectado'}</dd>
+    <dt>Carpeta</dt><dd>${u?esc(u.name||'elegida')+(u.act!==undefined?` · actividades: ${where(u.act,'esta carpeta')} · recorridos: ${where(u.crs,'esta carpeta')}`:''):'Sin elegir'}</dd></dl>
+    <div class="dvact"><button data-dv="usbpick"${b?' disabled':''}><b>${u?'Cambiar carpeta del BSC200':'Elegir carpeta del BSC200'}</b><small>En el selector, toca el BSC200 (o su carpeta iGPSPORT) y «Usar esta carpeta»</small></button>
+      <button data-dv="usbimp"${b||!u?' disabled':''}><b>Importar actividades por USB</b><small>Lee iGPSPORT/Activities: solo las nuevas, sin duplicar y con el FIT original</small></button>
+      <button data-dv="usbsend"${b||!u?' disabled':''}><b>Enviar recorrido por USB</b><small>Copia la ruta a iGPSPORT/Courses y comprueba que quedó completa · formato: ${DV_FMT[dvFmt()]}</small></button></div>
+    <p class="note">Usa un cable o adaptador OTG. Si el BSC200 no aparece en el selector, tu teléfono no lo muestra como almacenamiento: usa Bluetooth. Al terminar, desconecta el cable para que el BSC200 lea las rutas nuevas.</p></div>`}
+async function dvUsbSendRoute(id){if(!await dvLoadRoute(id))return toast('La ruta no tiene recorrido');const f=editorRoute(dvFmt());if(!f)return;try{await dvUsbSend(f,{k:'route',id})}catch(e){}}
+let dvPickVia='ble';
+function dvPickM(via){dvPickVia=via==='usb'?'usb':'ble';const R=load().filter(r=>!r.done&&r.track&&r.track.length>1).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('#dvMB').innerHTML=`<h3>Enviar recorrido al BSC200${dvPickVia==='usb'?' por USB':''}</h3><h4 class="sub">Formato</h4><div class="dvfmt" role="radiogroup">${Object.entries(DV_FMT).map(([k,l])=>`<label><input type="radio" name="dvfmt" value="${k}"${dvFmt()===k?' checked':''}> ${l}${k==='fit'?' · recomendado':''}</label>`).join('')}</div>
   <h4 class="sub">Ruta</h4>${R.length?`<ul class="brpick">${R.map(r=>`<li><button data-dvp="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc(r.date||'')}${r.km?' · '+nf(+r.km,1)+' km':''}</small></button></li>`).join('')}</ul>`:'<p class="note">No tienes rutas guardadas. Crea una en Planificar.</p>'}
   <p class="note">Se abre en Planificar para incluir los avisos de giro, subidas, agua y curvas (en GPX van como puntos). Antes de enviar se revisan los puntos, las coordenadas, la distancia y el archivo.</p><div class="row"><button data-dvx>Cancelar</button></div>`;$('#dvM').hidden=false}
 $('#dvw').addEventListener('click',async e=>{const b=e.target.closest('[data-dv]');if(!b||b.disabled)return;const [k,v]=b.dataset.dv.split(/:(.*)/);
   if(k==='on')dvConnect();else if(k==='off')dvDisconnect();else if(k==='bond')dvBond();
   else if(k==='send')dvPickM();else if(k==='imp')$('#igFile').click();
+  else if(k==='usbpick')dvUsbPick();else if(k==='usbimp')dvUsbImport();else if(k==='usbsend')dvPickM('usb');
   else if(k==='list'){try{dvSet('conectado','Leyendo las rutas del BSC200…');await dvRouteList();dvSet('conectado',`${dvS.routes.length} rutas en el BSC200`)}catch(x){dvSet(dvS.id?'conectado':'error',x.message);dvLog('Lista de rutas: '+x.message,false)}}
   else if(k==='use'){const r=dvS.routes[+v];try{await dvRouteUse(r);toast(`«${r.name}» activada en el BSC200`)}catch(x){toast(x.message)}}
   else if(k==='del'){const r=dvS.routes[+v];if(r&&confirm(`¿Borrar «${r.name}» del BSC200? No se borra de BiciCleteam.`)){try{await dvRouteDel(r)}catch(x){toast(x.message)}}}
@@ -86,13 +101,13 @@ $('#dvw').addEventListener('click',async e=>{const b=e.target.closest('[data-dv]
   else if(k==='acts'){try{dvSet('conectado','Leyendo las actividades del BSC200…');const L=await dvActList();dvSet('conectado',`${L.length} actividades en el BSC200`)}catch(x){dvSet(dvS.id?'conectado':'error',x.message);dvLog('Lista de actividades: '+x.message,false)}}
   else if(k==='get'){const a=dvS.acts&&dvS.acts[+v];if(a)dvSync(true,[a])}
   else if(k==='ride'){$('#dvw').hidden=true;viewRide(v)}
-  else if(k==='retry'){const x=DV.xf.find(y=>y.id===v);if(!x||!x.src)return;if(x.src.k==='act'){const a=(dvS.acts||[]).find(y=>y.ts===x.src.ts)||{ts:x.src.ts,size:x.size};dvSync(true,[a])}else if(x.src.k==='brevet')brBscSend(brGet(x.src.id));else dvSendRoute(x.src.id)}});
+  else if(k==='retry'){const x=DV.xf.find(y=>y.id===v);if(!x||!x.src)return;if(x.src.via==='usb'){dvUsbSendRoute(x.src.id);return}if(x.src.k==='act'){const a=(dvS.acts||[]).find(y=>y.ts===x.src.ts)||{ts:x.src.ts,size:x.size};dvSync(true,[a])}else if(x.src.k==='brevet')brBscSend(brGet(x.src.id));else dvSendRoute(x.src.id)}});
 $('#dvw').addEventListener('change',e=>{const c=e.target.closest('[data-dvcfg]');if(c){DV.cfg[c.dataset.dvcfg]=c.checked;dvSave()}});
 $('#dvM').addEventListener('change',e=>{if(e.target.name==='dvfmt'){DV.cfg.fmt=e.target.value;dvSave();dvRender()}});
 $('#dvM').addEventListener('click',e=>{if(e.target.id==='dvM'||e.target.closest('[data-dvx]')){$('#dvM').hidden=true;return}const b=e.target.closest('[data-dvp]');if(!b)return;$('#dvM').hidden=true;
-  const id=b.dataset.dvp;$('#dvw').hidden=true;toast('Abriendo la ruta y enviándola al BSC200…');dvSendRoute(id).then(()=>{$('#dvw').hidden=false;dvRender()})});
+  const id=b.dataset.dvp;$('#dvw').hidden=true;toast('Abriendo la ruta y enviándola al BSC200…');(dvPickVia==='usb'?dvUsbSendRoute(id):dvSendRoute(id)).then(()=>{$('#dvw').hidden=false;dvRender()})});
 $('#dvBack').onclick=()=>{$('#dvw').hidden=true};
 $('#bDev').onclick=dvOpenSheet;
 $('#bBsc').onclick=async()=>{if(track.length<2)return toast('No hay ruta para enviar');$('#mShare').hidden=true;dvOpenSheet();if(!await dvEnsure())return toast(dvS.msg||'Conecta el BSC200');
   await dvSendEditor(editId?{k:'route',id:editId}:null)};
-dvRender();
+dvRender();dvUsbInit();

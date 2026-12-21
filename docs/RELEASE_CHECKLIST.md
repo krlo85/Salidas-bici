@@ -7,7 +7,7 @@ Cada nivel es distinto y se informa por separado; **ninguno reemplaza al siguien
 | 1. Código revisado | revisión de los cambios (`git diff`) | Claude / desarrollador |
 | 2. Pruebas automatizadas aprobadas | `bash tests/run.sh` → `tests/out/quality.md` «APROBADA» | automático (también el workflow «Calidad») |
 | 3. Compilación web aprobada | workflow «Publicar en GitHub Pages» en verde | GitHub Actions |
-| 4. Compilación Android aprobada | workflow «App Android» en verde y release `app-vNN` creado | GitHub Actions |
+| 4. Compilación Android aprobada | workflow «App Android» en verde y release `app-vNN` creado. Si el cambio toca `android/` (p. ej. el complemento nativo `android/native/BiciUsbPlugin.java`): antes, workflow «Comprobar APK» en verde en el pull request | GitHub Actions |
 | 5. Pruebas manuales | lista de abajo, en un teléfono | usuario |
 | 6. Validada en dispositivo real | los puntos de 5 hechos sin fallas | usuario |
 

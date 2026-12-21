@@ -1,5 +1,5 @@
-# Ajustes del proyecto Android generado por Capacitor: permisos, voz, iconos y versión.
-import os, re, shutil, sys
+# Ajustes del proyecto Android generado por Capacitor: permisos, voz, iconos, complemento USB y versión.
+import json, os, re, shutil, sys
 A='android/app/src/main'
 m=open(f'{A}/AndroidManifest.xml').read()
 perms=['ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION','CAMERA','FOREGROUND_SERVICE','FOREGROUND_SERVICE_LOCATION','POST_NOTIFICATIONS','VIBRATE','WAKE_LOCK']
@@ -19,6 +19,14 @@ if os.path.exists(bg):
 for d in os.listdir('res'):
     for f in os.listdir(f'res/{d}'):
         os.makedirs(f'{A}/res/{d}',exist_ok=True);shutil.copy(f'res/{d}/{f}',f'{A}/res/{d}/{f}')
+# complemento nativo propio «BiciUsb» (USB OTG del ciclocomputador, docs/BSC200.md): se copia al paquete de la app y se registra
+pkg=json.load(open('capacitor.config.json'))['appId'];jd=f'{A}/java/'+pkg.replace('.','/')
+shutil.copy('native/BiciUsbPlugin.java',f'{jd}/BiciUsbPlugin.java')
+ma=open(f'{jd}/MainActivity.java').read()
+if 'BiciUsbPlugin' not in ma:
+    if not re.search(r'class MainActivity extends BridgeActivity\s*\{\s*\}',ma):sys.exit('MainActivity.java cambió: revisa patch.py antes de registrar BiciUsb')
+    ma=re.sub(r'class MainActivity extends BridgeActivity\s*\{\s*\}','class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(BiciUsbPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}',ma)
+    open(f'{jd}/MainActivity.java','w').write(ma)
 run=os.environ.get('GITHUB_RUN_NUMBER','1')
 g=open('android/app/build.gradle').read()
 g=re.sub(r'versionCode \d+',f'versionCode {run}',g);g=re.sub(r'versionName "[^"]*"',f'versionName "1.{run}"',g)

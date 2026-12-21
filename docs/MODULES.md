@@ -15,6 +15,7 @@ Orden de carga (el mismo del script original):
  8b. js/brevet/brevet.js (módulo 9: datos y motor del Modo brevet; antes de cc para registrar sus datos del ciclocomputador. docs/BREVET.md)
  8c. js/devices/bsc200-proto.js (Device Bridge: tramas, CRC-8 y protobuf del iGPSPORT BSC200; sin estado. docs/BSC200.md)
  8d. js/devices/bridge.js (Device Bridge: conexión BLE propia con el BSC200, cola, rutas, envíos y descarga de actividades; independiente de sensors/ble)
+ 8e. js/devices/usb.js (Device Bridge: BSC200 por cable USB OTG con el complemento nativo BiciUsb; carpeta, actividades y rutas)
  9. js/cycling-computer/cc.js
  9b. js/navigation/rec-store.js (AUD-01: grabación en curso protegida; después de nav y cc)
 10. js/sensors/ble.js
@@ -108,6 +109,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `brevet/brevet-ui` | 221 | ~40 | brevet/brevet, activities/rides (openRide, viewRide), navigation/nav (startNav), cycling-computer/cc (ccOpen, ccCfg), activities/schedule (pgForecast) | brOpen, brFromRoute, brCcTick |
 | `devices/bsc200-proto` | 94 | ~20 | — (solo bytes) | bscFrame, bscFileFrame, bscCrc8, pbEnc, pbDec, bscAsm, bscDl, bscTsMs, BSC_M, BSC_R |
 | `devices/bridge` | 191 | ~40 | devices/bsc200-proto, core/app (CAP, NP, toast), integrations/files (fileName), integrations/act-import (importActs, importMsg), navigation/nav (vib) | dvConnect, dvUpload, dvCheck, dvRouteList, dvSync, dvActList, DV, dvS |
+| `devices/usb` | 64 | ~15 | devices/bridge (DV, dvS, dvCheck, dvLog, dvSet), integrations/act-import (importActs, importMsg), integrations/files (fileName), complemento nativo `BiciUsb` (android/native) | dvUsbPick, dvUsbImport, dvUsbSend, dvUsbInit, dvUsbS |
 | `devices/bridge-ui` | 83 | ~15 | devices/bridge, integrations/files (editorFit, routeFit, routePOIs, shareBin), activities/rides (openRide), brevet/brevet (brPlan, brRoute) | dvRender, brBscH, brBscSend |
 | `core/boot` | 17 | 0 | map/map, core/app, routing/route, activities/rides, database/rides-store, activities/photos, activities/pace, live/live, climbs/climbs, activities/schedule, statistics/goals |  |
 

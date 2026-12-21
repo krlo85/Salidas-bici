@@ -20,7 +20,7 @@ tools/build.js        arma la app publicable (sin dependencias)
 tests/                pruebas de regresión (Playwright) y run.sh
 vendor/               Leaflet y MapLibre (sin cambios)
 sw.js                 service worker (sin cambios)
-android/              Capacitor (sin cambios salvo el paso de armado en CI)
+android/              Capacitor (armado en CI) + `android/native/BiciUsbPlugin.java`, complemento nativo propio para el USB OTG del BSC200 (lo copia y registra `android/patch.py`)
 strava-worker/        Worker de Strava (sin cambios; Strava sigue sin habilitar)
 ```
 
@@ -45,7 +45,7 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
 | Análisis | `statistics/*`, `heart-rate/zones`, `climbs/*`, `elevation/profile`, `comparisons/compare`, `training/*` | cálculos derivados, siempre desde los datos guardados |
 | Integraciones | `strava/strava`, `backup/backup`, `integrations/files`, `share/share`, `live/live`, `sensors/ble` | servicios externos y archivos |
 | Interfaz | `ui/home`, `map/map`, `cycling-computer/cc`, css/ | pantallas, mapa y estilos |
-| Dispositivos (Device Bridge) | `devices/bsc200-proto` (protocolo), `devices/bridge` (conexión y cola BLE propias), `devices/bridge-ui` (pantalla) | conexión directa con el iGPSPORT BSC200: rutas y actividades por Bluetooth (las actividades entran por `importActs`); NO comparte nada con `sensors/ble`. Ver docs/BSC200.md |
+| Dispositivos (Device Bridge) | `devices/bsc200-proto` (protocolo), `devices/bridge` (conexión y cola BLE propias), `devices/usb` (cable USB OTG con el complemento `BiciUsb`), `devices/bridge-ui` (pantalla) | conexión directa con el iGPSPORT BSC200: rutas y actividades por Bluetooth (las actividades entran por `importActs`); NO comparte nada con `sensors/ble`. Ver docs/BSC200.md |
 | Brevet (módulo 9) | `brevet/brevet` (datos y motor), `brevet/brevet-ui` (pantallas) | planificar, ejecutar en vivo (lee `nav.rec`) y analizar salidas largas; ver docs/BREVET.md |
 
 ### Almacenamiento (sin cambios de esquema)
