@@ -13,6 +13,8 @@ Orden de carga (el mismo del script original):
  7. js/climbs/route-climbs.js
  8. js/navigation/nav.js
  8b. js/brevet/brevet.js (módulo 9: datos y motor del Modo brevet; antes de cc para registrar sus datos del ciclocomputador. docs/BREVET.md)
+ 8c. js/devices/bsc200-proto.js (Device Bridge: tramas, CRC-8 y protobuf del iGPSPORT BSC200; sin estado. docs/BSC200.md)
+ 8d. js/devices/bridge.js (Device Bridge: conexión BLE propia con el BSC200, cola, rutas y envíos; independiente de sensors/ble)
  9. js/cycling-computer/cc.js
  9b. js/navigation/rec-store.js (AUD-01: grabación en curso protegida; después de nav y cc)
 10. js/sensors/ble.js
@@ -41,6 +43,7 @@ Orden de carga (el mismo del script original):
 31. js/activities/pace.js
 32. js/statistics/goals.js
 33. js/activities/schedule.js
+33a. js/devices/bridge-ui.js (pantalla «Conectividad de dispositivos» y envío de rutas al BSC200 desde Compartir y el modo brevet)
 33b. js/brevet/brevet-ui.js (módulo 9: pantallas del Modo brevet y barra de registro rápido del ciclocomputador)
 34. js/core/boot.js
 
@@ -55,6 +58,7 @@ Hojas de estilo:
  7. css/modules/rides.css
  8. css/modules/features.css
  9. css/modules/brevet.css (módulo 9)
+ 9b. css/modules/devices.css (Conectividad de dispositivos)
 10. css/base/design-system.css
 
 ## Tabla de módulos
@@ -102,6 +106,9 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `activities/schedule` | 81 | 15 | core/app, map/map, database/rides-store, activities/rides, routing/extras, navigation/nav, routing/route | openProg, wxWhenTx |
 | `brevet/brevet` | 222 | ~50 | navigation/nav (FIELDS, nav, say, vib, cue), activities/pace (paceFor, phyV, GB), statistics/metrics (rideMetrics), activities/analysis (rideS), statistics/performance (perfActs), database/rides-store (load), navigation/nav (sunTimes) | BR, brPlan, brNut, brAcp, brReport, brReady, brLive, brNow, brLog, brTick, brSaved, brStartLive, brCoachCtx |
 | `brevet/brevet-ui` | 221 | ~40 | brevet/brevet, activities/rides (openRide, viewRide), navigation/nav (startNav), cycling-computer/cc (ccOpen, ccCfg), activities/schedule (pgForecast) | brOpen, brFromRoute, brCcTick |
+| `devices/bsc200-proto` | 77 | ~20 | — (solo bytes) | bscFrame, bscFileFrame, bscCrc8, pbEnc, pbDec, bscAsm, BSC_M, BSC_R |
+| `devices/bridge` | 121 | ~30 | devices/bsc200-proto, core/app (CAP, NP, toast), integrations/files (fileName), navigation/nav (vib) | dvConnect, dvUpload, dvRouteList, DV, dvS |
+| `devices/bridge-ui` | 83 | ~15 | devices/bridge, integrations/files (editorFit, routeFit, routePOIs, shareBin), activities/rides (openRide), brevet/brevet (brPlan, brRoute) | dvRender, brBscH, brBscSend |
 | `core/boot` | 17 | 0 | map/map, core/app, routing/route, activities/rides, database/rides-store, activities/photos, activities/pace, live/live, climbs/climbs, activities/schedule, statistics/goals |  |
 
 ## Reglas para agregar o cambiar un módulo

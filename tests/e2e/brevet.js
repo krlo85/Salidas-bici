@@ -33,11 +33,16 @@ await p.screenshot({path:OUT+`brevet-${theme}-controles.png`});
 /* En vivo: sin ruta → navegación libre + ciclocomputador con el perfil Brevet */
 await p.click('[data-br="tab:live"]');await p.waitForTimeout(200);await p.click('#brB [data-br=go]');await p.waitForTimeout(900);
 ok(await p.isVisible('#cc'),'se abre el ciclocomputador');ok(/Brevet/.test(await p.textContent('#ccProf')),'perfil Brevet');ok(await p.isVisible('#ccBv'),'barra de registro rápido visible');
+/* contraste del texto de cada botón (WCAG ≥ 4,5): en claro el texto quedaba oscuro sobre fondo oscuro (captura del usuario, 2026-12-21) */
+const ctr=await p.evaluate(()=>{const L=c=>{/* rgb(0–255) o color(srgb 0–1) (lo que entrega color-mix) */const m=c.match(/[\d.]+/g).map(Number).map(v=>/^color\(/.test(c)?v*255:v),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2])};
+  return [...document.querySelectorAll('#ccBv button')].map(b=>{const s=getComputedStyle(b),a=L(s.color),c=L(s.backgroundColor);return [b.textContent,+((Math.max(a,c)+.05)/(Math.min(a,c)+.05)).toFixed(1)]})});
+ok(ctr.length===5&&ctr.every(x=>x[1]>=4.5),'botones Comí/Bebí/Control/Parada/Sueño legibles: '+ctr.map(x=>x.join(' ')).join(', '));
 await p.evaluate(()=>{for(let i=0;i<400;i++){window.__off+=1000;window.__lat=(window.__lat??-33.43)+7/111195;__t.onPos(window.__lat,-70.65,7,0,false,500)}});await p.waitForTimeout(1200);
 const fl=await p.evaluate(()=>[...document.querySelectorAll('#ccG .cct')].map(x=>x.querySelector('small').textContent+'='+x.querySelector('.num').textContent).join(' | '));ok(/Brevet: vs\. plan=[-+]?\d/.test(fl)&&/Próximo control=\d/.test(fl),'datos del brevet en vivo: '+fl);
 await p.screenshot({path:OUT+`brevet-${theme}-vivo.png`});
 await p.click('#ccBv [data-brq=food]');await p.waitForTimeout(200);ok(await p.isVisible('#brQ'),'«Comí» abre la lista');await p.click('#brQ [data-brqi=gel]');await p.waitForTimeout(200);
 await p.click('#ccBv [data-brq=ctl]');await p.waitForTimeout(200);ok((await p.textContent('#ccBv [data-brq=ctl]'))==='Salgo','«Control» cambia a «Salgo»');
+ok(await p.evaluate(()=>document.querySelector('#ccBv [data-brq=ctl]').classList.contains('on')),'«Salgo» se ve relleno mientras estás en el control');await p.locator('#ccBv').screenshot({path:OUT+`brevet-${theme}-barra.png`});
 const lg=await p.evaluate(()=>__t.BR.list.find(x=>x.status==='live').log.map(x=>x.type+(x.cho?':'+x.cho:'')).join(','));ok(lg==='food:25,ctl_in','registros guardados: '+lg);
 /* cambiar de pantalla no pierde nada: volver al mapa y al ciclocomputador */
 await p.click('#ccMap');await p.waitForTimeout(200);await p.click('#nCcB');await p.waitForTimeout(300);ok(/25/.test(await p.textContent('#ccG')),'al volver sigue el registro');

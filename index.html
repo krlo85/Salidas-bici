@@ -246,6 +246,7 @@
     <p class="note">Las posiciones viajan cifradas por un servidor público gratuito; solo quien tiene el link del grupo puede verlas. Se comparten mientras la app está abierta.</p></div>
     </div></details>
     <details class="srow" id="rowCc"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 8h8M8 12h4M14 12h2M8 16h8"/></svg></span><span class="stx"><b>Ciclocomputador</b><small id="ssCc"></small></span></summary><div class="sbody" id="ccCfg"></div></details>
+    <details class="srow" id="rowDev"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="17" rx="3"/><path d="M9 6h6M9 10h6M12 19v3"/></svg></span><span class="stx"><b>Conectividad de dispositivos</b><small id="ssDev"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Conexión directa con el ciclocomputador iGPSPORT BSC200 por Bluetooth: enviar rutas, ver las que tiene guardadas e importar actividades.</p><button id="bDev" class="pri" style="width:100%">Abrir Conectividad de dispositivos</button></div></details>
     <details class="srow" id="rowSens"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span><span class="stx"><b>Sensores Bluetooth</b><small id="ssSens"></small></span></summary><div class="sbody"><div id="sensList"></div><p class="note" id="sensNote"></p></div></details>
     <details class="srow" id="rowHome"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="stx"><b>Mi casa</b><small id="ssHome"></small></span></summary><div class="sbody"><p class="note" style="margin-top:0">Con tu casa guardada, el botón <svg class="ic" aria-hidden="true"><use href="#i-home"/></svg> Casa del mapa agrega el retorno al final de la ruta (o el inicio, si el mapa está vacío).</p><div class="row"><button id="hmGps2" aria-label="Usar mi ubicación actual como casa"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg> Mi ubicación</button><button id="hmMap2" aria-label="Elegir la casa en el mapa">Elegir en el mapa</button></div><button id="hmDel" style="width:100%;margin-top:8px" hidden>Borrar mi casa</button></div></details>
     <details class="srow" id="rowSos"><summary><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg></span><span class="stx"><b>Seguridad</b><small id="ssSos"></small></span></summary><div class="sbody"><label for="sosName">Contacto de emergencia</label><input id="sosName" placeholder="Nombre" autocomplete="off">
@@ -297,6 +298,7 @@
 <div class="modal" id="mShare" hidden><div class="box"><h3>Compartir ruta</h3>
   <button class="pri" id="bExp" style="width:100%">Enviar GPX al ciclocomputador</button>
   <div class="row" style="margin-top:8px"><button id="bFit">Enviar FIT (iGPSPORT, Garmin)</button><button id="bTcx">Enviar TCX</button></div>
+  <div class="row" style="margin-top:8px"><button id="bBsc">Enviar directo al BSC200 (Bluetooth)</button></div>
   <p class="note" style="margin:6px 0 4px">Elige la app de tu ciclocomputador (iGPSPORT, Garmin, Wahoo…) o guárdalo como archivo. El GPX lleva giros, cimas, agua y curvas como puntos del mapa; el FIT y el TCX los llevan como avisos de giro. Para el iGPSPORT, Garmin o Wahoo conviene el FIT; si tu equipo no lo acepta, prueba el TCX.</p>
   <button id="shOff" style="width:100%;margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Guardar mapa para usar sin señal</button>
   <h4 class="sub">Con amigos</h4>
@@ -333,6 +335,8 @@
 <div class="sheet hzsh" id="esw" hidden><div class="sbox"><div class="shead"><button id="eswBack" class="rvic" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h3 style="flex:1">Esfuerzo percibido<small id="esT" style="display:block;font-weight:500;color:var(--mute);font-size:13px"></small></h3></div><div id="esB"></div></div></div>
 <div class="sheet hzsh" id="cmw" hidden><div class="sbox"><div class="shead"><button id="cmwBack" class="rvic" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h3 style="flex:1">Comparar salidas</h3></div><div id="cmB"></div></div></div>
 <div class="sheet hzsh brsh" id="brw" hidden><div class="sbox"><div class="shead"><button id="brBack" class="rvic" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h3 style="flex:1">Modo brevet<small id="brT" class="brsub"></small></h3></div><nav class="brtabs" id="brTabs" aria-label="Secciones del modo brevet"></nav><div id="brB"></div></div></div>
+<div class="sheet hzsh dvsh" id="dvw" hidden><div class="sbox"><div class="shead"><button id="dvBack" class="rvic" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h3 style="flex:1">Conectividad de dispositivos</h3></div><div id="dvB"></div></div></div>
+<div class="modal" id="dvM" hidden><div class="box" id="dvMB"></div></div>
 <div class="modal" id="brM" hidden><div class="box" id="brMB"></div></div>
 <div class="modal brqm" id="brQ" hidden><div class="box" id="brQB"></div></div>
 <div class="sheet hzsh" id="pkw" hidden><div class="sbox"><div class="shead"><button id="pkBack" class="rvic" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="clti"><h3 id="pkT"></h3><small id="pkS"></small></div></div><div id="pkB"></div></div></div>
@@ -345,6 +349,7 @@
 
 <link rel="stylesheet" href="css/modules/features.css?v=__APPV__">
 <link rel="stylesheet" href="css/modules/brevet.css?v=__APPV__">
+<link rel="stylesheet" href="css/modules/devices.css?v=__APPV__">
 <link rel="stylesheet" href="css/base/design-system.css?v=__APPV__" data-id="ds">
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <script src="js/core/app.js?v=__APPV__"></script>
@@ -358,6 +363,8 @@
 <script src="js/climbs/route-climbs.js?v=__APPV__"></script>
 <script src="js/navigation/nav.js?v=__APPV__"></script>
 <script src="js/brevet/brevet.js?v=__APPV__"></script>
+<script src="js/devices/bsc200-proto.js?v=__APPV__"></script>
+<script src="js/devices/bridge.js?v=__APPV__"></script>
 <script src="js/cycling-computer/cc.js?v=__APPV__"></script>
 <script src="js/navigation/rec-store.js?v=__APPV__"></script>
 <script src="js/sensors/ble.js?v=__APPV__"></script>
@@ -386,6 +393,7 @@
 <script src="js/activities/pace.js?v=__APPV__"></script>
 <script src="js/statistics/goals.js?v=__APPV__"></script>
 <script src="js/activities/schedule.js?v=__APPV__"></script>
+<script src="js/devices/bridge-ui.js?v=__APPV__"></script>
 <script src="js/brevet/brevet-ui.js?v=__APPV__"></script>
 <script src="js/core/boot.js?v=__APPV__"></script>
 <script>/* busca versión nueva y recarga saltándose la caché */

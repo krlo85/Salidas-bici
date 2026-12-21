@@ -11,7 +11,9 @@ de 100 km o más. Gratuito, sin bloqueos.
   «Control»/«Salgo», «Parada»/«Sigo» y «Sueño».
 
 ## Pantallas
-1. **Inicio**: margen frente al límite (anillo), llegada estimada, tres escenarios, preparación y alertas.
+1. **Inicio**: margen frente al límite (anillo), llegada estimada, tres escenarios, preparación y alertas. La tarjeta **«Ruta al
+   ciclocomputador»** (2026-12-21) ofrece «Enviar al BSC200» (Bluetooth directo, docs/BSC200.md) y «Compartir FIT». El curso lleva la ruta con
+   sus avisos, los controles y descansos como puntos, y las horas de paso del escenario realista (`brCourse` en js/devices/bridge-ui.js).
 2. **Salida**: nombre, tipo (brevet o salida larga), ruta (de Planificar o importada en GPX), distancia (20–1.300 km), desnivel, fecha,
    hora de partida, tiempo límite, velocidad objetivo, velocidad en plano de referencia, detenciones máximas, exigencia, terreno,
    condiciones y temperatura (o «Traer temperatura del pronóstico», Open-Meteo, hasta 16 días). Perfiles BRM 200–1000 y 100/150 km.

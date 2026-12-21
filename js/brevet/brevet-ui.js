@@ -27,6 +27,7 @@ function brResH(B){const P=['cons','real','opt'].map(s=>brPlan(B,s)),p=P[1],R=br
   <div class="card"><h3>Escenarios</h3><div class="brsc">${P.map(x=>`<button data-br="sc:${x.sc}" class="brsx${x.sc==='real'?' on':''}"><small>${x.n}</small><b>${brClock(x.t0,x.total)}</b><span>${brDur(x.total)}</span><span class="${x.margin!=null&&x.margin<0?'bad':''}">${brMg(x.margin)}</span></button>`).join('')}</div>
     <p class="note">Calculado con tu velocidad ${esc(p.Pc.src)} en plano (${nf(p.Pc.flat,1)} km/h), la pendiente de cada tramo, la fatiga acumulada y las detenciones. Son estimaciones, no mediciones.</p>${brAlH(P[1].alerts)}</div>
   <div class="card"><h3>Preparación <small class="brtag">Evaluación automática · reglas locales, sin IA</small></h3><p><b class="brv ${R.v}">${esc(R.t)}</b></p><ul class="brev">${R.ev.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${R.rec.length?`<p class="note"><b>Recomendaciones</b></p><ul class="brev">${R.rec.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+  ${typeof brBscH==='function'?brBscH(B):''}
   <div class="brgo"><button class="pri" data-br="go">${B.status==='live'&&brLive()?'Volver a la salida en vivo':'Salir en vivo'}</button><button data-br="tab:time">Ver tiempos por tramo</button></div>`}
 
 /* ---------- Salida (configuración) ---------- */
@@ -173,6 +174,7 @@ $('#brw').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(
   else if(k==='pre'&&B){const km=+v,n=brNew({km,kind:BR_FIN[km]?'brevet':'larga'});if(!brCfgRead(B))return;Object.assign(B,{km,kind:n.kind,nom:n.nom,limitH:n.limitH,ctl:n.ctl,rest:n.rest,name:n.name});brSave();brRender();toast(`Perfil ${n.name}: tiempo límite y controles sugeridos`)}
   else if(k==='wx'&&B)brWx(B);
   else if(k==='go')brGo(B);
+  else if(k==='bsc')brBscSend(B);else if(k==='bscfit')brBscSend(B,true);
   else if(k==='cadd')brCtlM(B);else if(k==='cedit')brCtlM(B,B.ctl.find(c=>c.id===v));
   else if(k==='cdel'){B.ctl=B.ctl.filter(c=>c.id!==v);brSave();$('#brM').hidden=true;brRender()}
   else if(k==='cimp'){const n=brImportWps(B);brSave();brRender();toast(n?`${n} puntos agregados como controles`:'No hay puntos nuevos para agregar')}
@@ -206,7 +208,8 @@ $('#brBack').onclick=()=>{$('#brw').hidden=true};
 function brCcTick(){const bar=$('#ccBv');if(!bar)return;const B=brLive();bar.hidden=!B;if(!B)return;
   if(!bar.dataset.on){bar.dataset.on='1';bar.innerHTML=[['food','Comí'],['drink','Bebí'],['ctl','Control'],['rest','Parada'],['sleepy','Sueño']].map(([k,n])=>`<button data-brq="${k}">${n}</button>`).join('')}
   const r=[...(B.log||[])].reverse(),inC=r.find(x=>x.type==='ctl_in'||x.type==='ctl_out'),inR=r.find(x=>x.type==='rest_in'||x.type==='rest_out');
-  bar.querySelector('[data-brq=ctl]').textContent=inC&&inC.type==='ctl_in'?'Salgo':'Control';bar.querySelector('[data-brq=rest]').textContent=inR&&inR.type==='rest_in'?'Sigo':'Parada'}
+  const bc=bar.querySelector('[data-brq=ctl]'),br=bar.querySelector('[data-brq=rest]'),c1=!!(inC&&inC.type==='ctl_in'),r1=!!(inR&&inR.type==='rest_in');
+  bc.textContent=c1?'Salgo':'Control';bc.classList.toggle('on',c1);br.textContent=r1?'Sigo':'Parada';br.classList.toggle('on',r1)}
 function brQuick(k){const B=brLive();if(!B)return;const r=[...(B.log||[])].reverse();
   if(k==='food'||k==='drink'){const ids=k==='drink'?['agua','iso',...(B.nut.items||[]).filter(x=>{const f=brFoodOf(B,x);return f&&f.ml>0&&x!=='iso'})]:(B.nut.items||[]).filter(x=>x!=='agua');
     $('#brQB').innerHTML=`<h3>${k==='food'?'¿Qué comiste?':'¿Qué bebiste?'}</h3><div class="brqg">${ids.map(x=>{const f=brFoodOf(B,x);return f?`<button data-brqi="${esc(x)}" data-brqt="${k}">${esc(f.n)}<small>${f.cho} g${f.ml?' · '+f.ml+' ml':''}</small></button>`:''}).join('')}${k==='drink'?`<button data-brqi="sorbos" data-brqt="drink">Unos sorbos<small>≈ 150 ml</small></button>`:''}</div><div class="row"><button data-brqx>Cancelar</button></div>`;$('#brQ').hidden=false;return}

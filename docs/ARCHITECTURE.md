@@ -45,6 +45,7 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
 | Análisis | `statistics/*`, `heart-rate/zones`, `climbs/*`, `elevation/profile`, `comparisons/compare`, `training/*` | cálculos derivados, siempre desde los datos guardados |
 | Integraciones | `strava/strava`, `backup/backup`, `integrations/files`, `share/share`, `live/live`, `sensors/ble` | servicios externos y archivos |
 | Interfaz | `ui/home`, `map/map`, `cycling-computer/cc`, css/ | pantallas, mapa y estilos |
+| Dispositivos (Device Bridge) | `devices/bsc200-proto` (protocolo), `devices/bridge` (conexión y cola BLE propias), `devices/bridge-ui` (pantalla) | conexión directa con el iGPSPORT BSC200: rutas por Bluetooth; NO comparte nada con `sensors/ble`. Ver docs/BSC200.md |
 | Brevet (módulo 9) | `brevet/brevet` (datos y motor), `brevet/brevet-ui` (pantallas) | planificar, ejecutar en vivo (lee `nav.rec`) y analizar salidas largas; ver docs/BREVET.md |
 
 ### Almacenamiento (sin cambios de esquema)
@@ -64,7 +65,8 @@ Los workflows usan este paso: Pages (`node tools/build.js _site/index.html`) y A
   escritura o al pasar la app a segundo plano. Para avisar «guardado» hay que esperar: `if(await store(x))`. Crear algo nuevo: `storeNow`.
 - **localStorage**, prefijo `salidas-bici-` (preferencias): tema, perfil, zonas, carga, rendimiento, ciclocomputador, pantallas,
   casa, sos, metas, ritmo, drive, strava, strava-sync, grupo, envivo, borrador, subidas, unidades, orientación, poi,
-  brevet (`salidas-bici-brevet`: planes, controles, descansos, comida y registros en vivo; solo guarda el id de la ruta y de la salida), etc.
+  brevet (`salidas-bici-brevet`: planes, controles, descansos, comida y registros en vivo; solo guarda el id de la ruta y de la salida),
+  dispositivos (`salidas-bici-dispositivos`: BSC200 conocido, ajustes, registro de eventos y transferencias; sin claves), etc.
   (`salidas-bici-v1` es el formato antiguo de salidas: se migra a IndexedDB al arrancar).
 - **Respaldo (AUD-03, formato v2)**: `buildBackup` (asíncrona) incluye las salidas, todas las claves `salidas-bici-*` salvo secretos,
   sesiones y cachés (`BK_SKIP`), el índice de fotos (con `rid` = salida) y las imágenes en base64, versión, fecha y verificación (`sum`,

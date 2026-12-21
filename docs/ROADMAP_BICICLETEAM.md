@@ -129,7 +129,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | 12 | Detección de caídas y emergencia | Emergencia: **Publicado** · caídas: **Pendiente** | Botón SOS en navegación y en Ajustes (abre WhatsApp/SMS/llamada con la ubicación; el usuario confirma el envío), Sígueme en vivo, grupo en vivo | Detección de caídas (acelerómetro, consumo de batería, falsos positivos) |
 | 14 | Ciclocomputador externo (iGPSPORT BC200) | **Publicado** 2026-12-13 · pendiente de validar en el teléfono | Enviar rutas en FIT/GPX/TCX con giros y avisos (Compartir ruta); **importar salidas** FIT o GPX con horas exportadas desde la app de iGPSPORT (Salidas › Cronología › Importar), sin duplicados | Conexión directa por Bluetooth: no viable (protocolo de iGPSPORT no publicado). Recibir el archivo con «Compartir → BiciCleteam» desde la app de iGPSPORT (necesita cambio nativo). TCX |
 | 14b | Integración iGPSPORT Ride (vinculación y sincronización) | Archivos FIT: **Implementado** (rama `claude/ecstatic-babbage-bfyjfg`, sin publicar) · vía oficial: **bloqueada** (falta la aprobación de iGPSPORT) | Ajustes › «Integraciones y sincronización»: tarjeta iGPSPORT (estado, última sincronización, importadas, pendientes, historial); importar FIT conservando vueltas, calorías, temperatura, potencia normalizada y el archivo original; OAuth 2.0 vía `igpsport-worker` con renovación, revocación, reintentos y sin duplicados, probado solo contra un servidor simulado. Detalle en `docs/IGPSPORT.md` | Aprobación de iGPSPORT y su documentación; endpoints en el Worker; retorno nativo y WorkManager en Android; «Compartir → BiciCleteam»; prueba con cuenta real y en el teléfono |
-| 14c | Integración directa con el ciclocomputador iGPSPORT BSC200 (BiciCleteam Device Bridge: BLE + USB OTG) | **En análisis** 2026-12-21: auditoría y plan en `docs/BSC200.md`; espera aprobación para la etapa 1 | Protocolo tomado de Gadgetbridge (solo los hechos; su código es AGPL y no se copia). Usa el plugin BLE que ya tiene la app, con una cola propia, sin tocar `js/sensors/ble.js`. Las actividades entran por `importActs`. No se conoce un comando para descargar las rutas guardadas en el BSC200. |
+| 14c | Integración directa con el ciclocomputador iGPSPORT BSC200 (BiciCleteam Device Bridge: BLE + USB OTG) | **Etapa 1 implementada** 2026-12-21 (rama `claude/jolly-fermi-ktj6h7`, sin publicar): conexión, diagnóstico y envío de rutas (también desde el modo brevet) · pendiente de probar con el BSC200 real | Protocolo tomado de Gadgetbridge (solo los hechos; su código es AGPL y no se copia). Usa el plugin BLE que ya tiene la app, con una cola propia, sin tocar `js/sensors/ble.js`. Las actividades entran por `importActs`. No se conoce un comando para descargar las rutas guardadas en el BSC200. |
 | — | Planificador de entrenamiento + Entrenador inteligente IA (BiciCleteam Performance) | **Eliminado** 2026-12-21 a pedido del usuario (publicado en app-v110; estuvo en app-v107 a app-v109) | Perfil deportivo (con origen de cada dato), análisis con salidas reales, plan semanal/mensual/8/12 semanas/hasta fecha con bloques, calendario semana/mes con seguimiento, adaptación solo propuesta, progreso, objetivos y conversación (reglas locales + proveedor de IA configurable). El código y `docs/ENTRENADOR.md` siguen en el historial de git (commit `586ab2e`) | Idea del usuario: ver los ejercicios de la sesión en la pantalla de la salida mientras pedalea |
 | — | Rediseño visual integral UI/UX (etapa final) | **Publicado** (app-v61), pendiente de validar en el teléfono | Sistema de diseño (tokens en `<style id="ds">`), Inicio, barra inferior de 5 secciones, historial con búsqueda y destacadas, contraste para sol en el ciclocomputador, gráficos y ventanas unificados (ver `docs/DISENO.md`) | Validar en Android; ver pendientes en §4 |
 | — | Modularización integral (arquitectura) | **Etapas 1–4/8 hechas, 3 parcial, 5 y 9 pendientes** (rama `claude/modular`, publicada en app-v62) | 34 módulos JS y 9 hojas CSS por dominio; `tools/build.js` arma un `index.html` idéntico al original; capa de datos de salidas en `js/database/rides-store.js`; pruebas en `tests/` (ver `docs/ARCHITECTURE.md`, `MIGRATION_PLAN.md`) | Repositorio de preferencias, eventos entre módulos, deduplicar CSS |
@@ -141,6 +141,36 @@ una parte «avanzada» pendiente; se registran por separado.
 
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
+
+### 2026-12-21 — Modo brevet: botones Comí, Bebí, Parada y Sueño invisibles en modo claro (rama `claude/jolly-fermi-ktj6h7`, **sin publicar**)
+- **Reporte del usuario**, con una captura del teléfono: «Botones comi bebi sueño no se ven, mejorar interfaz».
+- **Causa**: la barra de registro rápido del ciclocomputador tenía fondo oscuro fijo, y en modo claro la regla de los botones del ciclocomputador ponía
+  el texto oscuro. El contraste medido era 1,1:1.
+- **Arreglo** (`css/modules/brevet.css`): cada botón tiene su color (comida naranjo, agua azul, control verde, parada turquesa, sueño
+  violeta) en el borde y en un fondo suave, con texto oscuro en claro, blanco en oscuro y negro sobre blanco en modo sol. «Salgo» y «Sigo»
+  se ven rellenos mientras dura el control o la parada (`brCcTick` agrega la clase `on`).
+- **Prueba**: `tests/e2e/brevet.js` mide el contraste de los 5 botones (≥ 4,5:1). Con el código anterior falla (1,1); ahora da entre 11 y 17.
+
+### 2026-12-21 — BSC200 etapa 1: conexión directa y envío de rutas, también desde el modo brevet (rama `claude/jolly-fermi-ktj6h7`, **sin publicar**)
+- **Pedido del usuario**: «empieza la etapa 1, pero antes agrega la opción en modo brevet de subir la ruta directo». El envío de rutas se
+  adelantó de la etapa 3, porque sin él el botón del brevet no podía mandar nada.
+- **Hecho**: Device Bridge propio en `js/devices/` (protocolo, conexión y pantalla) más `css/modules/devices.css`. Hay pantalla
+  **Ajustes › Conectividad de dispositivos** con estados (Buscando, Detectado, Conectando, Conectado, Enviando, Completada, Error), batería,
+  serie, firmware, rutas del BSC200 (Usar o Borrar), «Enviar recorrido», «Importar actividades» (FIT por USB o desde Archivos, con el
+  importador de siempre), historial con «Reintentar», registro y ajustes. También **Compartir ruta › «Enviar directo al BSC200»** y
+  **Modo brevet › Inicio › «Ruta al ciclocomputador»**: el curso FIT lleva los avisos de la ruta, los controles y descansos como puntos y
+  las horas de paso del plan realista.
+- **Cambios en archivos existentes (mínimos)**:
+  - `routeFit` acepta un 5.º parámetro opcional con la hora de cada punto. Sin él funciona igual que antes.
+  - `editorFit()` reúne lo que hacía «Enviar FIT», sin cambiar los bytes.
+  - `index.html` suma la fila de Ajustes, la hoja de la pantalla, el botón en Compartir y los scripts.
+  - El modo brevet suma su tarjeta y dos acciones.
+  - `js/sensors/ble.js` **no se tocó**.
+- **Datos**: la clave nueva `salidas-bici-dispositivos` entra en el respaldo. No hay cambios de esquema en las salidas.
+- **Pruebas**: `tests/unit/bsc200.test.js` (9 casos) y `tests/e2e/bsc200.js` (claro y oscuro, por los botones visibles). Las tramas
+  coinciden byte a byte con paquetes reales de Gadgetbridge. Todo lo demás se probó con un BSC200 **simulado**.
+- Pendiente: probarlo con el BSC200 real (pruebas físicas 1–4, 7, 8, 13–15, 17 y 18 de `docs/BSC200.md`). Después vienen las etapas 2
+  (descargar actividades), 4 (USB) y 5 (sincronización automática).
 
 ### 2026-12-21 — Integración directa con el iGPSPORT BSC200: auditoría y plan (rama `claude/jolly-fermi-ktj6h7`, solo documentos)
 - **Pedido del usuario**: «BiciCleteam Device Bridge». Integrar directamente el BSC200 por BLE y USB OTG, sin iGPSPORT Ride ni Strava:

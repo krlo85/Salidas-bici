@@ -52,6 +52,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |
 | cmp2 / tr / tr2 | comparador, carga y fatiga, respaldo |
 | ui / ui3 | Inicio, navegación, modos claro/oscuro, tamaños de pantalla |
+| bsc200 | Conectividad de dispositivos con un BSC200 SIMULADO, claro y oscuro: Ajustes → Conectar → batería y serie → rutas del BSC200 → Enviar recorrido → Completada; Compartir › «Enviar directo al BSC200»; Modo brevet › «Enviar al BSC200» con un control agregado; los sensores no cambian |
 | brevet | Modo brevet por los botones visibles, claro y oscuro: Inicio → Brevet → BRM 200 → Salida → Tiempos → Comida y agua → Controles → En vivo (ciclocomputador con perfil Brevet, «Comí», «Control») → guardar → Informe → Historial; ⋯ de una ruta → «Preparar brevet» |
 
 ## Cobertura
@@ -75,4 +76,9 @@ forzado real en Android queda como prueba manual (docs/RELEASE_CHECKLIST.md).
   cuadran (movimiento + pausas + controles = total), 300/600/1.000 km con sueño y alertas, ruta con subida, alimentación e hidratación
   (60 g/h, 600 ml/h, 300 mg/h de sodio, tolerancia, 32 °C, bidones), persistencia, en vivo con la grabación real, informe con parada de
   60 min y deriva del pulso, puntos de la ruta como controles, preparación según el historial.
+- `tests/unit/bsc200.test.js` (Device Bridge): tramas comparadas byte a byte con paquetes reales publicados en Gadgetbridge, CRC-8,
+  unión de respuestas en varios paquetes, y con un BSC200 SIMULADO: conexión (batería, serie, sin tocar los sensores), modelo equivocado y
+  tiempo límite, lista de rutas en páginas, activar y borrar, envío de un curso FIT íntegro (CRC, trozos de MTU − 3), corte a mitad del envío
+  con reconexión y reintento, cola sin mezclar operaciones, y curso del modo brevet con controles y la hora de salida del plan.
+  No reemplaza la prueba con el BSC200 físico.
 - `tests/unit/ascensos.test.js` (Módulo 3): ruido GPS, bajadas, repechos, pendientes variables, calidad de altura, esfuerzo con/sin sensores, W/kg solo con peso, recorridos ligeramente distintos, récord solo si es comparable, sectores, evolución, nombres propios y colores JS = CSS.

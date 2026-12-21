@@ -35,7 +35,13 @@
 .brpick small{color:var(--mute);font-weight:500}
 /* ciclocomputador: barra de registro rápido, botones grandes y de alto contraste */
 .ccbv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 0}
-.ccbv button{min-height:52px;border-radius:12px;background:#1b2028;border:1px solid #2f3742;color:#f4f6f9;font-weight:800;font-size:15px;padding:0 2px}
-.ccbv button[data-brq=food]{border-color:#E99528}.ccbv button[data-brq=drink]{border-color:#2585E8}.ccbv button[data-brq=sleepy]{border-color:#9B6AD6}
+/* barra de registro rápido: cada botón con su color (comida naranjo, agua azul, control verde, parada turquesa, sueño violeta), legible en claro,
+   oscuro y modo sol; «Salgo»/«Sigo» (algo en curso) va relleno. !important porque los botones del ciclocomputador tienen reglas por tema (2026-12-21) */
+.ccbv button{--c:#8a94a3;min-height:52px;border-radius:14px;font-weight:800;font-size:15px;padding:0 2px;line-height:1.1;
+  background:color-mix(in srgb,var(--c) 18%,#1a1f27)!important;border:2px solid var(--c)!important;color:#f4f6f9!important;opacity:1!important}
+.ccbv button[data-brq=food]{--c:#E99528}.ccbv button[data-brq=drink]{--c:#2585E8}.ccbv button[data-brq=ctl]{--c:#269B69}.ccbv button[data-brq=rest]{--c:#16A6A0}.ccbv button[data-brq=sleepy]{--c:#9B6AD6}
+html.light .cc:not(.sun) .ccbv button{background:color-mix(in srgb,var(--c) 12%,#fff)!important;color:#111318!important}
+.ccbv button.on,html.light .cc:not(.sun) .ccbv button.on{background:var(--c)!important;color:#fff!important}
+.cc.sun .ccbv button{background:#fff!important;border:2px solid #000!important;color:#000!important}.cc.sun .ccbv button.on{background:#000!important;color:#fff!important}
 .brqm{z-index:3100}.brqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .brqg button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:16px}.brqg small{font-weight:500;color:var(--mute);font-size:12px}
