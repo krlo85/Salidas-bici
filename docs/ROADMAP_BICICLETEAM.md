@@ -1271,3 +1271,12 @@ Cada vez que se trabaje en un módulo:
   No se investigó por qué fallaba en el teléfono (en Chromium funcionaba).
 - **Pruebas**: `sim.js` comprueba que la vista ya no tiene «Navegar» (falla con el código anterior); `sim-android.js` y `ref1.js`
   ajustadas. Regresión `sim sim-android ui alt cl ref1 rvinfo` OK. Pendiente: teléfono.
+
+### 2026-12-20 — Gráficos de la salida sin triángulos diagonales cuando hay cortes del GPS (rama `claude/pensive-cannon-qf1dm9`, **sin publicar**)
+- **Pedido del usuario** (capturas de «Lo Vasquez 2026», Desnivel y Perfil de velocidad a pantalla completa): «no me gustó ese resultado del perfil», «ese tampoco».
+- **Causa** (`anlChart` en `js/activities/analysis.js`): la línea se parte en tramos en cada corte del GPS (`sg`), pero el relleno bajo la
+  línea se cerraba contra el suelo como si fuera un solo tramo: cada tramo se cerraba en diagonal y el último volvía al km 0, y así salían
+  triángulos grises (desnivel) y azules (velocidad, pulso, cadencia, potencia) sobre el gráfico.
+- **Cambio**: el relleno se arma por tramo (`area()`), cada uno cerrado contra el suelo bajo sí mismo. Sin cambios en datos ni cálculos.
+- **Pruebas**: `tests/e2e/perfil-corte.js` nueva (salida con corte; desnivel y velocidad; camino real por el título «Desnivel» y el selector;
+  falla con el código anterior). Regresión `perfil-corte rvinfo ui perf` OK. Pendiente: teléfono.
