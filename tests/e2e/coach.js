@@ -35,7 +35,10 @@ for(const theme of ['claro','oscuro']){const p=await b.newPage({viewport:{width:
   await p.screenshot({path:OUT+`coach-${theme}-resumen.png`});
   /* calendario */
   await p.click('[data-co="tab:cal"]');await p.waitForTimeout(300);ok((await p.$$('.coday')).length===7,'vista semanal con 7 días');
-  ok(/Fuera de plan/.test(await p.textContent('#coB'))||await p.evaluate(()=>__t.coStart()>new Date()),'salidas reales en el calendario');
+  /* las salidas de prueba son de días anteriores: si el plan parte hoy (lunes), están en la semana previa */
+  {let fp=/Fuera de plan/.test(await p.textContent('#coB'));
+   if(!fp){await p.click('[data-co="caln:-1"]');await p.waitForTimeout(200);fp=/Fuera de plan/.test(await p.textContent('#coB'));await p.click('[data-co="caln:1"]');await p.waitForTimeout(200)}
+   ok(fp,'salidas reales en el calendario')}
   await p.click('[data-co="caln:1"]');await p.waitForTimeout(200);const s1=await p.$('#coB .coses[data-co^="ses:"]');ok(!!s1,'semana siguiente con sesiones');
   const sid=(await s1.getAttribute('data-co')).slice(4);await s1.click();await p.waitForTimeout(200);
   {const tx=await p.textContent('#coMB');ok(['Objetivo','Duración estimada','Intensidad','Zona cardíaca','Calentamiento','Bloque principal','Recuperación','Enfriamiento'].every(x=>tx.includes(x)),'detalle de la sesión con su estructura')}
