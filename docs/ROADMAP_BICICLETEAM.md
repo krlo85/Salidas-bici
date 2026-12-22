@@ -142,7 +142,7 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2026-12-22 — Copiloto, etapas del brevet e «Integración y copiloto» (rama `claude/jolly-fermi-ktj6h7`)
+### 2026-12-22 — Copiloto, etapas del brevet e «Integración y copiloto» (publicado en app-v120)
 - **Brevet** (`docs/COPILOTO.md` §4.3): en vivo avisa el próximo control a 5 km, con la hora de llegada y la de cierre, y al llegar; y
   cada 25 km el estado respecto del plan con la llegada estimada. Reusa el plan del brevet, sin cálculos nuevos.
 - **Integración y copiloto** (§4.4): nueva fila en Ajustes con el estado de GPS, voz, audífonos, sensores, BSC200, sincronización,

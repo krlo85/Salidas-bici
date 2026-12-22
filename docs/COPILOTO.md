@@ -94,7 +94,7 @@ del copiloto salen del GPS del teléfono. Así el BSC200 sigue grabando solo, si
 - Los avisos existentes no cambian de redacción; la categoría se reconoce por el texto. Una sola cola de voz (`say()`).
 - **Pendiente de prueba física**: volumen y voz con audífonos Bluetooth y con el altavoz, e interrupciones (llamada, otra app).
 
-## 4.3 Etapa E hecha (2026-12-22): copiloto del brevet
+## 4.3 Etapa E publicada (2026-12-22, app-v120): copiloto del brevet
 
 - `brCopilot` en `js/brevet/brevet.js`, llamado desde `brTick` (ya corre en vivo). Lee el plan que calcula `brNow`; no calcula nada nuevo:
   - próximo control a 5 km, con la hora estimada de llegada y la de cierre ACP («El control del km 70 está a 5 kilómetros. Llegas a las
@@ -103,7 +103,7 @@ del copiloto salen del GPS del teléfono. Así el BSC200 sigue grabando solo, si
 - Usa los interruptores de avisos del brevet («Controles» y «Plan»); los controles suenan siempre, el estado es «Avance de la ruta».
 - Los avisos de comer y beber del brevet («Brevet: come unos…») quedan en la categoría «Comida y agua».
 
-## 4.4 Etapa D/G hecha (2026-12-22): «Integración y copiloto»
+## 4.4 Etapa D/G publicada (2026-12-22, app-v120): «Integración y copiloto»
 
 - Ajustes → «Integración y copiloto» (`js/navigation/integration.js`): estado del GPS (señal y precisión durante la salida; permiso en
   la web), voz, audífonos, sensores Bluetooth, BSC200 (estado, batería y último uso), sincronización, energía y último error.
