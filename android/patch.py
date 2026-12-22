@@ -29,7 +29,10 @@ if 'BiciUsbPlugin' not in ma:
     ma=re.sub(r'class MainActivity extends BridgeActivity\s*\{\s*\}','class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(BiciUsbPlugin.class);\n        registerPlugin(BiciBatteryPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}',ma)
     open(f'{jd}/MainActivity.java','w').write(ma)
 run=os.environ.get('GITHUB_RUN_NUMBER','1')
+# android/BETA: número de la beta (1 → «1.124-beta1»); sin ese archivo la versión queda como antes («1.124»)
+beta=open('BETA').read().strip() if os.path.exists('BETA') else ''
+ver=f'1.{run}'+(f'-beta{beta}' if beta else '')
 g=open('android/app/build.gradle').read()
-g=re.sub(r'versionCode \d+',f'versionCode {run}',g);g=re.sub(r'versionName "[^"]*"',f'versionName "1.{run}"',g)
+g=re.sub(r'versionCode \d+',f'versionCode {run}',g);g=re.sub(r'versionName "[^"]*"',f'versionName "{ver}"',g)
 open('android/app/build.gradle','w').write(g)
-print('Proyecto ajustado, versión 1.'+run)
+print('Proyecto ajustado, versión '+ver)

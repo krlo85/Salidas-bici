@@ -121,3 +121,15 @@ jobs:
           gh release create "app-v${GITHUB_RUN_NUMBER}" BiciCleteam.apk SalidasBici.apk --latest \
             --title "BiciCleteam · versión 1.${GITHUB_RUN_NUMBER}" \
             --notes "App Android BiciCleteam. Descarga BiciCleteam.apk e instálala en tu teléfono. Si tenías una versión anterior a la firma nueva: exporta el respaldo en ⚙ Ajustes → Configuración → Respaldo, desinstálala, instala esta e importa el respaldo (ver android/FIRMA.md)."
+      # Versión beta fija: la primera compilación con un número nuevo en android/BETA crea la release «beta-N», que no se vuelve a
+      # tocar (las siguientes solo crean app-vNN). No se marca como «latest»: el link de siempre sigue entregando la más nueva.
+      - name: Guardar la versión beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f android/BETA ] || exit 0
+          B="beta-$(tr -d ' \r\n' < android/BETA)"
+          if gh release view "$B" > /dev/null 2>&1; then echo "$B ya existe: no se modifica"; exit 0; fi
+          gh release create "$B" BiciCleteam.apk --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "BiciCleteam · Beta ${B#beta-}" \
+            --notes "Versión beta fija (compilación app-v${GITHUB_RUN_NUMBER}). Este APK no cambia; la versión más nueva está en app-vNN."

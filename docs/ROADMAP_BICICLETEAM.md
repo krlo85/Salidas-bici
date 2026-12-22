@@ -142,6 +142,13 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Versión Beta 1 (rama `claude/beta-1`)
+- **Pedido del usuario**: «Compila todo y deja lo que tengo hasta ahora como la versión beta».
+- Incluye todo lo que hay en `main` hasta `06423e3` (app-v123, con la clave de Mapbox ya cargada). Fuera de la beta: ramas `claude/ofm-fix` y `claude/ofm-diag` (OpenFreeMap, descartado) y `claude/ia-roadmap` (solo diseño).
+- **Cambio**: `android/BETA` guarda el número de la beta; `android/patch.py` lo suma al nombre de la versión (`1.NNN-beta1`); Ajustes muestra «Versión Beta 1» (`#appVer`); «App Android» crea una sola vez la release fija `beta-1` (prerelease, no «latest») con su etiqueta de git para volver a este punto.
+- Para la siguiente beta: cambiar el número en `android/BETA` y el texto de `#appVer`.
+- Pendiente: prueba en el teléfono. No está «Validado».
+
 ### 2026-12-22 — Compartir mi ubicación (estilo «ubicación en línea»), rama `claude/jolly-fermi-ktj6h7`
 - **Pedido del usuario**: una función de ubicación en línea con mapas claros, centrada en «cómo me ve en el mapa la persona a la que
   le compartí mi ubicación». Diseño de 3 pantallas aprobado («sí, constrúyelo y publica»); el «Círculo» de familia quedó para después.
