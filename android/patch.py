@@ -22,11 +22,12 @@ for d in os.listdir('res'):
 # complemento nativo propio «BiciUsb» (USB OTG del ciclocomputador, docs/BSC200.md): se copia al paquete de la app y se registra
 pkg=json.load(open('capacitor.config.json'))['appId'];jd=f'{A}/java/'+pkg.replace('.','/')
 # y «BiciBattery» (nivel de batería para el monitor de energía, docs/COPILOTO.md): solo lectura, sin permisos nuevos
-for pl in ('BiciUsbPlugin','BiciBatteryPlugin'):shutil.copy(f'native/{pl}.java',f'{jd}/{pl}.java')
+# y «BiciDrive» (permiso de Google Drive para el respaldo, docs/DRIVE.md): usa Google Play Services
+for pl in ('BiciUsbPlugin','BiciBatteryPlugin','BiciDrivePlugin'):shutil.copy(f'native/{pl}.java',f'{jd}/{pl}.java')
 ma=open(f'{jd}/MainActivity.java').read()
 if 'BiciUsbPlugin' not in ma:
     if not re.search(r'class MainActivity extends BridgeActivity\s*\{\s*\}',ma):sys.exit('MainActivity.java cambió: revisa patch.py antes de registrar BiciUsb')
-    ma=re.sub(r'class MainActivity extends BridgeActivity\s*\{\s*\}','class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(BiciUsbPlugin.class);\n        registerPlugin(BiciBatteryPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}',ma)
+    ma=re.sub(r'class MainActivity extends BridgeActivity\s*\{\s*\}','class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(BiciUsbPlugin.class);\n        registerPlugin(BiciBatteryPlugin.class);\n        registerPlugin(BiciDrivePlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}',ma)
     open(f'{jd}/MainActivity.java','w').write(ma)
 run=os.environ.get('GITHUB_RUN_NUMBER','1')
 # android/BETA: número de la beta (1 → «1.124-beta1»); sin ese archivo la versión queda como antes («1.124»)
@@ -34,5 +35,9 @@ beta=open('BETA').read().strip() if os.path.exists('BETA') else ''
 ver=f'1.{run}'+(f'-beta{beta}' if beta else '')
 g=open('android/app/build.gradle').read()
 g=re.sub(r'versionCode \d+',f'versionCode {run}',g);g=re.sub(r'versionName "[^"]*"',f'versionName "{ver}"',g)
+dep='com.google.android.gms:play-services-auth:22.0.0'
+if dep not in g:
+    g,k=re.subn(r'\ndependencies \{\n',f'\ndependencies {{\n    implementation "{dep}"\n',g,count=1)
+    if not k:sys.exit('build.gradle cambió: no se pudo agregar play-services-auth')
 open('android/app/build.gradle','w').write(g)
 print('Proyecto ajustado, versión '+ver)

@@ -73,7 +73,7 @@ docs/                 DRIVE.md, STRAVA.md, RENDIMIENTO.md, CICLOCOMPUTADOR.md, R
 | Overpass (OpenStreetMap) | agua, puntos de interés, puertos con nombre | varios servidores alternativos |
 | Esri World Imagery / Mapzen-AWS | imagen satelital y relieve del vuelo 3D | |
 | MQTT público | grupo en vivo (posiciones cifradas) | |
-| Google Drive (OAuth) | respaldo automático | **no operativo**: `GDRIVE_CLIENT_ID` vacío (ver `docs/DRIVE.md`) |
+| Google Drive | respaldo automático (app Android, complemento `BiciDrive`) | falta registrar la app en Google Cloud (ver `docs/DRIVE.md`) |
 | Strava API vía Cloudflare Worker | subida directa | **no operativo**: `STRAVA_CLIENT_ID` y `STRAVA_WORKER` vacíos; se usa el método manual (GPX) |
 | GitHub Pages / Releases | publicación web y APK | |
 
@@ -141,6 +141,13 @@ una parte «avanzada» pendiente; se registran por separado.
 
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
+
+### 2026-12-22 — Respaldo en Google Drive desde el APK (rama `claude/beta-1`)
+- **Pedido del usuario**: mejora 8 del estudio («y de las mejoras la 8 y publicas»).
+- **Problema**: el respaldo en Drive existía solo para la web y sin ID de cliente; en el APK Google no deja iniciar sesión dentro del WebView. Además, conectar un teléfono nuevo habría reemplazado el respaldo de Drive por uno vacío.
+- **Cambio**: complemento nativo propio `BiciDrive` (Google Play Services, permiso `drive.appdata`); subida por partes (`resumable`, sin el límite de 5 MB); `gdRisk` impide pisar un respaldo de otro equipo o con más salidas; pendiente con reintento; nunca sube mientras se navega; con Drive conectado no se abre «Compartir».
+- **Dependencia nueva**: `com.google.android.gms:play-services-auth:22.0.0` (la agrega `patch.py`). «Comprobar APK» ahora corre también al subir ramas `claude/**`.
+- **Pruebas**: `tests/integration/drive.test.js` (6, con Google simulado). **No probado con Google real ni en un teléfono.** Falta que el usuario registre la app en Google Cloud (docs/DRIVE.md).
 
 ### 2026-12-22 — «Mapa sin señal» no funcionaba con Mapbox (rama `claude/beta-1`)
 - **Causa** (revisión del código): se guardaba la tesela sin `@2x`, pero el teléfono la pedía con `@2x`, y `tKey` solo lo quitaba en direcciones `.png`: nunca coincidían. Además, sin red la capa pasaba a OpenStreetMap a los 3 errores y dejaba de usar lo guardado.

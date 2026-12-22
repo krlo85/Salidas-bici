@@ -4,6 +4,9 @@ name: Comprobar APK
 on:
   pull_request:
     paths: ['android/**', '.github/workflows/apk-check.yml', '.github/workflows/android.yml']
+  push:
+    branches: ['claude/**']
+    paths: ['android/**', '.github/workflows/apk-check.yml', '.github/workflows/android.yml']
 permissions:
   contents: read
 concurrency:
@@ -38,6 +41,7 @@ jobs:
           npx cap sync android
           grep -q 'registerPlugin(BiciUsbPlugin.class)' android/app/src/main/java/cl/krlo85/salidasbici/MainActivity.java
           grep -q 'registerPlugin(BiciBatteryPlugin.class)' android/app/src/main/java/cl/krlo85/salidasbici/MainActivity.java
+          grep -q 'registerPlugin(BiciDrivePlugin.class)' android/app/src/main/java/cl/krlo85/salidasbici/MainActivity.java
       # igual que «App Android» (assembleRelease, con su revisión lint), pero sin firmar: no hace falta la clave
       - name: Compilar APK de prueba (sin firmar)
         working-directory: android/android
