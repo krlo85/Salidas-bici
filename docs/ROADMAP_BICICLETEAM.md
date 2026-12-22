@@ -142,6 +142,12 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Ajustes: engranaje y botón de Drive (rama `claude/jolly-fermi-ktj6h7`)
+- **Pedido del usuario** (captura): en Ajustes el engranaje flotante tapaba la fila «Seguridad» al bajar, y «Recuperar de Drive» se
+  cortaba («Recuperar de D…»). Ahora el engranaje no aparece dentro de Ajustes (se vuelve con la barra de abajo) y los botones de
+  Drive pasan a dos líneas si no caben (`css/base/design-system.css`).
+- **Pruebas**: nueva `tests/e2e/ajustes.js` (claro y oscuro, Drive conectado como en Android, simulado); falla con el código anterior.
+
 ### 2026-12-22 — Política de privacidad
 - Página `privacidad.html` en la web, aprobada por el usuario: Google la exige para publicar el permiso de Drive. **Si la app suma un servicio externo, un dato o un permiso nuevo, hay que actualizarla.**
 - No cambia el código de la app.
