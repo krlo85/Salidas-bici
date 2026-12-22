@@ -12,7 +12,10 @@ function wcCheck(T,SG,RW,sp){const n=T.length-1,raw=RW.length===n&&n>0,ok=raw||S
   for(let k=0;k<n;k++){const l=hav(T[k],T[k+1]),w=raw?lpWay(RW[k],sp):wcSeg(SG[k],sp);if(w!=='ok'){if(w==='no')no+=l;else mal+=l;const why=wcWhy(raw?RW[k]:'',SG[k]),q=R[R.length-1];if(q&&q.w===w&&q.why===why&&d-q.b<60){q.b=d+l;q.j=k+1;q.len+=l}else R.push({w,why,a:d,b:d+l,i:k,j:k+1,len:l})}d+=l}
   return {no,mal,D:d,R:R.filter(r=>r.len>=(r.w==='no'?20:80)),warn:no>50||mal>300}}
 const wcKm=m=>m<1000?Math.round(m/10)*10+' m':nf(m/1000,1)+' km';
-function wcPaint(){const B=$('#wcBox');if(!B)return;const X=nav||track.length<2?null:wcCheck(track,seg,segRaw,sport);wcRes=X;WC_LY.clearLayers();if(!X||!X.warn){B.hidden=true;B.innerHTML='';return}
+function wcPaint(){const B=$('#wcBox');if(!B)return;const X=nav||track.length<2?null:wcCheck(track,seg,segRaw,sport);wcRes=X;WC_LY.clearLayers();
+  /* ruteo de reserva o línea recta: no hay datos del camino; se dice, en vez de callar */
+  if(!X&&!nav&&track.length>1&&!imported&&(src==='osrm'||src==='recta')){B.hidden=false;B.innerHTML='<b>No pude revisar el tipo de camino</b><small>El servicio principal no respondió, así que esta ruta podría pasar por senderos o lugares no aptos para tu bici.</small><button id="wcRe">Calcular de nuevo</button>';$('#wcRe').onclick=()=>recompute();return}
+  if(!X||!X.warn){B.hidden=true;B.innerHTML='';return}
   const G={};X.R.forEach(r=>{const g=G[r.why]||(G[r.why]={w:r.w,len:0,at:[]});g.len+=r.len;g.at.push(r.a)});const L_=Object.entries(G).sort((a,b)=>(b[1].w==='no')-(a[1].w==='no')||b[1].len-a[1].len);
   X.R.forEach(r=>L.polyline(track.slice(r.i,r.j+1).map(p=>[p[0],p[1]]),{color:r.w==='no'?'#d7263d':'#f2b134',weight:7,dashArray:'2 10',opacity:.95}).bindPopup(`${esc(r.why[0].toUpperCase()+r.why.slice(1))} · ${wcKm(r.len)}`).addTo(WC_LY));
   B.hidden=false;B.innerHTML=`<b>Ojo: ${X.no>50?'hay partes donde no se puede pasar en bici':'hay partes poco aptas para tu bici ('+SPORTS[sport].n+')'}</b><ul>${L_.slice(0,4).map(([w,g])=>`<li>${esc(w)}: ${wcKm(g.len)}, desde el km ${g.at.slice(0,3).map(a=>nf(a/1000,1)).join(', ')}${g.at.length>3?' y otros':''}</li>`).join('')}</ul><small>Están marcadas con puntos en el mapa.</small>${imported||wps.length<2?'':'<button id="wcFix">Buscar una ruta más apta</button>'}`;
