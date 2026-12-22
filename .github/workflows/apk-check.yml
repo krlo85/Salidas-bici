@@ -37,6 +37,7 @@ jobs:
           python3 patch.py
           npx cap sync android
           grep -q 'registerPlugin(BiciUsbPlugin.class)' android/app/src/main/java/cl/krlo85/salidasbici/MainActivity.java
+          grep -q 'registerPlugin(BiciBatteryPlugin.class)' android/app/src/main/java/cl/krlo85/salidasbici/MainActivity.java
       # igual que «App Android» (assembleRelease, con su revisión lint), pero sin firmar: no hace falta la clave
       - name: Compilar APK de prueba (sin firmar)
         working-directory: android/android

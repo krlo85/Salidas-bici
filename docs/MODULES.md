@@ -29,6 +29,8 @@ Orden de carga (el mismo del script original):
 16. js/backup/backup.js
 17. js/routing/extras.js
 17a. js/navigation/copilot.js (Smart Copilot: consejos en navegación; solo escucha navBus y habla con say())
+17b. js/navigation/energy.js (energía: batería con el complemento nativo `BiciBattery` o `getBattery`, consumo observado, avisos
+    al 30/20/10 %, modos Normal/Brevet/Autonomía máxima; nav.js le consulta `enKeepScreen`, `enDrawOk` y `enSayOk`; no toca el GPS)
 18. js/share/share.js
 19. js/activities/fly3d.js
 20. js/activities/photos.js

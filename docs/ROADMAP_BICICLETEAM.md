@@ -142,6 +142,15 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Copiloto, etapa de batería: monitor, avisos y modos de energía (rama `claude/jolly-fermi-ktj6h7`)
+- **Hecho** (detalle en `docs/COPILOTO.md` §4.1): complemento nativo «BiciBattery» (la app Android no podía leer la batería);
+  monitor en Ajustes → Navegación → «Energía y batería» (batería, consumo observado, autonomía, temperatura); avisos de batería al
+  30/20/10 % con la autonomía medida; modos Normal / Brevet / Autonomía máxima (también en «Más ▾ → Energía»); indicador «Autonomía».
+  El GPS y la grabación no cambian en ningún modo.
+- **Pruebas**: nueva `tests/e2e/energia.js` (consumo exacto 10 %/h con datos conocidos, avisos una sola vez, voz filtrada, mapa cada
+  10 s, GPS intacto); regresión `cc brevet sim copilot ui` pasa; validación rápida 165 OK. Java compilado contra Android 16.
+- **Pendiente**: prueba en el teléfono (lectura real de la batería, pantalla apagada, prueba de 4 h).
+
 ### 2026-12-22 — «Tu mapa» en azul y filas de «Veces que subiste este segmento» (rama `claude/jolly-fermi-ktj6h7`)
 - **Tu mapa** (Performance; captura del usuario: «no se identifica»): los recorridos iban en naranjo y se confundían con las calles
   naranjas del mapa. Ahora van en **azul con borde blanco**; donde pasan varias salidas el azul se ve más intenso. Texto: «lo más

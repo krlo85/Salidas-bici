@@ -65,6 +65,22 @@ del copiloto salen del GPS del teléfono. Así el BSC200 sigue grabando solo, si
 - **H. Documentación y pruebas**: pruebas automáticas por etapa; la prueba de autonomía de 4 h y las de audífonos, pantalla apagada
   y BSC200 solo las puede hacer el usuario y no se marcan como aprobadas sin su resultado.
 
+## 4.1 Etapa B+F hecha (2026-12-22, rama `claude/jolly-fermi-ktj6h7`): batería y modos de energía
+
+- `android/native/BiciBatteryPlugin.java` («BiciBattery»): lee el estado de batería que Android deja disponible (nivel, carga,
+  temperatura, corriente si la informa). Sin permisos nuevos; registrado por `android/patch.py`; «Comprobar APK» revisa el registro.
+- `js/navigation/energy.js`: lectura cada 60 s durante la navegación; consumo observado (%/h, regresión sobre lecturas sin cargar,
+  desde 15 min y 1 % de baja); autonomía = nivel ÷ consumo; avisos al 30, 20 y 10 % una vez cada uno (voz + pantalla).
+- Modos (Ajustes → Navegación → «Energía y batería», o «Más ▾ → Energía» al navegar):
+  - **Normal**: como siempre.
+  - **Brevet**: deja apagar la pantalla y redibuja el mapa cada 3 s.
+  - **Autonomía máxima**: pantalla apagada, mapa cada 10 s solo si se ve, sin animaciones, voz solo para giros, fuera de ruta,
+    comida, controles y batería.
+  - El GPS y la grabación no cambian en ningún modo (prueba `energia`).
+- Indicador nuevo «Autonomía» en las pantallas de datos.
+- **Pendiente de prueba física**: que la batería se lea en el teléfono, que con la pantalla apagada siga grabando (depende del
+  ahorro de batería del fabricante) y la prueba de autonomía de 4 h comparada con una salida en modo Normal.
+
 ## 5. Riesgos
 
 - Apagar la pantalla durante la navegación depende del fabricante (ahorro de batería agresivo de Xiaomi/Oppo, etc.). Ya existe el

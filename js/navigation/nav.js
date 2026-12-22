@@ -13,7 +13,7 @@ async function capLang(){if(ttsLang)return ttsLang;try{const r=await NP.TextToSp
 /* voz: fila propia para que no se atrase. Un aviso que esperó más de 8 s se descarta (ya no corresponde a donde vas) y los urgentes (giros, curvas, fuera de ruta) pasan adelante. */
 let sayQ=[],sayBusy=false;
 const sayUrgent=t=>/^(Gira|En \d|Mantente|Atención|Curva|Fuera|Vuelve|Toma la)/i.test(t);
-function say(t){if(!nav||!nav.voice||!t)return;const it={t,at:Date.now(),u:sayUrgent(t)};
+function say(t){if(!nav||!nav.voice||!t)return;if(typeof enSayOk==='function'&&!enSayOk(t))return;const it={t,at:Date.now(),u:sayUrgent(t)};
   if(it.u){sayQ=sayQ.filter(x=>x.u);const i=sayQ.findIndex(x=>!x.u);sayQ.unshift(it)}else sayQ.push(it);
   if(sayQ.length>4)sayQ=sayQ.slice(-4);sayPump()}
 function sayPump(){if(sayBusy)return;const now=Date.now();sayQ=sayQ.filter(x=>now-x.at<8000);const it=sayQ.shift();if(!it)return;sayBusy=true;
@@ -48,7 +48,9 @@ function cue(kind){const a=ALERTS[kind]||ALERTS.group;tones(a.n);vib(a.v)}
 const navBus={L:{},on(t,f){(this.L[t]=this.L[t]||[]).push(f);return()=>{this.L[t]=(this.L[t]||[]).filter(x=>x!==f)}},
   emit(t,x){const fs=(this.L[t]||[]).concat(this.L['*']||[]);if(!fs.length)return;const ev={...x,d:nav.d,t:Date.now()};fs.forEach(f=>{try{f(ev,t)}catch(e){console.warn('navBus',t,e)}})}};
 function alertNav(t,kind,info){navBus.emit(info&&info.ev||kind||'group',{text:t,kind:kind||'group',...info});say(t);cue(kind||'group');const n=$('#navTop');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
-async function wake(){try{if(!nav)return;if(CAP){await NP.KeepAwake.keepAwake();return}if('wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
+async function wake(){try{if(!nav)return;/* modos Brevet y Autonomía máxima (energy.js): se deja apagar la pantalla; el GPS sigue en segundo plano */
+  if(typeof enKeepScreen==='function'&&!enKeepScreen()){if(CAP)await NP.KeepAwake.allowSleep();else if(nav.wake){nav.wake.release();nav.wake=null}return}
+  if(CAP){await NP.KeepAwake.keepAwake();return}if('wakeLock' in navigator)nav.wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(nav&&document.visibilityState==='visible')wake()});
 function project(P,all){
   const n=track.length,cl=Math.cos(P[0]*Math.PI/180),M=111320;let best={off:1e9,k:0,d:0};
@@ -137,7 +139,7 @@ function onPos(lat,lng,spd,hdg,sim,alt,acc){
   nav.last={p:P,t:now};
   if(grp)grpSelf(P,spd);if(live)liveSelf();
   meM.setLatLng(P);const el=meM.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdg}deg)`;rotTo(nav.hdg);meUpd(P,acc,sim);
-  if(nav.follow&&!saver)followTo(P,sim);
+  if(nav.follow&&!saver&&(sim||typeof enDrawOk!=='function'||enDrawOk()))followTo(P,sim);
   if(!sim)record(P,spd,now);
   if(nav.rerouting){updData();return}
   if(nav.free){nav.d=nav.rec.dist;nav.off=0;updNav();return}
@@ -428,7 +430,8 @@ const FIELDS={
   pwa:{n:'Potencia prom.',f:()=>nav.rec.pwN?Math.round(nav.rec.pwS/nav.rec.pwN)+'<small>W</small>':sens.dev.pw?'–':NA('sin sensor')},
   pwm:{n:'Potencia máx.',f:()=>nav.rec.pwM?nav.rec.pwM+'<small>W</small>':sens.dev.pw?'–':NA('sin sensor')},
   hzd:{n:'Tiempo por zona',f:()=>{const t=hrTimes(nav.rec.pts);if(!t.tot)return sens.dev.hr?'–':NA('sin sensor');return `<span class="hzmini">${t.z.map((v,i)=>`<i style="flex:${v||0};background:${ZC[i]}"></i>`).join('')}</span><small>${t.z.map((v,i)=>Math.round(v/t.tot*100)).join('·')} %</small>`}},
-  bat:{n:'Batería',f:()=>batLv==null?NA('no disponible'):batLv+'<small>%</small>'}};
+  bat:{n:'Batería',f:()=>batLv==null?NA('no disponible'):batLv+'<small>%</small>'},
+  bata:{n:'Autonomía',f:()=>{const a=typeof enAuto==='function'?enAuto():null;return a==null?(batLv==null?NA('no disponible'):NA('midiendo')):enH(a).replace(' min','<small>min</small>').replace(' h ','<small>h</small> ')}}};
 /* batería del teléfono, si el sistema la informa (en la app Android, el WebView suele no hacerlo) */
 let batLv=null;try{navigator.getBattery&&navigator.getBattery().then(b=>{const u=()=>batLv=Math.round(b.level*100);u();b.addEventListener('levelchange',u)}).catch(()=>{})}catch(e){}
 /* subida acumulada por muestra, con el mismo suavizado y umbral que el plan (stats), para que "Subida restante" calce con la subida total */

@@ -49,6 +49,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | (integración) bc200 | importar salidas FIT/GPX del ciclocomputador (`tests/integration/bc200.test.js`, FIT generados por `tests/lib/fit-make.js`) |
 | sim | «Simular navegación» desde el menú ⋮ de una ruta planificada |
 | rvinfo | vista de salida: datos del punto bajo el perfil, sin globo sobre el mapa; zonas de pulso en una línea cada una |
+| energia | modos de energía, monitor de batería, consumo observado, avisos 30/20/10 % una vez, voz filtrada en Autonomía máxima, GPS intacto |
 | mc | gráfico combinado de la salida: series encendidas/apagadas con los botones, doble toque al mapa, deslizar marca el punto |
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |
 | cmp2 / tr / tr2 | comparador, carga y fatiga, respaldo |

@@ -58,7 +58,7 @@
     <div class="gchip" id="nGroup" hidden></div><div class="gchip" id="nGhost" hidden></div><div class="gchip cop" id="nCop" role="status" aria-live="polite" hidden></div>
     <div class="dots" id="nDots"></div>
     <div class="b"><button id="nBack" class="pri wide" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> Volver a la ruta</button><button id="nCenter"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg> Centrar</button><button id="nMore" aria-expanded="false" aria-controls="nMoreBox">Más ▾</button><button class="sos" id="nSos">SOS</button><button class="pri" id="nStop" aria-label="Terminar (mantén presionado)"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg> Terminar</button></div>
-    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nVoice">Voz: sí</button><button id="nCopB">Copiloto: sí</button><button id="nSim" hidden>Simular</button></div>
+    <div class="nmore" id="nMoreBox" hidden><button id="nLive"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Sígueme en vivo</button><button id="nVoice">Voz: sí</button><button id="nCopB">Copiloto: sí</button><button id="nEnB">Energía: Normal</button><button id="nSim" hidden>Simular</button></div>
   </div>
 </div>
 
@@ -231,6 +231,10 @@
     <label class="lsw"><span>Tonos de aviso<small>Cada aviso suena y vibra distinto: subida (3 largas), giro (2 cortas), fuera de ruta (larga), comer (4 cortas)</small></span><input type="checkbox" id="toneOn" checked></label>
     <button id="toneTest" style="width:100%;margin:4px 0 8px">Probar los avisos</button>
     <button id="batTipB" style="width:100%;margin:0 0 8px">Grabar con la pantalla apagada: ajustes del teléfono</button>
+    <div class="enbox"><h3 class="sub">Energía y batería</h3><label for="enMode">Modo de energía al navegar</label><select id="enMode"><option value="normal">Normal</option><option value="brevet">Brevet</option><option value="max">Autonomía máxima</option></select>
+    <p class="note" id="enDesc"></p><div class="enmon" id="enMon"></div><button id="enRef" style="width:100%;margin:6px 0 8px">Actualizar batería</button>
+    <label class="lsw"><span>Avisos de batería<small>Por voz y en pantalla al 30, 20 y 10 % mientras navegas, con la autonomía medida en la salida</small></span><input type="checkbox" id="enAl" checked></label>
+    <p class="note">En ningún modo se cambia el GPS ni la grabación. La autonomía se calcula con el consumo medido en la salida (desde 15 minutos), no con cifras fijas.</p></div>
     <label class="lsw"><span>Vista de subida<small>Al llegar a una subida, la muestra en tramos de 500 m con su pendiente y te avisa los cambios</small></span><input type="checkbox" id="cproOn" checked></label>
     <label class="lsw" style="display:none" aria-hidden="true"><span>Mapa claro de día al navegar<small>Se lee mejor a pleno sol; al terminar vuelve tu mapa</small></span><input type="checkbox" id="dayOn" checked></label>
     <label class="lsw"><span>Botón Simular<small>Para probar una ruta sin moverte (en Navegar → Más). Activado de fábrica</small></span><input type="checkbox" id="simOn"></label></div>
@@ -378,6 +382,7 @@
 <script src="js/backup/backup.js?v=__APPV__"></script>
 <script src="js/routing/extras.js?v=__APPV__"></script>
 <script src="js/navigation/copilot.js?v=__APPV__"></script>
+<script src="js/navigation/energy.js?v=__APPV__"></script>
 <script src="js/share/share.js?v=__APPV__"></script>
 <script src="js/activities/fly3d.js?v=__APPV__"></script>
 <script src="js/activities/photos.js?v=__APPV__"></script>
