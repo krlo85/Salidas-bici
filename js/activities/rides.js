@@ -85,6 +85,7 @@ function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=S
   const sec=(id,t,inner)=>`<section class="rvsec" id="rvs-${id}"><button class="rvsh2" data-full="${id}"><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${inner}</section>`;
   const chart=k=>`<div class="ch rvch" data-full="${k}"><div class="chh"><b></b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`;
   const tabs=[['ruta','Ruta']],out=[];
+  if(done&&mcHas(S)){tabs.push(['mc','Gráfico']);out.push(sec('mc','Gráfico combinado',mcChips(S)+`<div class="ch rvch mcch" data-full="mc"><div class="chh"><b></b><small></small></div><div class="fig2"><svg data-k="mc"></svg></div></div>`))}
   if(has('e')){tabs.push(['e','Desnivel +']);out.push(sec('e','Desnivel +',chart('e')+`<div class="rvk rvk2">${k2('Ascenso',Math.round(up).toLocaleString('es-CL')+' m')}${k2('Descenso',Math.round(dn).toLocaleString('es-CL')+' m')}</div><button class="rvadd" id="alOpenB">${ic('climb')} Análisis altimétrico completo</button>`))}
   if(has('v')){const v=vals('v');tabs.push(['v','Velocidad']);out.push(sec('v','Velocidad',chart('v')+`<div class="rvk rvk2">${k2('Media',nf((M?M.dist:D)/((M?M.moving:A.moving)||1)*3.6,1)+' km/h')}${k2('Máxima',nf(A.vmax||Math.max(...v),1)+' km/h')}</div>`))}
   /* frecuencia cardíaca y cadencia siempre en las salidas hechas (con aviso si no hay sensor); potencia solo si hay datos */
@@ -100,7 +101,7 @@ function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=S
     out.push(`<section class="rvsec"><button class="rvsh2" id="rvAnl"><span>Análisis completo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><p class="note" style="margin:0">Parciales por kilómetro, zonas de pulso y planificado vs. real.</p></section>`)}
   $('#rvTabs').innerHTML=tabs.map(([k,n],i)=>`<button role="tab" data-sec="${k}" aria-selected="${i===0}">${n}</button>`).join('');
   $('#rvBody').innerHTML=out.join('');$('#rvNote').textContent='';
-  requestAnimationFrame(()=>$('#rvBody').querySelectorAll('svg[data-k]').forEach(el=>{const k=el.dataset.k,c=RVCH.find(x=>x[0]===k);anlChart(el,S,k,c[2],c[3],c[4]);
+  requestAnimationFrame(()=>$('#rvBody').querySelectorAll('svg[data-k]').forEach(el=>{const k=el.dataset.k;if(k==='mc')mcChart(el,S,true);else{const c=RVCH.find(x=>x[0]===k);anlChart(el,S,k,c[2],c[3],c[4])}
     /* doble toque en un gráfico abre el mapa a pantalla completa con ese gráfico; un toque o deslizar no lo abre (pedido del usuario, 2026-12-20) */
     el.onpointermove=null;el.onpointerleave=null;el.onpointerdown=null;el.style.touchAction='auto';dblTap(el,()=>{rvK=k;rvFull(true)},'Toca dos veces el gráfico para ver el detalle')}));
   $('#rvBody').querySelectorAll('.rvph2 [data-pid]').forEach(async b=>{const u=await photoSrc(b.dataset.pid);if(u)b.style.backgroundImage=`url(${u})`;b.onclick=()=>openPhoto(b.dataset.pid)});
@@ -124,7 +125,7 @@ $('#rvShare').onclick=()=>{const r=load().find(x=>x.id===rvId);if(!r)return;if(r
 /* mapa a pantalla completa con panel de gráficos abajo (como Komoot): desnivel, velocidad, pulso… */
 const RVCH=[['e','Desnivel','m',0],['v','Perfil de velocidad','km/h',1],['hr','Frecuencia cardíaca','ppm',0],['cad','Cadencia','rpm',0],['pw','Potencia','W',0]].map(([k,n,u,d])=>[k,n,MCK[k],u,d]);
 let rvK='e';
-function rvKeys(){const S=rvS||[],r=load().find(x=>x.id===rvId),done=!!(r&&r.done&&r.act);return RVCH.filter(([k])=>S.filter(p=>p[k]!=null).length>1||(done&&(k==='hr'||k==='cad')))}
+function rvKeys(){const S=rvS||[],r=load().find(x=>x.id===rvId),done=!!(r&&r.done&&r.act);return (done&&mcHas(S)?[['mc','Gráfico combinado','','',0]]:[]).concat(RVCH.filter(([k])=>S.filter(p=>p[k]!=null).length>1||(done&&(k==='hr'||k==='cad'))))}
 function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=true;return}$('#rvPan').hidden=false;if(!ks.some(c=>c[0]===rvK))rvK=ks[0][0];
   const sel=$('#rvSel');sel.innerHTML=ks.map(([k,n])=>`<option value="${k}"${k===rvK?' selected':''}>${n}</option>`).join('');$('#rvPrev').disabled=$('#rvNext').disabled=ks.length<2;
   const [k,n,c,u,dec]=ks.find(x=>x[0]===rvK),r=load().find(x=>x.id===rvId)||{},A=r.act,D=S[S.length-1].d||0;
@@ -138,6 +139,10 @@ function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=
   $('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(hm,'h','Tiempo')+(k==='e'?st('+'+up,'m','Desnivel')+st('~'+nf(km?up/km*100:0,1),'%','Pendiente prom.'):st(vals.length?nf(avg,dec):'–',u,n+' prom.')+st(mx!=null?nf(mx,dec):'–',u,'Máxima'));
   const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
   const nd=$('#rvNoData');if(nd)nd.remove();$('#rvPGpx').hidden=!(r.act&&r.act.pts&&r.act.pts.length>1);
+  /* gráfico combinado: desnivel de fondo y las líneas encendidas; deslizar marca el punto en el mapa */
+  const mcb=$('#rvMcB');if(mcb)mcb.remove();
+  if(k==='mc'){$('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(hm,'h','Tiempo')+st('+'+up,'m','Desnivel')+st(sec?nf(km/sec*3.6,1):'–','km/h','Vel. media');
+    el.closest('.ch').insertAdjacentHTML('beforebegin',`<div id="rvMcB">${mcChips(S)}</div>`);mcChart(el,S);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
   if(!vals.length){el.closest('.ch').hidden=true;$('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(tm,'','Tiempo');el.closest('.ch').insertAdjacentHTML('afterend',`<div class="rvnone" id="rvNoData">${k==='hr'?'♥':'⟳'}<p>Sin datos de ${n.toLowerCase()} en esta salida.<small>Conecta un ${k==='hr'?'pulsómetro':'sensor de cadencia'} en Ajustes → Configuración → Sensores Bluetooth.</small></p></div>`);$('#rv').style.setProperty('--rvph',$('#rvPan').offsetHeight+'px');return}
   anlChart(el,S,k,c,u,dec,k==='e'?{gray:true,climbs:findClimbsIn(S.filter(p=>p.e!=null).map(p=>({...p,sg:p.sg||0}))),name:()=>'Subida'}:null);
   /* desnivel en gris detrás de los otros gráficos */

@@ -24,7 +24,11 @@ ok(n===11,'200 km en tramos de 20 km y cortes en los controles: '+n);
 await p.click('[data-br="sc:cons"]');await p.waitForTimeout(200);ok(await p.getAttribute('[data-br="sc:cons"]','aria-pressed')==='true','escenario conservador');await p.screenshot({path:OUT+`brevet-${theme}-tiempos.png`});
 /* Comida y agua: tolerancia propia */
 await p.click('[data-br="tab:nut"]');await p.waitForTimeout(300);await p.fill('#brn-cho','45');await p.click('[data-br-form=nut] button[type=submit]');await p.waitForTimeout(300);
-ok(/45 g\/h/.test(await p.textContent('#brB'))&&/tu tolerancia/.test(await p.textContent('#brB')),'respeta la tolerancia ingresada');await p.screenshot({path:OUT+`brevet-${theme}-comida.png`});
+ok(/45 g\/h/.test(await p.textContent('#brB'))&&/tu tolerancia/.test(await p.textContent('#brB')),'respeta la tolerancia ingresada');
+await p.locator('.brchips').scrollIntoViewIfNeeded();await p.waitForTimeout(150);
+{const ch=await p.evaluate(()=>[...document.querySelectorAll('.brchip')].map(c=>{const n=c.querySelector('.brfn'),b=c.querySelector('input').getBoundingClientRect();return {h:Math.round(c.getBoundingClientRect().height),cb:Math.round(b.width),one:n.scrollHeight<=n.clientHeight+2&&n.scrollWidth<=n.clientWidth+1}}));
+ok(ch.length>=6&&ch.every(c=>c.h<=44&&c.cb<=22&&c.one),'«Lo que llevas» compacto: filas de '+Math.max(...ch.map(c=>c.h))+' px, casilla de '+ch[0].cb+' px, nombre completo en una línea');}
+await p.screenshot({path:OUT+`brevet-${theme}-comida.png`});
 /* Controles: agregar uno */
 await p.click('[data-br="tab:ctl"]');await p.waitForTimeout(300);const c0=(await p.$$('#brB .brtb:first-of-type tbody tr')).length;
 await p.click('[data-br=cadd]');await p.waitForTimeout(200);await p.fill('#brc-km','105');await p.fill('#brc-name','Bencinera');await p.fill('#brc-stop','15');await p.click('#brMB button[type=submit]');await p.waitForTimeout(300);

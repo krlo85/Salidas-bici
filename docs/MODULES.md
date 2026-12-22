@@ -22,6 +22,8 @@ Orden de carga (el mismo del script original):
 11. js/emergency/sos.js
 12. js/navigation/orientation.js
 13. js/activities/analysis.js
+13b. js/activities/multichart.js — gráfico combinado de la salida (desnivel de fondo + velocidad, FC, cadencia y potencia con
+    botones para encender/apagar); solo dibuja con los datos de `rideS` (rvS) y marca el punto en el mapa con `anlScrub`
 14. js/strava/strava.js
 15. js/routing/ports.js
 16. js/backup/backup.js

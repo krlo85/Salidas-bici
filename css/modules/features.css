@@ -523,3 +523,9 @@ body.ccon .mzc,body.saver .mzc,body.nav .mzc{display:none}
 .igspin{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:igs 1s linear infinite;vertical-align:-1px}@keyframes igs{to{transform:rotate(360deg)}}
 .igk{margin-bottom:10px}.igwarn{border-left:3px solid #e0a100;padding-left:10px}.igerr{color:#d7263d}
 .iglog{margin-top:10px}.iglog summary{cursor:pointer;font-weight:600;padding:6px 0}.iglog ul{list-style:none;margin:0;padding:0}.iglog li{padding:6px 0;border-top:1px solid var(--line)}.iglog li small{display:block;color:var(--mute);font-size:12px}.iglog li.x b{color:#d7263d}
+/* gráfico combinado de la salida (2026-12-22): botones para encender/apagar cada serie */
+.mcchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.mcchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mute);font-size:13px;font-weight:600}
+.mcchip i{width:10px;height:10px;border-radius:50%;border:2px solid var(--mc);background:transparent}
+.mcchip[aria-pressed=true]{color:var(--ink);border-color:var(--mc)}.mcchip[aria-pressed=true] i{background:var(--mc)}
+.rvsec .mcch .fig2{height:200px}#rvMcB{padding:0 2px}

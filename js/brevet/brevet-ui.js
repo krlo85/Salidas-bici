@@ -77,8 +77,8 @@ function brNutH(B){const n=brNut(B),N=B.nut,all=[...Object.keys(BR_FOOD),...(N.c
     <label class="brf"><span>Beber cada (min)</span><input type="number" step="any" id="brn-drink" value="${N.drink}"></label>
     <label class="brf"><span>Bidones</span><input type="number" step="1" id="brn-bottles" value="${N.bottles}"></label>
     <label class="brf"><span>Capacidad de cada bidón (ml)</span><input type="number" step="any" id="brn-bottleMl" value="${N.bottleMl}"></label></div>
-    <h3>Lo que llevas</h3><div class="brchips">${all.map(k=>{const f=brFoodOf(B,k);return f?`<label class="brchip"><input type="checkbox" data-brfood="${esc(k)}"${(N.items||[]).includes(k)?' checked':''}>${esc(f.n)}<small>${f.cho} g${f.ml?' · '+f.ml+' ml':''}</small>${f.own?`<button type="button" data-br="fdel:${esc(k)}" aria-label="Quitar ${esc(f.n)}">✕</button>`:''}</label>`:''}).join('')}</div>
-    <div class="brg3"><input id="brn-fn" placeholder="Alimento propio" maxlength="30"><input id="brn-fc" type="number" step="any" placeholder="g carbohidratos"><input id="brn-fm" type="number" step="any" placeholder="ml (opcional)"><button type="button" data-br="fadd">Agregar</button></div>
+    <h3>Lo que llevas</h3><div class="brchips">${all.map(k=>{const f=brFoodOf(B,k);return f?`<label class="brchip"><input type="checkbox" data-brfood="${esc(k)}"${(N.items||[]).includes(k)?' checked':''}><span class="brfn">${esc(f.n)}</span><small>${f.cho} g${f.ml?' · '+f.ml+' ml':''}</small>${f.own?`<button type="button" data-br="fdel:${esc(k)}" aria-label="Quitar ${esc(f.n)}">✕</button>`:''}</label>`:''}).join('')}</div>
+    <div class="brfadd"><input id="brn-fn" placeholder="Alimento propio" maxlength="30"><input id="brn-fc" type="number" step="any" placeholder="g carbos" aria-label="Gramos de carbohidratos"><input id="brn-fm" type="number" step="any" placeholder="ml" aria-label="Mililitros (opcional)"><button type="button" data-br="fadd">Agregar</button></div>
     <div class="row"><button class="pri" type="submit">Guardar</button></div></form>`}
 
 /* ---------- Controles y descansos ---------- */

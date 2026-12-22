@@ -142,6 +142,18 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Gráfico combinado en la ficha de la salida y listas compactas (rama `claude/jolly-fermi-ktj6h7`)
+- **Gráfico combinado** (pedido del usuario con una imagen de referencia): nueva pestaña «Gráfico» en la ficha de una salida hecha,
+  con el desnivel como área gris de fondo y encima las líneas de velocidad, FC, cadencia y potencia (cada una con su escala).
+  Botones para encender o apagar cada serie (se recuerdan en el teléfono; Cadencia empieza apagada). Doble toque abre el mapa a
+  pantalla completa con el mismo gráfico («Gráfico combinado» en el selector): al deslizar se marca el punto en la ruta y se leen
+  todos los valores. Módulo nuevo `js/activities/multichart.js`; solo dibuja, sin cálculos nuevos; la salida no se modifica.
+- **Listas compactas** (capturas del usuario): «Lo que llevas» del modo brevet pasa de burbujas grandes a una lista de filas
+  de 38 px con casilla de 20 px y el nombre completo; «Alimento propio» queda en dos filas. «Tiempo en zonas de pulso» muestra
+  cada zona en una línea (nombre, rango, tiempo y %); antes el % caía a otra línea.
+- **Pruebas**: nueva `tests/e2e/mc.js` (claro y oscuro); `brevet.js` y `rvinfo.js` comprueban las filas compactas (fallan con el
+  código anterior). Validación rápida: 165 OK, 0 fallidas. Pendiente de validar en el teléfono.
+
 ### 2026-12-21 — BSC200 etapa 4: USB OTG con un complemento nativo propio (publicado en app-v115; «Comprobar APK» en verde antes de publicar)
 - **Hecho**: tarjeta **«Cable USB (OTG)»** en Conectividad de dispositivos: «Elegir carpeta del BSC200» (selector del sistema, sirve si
   Android lo muestra como almacenamiento USB o como MTP), «Importar actividades por USB» (solo los FIT nuevos de iGPSPORT/Activities, por
