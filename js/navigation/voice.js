@@ -15,8 +15,8 @@ function vzSave(c){try{localStorage.setItem(VZ_K,JSON.stringify(c))}catch(e){}}
 function vzCat(t){t=String(t||'');
   if(/fuera de la ruta|Vuelve a la ruta|Llegaste|Navegación iniciada|Grabando|Grabación|Simulación|control/i.test(t))return null;
   if(/batería/i.test(t))return 'bat';
-  if(/^Quedan \d|^Kilómetro \d+\. Últimos|por ciento del desnivel/i.test(t))return 'dist';
-  if(/comer|come algo|agua|sorbos|beber|bebe |carbohidrat|\bgel\b/i.test(t))return 'food';
+  if(/^Quedan \d|^Kilómetro \d+\. Últimos|por ciento del desnivel|^Brevet: kilómetro|del plan/i.test(t))return 'dist';
+  if(/comer|come algo|come unos|agua|sorbos|beber|bebe |carbohidrat|\bgel\b/i.test(t))return 'food';
   if(/^En \d+ metros, |^(Gira|Mantente|Vuelta en U|Toma la|Curva)/i.test(t))return 'turn';
   if(/subida|cima|Coronaste|pendiente|desnivel/i.test(t))return 'climb';
   return null}

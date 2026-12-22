@@ -142,7 +142,15 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2026-12-22 — Copiloto, etapa de voz y avisos (rama `claude/jolly-fermi-ktj6h7`)
+### 2026-12-22 — Copiloto, etapas del brevet e «Integración y copiloto» (rama `claude/jolly-fermi-ktj6h7`)
+- **Brevet** (`docs/COPILOTO.md` §4.3): en vivo avisa el próximo control a 5 km, con la hora de llegada y la de cierre, y al llegar; y
+  cada 25 km el estado respecto del plan con la llegada estimada. Reusa el plan del brevet, sin cálculos nuevos.
+- **Integración y copiloto** (§4.4): nueva fila en Ajustes con el estado de GPS, voz, audífonos, sensores, BSC200, sincronización,
+  energía y último error; «Copiar diagnóstico» y acceso a Conectividad de dispositivos.
+- **Pruebas**: nuevas `tests/e2e/brevoz.js` e `integ.js` (claro y oscuro, contraste); validación completa.
+- **Pendiente**: prueba en el teléfono durante un brevet real.
+
+### 2026-12-22 — Copiloto, etapa de voz y avisos (publicado en app-v119)
 - **Hecho** (detalle en `docs/COPILOTO.md` §4.2): Ajustes → Navegación → «Voz y avisos» con volumen, anticipación del giro
   (100/160/350 m), «Quedan N kilómetros» (5/10/25 km), % del desnivel completado y 5 categorías silenciables; fuera de ruta,
   llegada y controles del brevet suenan siempre. «Probar la voz».

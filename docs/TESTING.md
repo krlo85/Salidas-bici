@@ -50,6 +50,8 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | sim | «Simular navegación» desde el menú ⋮ de una ruta planificada |
 | rvinfo | vista de salida: datos del punto bajo el perfil, sin globo sobre el mapa; zonas de pulso en una línea cada una |
 | voz | voz y avisos: volumen, anticipación de giro, categorías silenciadas (fuera de ruta y llegada siempre), «Quedan N km» y % del desnivel en una ruta de 25 km |
+| brevoz | copiloto del brevet en vivo: estado cada 25 km, próximo control a 5 km y al llegar, una vez cada uno |
+| integ | Ajustes → «Integración y copiloto»: 8 estados, contraste, error reciente, copiar diagnóstico sin ubicación, GPS en la salida |
 | energia | modos de energía, monitor de batería, consumo observado, avisos 30/20/10 % una vez, voz filtrada en Autonomía máxima, GPS intacto |
 | mc | gráfico combinado de la salida: series encendidas/apagadas con los botones, doble toque al mapa, deslizar marca el punto |
 | menu / pl / home | menús, rutas planificadas, botón 🏠 |

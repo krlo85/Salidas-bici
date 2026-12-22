@@ -180,7 +180,18 @@ function brTick(){const B=brLive();if(!B||nav.rec.hold)return;let X;try{X=brNow(
   if(A.food&&Date.now()>=X.nextF.getTime())brAlert(B,'food',`Brevet: come unos ${X.N.per} g de carbohidratos`,X.N.freq*60);
   if(A.drink&&Date.now()>=X.nextD.getTime())brAlert(B,'drink','Brevet: toma unos sorbos',X.N.drink*60);
   if(A.plan&&X.km>10&&X.diff>20*60)brAlert(B,'plan',`Vas ${Math.round(X.diff/60)} minutos atrás del plan`,1800);
-  if(A.ctl&&X.nx&&X.nxClose&&X.nxEta&&X.nxClose-X.nxEta<30*60000)brAlert(B,'ctl',`Ojo: llegarías al control del km ${nf(X.nx.km,0)} con menos de 30 minutos antes de su cierre`,900)}
+  if(A.ctl&&X.nx&&X.nxClose&&X.nxEta&&X.nxClose-X.nxEta<30*60000)brAlert(B,'ctl',`Ojo: llegarías al control del km ${nf(X.nx.km,0)} con menos de 30 minutos antes de su cierre`,900);
+  brCopilot(B,X,A)}
+/* Copiloto del brevet (docs/COPILOTO.md, etapa E): lee el plan que ya calcula brNow, no calcula nada nuevo.
+   - Próximo control: a 5 km («Control del km 100 en 5 kilómetros. Llegada estimada 13:20, cierra 15:40») y al llegar (500 m).
+   - Estado cada 25 km: km recorridos, adelanto o atraso respecto del plan y llegada estimada.
+   Cada aviso una sola vez por control o tramo (brAl se reinicia al iniciar el brevet). */
+function brCopilot(B,X,A){const nx=X.nx;
+  if(A.ctl&&nx){const to=nx.km-X.km,fin=nx.km>=(+B.km||0)-.01,Lb=fin?'La llegada':'El control del km '+nf(nx.km,0);
+    if(to<=5&&to>1.5)brAlert(B,'c5:'+nx.km,`${Lb} está a ${Math.round(to)} kilómetros. Llegas a las ${hmT(X.nxEta)}${X.nxClose?' y el control cierra a las '+hmT(X.nxClose):''}.`,1e9);
+    else if(to<=.5&&!fin)brAlert(B,'c0:'+nx.km,`Llegas al control del km ${nf(nx.km,0)}. El plan tiene ${Math.round(nx.stop/60)} minutos de detención.`,1e9)}
+  if(A.plan){const n=Math.floor(X.km/25);if(n>=1&&X.left>2){const d=Math.round(X.diff/60),st=Math.abs(d)<3?'vas según el plan':d>0?`vas ${d} minutos atrás del plan`:`vas ${-d} minutos adelante del plan`;
+    brAlert(B,'st:'+n,`Brevet: kilómetro ${n*25} de ${nf(+B.km||0,0)}, ${st}. Llegada estimada ${hmT(X.eta)}.`,1e9)}}}
 /* al guardar la salida grabada en vivo queda unida al brevet (solo el id) */
 function brSaved(id){const B=BR.active&&brGet(BR.active);if(!B||B.status!=='live')return;B.rideId=id;B.status='done';BR.active=null;brSave();
   /* el perfil «Brevet» del ciclocomputador era solo para esta salida: vuelve el que tenías guardado */

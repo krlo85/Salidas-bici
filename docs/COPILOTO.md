@@ -81,7 +81,7 @@ del copiloto salen del GPS del teléfono. Así el BSC200 sigue grabando solo, si
 - **Pendiente de prueba física**: que la batería se lea en el teléfono, que con la pantalla apagada siga grabando (depende del
   ahorro de batería del fabricante) y la prueba de autonomía de 4 h comparada con una salida en modo Normal.
 
-## 4.2 Etapa C hecha (2026-12-22, rama `claude/jolly-fermi-ktj6h7`): voz y avisos
+## 4.2 Etapa C publicada (2026-12-22, app-v119): voz y avisos
 
 - `js/navigation/voice.js`, en Ajustes → Navegación → «Voz y avisos»:
   - volumen propio de la voz (10–100 %), aplicado a la voz de Android y a la del navegador;
@@ -93,6 +93,23 @@ del copiloto salen del GPS del teléfono. Así el BSC200 sigue grabando solo, si
   - «Probar la voz» habla con el volumen y la anticipación elegidos.
 - Los avisos existentes no cambian de redacción; la categoría se reconoce por el texto. Una sola cola de voz (`say()`).
 - **Pendiente de prueba física**: volumen y voz con audífonos Bluetooth y con el altavoz, e interrupciones (llamada, otra app).
+
+## 4.3 Etapa E hecha (2026-12-22): copiloto del brevet
+
+- `brCopilot` en `js/brevet/brevet.js`, llamado desde `brTick` (ya corre en vivo). Lee el plan que calcula `brNow`; no calcula nada nuevo:
+  - próximo control a 5 km, con la hora estimada de llegada y la de cierre ACP («El control del km 70 está a 5 kilómetros. Llegas a las
+    08:01 y el control cierra a las 10:20»), y al llegar («Llegas al control del km 70. El plan tiene 10 minutos de detención»);
+  - estado cada 25 km: kilómetro, adelanto o atraso respecto del plan y llegada estimada.
+- Usa los interruptores de avisos del brevet («Controles» y «Plan»); los controles suenan siempre, el estado es «Avance de la ruta».
+- Los avisos de comer y beber del brevet («Brevet: come unos…») quedan en la categoría «Comida y agua».
+
+## 4.4 Etapa D/G hecha (2026-12-22): «Integración y copiloto»
+
+- Ajustes → «Integración y copiloto» (`js/navigation/integration.js`): estado del GPS (señal y precisión durante la salida; permiso en
+  la web), voz, audífonos, sensores Bluetooth, BSC200 (estado, batería y último uso), sincronización, energía y último error.
+- Audífonos: Android no le informa a la app qué salida de audio está activa; la pantalla lo dice así en vez de suponer.
+- Botones: «Actualizar», «Copiar diagnóstico» (texto sin ubicación para enviar por mensaje) y «Abrir Conectividad de dispositivos».
+- Solo lee estados que ya existen; no conecta ni cambia nada.
 
 ## 5. Riesgos
 
