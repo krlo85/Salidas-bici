@@ -183,7 +183,7 @@ function brTick(){const B=brLive();if(!B||nav.rec.hold)return;let X;try{X=brNow(
   if(A.ctl&&X.nx&&X.nxClose&&X.nxEta&&X.nxClose-X.nxEta<30*60000)brAlert(B,'ctl',`Ojo: llegarías al control del km ${nf(X.nx.km,0)} con menos de 30 minutos antes de su cierre`,900);
   brCopilot(B,X,A)}
 /* Copiloto del brevet (docs/COPILOTO.md, etapa E): lee el plan que ya calcula brNow, no calcula nada nuevo.
-   - Próximo control: a 5 km («Control del km 100 en 5 kilómetros. Llegada estimada 13:20, cierra 15:40») y al llegar (500 m).
+   - Próximo control: a 5 km («El control del km 100 está a 5 kilómetros. Llegas a las 13:20 y el control cierra a las 15:40») y al llegar (500 m).
    - Estado cada 25 km: km recorridos, adelanto o atraso respecto del plan y llegada estimada.
    Cada aviso una sola vez por control o tramo (brAl se reinicia al iniciar el brevet). */
 function brCopilot(B,X,A){const nx=X.nx;
