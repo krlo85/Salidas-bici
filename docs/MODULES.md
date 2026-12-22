@@ -51,6 +51,7 @@ Orden de carga (el mismo del script original):
 30. js/activities/timeline.js
 31. js/activities/pace.js
 32. js/statistics/goals.js
+32b. js/statistics/segments.js (mis tramos: tiempos en cualquier parte de tus salidas; `salidas-bici-tramos`)
 32a. js/statistics/heatmap.js (mapa de calor: cuántas salidas pasan por cada camino)
 33. js/activities/schedule.js
 33a. js/devices/bridge-ui.js (pantalla «Conectividad de dispositivos» y envío de rutas al BSC200 desde Compartir y el modo brevet)

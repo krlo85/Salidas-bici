@@ -53,3 +53,6 @@ html.native .web-only{display:none}
 /* mapa de calor */
 .hmsh:not([hidden]){display:flex;flex-direction:column;overflow:hidden}.hmsh .shead{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}.hmsh .shead h3{margin:0}
 .hmsh .pchips{padding:0 14px 10px;flex:none}#hmCanvas{flex:1;min-height:0;z-index:0}.hmft{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}.hmlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:6px}.hmlg i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}.summap[data-hmopen]{cursor:pointer}
+
+/* mis tramos */
+.sgm{height:44vh;min-height:220px;border-radius:14px;overflow:hidden;z-index:0;margin:8px 0}.sgf{display:block;margin:10px 0 0;font-size:14px}.sgf input,.sgf select{display:block;width:100%;margin-top:4px}.sgf input[type=range]{height:36px;accent-color:var(--orange)}.sgk{margin:12px 0}
