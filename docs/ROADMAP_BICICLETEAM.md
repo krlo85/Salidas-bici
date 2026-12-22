@@ -142,6 +142,29 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Compartir mi ubicación (estilo «ubicación en línea»), rama `claude/jolly-fermi-ktj6h7`
+- **Pedido del usuario**: una función de ubicación en línea con mapas claros, centrada en «cómo me ve en el mapa la persona a la que
+  le compartí mi ubicación». Diseño de 3 pantallas aprobado («sí, constrúyelo y publica»); el «Círculo» de familia quedó para después.
+- **Quien recibe el link** (`js/live/live.js`, vista en el navegador): banner «Karlos te comparte su ubicación · hasta 21:30»,
+  mapa claro de calles (Mapbox Streets con la clave pk; si falla, OpenStreetMap), marcador con la inicial y flecha de hacia dónde va,
+  recorrido dibujado, estado (en movimiento, detenido, sin moverse, sin señal, en pausa, dejó de compartir), velocidad, recorrido,
+  batería, distancia hasta quien mira («Verme también»), «Cómo llegar» (Google Maps en bici) y «Ver su recorrido».
+- **Quien comparte** (Inicio → Accesos → «Compartir ubicación», o en la navegación Más ▾): tu nombre, duración (mientras dure la
+  salida, por 2 horas o hasta detenerlo), pausar/reanudar, **un link por persona** (canal y clave propios) con «Copiar link» y
+  «Quitar», y «Abrió tu link hace 3 min» (aviso cifrado de quien mira). Botón aparte para el contacto de emergencia.
+- **Privacidad y batería**: mostrar o no velocidad y recorrido, batería, «Solo en bici», frecuencia (Ahorro 1 min/5 min, Normal
+  15 s/2 min, En vivo 5 s/30 s, en movimiento/detenido) y «Dejar de compartir con todos».
+- **Fuera de una salida** la app usa su propio GPS (en Android con el aviso fijo «Compartiendo tu ubicación en vivo»); durante una
+  salida usa el de la navegación, sin abrir un segundo GPS. Descarta lecturas imprecisas (> 60 m) y saltos imposibles. Si la app se
+  cierra compartiendo «por 2 horas» o «hasta detenerlo», sigue al abrirla. Al terminar una salida con «mientras dure la salida» se
+  detiene y los links sirven para la próxima salida de hoy (12 h).
+- **Datos**: claves `salidas-bici-envivo` (personas, duración; el link único anterior pasa a ser «Link anterior») y
+  `salidas-bici-envivo-cfg`. Sin cambios en las salidas guardadas.
+- **Límites**: sin dirección escrita (exigiría un servicio de direcciones); el servidor MQTT público no garantiza servicio; con la
+  app cerrada a la fuerza en Android no se comparte. La lectura de batería en el navegador de Android puede no estar disponible.
+- **Pruebas**: `tests/e2e/envivo.js` ampliada (dos personas, quitar una, pausa, privacidad, «abrió tu link», «Por 2 horas»,
+  contraste). Todo con servidor simulado; falta probar en teléfonos reales.
+
 ### 2026-12-22 — «Sígueme en vivo»: link, envío y conexión (rama `claude/jolly-fermi-ktj6h7`)
 - **Pedido del usuario** (captura): al abrir el link no se veía bien la ubicación y «Enviar por WhatsApp» iba siempre al contacto de emergencia.
 - **Causas y arreglos** (`js/live/live.js`, `js/navigation/rec-store.js`, `css/modules/features.css`):

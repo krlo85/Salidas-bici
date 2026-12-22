@@ -100,7 +100,7 @@ $('#batOpen').onclick=()=>{$('#mBat').hidden=true;try{NP&&NP.BackgroundGeolocati
 function stopNav(){
   if(!nav)return;ccClose();if(nav.free)planLayers(true);if(nav.watch!=null)try{navigator.geolocation.clearWatch(nav.watch)}catch(e){}
   if(nav.sim)clearInterval(nav.sim);if(nav.wkT)clearInterval(nav.wkT);if(nav.wk&&nav.rec)nav.rec.wk=nav.wk.name;try{nav.wake&&nav.wake.release()}catch(e){}if(CAP){NP.KeepAwake.allowSleep().catch(()=>{});if(nav.bgwP)nav.bgwP.then(id=>id&&NP.BackgroundGeolocation.removeWatcher({id})).catch(()=>{})}ttsStop();
-  const rec=nav.rec,trail=nav.trail,wasFree=nav.free,fromSim=!!nav.fromSim;if(live)liveStop(true);document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
+  const rec=nav.rec,trail=nav.trail,wasFree=nav.free,fromSim=!!nav.fromSim;if(live)liveNavEnd();document.body.classList.remove('gcol','curvewarn');try{camClose()}catch(e){}
   if(rec){const tot=nav.cum&&nav.cum.length?nav.cum[nav.cum.length-1]:0;rec.planId=!wasFree&&editId&&!nav.sim&&(nav.arrived||(tot>0&&rec.dist>=0.8*tot&&nav.d>=0.9*tot))?editId:null}
   if(nav.sigT)clearInterval(nav.sigT);if(nav.accC)nav.accC.remove();if(nav.doneL)nav.doneL.remove();nav=null;dayMap(false);setTimeout(()=>{mapProfUpd();drawClimbHL()},100);if(meM){meM.remove();meM=null}if(trail)setTimeout(()=>{if(wasFree&&trail.getLatLngs().length>1)map.fitBounds(trail.getBounds(),{padding:[30,30]});trail.remove()},120);ghostM.remove();if(grp){grpWatchStart();renderGrp()}
   /* la grabación protegida se borra solo al guardar o descartar; un recorrido de menos de 200 m no se ofrece guardar (como antes) */

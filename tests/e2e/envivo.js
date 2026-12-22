@@ -13,6 +13,8 @@ const noSri=()=>Object.defineProperty(HTMLScriptElement.prototype,'integrity',{s
 const A=await ctx.newPage();A.on('pageerror',e=>errs.push('ciclista: '+e.message));
 await A.addInitScript(()=>{const real=Date.now.bind(Date);window.__off=window.__off||0;Date.now=()=>real()+window.__off;localStorage.setItem('salidas-bici-tema','claro')});
 await A.goto('http://localhost:8765/_test.html');await A.waitForTimeout(1200);
+await A.click('[data-h="live"]');await A.waitForTimeout(200);ok(await A.isVisible('#mLive')&&await A.isVisible('#lvOn'),'Inicio → Accesos → «Compartir ubicación» abre la pantalla');
+await A.click('#lvClose');await A.waitForTimeout(100);
 await A.click('#bGo');await A.waitForTimeout(300);if(await A.isVisible('#goFree'))await A.click('#goFree');await A.waitForTimeout(800);
 await A.click('#nMore');await A.waitForTimeout(200);await A.click('#nLive');await A.waitForTimeout(200);await A.click('#lvOn');await A.waitForFunction(()=>__t.live&&__t.live.c&&__t.live.c.connected,null,{timeout:10000}).catch(()=>{});await A.waitForTimeout(300);console.log('    aviso:',await A.textContent('#toast').catch(()=>''));
 ok(/Conectado/.test(await A.textContent('#lvStat'))&&/esperando señal GPS/.test(await A.textContent('#lvStat')),'quien comparte ve el estado: «'+(await A.textContent('#lvStat')).split('.')[0]+'»');
@@ -21,10 +23,14 @@ await A.evaluate(()=>{for(let i=0;i<20;i++){window.__off+=1000;__t.onPos(-33.43+
 ok(/última ubicación enviada hace \d+ s/.test(await A.textContent('#lvStat')),'muestra cuándo envió la última ubicación');
 /* «Enviar el link» deja elegir a quién (antes iba siempre al contacto de emergencia) y el texto no lleva código */
 await A.evaluate(()=>{document.querySelector('#sosTel').value='+56 9 1234 5678';window.__shared=null;navigator.share=o=>{window.__shared=o;return Promise.resolve()};__t.liveUi()});
-await A.click('#lvShare');await A.waitForTimeout(200);const sh=await A.evaluate(()=>window.__shared);
-ok(sh&&/^Sígueme en vivo en mi salida en bici: http\S+#live=/.test(sh.text)&&!/</.test(sh.text),'«Enviar el link» abre el menú para elegir contacto, texto limpio: «'+(sh&&sh.text.slice(0,45))+'…»');
+ok(/Nadie te ve/.test(await A.textContent('#lvWho')),'antes de enviar: «Nadie te ve todavía»');
+await A.fill('#lvMe','Karlos');await A.dispatchEvent('#lvMe','change');
+await A.fill('#lvName','Monse');await A.click('#lvShare');await A.waitForTimeout(300);const sh=await A.evaluate(()=>window.__shared);
+ok(sh&&/^Te comparto mi ubicación en vivo: http\S+#live=/.test(sh.text)&&!/</.test(sh.text),'«Enviar link» abre el menú para elegir contacto, texto limpio: «'+(sh&&sh.text.slice(0,40))+'…»');
+ok(/Monse/.test(await A.textContent('#lvWho'))&&/Aún no abre el link/.test(await A.textContent('#lvWho')),'«Quién te ve»: Monse, aún no abre el link');
+await A.screenshot({path:OUT+'envivo-compartir.png'});
 ok(await A.isVisible('#lvSos')&&/contacto de emergencia/.test(await A.textContent('#lvSos')),'«Enviar a mi contacto de emergencia» es un botón aparte');
-const link=await A.evaluate(()=>__t.liveLink());ok(/#live=[\w-]+\.[\w-]+$/.test(link),'link: '+link.replace(/\.[\w-]+$/,'.…'));
+const link=await A.evaluate(()=>__t.liveLink());const monseLink=link;ok(/#live=[\w-]+\.[\w-]+$/.test(link),'link: '+link.replace(/\.[\w-]+$/,'.…'));
 /* quien mira: otro teléfono, con el reloj 10 min atrasado */
 const B=await ctx.newPage();B.on('pageerror',e=>errs.push('quien mira: '+e.message));
 await B.addInitScript(()=>{const real=Date.now.bind(Date);Date.now=()=>real()-600000});
@@ -33,17 +39,45 @@ let info=await B.textContent('#lvInfo');ok(/en vivo/.test(info)&&/actualizado ha
 ok(!(await B.isVisible('#mRec')),'quien mira no ve «Grabación interrumpida» aunque haya una en ese teléfono');
 ok(await B.evaluate(()=>!!document.querySelector('.lvme'))&&await B.isVisible('#lvCenter'),'marcador del ciclista y botón «Ver al ciclista»');
 ok(/Velocidad/.test(info)&&/Recorrido/.test(info),'velocidad y recorrido');
+ok(/Karlos te comparte su ubicación/.test(await B.textContent('#lvTop'))&&/mientras dure su salida/.test(await B.textContent('#lvTop')),'arriba: «'+(await B.textContent('#lvTop'))+'»');
+ok(await B.evaluate(()=>/K/.test(document.querySelector('.lvme').textContent)),'marcador con la inicial');
+ok(await B.isVisible('#lvDir')&&await B.isVisible('#lvBoth'),'botones «Cómo llegar» y «Verme también»');
+await A.waitForTimeout(500);ok(/Abrió tu link hace/.test(await A.textContent('#lvWho')),'quien comparte ve «Monse abrió tu link»');
 /* sigue llegando en vivo */
 await A.evaluate(()=>{for(let i=20;i<40;i++){window.__off+=1000;__t.onPos(-33.43+i*6/111320,-70.65,8,0,false,500)}});await A.waitForTimeout(600);
 info=await B.textContent('#lvInfo');ok(/en vivo/.test(info)&&/hace [0-9] s/.test(info),'nueva posición llega en vivo: '+info.match(/actualizado hace \d+ s/));
+ok(await B.evaluate(()=>!!document.querySelector('.lvhd'))&&await B.isVisible('#lvTrail'),'flecha de hacia dónde va y «Ver su recorrido»');
+ok(await B.evaluate(()=>document.querySelectorAll('path.lvpath').length>=2),'recorrido dibujado en el mapa');
 await B.screenshot({path:OUT+'envivo-vista.png'});
 /* tarjeta legible (captura del usuario: letras oscuras sobre fondo oscuro) */
 const ct=await B.evaluate(()=>{const L=c=>{const m=c.match(/[\d.]+/g).map(Number).map(v=>/^color\(/.test(c)?v*255:v),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2])};
-  const bg=L(getComputedStyle(document.querySelector('#lvCard')).backgroundColor);return Math.min(...[...document.querySelectorAll('#lvInfo b,#lvInfo small,.lvg span,.lvg i,#lvCard button')].filter(x=>x.offsetParent).map(x=>{const a=L(getComputedStyle(x).color);return (Math.max(a,bg)+.05)/(Math.min(a,bg)+.05)}))});
+  /* fondo real de cada texto: el suyo (p. ej. el botón naranja) o el del contenedor más cercano */
+  const bgOf=x=>{for(;x;x=x.parentElement){const c=getComputedStyle(x).backgroundColor;if(!/rgba\(0, 0, 0, 0\)|transparent/.test(c))return L(c)}return 1};
+  return Math.min(...[...document.querySelectorAll('#lvInfo b,#lvInfo small,.lvg span,.lvg i,#lvCard button,#lvTop span,#lvTop small')].filter(x=>x.offsetParent).map(x=>{const a=L(getComputedStyle(x).color),bg=bgOf(x);return (Math.max(a,bg)+.05)/(Math.min(a,bg)+.05)}))});
 ok(ct>=4.5,'tarjeta del link legible (contraste mínimo '+ct.toFixed(1)+')');
 ok(await A.evaluate(()=>/keepalive:120/.test(__t.mqttClient.toString())),'keepalive de 120 s (Android atrasa los relojes con la pantalla apagada)');
 /* terminar: quien mira lo ve */
-await A.evaluate(()=>__t.liveStop(true));await B.waitForTimeout(500);ok(/terminó/.test(await B.textContent('#lvInfo')),'al dejar de compartir: «La salida terminó»');
+/* privacidad: sin velocidad ni batería → quien mira solo ve dónde está */
+await A.click('#lvCfgB');await A.waitForTimeout(150);await A.screenshot({path:OUT+'envivo-privacidad.png'});await A.click('#lvCSpd');await A.click('#lvCBat');await A.click('#lvCfgClose');
+await A.evaluate(()=>{for(let i=40;i<45;i++){window.__off+=1000;__t.onPos(-33.43+i*6/111320,-70.65,8,0,false,500)}});await A.waitForTimeout(600);
+info=await B.textContent('#lvInfo');ok(!/Velocidad|Batería|Recorrido/.test(info)&&/en vivo/.test(info),'privacidad: sin velocidad, recorrido ni batería');
+/* pausar */
+await A.click('#lvPause');await A.waitForTimeout(500);info=await B.textContent('#lvInfo');ok(/en pausa/.test(info)&&/pausó su ubicación/.test(await B.textContent('#lvTop')),'pausa: «'+info.slice(0,40)+'»');
+await A.click('#lvPause');await A.waitForTimeout(300);
+/* otra persona y quitar a Monse: su link deja de funcionar, el de Papá sigue */
+await A.fill('#lvName','Papá');await A.click('#lvShare');await A.waitForTimeout(300);const papa=await A.evaluate(()=>__t.liveLink());
+A.once('dialog',d=>d.accept());await A.click('#lvWho [data-lvq]');await A.waitForTimeout(500);
+ok(/dejó de compartir/.test(await B.textContent('#lvInfo')),'quitar a Monse: su link dice «dejó de compartir»');
+const P2=await ctx.newPage();await P2.goto(papa.replace(/^https?:\/\/[^#]+/,'http://localhost:8765/_test.html'));await P2.waitForTimeout(1500);
+ok(/en vivo|en pausa|sin moverse/.test(await P2.textContent('#lvInfo'))&&papa!==monseLink,'el link de Papá sigue funcionando: «'+(await P2.textContent('#lvInfo')).slice(0,30)+'»');
+/* al terminar la salida («mientras dure la salida») se deja de compartir */
+await A.evaluate(()=>__t.liveStop(true));await P2.waitForTimeout(500);ok(/terminó/.test(await P2.textContent('#lvInfo')),'al dejar de compartir: «terminó»');
+/* «Por 2 horas» fuera de una salida: GPS propio */
+await A.evaluate(()=>{__t.lvDurSel='2h'});await A.evaluate(()=>{navigator.geolocation.watchPosition=(ok)=>{window.__geo=ok;return 7}});
+await A.evaluate(()=>__t.liveStart('2h'));await A.waitForFunction(()=>__t.live&&__t.live.c&&__t.live.c.connected,null,{timeout:5000}).catch(()=>{});
+ok(await A.evaluate(()=>__t.live.dur==='2h'&&__t.live.until>Date.now()+7000e3),'«Por 2 horas»: termina sola en 2 h');
+await A.evaluate(()=>localStorage.getItem('salidas-bici-envivo')).then(v=>ok(/"dur":"2h"/.test(v)&&/"on":true/.test(v),'queda guardado para seguir si la app se cierra'));
+await A.evaluate(()=>__t.liveStop(true));
 await ctx.close();
 /* servidor caído: el link lo explica */
 const ctx2=await b.newContext({viewport:{width:390,height:844}});await ctx2.route(/cdn\.jsdelivr\.net\/npm\/mqtt/,r=>r.fulfill({contentType:'application/javascript',body:FAKE}));await ctx2.addInitScript(noSri);

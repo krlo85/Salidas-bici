@@ -49,7 +49,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | (integración) bc200 | importar salidas FIT/GPX del ciclocomputador (`tests/integration/bc200.test.js`, FIT generados por `tests/lib/fit-make.js`) |
 | sim | «Simular navegación» desde el menú ⋮ de una ruta planificada |
 | rvinfo | vista de salida: datos del punto bajo el perfil, sin globo sobre el mapa; zonas de pulso en una línea cada una |
-| envivo | «Sígueme en vivo» punta a punta con servidor MQTT simulado: estado al compartir, enviar link (elegir contacto), link abierto con reloj distinto, tarjeta legible, servidor caído |
+| envivo | Compartir mi ubicación punta a punta con servidor MQTT simulado: estado, un link por persona, «abrió tu link», vista con banner, inicial, flecha y recorrido, privacidad, pausa, quitar a una persona, «Por 2 horas», reloj distinto, contraste, servidor caído |
 | voz | voz y avisos: volumen, anticipación de giro, categorías silenciadas (fuera de ruta y llegada siempre), «Quedan N km» y % del desnivel en una ruta de 25 km |
 | brevoz | copiloto del brevet en vivo: estado cada 25 km, próximo control a 5 km y al llegar, una vez cada uno |
 | integ | Ajustes → «Integración y copiloto»: 8 estados, contraste, error reciente, copiar diagnóstico sin ubicación, GPS en la salida |
