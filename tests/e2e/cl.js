@@ -48,6 +48,10 @@ console.log('ficha:',await p.textContent('#clT'),'|',await p.textContent('#clS')
 {const g=await p.evaluate(()=>[...document.querySelectorAll('#clB .ch')].filter(c=>!c.hidden&&c.querySelector('svg[data-k]')&&c.querySelector('svg[data-k]').dataset.k!=='e').map(c=>{const sv=c.querySelector('svg[data-k]'),bg=sv.querySelector('path.bge'),ps=[...sv.querySelectorAll('path')];
   return {k:sv.dataset.k,bg:!!bg,atras:!!bg&&ps.indexOf(bg)<ps.length-1}}));console.log('   cuesta de fondo:',JSON.stringify(g));
  if(g.length<3||!g.every(x=>x.bg&&x.atras))errs.push('Error: falta la cuesta de fondo en los gráficos de la subida '+JSON.stringify(g))}
+/* «Veces que subiste este segmento»: la fila de esta salida (resaltada) ocupa todo el ancho, como las demás (antes la clase «me»
+   del ícono de posición la dejaba en 30×30 px y el texto se montaba; reporte del usuario 2026-12-22) */
+{const L=await p.evaluate(()=>[...document.querySelectorAll('#clB .cllist li')].map(li=>({me:li.classList.contains('clme'),w:Math.round(li.getBoundingClientRect().width),h:Math.round(li.getBoundingClientRect().height)})));
+ console.log('   veces que subiste:',JSON.stringify(L));if(!L.length||!L.some(x=>x.me)||!L.every(x=>x.w>=300&&x.h<=40&&x.h>=20))errs.push('Error: filas de «Veces que subiste» mal armadas '+JSON.stringify(L))}
 await p.screenshot({path:OUT+'cl3.png'});await p.evaluate(()=>document.querySelector('#clf').scrollTop=600);await p.waitForTimeout(200);await p.screenshot({path:OUT+'cl4.png'});
 await p.click('#clBack');await p.click('#clhBack');
 // vista de la salida: sección Subidas, mapa resaltado, popup «ver subida»

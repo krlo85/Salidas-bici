@@ -30,7 +30,10 @@ async function miniMap(pts,W,H,pB,many,light){const S=2,cv=document.createElemen
   c.fillStyle='#eef0ea';c.fillRect(0,0,W*S,H*S);const tx0=Math.floor((cx-W/2/f)/256),tx1=Math.floor((cx+W/2/f)/256),ty0=Math.floor((cy-H/2/f)/256),ty1=Math.floor((cy+H/2/f)/256),jobs=[];
   for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++)jobs.push(cardTile(z,x,y).then(im=>({im,x,y})));
   /* miniaturas siempre con el mapa claro, también en tema oscuro: sin mapa oscuro invertido (pedido del usuario, 2026-12-20) */c.filter='none';for(const {im,x,y} of await Promise.all(jobs)){if(!im)continue;const [px,py]=toC(x*256,y*256);c.drawImage(im,px,py,256*k+1,256*k+1)}c.filter='none';
-  if(many){c.globalAlpha=.6;L_.forEach(t=>{const Q=t.map(p=>toC(...wPx(p[0],p[1],z)));c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=5;c.strokeStyle='#ff6a00';c.lineJoin=c.lineCap='round';c.stroke()});c.globalAlpha=1;return cv.toDataURL('image/jpeg',.85)}
+  /* «Tu mapa»: zonas recorridas en azul con borde blanco, para que no se confundan con las calles naranjas del mapa (pedido del usuario,
+     2026-12-22); donde pasan varias salidas el azul se ve más intenso */
+  if(many){const QQ=L_.map(t=>t.map(p=>toC(...wPx(p[0],p[1],z)))),pl=(Q,w,col,a)=>{c.globalAlpha=a;c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.strokeStyle=col;c.lineJoin=c.lineCap='round';c.stroke()};
+    QQ.forEach(Q=>pl(Q,10,'#ffffff',.9));QQ.forEach(Q=>pl(Q,6,'#1559d6',.55));c.globalAlpha=1;return cv.toDataURL('image/jpeg',.85)}
   const Q=P.map(p=>toC(...wPx(p[0],p[1],z))),ln=(w,col)=>{c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.strokeStyle=col;c.lineJoin=c.lineCap='round';c.stroke()};ln(light?8:9,light?'#ffffff':'#0b0d10');ln(5,'#ff6a00');
   const dot=(p,col)=>{c.beginPath();c.arc(p[0],p[1],7,0,7);c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke()};dot(Q[Q.length-1],'#d7263d');dot(Q[0],'#2f9e5b');
   return cv.toDataURL('image/jpeg',.82)}

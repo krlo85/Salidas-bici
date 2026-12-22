@@ -142,7 +142,15 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2026-12-22 — Gráfico combinado: datos del punto una sola vez; auditoría del copiloto (rama `claude/jolly-fermi-ktj6h7`)
+### 2026-12-22 — «Tu mapa» en azul y filas de «Veces que subiste este segmento» (rama `claude/jolly-fermi-ktj6h7`)
+- **Tu mapa** (Performance; captura del usuario: «no se identifica»): los recorridos iban en naranjo y se confundían con las calles
+  naranjas del mapa. Ahora van en **azul con borde blanco**; donde pasan varias salidas el azul se ve más intenso. Texto: «lo más
+  azul es por donde más andas».
+- **Veces que subiste este segmento** (ficha de una subida): la fila de la salida actual salía montada en azul. Causa: usaba la clase
+  `me`, que también es la del ícono de posición del mapa (30 × 30 px). Ahora usa `clme`. `tests/e2e/cl.js` lo comprueba (falla con
+  el código anterior).
+
+### 2026-12-22 — Gráfico combinado: datos del punto una sola vez; auditoría del copiloto (publicado en app-v117)
 - **Arreglo** (captura del usuario): en el mapa a pantalla completa, al deslizar sobre el gráfico combinado los datos del punto
   salían dos veces (en la línea del gráfico y en la línea de datos de abajo). Ahora solo en la de abajo, que además suma la
   **potencia**. `tests/e2e/mc.js` lo comprueba (falla con el código anterior).
