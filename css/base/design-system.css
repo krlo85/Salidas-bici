@@ -65,7 +65,8 @@ body[data-tab=home] .side{margin-top:0;border-radius:0;box-shadow:none}body[data
 @media(min-width:901px){#homeB{align-items:start}}
 .hnext>h3::before,.trst>h3::before,.hlast h3::before{display:none!important}
 .seg button{font-size:14px;padding:0 6px;text-overflow:clip}
-#bSet{display:grid!important}body[data-tab=plan] #bSet,body.nav #bSet,body.viewer #bSet{display:none!important}
+#bSet{display:grid!important}body[data-tab=plan] #bSet,body.nav #bSet,body.viewer #bSet,body[data-tab=set] #bSet{display:none!important}
+/* en Ajustes el engranaje flotante tapaba las filas al bajar (captura del usuario, 2026-12-22): ya estás en Ajustes, se vuelve con la barra de abajo */
 /* ===== Historial ===== */
 .tlb .hrc{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;font-weight:700;color:#e5484d;margin-left:6px}
 .tlbadge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--pri);margin:4px 4px 0 0}
@@ -173,3 +174,5 @@ body[data-tab=mine][data-seg=prog] .seg[aria-label=Ver],body[data-tab=mine][data
 /* ficha de salida (captura 2026-12-20): el texto no pasa bajo la barra de estado y los botones de abajo no se mezclan con los gráficos */
 #rv:not([hidden])::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--sat,0px);background:var(--bg);z-index:4;pointer-events:none}
 .rvbar{background:var(--bg);border-top:1px solid var(--line)}
+/* Respaldo en Drive: «Recuperar de Drive» se cortaba («Recuperar de D…») en teléfonos angostos (captura del usuario, 2026-12-22): el texto pasa a dos líneas */
+#gdBox .row button{white-space:normal;line-height:1.2;text-overflow:clip}
