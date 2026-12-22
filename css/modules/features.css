@@ -534,3 +534,6 @@ body.ccon .mzc,body.saver .mzc,body.nav .mzc{display:none}
 .enmon{display:grid;grid-template-columns:1fr 1fr;gap:8px}.enmon>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
 .enmon small{color:var(--mute);font-size:12px}.enmon b{font-size:18px;font-variant-numeric:tabular-nums}.enmon em{font-style:normal;color:var(--mute);font-size:12px}
 body.eco *,body.eco *::before,body.eco *::after{animation:none!important;transition:none!important}
+/* voz y avisos (2026-12-22): categorías que se pueden silenciar */
+.vzcats{display:flex;flex-wrap:wrap;gap:6px 14px}.vzcats label{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:600}
+.vzcats input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--pri-bg)}

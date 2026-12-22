@@ -81,6 +81,19 @@ del copiloto salen del GPS del teléfono. Así el BSC200 sigue grabando solo, si
 - **Pendiente de prueba física**: que la batería se lea en el teléfono, que con la pantalla apagada siga grabando (depende del
   ahorro de batería del fabricante) y la prueba de autonomía de 4 h comparada con una salida en modo Normal.
 
+## 4.2 Etapa C hecha (2026-12-22, rama `claude/jolly-fermi-ktj6h7`): voz y avisos
+
+- `js/navigation/voice.js`, en Ajustes → Navegación → «Voz y avisos»:
+  - volumen propio de la voz (10–100 %), aplicado a la voz de Android y a la del navegador;
+  - aviso previo de giro a 100, 160 (como antes) o 350 m;
+  - «Quedan N kilómetros» cada 5, 10 o 25 km en rutas planificadas (cada 10 km por omisión), una vez por tramo;
+  - % del desnivel completado (25/50/75/90 %), solo si la ruta tiene alturas en todos los puntos y 200 m o más de subida;
+  - categorías que se pueden silenciar: giros, subidas, comida y agua, avance de la ruta y batería. «Estás fuera de la ruta»,
+    «Llegaste» y los controles del brevet suenan siempre. Silenciar apaga solo la voz: tonos, vibración y pantalla siguen;
+  - «Probar la voz» habla con el volumen y la anticipación elegidos.
+- Los avisos existentes no cambian de redacción; la categoría se reconoce por el texto. Una sola cola de voz (`say()`).
+- **Pendiente de prueba física**: volumen y voz con audífonos Bluetooth y con el altavoz, e interrupciones (llamada, otra app).
+
 ## 5. Riesgos
 
 - Apagar la pantalla durante la navegación depende del fabricante (ahorro de batería agresivo de Xiaomi/Oppo, etc.). Ya existe el

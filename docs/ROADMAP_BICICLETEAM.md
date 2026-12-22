@@ -142,6 +142,15 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Copiloto, etapa de voz y avisos (rama `claude/jolly-fermi-ktj6h7`)
+- **Hecho** (detalle en `docs/COPILOTO.md` §4.2): Ajustes → Navegación → «Voz y avisos» con volumen, anticipación del giro
+  (100/160/350 m), «Quedan N kilómetros» (5/10/25 km), % del desnivel completado y 5 categorías silenciables; fuera de ruta,
+  llegada y controles del brevet suenan siempre. «Probar la voz».
+- **Error encontrado y corregido antes de publicar**: «Quedan 10 kilómetros» se decía cuando aún faltaban 19,9 km (redondeo hacia abajo).
+- **Pruebas**: nueva `tests/e2e/voz.js` (ruta de 25 km con 400 m de subida y un giro); regresión `energia cc brevet sim copilot ui home`
+  pasa; validación rápida 165 OK.
+- **Pendiente**: prueba en el teléfono con audífonos Bluetooth y con el altavoz.
+
 ### 2026-12-22 — Copiloto, etapa de batería: monitor, avisos y modos de energía (publicado en app-v118)
 - **Hecho** (detalle en `docs/COPILOTO.md` §4.1): complemento nativo «BiciBattery» (la app Android no podía leer la batería);
   monitor en Ajustes → Navegación → «Energía y batería» (batería, consumo observado, autonomía, temperatura); avisos de batería al

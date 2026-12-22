@@ -13,7 +13,7 @@ async function capLang(){if(ttsLang)return ttsLang;try{const r=await NP.TextToSp
 /* voz: fila propia para que no se atrase. Un aviso que esperó más de 8 s se descarta (ya no corresponde a donde vas) y los urgentes (giros, curvas, fuera de ruta) pasan adelante. */
 let sayQ=[],sayBusy=false;
 const sayUrgent=t=>/^(Gira|En \d|Mantente|Atención|Curva|Fuera|Vuelve|Toma la)/i.test(t);
-function say(t){if(!nav||!nav.voice||!t)return;if(typeof enSayOk==='function'&&!enSayOk(t))return;const it={t,at:Date.now(),u:sayUrgent(t)};
+function say(t){if(!nav||!nav.voice||!t)return;if(typeof enSayOk==='function'&&!enSayOk(t))return;if(typeof vzOk==='function'&&!vzOk(t))return;const it={t,at:Date.now(),u:sayUrgent(t)};
   if(it.u){sayQ=sayQ.filter(x=>x.u);const i=sayQ.findIndex(x=>!x.u);sayQ.unshift(it)}else sayQ.push(it);
   if(sayQ.length>4)sayQ=sayQ.slice(-4);sayPump()}
 function sayPump(){if(sayBusy)return;const now=Date.now();sayQ=sayQ.filter(x=>now-x.at<8000);const it=sayQ.shift();if(!it)return;sayBusy=true;
@@ -21,9 +21,9 @@ function sayPump(){if(sayBusy)return;const now=Date.now();sayQ=sayQ.filter(x=>no
   /* Android: si la voz se corta (Terminar, otra app) la promesa de speak puede no volver nunca y la voz quedaba muda hasta reiniciar
      la app (2026-12-20): igual que en la web, se libera sola tras el tiempo de la frase */
   if(CAP){let fin=false;const end=()=>{if(fin)return;fin=true;done()};setTimeout(end,Math.max(4000,it.t.length*110));
-    capLang().then(lang=>NP.TextToSpeech.speak({text:it.t,lang,rate:1.0})).then(end,end);return}
+    capLang().then(lang=>NP.TextToSpeech.speak({text:it.t,lang,rate:1.0,volume:typeof vzVol==='function'?vzVol():1})).then(end,end);return}
   if(!('speechSynthesis' in window)){sayBusy=false;return}
-  try{const u=new SpeechSynthesisUtterance(it.t);const v=speechSynthesis.getVoices().filter(v=>vRank(v.lang)<99).sort((a,b)=>vRank(a.lang)-vRank(b.lang))[0];u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;
+  try{const u=new SpeechSynthesisUtterance(it.t);const v=speechSynthesis.getVoices().filter(v=>vRank(v.lang)<99).sort((a,b)=>vRank(a.lang)-vRank(b.lang))[0];u.lang=v?v.lang:'es-CL';if(v)u.voice=v;u.rate=1.05;if(typeof vzVol==='function')u.volume=vzVol();
     let fin=false;const end=()=>{if(fin)return;fin=true;done()};u.onend=end;u.onerror=end;setTimeout(end,Math.max(4000,it.t.length*110));speechSynthesis.speak(u)}catch(e){sayBusy=false}}
 /* en Android nativo Haptics solo vibra una vez: el patrón se arma con varias vibraciones */
 const vib=p=>{try{if(CAP){const a=Array.isArray(p)?p:[p];let t=0;a.forEach((d,i)=>{if(i%2===0)setTimeout(()=>NP.Haptics.vibrate({duration:d}).catch(()=>{}),t);t+=d})}else navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -168,7 +168,7 @@ function checkAlerts(){
       if(dur&&!nav.sim){rt=rc.best==null?` Tiempo: ${durV(dur)}. Queda como tu primera marca.`:dur<rc.best?` ¡Nuevo récord! ${durV(dur)}, ${durV(rc.best-dur)} menos que antes.`:` Tiempo: ${durV(dur)}, a ${durV(dur-rc.best)} de tu récord.`}
       alertNav((c.col?`Coronaste ${c.col.name}. ¡Bien hecho!`:'Cima alcanzada. ¡Bien hecho!')+rt,'top',{ev:'climbTop',c,i,dur:dur&&!nav.sim?dur:null,best:rc.best??null})}
   });
-  checkExtras();
+  checkExtras();if(typeof vzTick==='function')vzTick(d,D);
   if(!nav.arrived&&d>=D-40){nav.arrived=true;alertNav('Llegaste a tu destino','arrive',{ev:'arrive'})}
 }
 /* ---- vista de subida (como ClimbPro de Garmin): la subida en tramos de 500 m coloreados por pendiente ---- */
@@ -321,7 +321,7 @@ function checkTurns(){
   if(nav.off>=3){nav.nextTurn=null;return}
   const t=turns.find(t=>t.d>nav.d-5);nav.nextTurn=t;if(!t)return;
   const to=t.d-nav.d,f=nav.tflags[t.d]||(nav.tflags[t.d]={});
-  if(!f.a&&to<=160&&to>50){f.a=1;say(`En ${Math.round(to/10)*10} metros, ${t.txt.toLowerCase()}`)}
+  if(!f.a&&to<=(typeof vzPre==='function'?vzPre():160)&&to>50){f.a=1;say(`En ${Math.round(to/10)*10} metros, ${t.txt.toLowerCase()}`)}
   else if(!f.b&&to<=35){f.a=f.b=1;say(t.txt);cue('turn')}
 }
 function newRec(now){return {pts:[],dist:0,moving:0,up:0,max:0,eRef:null,startT:now,endT:now,lastT:now,lastP:null,lap:0,lapT:0,eatNext:(+$('#fEat').value||0)*60,drinkNext:(+$('#fDrink').value||0)*60,paused:false}}

@@ -231,6 +231,13 @@
     <label class="lsw"><span>Tonos de aviso<small>Cada aviso suena y vibra distinto: subida (3 largas), giro (2 cortas), fuera de ruta (larga), comer (4 cortas)</small></span><input type="checkbox" id="toneOn" checked></label>
     <button id="toneTest" style="width:100%;margin:4px 0 8px">Probar los avisos</button>
     <button id="batTipB" style="width:100%;margin:0 0 8px">Grabar con la pantalla apagada: ajustes del teléfono</button>
+    <div class="enbox"><h3 class="sub">Voz y avisos</h3>
+    <label for="vzVol">Volumen de la voz <b id="vzVolT">100 %</b></label><input type="range" id="vzVol" min="10" max="100" step="10" value="100" style="width:100%">
+    <label for="vzPre">Aviso antes de cada giro</label><select id="vzPre"><option value="corta">Corto (100 m antes)</option><option value="normal" selected>Normal (160 m antes)</option><option value="larga">Largo (350 m antes)</option></select>
+    <label for="vzLeft">«Quedan N kilómetros» en rutas</label><select id="vzLeft"><option value="0">No</option><option value="5">Cada 5 km</option><option value="10" selected>Cada 10 km</option><option value="25">Cada 25 km</option></select>
+    <p class="note" style="margin:10px 0 4px">Qué avisos se dicen en voz alta:</p><div id="vzCats" class="vzcats"><label><input type="checkbox" data-vzc="turn" checked> Giros</label><label><input type="checkbox" data-vzc="climb" checked> Subidas</label><label><input type="checkbox" data-vzc="food" checked> Comida y agua</label><label><input type="checkbox" data-vzc="dist" checked> Avance de la ruta</label><label><input type="checkbox" data-vzc="bat" checked> Batería</label></div>
+    <p class="note">«Estás fuera de la ruta», «Llegaste» y los controles del brevet suenan siempre. Silenciar una categoría solo apaga su voz: los tonos, la vibración y la pantalla siguen igual.</p>
+    <button id="vzTest" style="width:100%;margin:4px 0 12px">Probar la voz</button></div>
     <div class="enbox"><h3 class="sub">Energía y batería</h3><label for="enMode">Modo de energía al navegar</label><select id="enMode"><option value="normal">Normal</option><option value="brevet">Brevet</option><option value="max">Autonomía máxima</option></select>
     <p class="note" id="enDesc"></p><div class="enmon" id="enMon"></div><button id="enRef" style="width:100%;margin:6px 0 8px">Actualizar batería</button>
     <label class="lsw"><span>Avisos de batería<small>Por voz y en pantalla al 30, 20 y 10 % mientras navegas, con la autonomía medida en la salida</small></span><input type="checkbox" id="enAl" checked></label>
@@ -383,6 +390,7 @@
 <script src="js/routing/extras.js?v=__APPV__"></script>
 <script src="js/navigation/copilot.js?v=__APPV__"></script>
 <script src="js/navigation/energy.js?v=__APPV__"></script>
+<script src="js/navigation/voice.js?v=__APPV__"></script>
 <script src="js/share/share.js?v=__APPV__"></script>
 <script src="js/activities/fly3d.js?v=__APPV__"></script>
 <script src="js/activities/photos.js?v=__APPV__"></script>
