@@ -121,7 +121,7 @@ function paint(){
   /* resumen siempre a la vista arriba de la hoja (antes había que bajar para ver tiempo, km y subida) */
   $('#rSum').hidden=!s.D;if(s.D){const h_=planHours(s);$('#rsT').textContent=fmtH(h_);$('#rsM').textContent=`${fmtKm(s.D)} · ↑${Math.round(s.up)} m · ${difficulty(s.D,s.up,sport)[0]}`}
   $('#tip').textContent=samples.length?'Desliza sobre el perfil para ver cada punto en el mapa.':'';
-  findClimbs();drawProfile();renderSurf();renderClimbs();weather();sunInfo();paceNote();extrasAfterPaint();
+  findClimbs();drawProfile();renderSurf();renderClimbs();weather();sunInfo();paceNote();extrasAfterPaint();wcPaint();
   if(nav&&nav.rerouting&&samples.length){nav.rerouting=false;navReset();updNav()}
 }
 function renderRoute(){

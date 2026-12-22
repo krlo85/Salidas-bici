@@ -52,6 +52,7 @@ Orden de carga (el mismo del script original):
 31. js/activities/pace.js
 32. js/statistics/goals.js
 32b. js/statistics/segments.js (mis tramos: tiempos en cualquier parte de tus salidas; `salidas-bici-tramos`)
+32d. js/routing/way-check.js (aviso de caminos no aptos en Planificar y «Buscar una ruta más apta»)
 32c. js/routing/loop.js (ruta circular automática: `lpFind`)
 32a. js/statistics/heatmap.js (mapa de calor: cuántas salidas pasan por cada camino)
 33. js/activities/schedule.js

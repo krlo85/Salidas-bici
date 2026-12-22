@@ -22,3 +22,6 @@
 
 /* ruta circular */
 #mLoop .row .sgf{flex:1;min-width:0}.lpo svg{width:56px;height:56px;flex:none}
+
+/* aviso de caminos no aptos */
+.wcb{margin:8px 0}.wcb ul{margin:6px 0;padding-left:18px}.wcb small{display:block}html.light .wcb{background:#fff3e0;color:#7a4300;border-color:#f2c078}

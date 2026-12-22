@@ -146,6 +146,11 @@ automática, N5 mis tramos, N6 mapa de calor (existe «Tu mapa» como imagen; me
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Aviso de caminos no aptos en rutas a mano (rama `claude/aviso-camino`, sin publicar)
+- **Pedido del usuario**: que las rutas marcadas a mano también avisen si pasan por un sendero.
+- **Cambio**: `js/routing/way-check.js` revisa cada parte con `lpWay`, la marca con puntos en el mapa y ofrece «Buscar una ruta más apta» (hasta 6 alternativas de BRouter; se puede volver a la original). Una ruta guardada se revisa solo por superficie y tipo de camino; un GPX importado no trae datos y no avisa.
+- **Prueba**: `aviso-camino.test.js`. Falta validar en el teléfono.
+
 ### 2026-12-22 — N1, N2, N5 y N6 (rama `claude/mejor-momento`, sin publicar)
 - **Pedido del usuario**: «n1, n2, n5 y n6 la aplicación cuenta con algo, mejóralo».
 - **N1 mejor día y hora**: `pgScore` suma el viento según el rumbo y la hora de paso (`pgWind`), con más peso a la vuelta. Botón en Planificar → Viento y clima; Inicio muestra el clima de la próxima salida o sugiere cuándo hacer la última ruta sin fecha.
