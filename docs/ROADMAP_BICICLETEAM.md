@@ -142,6 +142,14 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Historial, sincronización y entrar con Google (rama `claude/drive-sync`)
+- **Pedido del usuario**: G1, G2 y G5 del estudio («si funciona, agrega g1, g2 y g5») y acceso «con google».
+- **G2** historial de respaldos: una copia por día y equipo, las últimas 5 y la más completa.
+- **G1** `js/backup/sync.js`: salidas y rutas entre teléfono y web; solo viaja lo que cambió; borrar se propaga solo si lo confirmó una persona.
+- **Entrar con Google** en Inicio, con «Seguir sin cuenta». No se pide nombre ni correo a Google.
+- **G5** «Agregar al calendario» (Google Calendar, sin permisos): `calUrl` en `js/activities/schedule.js`.
+- **Pruebas**: `drive.test.js`, `sincronizar.test.js` y `calendario.test.js`, con Google simulado. El usuario confirmó el 2026-12-22 que el respaldo en Drive funciona en su teléfono; **lo nuevo no está probado con Google real**. Falta `GDRIVE_CLIENT_ID` para la web.
+
 ### 2026-12-22 — Política de privacidad
 - Página `privacidad.html` en la web, aprobada por el usuario: Google la exige para publicar el permiso de Drive. **Si la app suma un servicio externo, un dato o un permiso nuevo, hay que actualizarla.**
 - No cambia el código de la app.

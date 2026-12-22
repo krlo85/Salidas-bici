@@ -13,7 +13,7 @@
 /* (literales: Drive, grupo y «en vivo» se declaran en archivos que cargan después) */
 /* versión de la app que creó el respaldo (la publicación reemplaza el marcador; una sola vez por línea) */
 const BK_APPV='__APPV__';
-const BK_V=2,BK_SKIP=new Set([COLC,SVK,'salidas-bici-drive',...['ultimo','equipo','suma','pendiente','borradas'].map(k=>'salidas-bici-drive-'+k),'salidas-bici-envivo','salidas-bici-grupo','salidas-bici-autorespaldo-ultimo','salidas-bici-cuestas','salidas-bici-borradas-desde-respaldo','salidas-bici-igpsport-token']);/* el token de iGPSPORT nunca va al respaldo */
+const BK_V=2,BK_SKIP=new Set([COLC,SVK,'salidas-bici-drive',...['ultimo','equipo','suma','pendiente','borradas','borrar','sync','sync-ultimo','sincuenta'].map(k=>'salidas-bici-drive-'+k),'salidas-bici-envivo','salidas-bici-grupo','salidas-bici-autorespaldo-ultimo','salidas-bici-cuestas','salidas-bici-borradas-desde-respaldo','salidas-bici-igpsport-token']);/* el token de iGPSPORT nunca va al respaldo */
 /* claves que se restauran solo si no existen (son de este teléfono, no una preferencia que el usuario quiera traer) */
 const BK_LOCAL=new Set([LSD,'salidas-bici-simular']);
 /* compatibilidad: lista de claves que restauraba el formato anterior (se conserva para quien la use) */
@@ -149,7 +149,7 @@ $('#mdBk').onclick=()=>abkShare();abkInfo();
 /* ---- respaldo automático en Google Drive (carpeta privada de la app, sin servidor propio) ----
    App Android: el permiso lo da Google Play Services con el complemento nativo BiciDrive (docs/DRIVE.md); Google reconoce la app por su
    paquete y su firma, sin claves aquí. Web: necesita un “ID de cliente OAuth” (GDRIVE_CLIENT_ID), que no es secreto. */
-const GDRIVE_CLIENT_ID='';
+let GDRIVE_CLIENT_ID='';
 const GDK='salidas-bici-drive',GD_FILE='bicicleteam-respaldo.json',GD_GAP=600000,GD_KEEP=5;
 let gd={token:null,exp:0,tc:null,timer:null,busy:false,at:0};
 const gdGet=k=>{try{return localStorage.getItem(GDK+k)}catch(e){return null}},gdSet=(k,v)=>{try{v==null?localStorage.removeItem(GDK+k):localStorage.setItem(GDK+k,v)}catch(e){}};
@@ -166,13 +166,13 @@ async function setStatus(){
   try{const n='caches' in window?(await (await caches.open(TCACHE)).keys()).length:0;set('#ssOff',n?n+' teselas guardadas':'Nada guardado')}catch(e){set('#ssOff','')}
   const s=stGet();set('#ssSt',CAP||!stOk()?'Subida con archivo GPX':s?'Conectado'+(s.athlete&&s.athlete.firstname?' · '+s.athlete.firstname:''):'No conectado');
   let last='';try{last=localStorage.getItem(GDK+'-ultimo')||''}catch(e){}
-  set('#ssBk',gdOn()&&last?'Drive · '+new Date(last).toLocaleDateString('es-CL'):'Exportar o importar tus salidas');set('#ssApk','Descargar el APK')}
+  const sl=gdOn()&&(last||gdGet('-sync-ultimo'));set('#ssBk',sl?'Drive · '+new Date(sl).toLocaleDateString('es-CL'):'Exportar o importar tus salidas');set('#ssApk','Descargar el APK')}
 ['#sosName','#sosTel'].forEach(s=>$(s).addEventListener('change',setStatus));
 function gdRender(){const box=$('#gdBox');if(!box)return;
-  if(!gdCan()){box.innerHTML=`<p class="note" style="margin-top:0">${CAP?'Actualiza la app para usar el respaldo en Google Drive.':'El respaldo automático en Drive funciona en la app Android. Aquí usa “Exportar respaldo”.'}</p>`;return}
-  const on=gdOn(),last=gdGet('-ultimo')||'';
-  box.innerHTML=`<p class="note" style="margin-top:0" id="gdInfo">${on?(last?'Último respaldo: '+esc(new Date(last).toLocaleString('es-CL')):'Conectado, aún sin respaldo')+(gdGet('-pendiente')?' · hay cambios por respaldar':''):'Guarda tus salidas, fotos y ajustes en tu Google Drive, en una carpeta privada que solo usa la app. No puede ver tus otros archivos.'}</p>
-    <div class="row">${on?'<button class="pri" id="gdNow">Respaldar ahora</button><button id="gdGet">Recuperar de Drive</button>':'<button class="pri" id="gdCon">Conectar Google Drive</button>'}</div>${on?'<button id="gdOff" style="width:100%;margin-top:8px">Desconectar</button>':''}<div id="gdHist"></div>`}
+  if(!gdCan()){box.innerHTML=`<p class="note" style="margin-top:0">${CAP?'Actualiza la app para usar el respaldo en Google Drive.':'La conexión con Drive en la web todavía no está habilitada. Aquí usa “Exportar respaldo”.'}</p>`;return}
+  const on=gdOn(),last=gdGet('-ultimo')||'',sl=gdGet('-sync-ultimo')||'',fh=x=>esc(new Date(x).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'}));
+  box.innerHTML=`<p class="note" style="margin-top:0" id="gdInfo">${on?[CAP?(last?'Último respaldo: '+fh(last):'Conectado, aún sin respaldo'):'',syOn()?(sl?'Sincronizado: '+fh(sl):'Aún sin sincronizar'):''].filter(Boolean).join('<br>')+(gdGet('-pendiente')?'<br>Hay cambios por enviar':''):CAP?'Guarda tus salidas, fotos y ajustes en tu Google Drive, y ten las mismas salidas en el teléfono y en la web. Usa una carpeta privada: la app no puede ver tus otros archivos.':'Entra con el mismo Gmail que usas en el teléfono y verás aquí tus salidas y rutas. Usa una carpeta privada: la app no puede ver tus otros archivos.'}</p>
+    <div class="row">${on?`<button class="pri" id="gdNow">${syOn()?'Sincronizar ahora':'Respaldar ahora'}</button><button id="gdGet">Recuperar de Drive</button>`:'<button class="pri" id="gdCon">Conectar Google Drive</button>'}</div>${on?`<label class="lsw" style="margin-top:10px"><span>Sincronizar salidas y rutas<small>Lo que creas, cambias o borras aparece en tus otros equipos con el mismo Gmail. Las fotos y ajustes van solo en el respaldo.</small></span><input type="checkbox" id="gdSync"${syOn()?' checked':''}></label>`:''}${on?'<button id="gdOff" style="width:100%;margin-top:8px">Desconectar</button>':''}<div id="gdHist"></div>`}
 const gdErr=e=>{const c=String(e&&e.code||''),m=String(e&&e.message||e);
   if(c==='cancel'||/popup_closed|access_denied/.test(m))return 'cancelaste el permiso';if(c==='10'||/28444|developer.?(error|console)/i.test(m))return 'falta registrar la app en Google (ver docs/DRIVE.md)';
   if(c==='7'||/Failed to fetch|NetworkError/i.test(m))return 'sin conexión a internet';return m};
@@ -210,17 +210,21 @@ async function gdSave(o){const n=o.cuenta.salidas,dia=ymd(new Date()),me=gdDev()
   const hoy=mine.find(f=>f.dia===dia&&(f.n==null||n>=f.n-(+gdGet('-borradas')||0)));
   await gdPut(hoy&&hoy.id,`respaldo~${me}~${CAP?'tel':'web'}~${dia}~${n}.json`,JSON.stringify(o));
   try{for(const f of gdOld((await gdCopies()).filter(f=>f.dev===me)))await gdDelFile(f.id)}catch(e){console.warn('limpiar respaldos antiguos',e)}}
-async function gdBackup(manual){
+/* sincroniza (sync.js) y respalda. manual: botón (puede abrir la ventana de Google) · suave: respeta el mínimo entre respaldos.
+   En la web solo se sincroniza: el respaldo con fotos lo hace cada teléfono */
+async function gdBackup(manual,suave){
   if(!gdOn()||!gdCan())return;
-  if(typeof storeDeg!=='undefined'&&storeDeg){if(manual)toast('El almacenamiento del teléfono no responde: el respaldo de Drive queda como estaba');return}
-  if(gd.busy){if(manual)toast('Ya se está respaldando…');return}
-  gd.busy=true;let sent=0;
+  if(typeof storeDeg!=='undefined'&&storeDeg){if(manual)toast('El almacenamiento del teléfono no responde: tus datos en Drive quedan como estaban');return}
+  if(gd.busy){if(manual)toast('Ya se está sincronizando…');else gdSoon(false);return}
+  gd.busy=true;let sent=0,S=null;
   try{if(!gdOk())await gdToken(!!manual);
-    if(manual)gdInfo('Respaldando…');sent=+gdGet('-pendiente')||0;const o=await buildBackup();
-    if(!manual&&o.sum&&gdGet('-suma')===o.sum.v){gdSet('-pendiente',null);return}
-    await gdSave(o);gd.at=Date.now();gdSet('-ultimo',new Date().toISOString());gdSet('-suma',o.sum.v);gdSet('-borradas',null);
-    if((+gdGet('-pendiente')||0)===sent)gdSet('-pendiente',null);gdRender();setStatus();if(manual)toast('Respaldo guardado en tu Google Drive')}
-  catch(e){const m=gdErr(e);gdInfo(`No se pudo respaldar en Drive: ${m}.${manual?'':' Se reintenta solo.'}`);if(manual)toast('No se pudo respaldar en Drive: '+m)}
+    if(manual)gdInfo(syOn()?'Sincronizando…':'Respaldando…');sent=+gdGet('-pendiente')||0;S=await syRun(manual);
+    const falta=suave?gd.at+GD_GAP-Date.now():0;
+    if(CAP&&falta>0){if(gdGet('-pendiente')){clearTimeout(gd.timer);gd.timer=setTimeout(()=>gdBackup(false,true),falta)}gdRender();setStatus();return}
+    if(CAP){if(manual)gdInfo('Respaldando…');const o=await buildBackup();
+      if(manual||!o.sum||gdGet('-suma')!==o.sum.v){await gdSave(o);gd.at=Date.now();gdSet('-ultimo',new Date().toISOString());gdSet('-suma',o.sum.v);gdSet('-borradas',null)}}
+    if((+gdGet('-pendiente')||0)===sent)gdSet('-pendiente',null);gdRender();setStatus();if(manual)toast((S?syMsg(S)+(CAP?' · ':''):'')+(CAP?'Respaldo guardado en tu Google Drive':''))}
+  catch(e){const m=gdErr(e);gdInfo(`No se pudo conectar con Drive: ${m}.${manual?'':CAP?' Se reintenta solo.':' Toca «Sincronizar ahora».'}`);if(manual)toast('No se pudo completar en Drive: '+m)}
   finally{gd.busy=false}}
 async function gdRestore(f){const r=await bkRestoreUi(await (await gdFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json());
   if(r)toast(bkMsg(r).replace('Respaldo restaurado','Recuperado de Drive'));return r}
@@ -228,22 +232,25 @@ async function gdRestore(f){const r=await bkRestoreUi(await (await gdFetch(`http
 let gdCps=[];
 function gdShow(L){gdCps=L;const el=$('#gdHist');if(!el)return;const me=gdDev();
   el.innerHTML=`<h4 class="sub">Elige una copia</h4>${L.map((f,i)=>{const d=new Date(f.fecha);return `<button class="gdc" data-gdc="${i}"><b>${esc(d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}))}, ${esc(d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}))}</b><small>${f.n!=null?f.n+(f.n===1?' salida':' salidas')+' · ':''}${f.dev===me?'este equipo':f.tipo==='web'?'otro navegador':'otro teléfono'}</small></button>`}).join('')}<p class="note">Agrega las salidas y fotos que te falten. Lo que ya tienes no se borra ni se cambia.</p>`}
-/* respaldo automático: unos segundos después de cada cambio en las salidas, como mucho cada 10 min y nunca mientras navegas.
+/* respaldo automático: unos segundos después de cada cambio en las salidas se sincroniza; el respaldo, como mucho cada 10 min. Nunca mientras navegas.
    Lo pendiente queda anotado: se reintenta al volver la conexión y al abrir la app */
-function gdSoon(mark=true){if(!gdOn()||!gdCan())return;if(mark)gdSet('-pendiente',String(Date.now()));clearTimeout(gd.timer);
-  gd.timer=setTimeout(()=>{if(nav)return gdSoon(false);gdBackup(false)},nav?60000:Math.max(8000,gd.at+GD_GAP-Date.now()))}
+function gdSoon(mark=true){if(!gdOn()||!gdCan()||gd.quiet)return;if(mark)gdSet('-pendiente',String(Date.now()));clearTimeout(gd.timer);
+  gd.timer=setTimeout(()=>{if(nav)return gdSoon(false);gdBackup(false,true)},nav?60000:8000)}
 window.addEventListener('online',()=>{if(gdGet('-pendiente'))gdSoon(false)});
 setTimeout(()=>{if(gdGet('-pendiente'))gdSoon(false)},12000);
+/* entrar con Google (Ajustes e Inicio): pide el permiso, sincroniza y, en el teléfono, respalda */
+async function gdConnect(b){b.disabled=true;try{await gdToken(true,true);const f=CAP&&(await gdCopies()).find(x=>x.dev!==gdDev());gdSet('','1');gdRender();setStatus();
+    /* ya había copias de otro equipo o de antes de reinstalar: primero se ofrece recuperar */
+    if(f)await gdRestore(f);await gdBackup(true)}catch(x){toast(x instanceof BkErr?x.message:'No se pudo conectar con Google: '+gdErr(x))}finally{b.disabled=false;if(curTab==='home')renderHome()}}
+$('#gdBox').addEventListener('change',e=>{if(e.target.id!=='gdSync')return;gdSet('-sync',e.target.checked?null:'0');gdRender();setStatus();if(e.target.checked)gdBackup(true)});
 $('#gdBox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.gdc){b.disabled=true;try{if(!gdOk())await gdToken();await gdRestore(gdCps[+b.dataset.gdc])}catch(x){toast(x instanceof BkErr?x.message:'No se pudo recuperar de Drive: '+gdErr(x))}finally{b.disabled=false}return}
-  if(b.id==='gdCon'){b.disabled=true;try{await gdToken(true,true);const f=(await gdCopies()).find(x=>x.dev!==gdDev());gdSet('','1');gdRender();setStatus();
-      /* ya había copias de otro equipo o de antes de reinstalar: primero se ofrece recuperar */
-      if(f)await gdRestore(f);await gdBackup(true)}catch(x){toast(x instanceof BkErr?x.message:'No se pudo conectar con Google: '+gdErr(x))}finally{b.disabled=false}}
+  if(b.id==='gdCon')gdConnect(b);
   if(b.id==='gdNow')gdBackup(true);
   if(b.id==='gdOff'){try{if(CAP){if(gd.token)NP.BiciDrive.clear({token:gd.token}).catch(()=>{})}else if(gd.token&&window.google)google.accounts.oauth2.revoke(gd.token,()=>{})}catch(x){}gd.token=null;clearTimeout(gd.timer);gdSet('',null);gdSet('-pendiente',null);gdSet('-suma',null);gdRender();setStatus();toast('Google Drive desconectado (el respaldo queda en tu Drive)')}
   if(b.id==='gdGet'){b.disabled=true;try{if(!gdOk())await gdToken();const L=await gdCopies();if(!L.length)return toast('No hay respaldo en tu Drive todavía');gdShow(L)}
     catch(x){toast(x instanceof BkErr?x.message:'No se pudo recuperar de Drive: '+gdErr(x))}finally{b.disabled=false}}});
-gdRender();
+setTimeout(gdRender);
 $('#bBk').onclick=async()=>{const b=$('#bBk');if(b.disabled)return;b.disabled=true;
   try{toast('Preparando el respaldo…');const o=await buildBackup({onProg:(i,n)=>{if(i%10===0)toast(`Respaldo: fotos ${i} de ${n}`)}});
     /* mismo nombre que el automático: siempre «respaldo-bicicleteam.json», el más reciente */

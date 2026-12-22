@@ -27,6 +27,7 @@ Orden de carga (el mismo del script original):
 14. js/strava/strava.js
 15. js/routing/ports.js
 16. js/backup/backup.js
+16b. js/backup/sync.js (sincroniza salidas y rutas entre equipos por Google Drive; usa `gd…` de backup.js)
 17. js/routing/extras.js
 17a. js/navigation/copilot.js (Smart Copilot: consejos en navegación; solo escucha navBus y habla con say())
 17b. js/navigation/energy.js (energía: batería con el complemento nativo `BiciBattery` o `getBattery`, consumo observado, avisos

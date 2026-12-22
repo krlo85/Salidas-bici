@@ -23,7 +23,7 @@ module.exports=[
    t.eq(L.filter(x=>x[1]==='otro').length,1,0,'la de otro equipo sigue');const m=L.filter(x=>x[1]===dev).map(x=>x[3]).sort();
    t.eq(m.length,6,0,'5 últimas + la más completa');t.ok(m.includes('2026-12-01'),'sigue la de 30 salidas');t.ok(!m.includes('2026-12-02')&&!m.includes('2026-12-03'),'se fueron las antiguas: '+m)}},
  {name:'drive: elegir una copia de la lista recupera lo borrado',setup,run:async(p,t)=>{
-   await put(p,['a','b']);await con(p);p.__d.files[0].name=p.__d.files[0].name.replace(/~\d{4}-\d\d-\d\d~/,'~2026-12-20~');
+   await E(p,()=>__t.gdSet('-sync','0'));await put(p,['a','b']);await con(p);p.__d.files[0].name=p.__d.files[0].name.replace(/~\d{4}-\d\d-\d\d~/,'~2026-12-20~');
    await put(p,['a']);await E(p,()=>{__t.bkDeleted();return __t.gdBackup(false)});t.eq(cps(p).length,2,0,'copia nueva y la anterior');
    await p.click('#gdGet');await wait(p,500);t.eq(await p.locator('#gdHist .gdc').count(),2,0,'dos para elegir');t.ok(/2 salidas · este equipo/.test(await p.textContent('#gdHist')),await p.textContent('#gdHist'));
    await p.click('#gdHist .gdc:nth-of-type(2)');await wait(p,900);t.eq(await E(p,()=>__t.load().map(r=>r.id).sort()),['a','b'],0,'volvió la borrada')}},
@@ -33,7 +33,7 @@ module.exports=[
  {name:'drive: si no quieres recuperar, la copia anterior queda intacta',setup,run:async(p,t)=>{
    const f=await ajeno(p);p.__no=true;await con(p);await put(p,['n1']);await E(p,()=>__t.gdBackup(false));t.eq(ids(p.__d.files.find(x=>x.id===f.id)),['v1','v2'])}},
  {name:'drive: con menos salidas que la copia de hoy (sin borrados) crea otra y no pisa la buena',setup,run:async(p,t)=>{
-   await put(p,['a','b']);await con(p);await put(p,['a']);await E(p,()=>__t.gdBackup(false));t.eq(cps(p).map(ids).sort((a,b)=>b.length-a.length),[['a','b'],['a']],0,'quedan las dos');
+   await E(p,()=>__t.gdSet('-sync','0'));await put(p,['a','b']);await con(p);await put(p,['a']);await E(p,()=>__t.gdBackup(false));t.eq(cps(p).map(ids).sort((a,b)=>b.length-a.length),[['a','b'],['a']],0,'quedan las dos');
    }},
  {name:'drive: token vencido y límite de Google se superan solos; sin cambios no sube; el automático nunca abre ventanas',setup,run:async(p,t)=>{
    await put(p,['a']);await con(p);await put(p,['a','c']);p.__d.status401=1;await E(p,()=>__t.gdBackup(false));t.eq(ids(cps(p)[0]),['a','c'],0,'subió tras renovar');t.eq(await E(p,()=>window.__drv.clear),['tk1'],0,'olvidó el vencido');

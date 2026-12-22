@@ -205,7 +205,7 @@ function openRide(id){
 async function delRide(id){const r=load().find(x=>x.id===id);if(!r)return false;
   const msg=r.done?`¿Borrar la salida «${r.name}»?\n\nSe quitan su recorrido, sus datos y el esfuerzo anotado, y dejan de contar en tus estadísticas, metas y carga. No se puede deshacer (salvo desde un respaldo).`:`¿Borrar la ruta planificada «${r.name}»?\n\nNo se puede deshacer.`;
   if(!confirm(msg))return false;
-  const ok=await storeNow(load().filter(x=>x.id!==id));if(!ok)return false;bkDeleted();
+  const ok=await storeNow(load().filter(x=>x.id!==id));if(!ok)return false;bkDeleted();gdDel(id);
   if(editId===id){editId=null;$('#planT').textContent='Guardar ruta';try{updEditUI()}catch(e){}}
   try{if(typeof CLC==='object'&&CLC&&CLC[id]){delete CLC[id];if(useIDB)IDB.set('subidas',CLC).catch(()=>{})}}catch(e){}
   if(rvId===id)$('#rv').hidden=true;tlMenuClose&&tlMenuClose();
