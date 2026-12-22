@@ -35,7 +35,8 @@ function mcChart(el,S,still){if(!el)return;const on=mcOn(),av=mcAvail(S),ks=av.f
   const mv=e=>{if(!S.length)return;const rc=el.getBoundingClientRect(),d=Math.max(0,Math.min(D,(e.clientX-rc.left-L0)/(W-L0-R0)*D)),p=near(S,d),X=x(p.d);
     gl.setAttribute('x1',X);gl.setAttribute('x2',X);const rd=[];
     ks.forEach(([k,n,u,dec])=>{const c=g.querySelector(`[data-c="${k}"]`),q=near(sc[k].P,p.d);if(Math.abs(q.d-p.d)>Math.max(200,D/150)){c.setAttribute('visibility','hidden');return}c.removeAttribute('visibility');c.setAttribute('cx',X);c.setAttribute('cy',y(k,q[k]));rd.push(`${k==='e'?'Altura':n} ${nf(q[k],dec)} ${u}`)});
-    g.setAttribute('visibility','visible');if(sm)sm.textContent=`km ${nf(p.d/1000,2)} · `+rd.join(' · ');if(anlScrub)anlScrub(p)};
+    g.setAttribute('visibility','visible');/* con mapa (anlScrub), la línea de datos bajo el gráfico ya muestra el punto: no se repite aquí (pedido del usuario, 2026-12-22) */
+    if(sm)sm.textContent=anlScrub?'':`km ${nf(p.d/1000,2)} · `+rd.join(' · ');if(anlScrub)anlScrub(p)};
   el._showD=d0=>{const rc=el.getBoundingClientRect();mv({clientX:rc.left+L0+(W-L0-R0)*d0/D})};
   /* en la ficha (still) el gráfico no se desliza: doble toque abre el mapa a pantalla completa, como los demás gráficos */
   if(still)return;el.style.touchAction='pan-y';

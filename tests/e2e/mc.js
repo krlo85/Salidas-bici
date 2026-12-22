@@ -31,7 +31,8 @@ const bx=await p.locator('#rvs-mc svg[data-k="mc"]').boundingBox();await p.mouse
 ok(await p.evaluate(()=>document.querySelector('#rv').classList.contains('full')&&document.querySelector('#rvSel').value==='mc'),'doble toque abre el mapa con el gráfico combinado');
 ok(await p.evaluate(()=>document.querySelectorAll('#rvMcB [data-mc]').length===5&&[...document.querySelectorAll('#rvChart path[data-ln]')].map(x=>x.dataset.ln).join()==='v,cad,pw'),'el panel tiene los mismos botones y series');
 const cb=await p.locator('#rvChart').boundingBox();await p.mouse.move(cb.x+cb.width*.5,cb.y+cb.height/2);await p.waitForTimeout(250);
-const rd=await p.textContent('#rvPan .rvch .chh small');ok(/^km [78],/.test(rd)&&/Altura \d+ m/.test(rd)&&/Velocidad 10,[78] km\/h/.test(rd)&&/Cadencia 70 rpm/.test(rd)&&/Potencia 260 W/.test(rd),'lectura del punto: '+rd);
+const rd=(await p.textContent('#rvPan .rvinfo')).trim(),dup=(await p.textContent('#rvPan .rvch .chh small')).trim();
+ok(/Velocidad 10,[78] km\/h/.test(rd)&&/Cadencia 70 rpm/.test(rd)&&/Potencia 260 W/.test(rd)&&!/km [78],/.test(dup)&&!/Velocidad/.test(dup),'lectura del punto una sola vez: «'+rd+'» (arriba: «'+dup+'»)');
 ok(await p.evaluate(()=>!!document.querySelector('#rvMap .leaflet-marker-pane *, #rvMap path.leaflet-interactive')&&__t.rvMap.hasLayer(__t.rvMap._cm)),'el punto queda marcado en el mapa');
 await p.click('#rvMcB [data-mc="hr"]');await p.waitForTimeout(250);ok(await p.evaluate(()=>[...document.querySelectorAll('#rvChart path[data-ln]')].map(x=>x.dataset.ln).join()==='v,hr,cad,pw'),'encender FC desde el panel');
 await p.screenshot({path:OUT+`mc-${theme}-mapa.png`});await p.close()}

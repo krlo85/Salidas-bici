@@ -142,7 +142,14 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2026-12-22 — Gráfico combinado en la ficha de la salida y listas compactas (rama `claude/jolly-fermi-ktj6h7`)
+### 2026-12-22 — Gráfico combinado: datos del punto una sola vez; auditoría del copiloto (rama `claude/jolly-fermi-ktj6h7`)
+- **Arreglo** (captura del usuario): en el mapa a pantalla completa, al deslizar sobre el gráfico combinado los datos del punto
+  salían dos veces (en la línea del gráfico y en la línea de datos de abajo). Ahora solo en la de abajo, que además suma la
+  **potencia**. `tests/e2e/mc.js` lo comprueba (falla con el código anterior).
+- **Copiloto inteligente + BSC200, etapa A**: auditoría y plan en `docs/COPILOTO.md` (sin cambios en la app). Pendiente la
+  aprobación del usuario para las etapas siguientes.
+
+### 2026-12-22 — Gráfico combinado en la ficha de la salida y listas compactas (publicado en app-v116)
 - **Gráfico combinado** (pedido del usuario con una imagen de referencia): nueva pestaña «Gráfico» en la ficha de una salida hecha,
   con el desnivel como área gris de fondo y encima las líneas de velocidad, FC, cadencia y potencia (cada una con su escala).
   Botones para encender o apagar cada serie (se recuerdan en el teléfono; Cadencia empieza apagada). Doble toque abre el mapa a

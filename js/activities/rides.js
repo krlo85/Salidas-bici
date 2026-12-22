@@ -34,7 +34,7 @@ function rvInfo(bi){const S=rvS||[],p=bi>=0?S[bi]:null,gr=p?gradeAtS(S,bi):null,
     if(!box){box=document.createElement('div');box.className='rvinfo';ch.querySelector('.chh').after(box)}
     if(!p){box.innerHTML='';return}const k=sv.dataset.k,it=[];
     if(k!=='e'){if(p.e!=null)it.push(['Altura',Math.round(p.e)+' m']);if(gr!=null)it.push(['Pendiente',(gr<0?'−':'')+nf(Math.abs(gr),1)+' %'])}
-    if(k!=='v'&&p.v!=null)it.push(['Velocidad',nf(p.v,1)+' km/h']);if(k!=='hr'&&p.hr)it.push(['Pulso',Math.round(p.hr)+' ppm']);if(k!=='cad'&&p.cad)it.push(['Cadencia',Math.round(p.cad)+' rpm']);
+    if(k!=='v'&&p.v!=null)it.push(['Velocidad',nf(p.v,1)+' km/h']);if(k!=='hr'&&p.hr)it.push(['Pulso',Math.round(p.hr)+' ppm']);if(k!=='cad'&&p.cad)it.push(['Cadencia',Math.round(p.cad)+' rpm']);if(k!=='pw'&&p.pw)it.push(['Potencia',Math.round(p.pw)+' W']);
     box.innerHTML=(cs?`<button class="rvclb" data-clpop="${cs.n-1}">⛰ ${esc(clTitle(cs))}: ${CL_N[cs.k]} · ver</button>`:'')+it.map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clpop]');if(b)clOpen(rvId,+b.dataset.clpop)});
 function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
