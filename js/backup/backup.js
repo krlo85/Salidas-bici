@@ -151,6 +151,7 @@ $('#mdBk').onclick=()=>abkShare();abkInfo();
    paquete y su firma, sin claves aquí. Web: necesita un “ID de cliente OAuth” (GDRIVE_CLIENT_ID), que no es secreto. */
 let GDRIVE_CLIENT_ID='';
 const GDK='salidas-bici-drive',GD_FILE='bicicleteam-respaldo.json',GD_GAP=600000,GD_KEEP=5;
+let gdCps=[];/* copias que se están mostrando para elegir */
 let gd={token:null,exp:0,tc:null,timer:null,busy:false,at:0};
 const gdGet=k=>{try{return localStorage.getItem(GDK+k)}catch(e){return null}},gdSet=(k,v)=>{try{v==null?localStorage.removeItem(GDK+k):localStorage.setItem(GDK+k,v)}catch(e){}};
 const gdCan=()=>CAP?!!(NP&&NP.BiciDrive):!!GDRIVE_CLIENT_ID;
@@ -172,7 +173,7 @@ function gdRender(){const box=$('#gdBox');if(!box)return;
   if(!gdCan()){box.innerHTML=`<p class="note" style="margin-top:0">${CAP?'Actualiza la app para usar el respaldo en Google Drive.':'La conexión con Drive en la web todavía no está habilitada. Aquí usa “Exportar respaldo”.'}</p>`;return}
   const on=gdOn(),last=gdGet('-ultimo')||'',sl=gdGet('-sync-ultimo')||'',fh=x=>esc(new Date(x).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'}));
   box.innerHTML=`<p class="note" style="margin-top:0" id="gdInfo">${on?[CAP?(last?'Último respaldo: '+fh(last):'Conectado, aún sin respaldo'):'',syOn()?(sl?'Sincronizado: '+fh(sl):'Aún sin sincronizar'):''].filter(Boolean).join('<br>')+(gdGet('-pendiente')?'<br>Hay cambios por enviar':''):CAP?'Guarda tus salidas, fotos y ajustes en tu Google Drive, y ten las mismas salidas en el teléfono y en la web. Usa una carpeta privada: la app no puede ver tus otros archivos.':'Entra con el mismo Gmail que usas en el teléfono y verás aquí tus salidas y rutas. Usa una carpeta privada: la app no puede ver tus otros archivos.'}</p>
-    <div class="row">${on?`<button class="pri" id="gdNow">${syOn()?'Sincronizar ahora':'Respaldar ahora'}</button><button id="gdGet">Recuperar de Drive</button>`:'<button class="pri" id="gdCon">Conectar Google Drive</button>'}</div>${on?`<label class="lsw" style="margin-top:10px"><span>Sincronizar salidas y rutas<small>Lo que creas, cambias o borras aparece en tus otros equipos con el mismo Gmail. Las fotos y ajustes van solo en el respaldo.</small></span><input type="checkbox" id="gdSync"${syOn()?' checked':''}></label>`:''}${on?'<button id="gdOff" style="width:100%;margin-top:8px">Desconectar</button>':''}<div id="gdHist"></div>`}
+    <div class="row" style="margin-top:10px">${on?`<button class="pri" id="gdNow">${syOn()?'Sincronizar ahora':'Respaldar ahora'}</button><button id="gdGet">Ver respaldos</button>`:'<button class="pri" id="gdCon">Conectar Google Drive</button>'}</div>${on?`<label class="lsw" style="margin-top:10px"><span>Sincronizar salidas y rutas<small>Lo que creas, cambias o borras aparece en tus otros equipos con el mismo Gmail. Las fotos y ajustes van solo en el respaldo.</small></span><input type="checkbox" id="gdSync"${syOn()?' checked':''}></label>`:''}${on?'<button id="gdOff" style="width:100%;margin-top:8px">Desconectar</button>':''}<div id="gdHist"></div>`;if(on&&gdCps.length)gdShow(gdCps)}
 const gdErr=e=>{const c=String(e&&e.code||''),m=String(e&&e.message||e);
   if(c==='cancel'||/popup_closed|access_denied/.test(m))return 'cancelaste el permiso';if(c==='10'||/28444|developer.?(error|console)/i.test(m))return 'falta registrar la app en Google (ver docs/DRIVE.md)';
   if(c==='7'||/Failed to fetch|NetworkError/i.test(m))return 'sin conexión a internet';return m};
@@ -229,8 +230,7 @@ async function gdBackup(manual,suave){
 async function gdRestore(f){const r=await bkRestoreUi(await (await gdFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json());
   if(r)toast(bkMsg(r).replace('Respaldo restaurado','Recuperado de Drive'));return r}
 /* lista de copias para elegir a cuál volver */
-let gdCps=[];
-function gdShow(L){gdCps=L;const el=$('#gdHist');if(!el)return;const me=gdDev();
+function gdShow(L){gdCps=L;const el=$('#gdHist');if(!el)return;if(!L.length){el.innerHTML='';return}const me=gdDev();
   el.innerHTML=`<h4 class="sub">Elige una copia</h4>${L.map((f,i)=>{const d=new Date(f.fecha);return `<button class="gdc" data-gdc="${i}"><b>${esc(d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}))}, ${esc(d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}))}</b><small>${f.n!=null?f.n+(f.n===1?' salida':' salidas')+' · ':''}${f.dev===me?'este equipo':f.tipo==='web'?'otro navegador':'otro teléfono'}</small></button>`}).join('')}<p class="note">Agrega las salidas y fotos que te falten. Lo que ya tienes no se borra ni se cambia.</p>`}
 /* respaldo automático: unos segundos después de cada cambio en las salidas se sincroniza; el respaldo, como mucho cada 10 min. Nunca mientras navegas.
    Lo pendiente queda anotado: se reintenta al volver la conexión y al abrir la app */
@@ -244,10 +244,10 @@ async function gdConnect(b){b.disabled=true;try{await gdToken(true,true);const f
     if(f)await gdRestore(f);await gdBackup(true)}catch(x){toast(x instanceof BkErr?x.message:'No se pudo conectar con Google: '+gdErr(x))}finally{b.disabled=false;if(curTab==='home')renderHome()}}
 $('#gdBox').addEventListener('change',e=>{if(e.target.id!=='gdSync')return;gdSet('-sync',e.target.checked?null:'0');gdRender();setStatus();if(e.target.checked)gdBackup(true)});
 $('#gdBox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.gdc){b.disabled=true;try{if(!gdOk())await gdToken();await gdRestore(gdCps[+b.dataset.gdc])}catch(x){toast(x instanceof BkErr?x.message:'No se pudo recuperar de Drive: '+gdErr(x))}finally{b.disabled=false}return}
+  if(b.dataset.gdc){b.disabled=true;try{if(!gdOk())await gdToken();if(await gdRestore(gdCps[+b.dataset.gdc]))gdShow([])}catch(x){toast(x instanceof BkErr?x.message:'No se pudo recuperar de Drive: '+gdErr(x))}finally{b.disabled=false}return}
   if(b.id==='gdCon')gdConnect(b);
   if(b.id==='gdNow')gdBackup(true);
-  if(b.id==='gdOff'){try{if(CAP){if(gd.token)NP.BiciDrive.clear({token:gd.token}).catch(()=>{})}else if(gd.token&&window.google)google.accounts.oauth2.revoke(gd.token,()=>{})}catch(x){}gd.token=null;clearTimeout(gd.timer);gdSet('',null);gdSet('-pendiente',null);gdSet('-suma',null);gdRender();setStatus();toast('Google Drive desconectado (el respaldo queda en tu Drive)')}
+  if(b.id==='gdOff'){try{if(CAP){if(gd.token)NP.BiciDrive.clear({token:gd.token}).catch(()=>{})}else if(gd.token&&window.google)google.accounts.oauth2.revoke(gd.token,()=>{})}catch(x){}gd.token=null;gdCps=[];clearTimeout(gd.timer);gdSet('',null);gdSet('-pendiente',null);gdSet('-suma',null);gdRender();setStatus();toast('Google Drive desconectado (el respaldo queda en tu Drive)')}
   if(b.id==='gdGet'){b.disabled=true;try{if(!gdOk())await gdToken();const L=await gdCopies();if(!L.length)return toast('No hay respaldo en tu Drive todavía');gdShow(L)}
     catch(x){toast(x instanceof BkErr?x.message:'No se pudo recuperar de Drive: '+gdErr(x))}finally{b.disabled=false}}});
 setTimeout(gdRender);

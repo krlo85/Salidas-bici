@@ -26,6 +26,7 @@ module.exports=[
    await E(p,()=>__t.gdSet('-sync','0'));await put(p,['a','b']);await con(p);p.__d.files[0].name=p.__d.files[0].name.replace(/~\d{4}-\d\d-\d\d~/,'~2026-12-20~');
    await put(p,['a']);await E(p,()=>{__t.bkDeleted();return __t.gdBackup(false)});t.eq(cps(p).length,2,0,'copia nueva y la anterior');
    await p.click('#gdGet');await wait(p,500);t.eq(await p.locator('#gdHist .gdc').count(),2,0,'dos para elegir');t.ok(/2 salidas · este equipo/.test(await p.textContent('#gdHist')),await p.textContent('#gdHist'));
+   await E(p,()=>__t.gdBackup(false));t.eq(await p.locator('#gdHist .gdc').count(),2,0,'la lista sigue tras una sincronización automática');
    await p.click('#gdHist .gdc:nth-of-type(2)');await wait(p,900);t.eq(await E(p,()=>__t.load().map(r=>r.id).sort()),['a','b'],0,'volvió la borrada')}},
  {name:'drive: teléfono nuevo recupera la copia anterior (formato antiguo) y la deja intacta',setup,run:async(p,t)=>{
    const f=await ajeno(p);await con(p);await wait(p,600);t.eq(await E(p,()=>__t.load().map(r=>r.id).sort()),['v1','v2'],0,'recuperadas');

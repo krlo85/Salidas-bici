@@ -135,6 +135,10 @@ una parte «avanzada» pendiente; se registran por separado.
 | — | Modularización integral (arquitectura) | **Etapas 1–4/8 hechas, 3 parcial, 5 y 9 pendientes** (rama `claude/modular`, publicada en app-v62) | 34 módulos JS y 9 hojas CSS por dominio; `tools/build.js` arma un `index.html` idéntico al original; capa de datos de salidas en `js/database/rides-store.js`; pruebas en `tests/` (ver `docs/ARCHITECTURE.md`, `MIGRATION_PLAN.md`) | Repositorio de preferencias, eventos entre módulos, deduplicar CSS |
 | — | Sistema de pruebas, versiones y calidad (módulo 27) | **Implementado y publicado** (app-v63); validación en dispositivo real **pendiente** | 18 pruebas unitarias, 10 de integración, 9 de GPS simulado, 14 de regresión; `tools/validate.js` con informe (MD/JSON/HTML) y cobertura V8; workflow «Calidad»; `docs/TESTING.md`, `RELEASE_CHECKLIST.md`, `VERSION_CONTROL.md`, `QUALITY_REPORT.md` | Pruebas manuales en el teléfono; recuperación de la grabación tras cerrar la app (no existe) |
 
+**A futuro, cuando la app esté estable** (decisión del usuario, 2026-12-22): N3 votación de rutas o fechas con el grupo · N4 lista de asistentes
+(«voy» / «no voy»). Conviene hacerlas juntas. **Aprobadas para ahora**: N1 mejor día y hora (existe en «Programar»; mejorar), N2 ruta circular
+automática, N5 mis tramos, N6 mapa de calor (existe «Tu mapa» como imagen; mejorar).
+
 ---
 
 ## 4. Control de cambios

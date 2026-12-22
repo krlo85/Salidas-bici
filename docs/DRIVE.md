@@ -32,7 +32,7 @@ La huella SHA-1 es pública (va dentro de cada APK). Si algún día cambia la cl
   queda pendiente y se reintenta al volver la conexión o al abrir la app.
 - **Historial**: una copia por día y por equipo; quedan las últimas 5 y la que tenga más salidas. Cada equipo escribe solo las suyas. Al
   conectar un teléfono nuevo primero ofrece recuperar la última de otro equipo.
-- **Recuperar de Drive** muestra las copias para elegir y agrega las salidas y fotos que falten (no borra nada).
+- **Ver respaldos** muestra las copias para elegir y agrega las salidas y fotos que falten (no borra nada).
 - **Sincronizar** (`js/backup/sync.js`): las salidas y rutas viajan entre equipos con el mismo Gmail. Si una salida cambió en dos equipos gana la
   hecha y, si no, la del equipo que sincroniza último; la otra versión queda en IndexedDB (`conflict:…`). Fotos y ajustes no se sincronizan.
 - Con Drive conectado ya no se abre «Compartir» después de cada salida. La copia en Documentos/BiciCleteam sigue igual.
