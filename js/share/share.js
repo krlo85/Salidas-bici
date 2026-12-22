@@ -4,6 +4,10 @@
 async function packStr(str){if(window.CompressionStream){const buf=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(new Uint8Array(buf))}return 'j'+b64u(new TextEncoder().encode(str))}
 async function unpackStr(s){const b=unb64u(s.slice(1));if(s[0]==='z'){const buf=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return new TextDecoder().decode(buf)}return new TextDecoder().decode(b)}
 let share=null;
+/* link de una ruta guardada, sin abrirla (mismo formato que buildLink) */
+async function rideLink(r){const T=r.track||[],o={v:1,n:r.name||'Salida',s:r.sport,d:r.date||'',h:r.time||'',o:(r.notes||'').slice(0,300)},W=(r.wps||[]).map(normW);
+  if(!r.imported&&W.length)o.w=W.map(w=>[+w.lat.toFixed(5),+w.lng.toFixed(5),(w.name||'').slice(0,40)]);else o.t=thinIdx(T.length,350).map(i=>[+T[i][0].toFixed(5),+T[i][1].toFixed(5)]);
+  return (CAP?WEB_URL:location.origin+location.pathname)+'#r='+await packStr(JSON.stringify(o))}
 async function buildLink(){
   const o={v:1,n:$('#fName').value.trim()||'Salida',s:sport,d:$('#fDate').value,h:$('#fTime').value,o:$('#fNotes').value.slice(0,300)};
   if(!imported&&wps.length)o.w=wps.map(w=>[+w.lat.toFixed(5),+w.lng.toFixed(5),(w.name||'').slice(0,40)]);

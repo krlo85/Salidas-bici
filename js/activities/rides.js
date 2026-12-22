@@ -243,7 +243,7 @@ function renderRides(){
     return `<li class="pr${r.id===nextId?' next':''}" data-card="${esc(r.id)}"><div class="prt tlmap" data-mm="${esc(r.id)}"><img alt="" hidden><div class="trk">${trackSvg(actOf(r).pts,96,96,null,'')}</div><span class="prs" title="${SPORTS[sp].n}">${bike}</span></div>
     <div class="prb"><button class="tlmore" data-menu="${esc(r.id)}" aria-label="Opciones de la ruta" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
     <span class="prd ${df[1]}">${df[0]}</span><div class="t">${esc(r.name)}</div><div class="m"><span class="nw">${fmtH(h)}</span> · <span class="nw">${nf(D/1000,1)} km</span> · <span class="nw">↗ ${Math.round(r.up||0).toLocaleString('es-CL')} m</span></div><div class="m">${d&&r.id===nextId?'<b class="prn">Próxima</b> · ':''}${when}</div>${r.notes?`<div class="m nt">${ic('edit')} ${esc(r.notes)}</div>`:''}
-    <div class="a tla" hidden><button data-p="${esc(r.id)}">${ic('calendar')} ${r.date?'Cambiar fecha':'Programar'}</button><button data-o="${esc(r.id)}">${ic('edit')} Editar ruta</button><button data-sh="${esc(r.id)}">${ic('share')} Compartir</button><button data-x="${esc(r.id)}">Borrar</button></div></div></li>`}).join('');
+    <div class="a tla" hidden><button data-p="${esc(r.id)}">${ic('calendar')} ${r.date?'Cambiar fecha':'Programar'}</button><button data-cal="${esc(r.id)}">${ic('calendar')} Agregar al calendario</button><button data-o="${esc(r.id)}">${ic('edit')} Editar ruta</button><button data-sh="${esc(r.id)}">${ic('share')} Compartir</button><button data-x="${esc(r.id)}">Borrar</button></div></div></li>`}).join('');
   ul.querySelectorAll('.tlmap[data-mm]').forEach(el=>{const rr=load().find(x=>x.id===el.dataset.mm),u=miniC[el.dataset.mm+':96L'+((rr&&rr.track)||[]).length];if(u){const im=el.querySelector('img');im.src=u;im.hidden=false;const t=el.querySelector('.trk');if(t)t.remove()}else if(miniIO)miniIO.observe(el)});
   if(showDone)ul.insertAdjacentHTML('afterbegin',totals(done));
 }
@@ -270,7 +270,7 @@ function tlRename(card,id){const t=card.querySelector('.t');if(!t||t.querySelect
 $('#rides').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.tlc[data-card]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();viewRide(c.dataset.card)}});
 $('#rides').addEventListener('click',e=>{
   const b=e.target.closest('button');if(b&&b.dataset.menu){e.stopPropagation();tlMenu(b);return}if(!b){const c=e.target.closest('[data-card]');if(c&&!e.target.closest('.tlph span,a,input,select'))viewRide(c.dataset.card);return}
-  if(b.dataset.p)openProg(b.dataset.p);
+  if(b.dataset.p)openProg(b.dataset.p);if(b.dataset.cal){calRide(b.dataset.cal);return}
   if(b.dataset.o)openRide(b.dataset.o);if(b.dataset.vr)viewRide(b.dataset.vr);if(b.dataset.sh){shareRide(b.dataset.sh);return}if(b.dataset.f3){flyFit();openFly(b.dataset.f3)}if(b.dataset.pf){photoRide=b.dataset.pf;$('#phRideFile').click()}
   if(b.dataset.a)openAnalysis(b.dataset.a);
   if(b.dataset.s)toStrava(b.dataset.s);

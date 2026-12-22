@@ -14,6 +14,17 @@ async function progSave(clear){const all=load(),r=all.find(x=>x.id===progId);if(
   r.notes=$('#pgN').value.trim();r.name=$('#pgName').value.trim()||r.name;const v=+$('#pgV').value;if(v>=5&&v<=50)r.spd=v;
   if(await store(all)){$('#mProg').hidden=true;if(progFromSave&&editId===r.id){progFromSave=false;resetPlan();showTab('mine');renderRides()}if(editId===r.id){$('#fDate').value=r.date||ymd(new Date(Date.now()+864e5));$('#fTime').value=r.time||'08:00';wxWhenTx();$('#fNotes').value=r.notes;$('#fName').value=r.name;$('#planT').textContent='Editando: '+r.name;if(r.spd){$('#fSpd').value=r.spd;paint()}weather();sunInfo()}
     renderRides();if(clear)toast('Fecha quitada');else{const d=parseYmd(r.date),dia=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];toast(`Programada: ${dia[d.getDay()]} ${d.getDate()} a las ${r.time}`)}}}
+/* ---------- agregar al calendario (Google Calendar con el evento ya lleno; no pide permisos) ---------- */
+const CAL_MAX=7000;/* un link más largo puede fallar: se quita el de la ruta */
+function calUrl(o,link){const p2=n=>String(n).padStart(2,'0'),f=d=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
+  const a=new Date(o.date+'T'+(o.time||'08:00')),b=new Date(a.getTime()+Math.max(30,Math.ceil(o.h*60/5)*5)*6e4),ll=o.ini?o.ini.map(x=>(+x).toFixed(5)).join(','):'';
+  const mk=l=>{const q=new URLSearchParams({action:'TEMPLATE',text:'🚴 '+o.name,dates:f(a)+'/'+f(b),details:[`${nf(o.km,1)} km · ↑${Math.round(o.up)} m · ${fmtH(o.h)} aprox.`,o.notes,ll&&'Punto de partida: https://maps.google.com/?q='+ll,l&&'Ver la ruta: '+l].filter(Boolean).join('\n\n')});
+    if(ll)q.set('location',ll);try{q.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){}return 'https://calendar.google.com/calendar/render?'+q};
+  const u=mk(link);return u.length<=CAL_MAX?{u,full:true}:{u:mk(''),full:false}}
+function calOpen(o,link){const c=calUrl(o,link);if(!c.full)toast('La ruta es muy larga para el calendario: el evento va sin el link');window.open(c.u,'_blank')}
+async function calRide(id){const r=load().find(x=>x.id===id);if(!r)return;if(!r.date){toast('Primero elige el día');openProg(id);return}
+  const W=(r.wps||[]).map(normW)[0],T=(r.track||[])[0],km=+r.km||0,up=+r.up||0;
+  calOpen({name:r.name||'Salida en bici',date:r.date,time:r.time,km,up,h:hours(km*1000,up,SPORTS[r.sport]?r.sport:'ruta',r.spd),notes:r.notes,ini:W?[W.lat,W.lng]:T?[T[0],T[1]]:null},await rideLink(r))}
 $('#pgOk').onclick=()=>progSave(false);$('#pgClear').onclick=()=>progSave(true);$('#pgCancel').onclick=()=>{$('#mProg').hidden=true;if(progFromSave){/* cancelar al guardar una ruta nueva: no queda guardada y sigues editándola */progFromSave=false;gdDel(progId);store(load().filter(x=>x.id!==progId));if(editId===progId){editId=null;updEditUI()}renderRides();toast('No se guardó: la ruta sigue en Planificar')}};
 $('#ebCancel').onclick=()=>{const was=!!editId;resetPlan();if(was){showTab('mine');toast('Edición cancelada: la ruta guardada no cambió')}};
 $('#mProg').addEventListener('click',e=>{if(e.target.id==='mProg')$('#mProg').hidden=true});

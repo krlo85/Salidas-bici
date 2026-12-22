@@ -128,8 +128,10 @@ async function readShared(){
     const bn=$('#shBanner');bn.hidden=false;
     bn.innerHTML=`<b>Ruta compartida</b><div class="note" style="margin:2px 0 0">${esc(o.n||'Salida')}${o.d?' · '+esc(o.d.split('-').reverse().join('/'))+' '+esc(o.h||''):''}${o.o?' · '+esc(o.o):''}</div>
       ${g?`<div class="row" style="margin-top:10px"><input id="jnName" placeholder="Tu nombre" value="${esc(localStorage.getItem('salidas-bici-nombre')||'')}"><button class="pri" id="jnGo" style="flex:0 0 auto">Unirme al grupo en vivo</button></div>`:''}
+      ${o.d?`<button id="bnCal" style="margin-top:10px">${ic('calendar')} Agregar al calendario</button>`:''}
       <button id="bnClose" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>`;
     $('#bnClose').onclick=()=>bn.hidden=true;
+    if(o.d)$('#bnCal').onclick=()=>{const S=stats();if(!S.D)return toast('Espera a que la ruta termine de cargar');calOpen({name:o.n||'Salida en bici',date:o.d,time:o.h,km:S.D/1000,up:S.up,h:planHours(S),notes:o.o,ini:pts[0].slice(0,2)},(CAP?WEB_URL:location.origin+location.pathname)+'#r='+r)};
     if(g){const [gid,gk]=g.split('.');$('#jnGo').onclick=async()=>{const n=$('#jnName').value.trim();if(!n)return toast('Escribe tu nombre');try{localStorage.setItem('salidas-bici-nombre',n)}catch(e){}await joinGroup(gid,gk,n);bn.hidden=true;toast('Te uniste al grupo')}}
   }catch(e){toast('El link de la ruta no es válido')}
 }
