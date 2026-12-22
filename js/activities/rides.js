@@ -112,7 +112,7 @@ async function rvWxFill(r){const box=$('#rvWx');if(!box)return;const P=$('#rvWxP
   const days=Math.round((parseYmd(r.date)-parseYmd(ymd(new Date())))/864e5);
   if(days<0){box.innerHTML='<p class="note">Esa fecha ya pasó.</p>';return}if(days>15){box.innerHTML=`<p class="note">El pronóstico llega hasta 16 días: el clima aparece desde el ${(()=>{const d=new Date(parseYmd(r.date).getTime()-15*864e5);return d.getDate()+'/'+(d.getMonth()+1)})()}.</p>`;return}
   if(!r.track||!r.track.length){box.innerHTML='<p class="note">La ruta no tiene recorrido para consultar el clima.</p>';return}
-  try{const F=await pgForecast(r);if(!F)throw 0;if(rvId!==r.id)return;const sp=SPORTS[r.sport]?r.sport:'ruta',W=wxPlanHtml(F,r.date,r.time||'08:00',Math.max(.5,hours((+r.km||0)*1000,+r.up||0,sp,r.spd)));
+  try{const F=await pgForecast(r);if(!F)throw 0;if(rvId!==r.id)return;const sp=SPORTS[r.sport]?r.sport:'ruta',W=wxPlanHtml(F,r.date,r.time||'08:00',Math.max(.5,hours((+r.km||0)*1000,+r.up||0,sp,r.spd)),r.track);
     box.innerHTML=W?W.h:'<p class="note">No hay pronóstico para esa hora.</p>'}catch(e){box.innerHTML='<p class="note">No se pudo consultar el clima (¿sin conexión?).</p>'}}
 $('#rvBody').addEventListener('click',e=>{if(e.target.closest('#alOpenB')){alOpen(rvId);return}const cb=e.target.closest('[data-clrv]');if(cb){clOpen(rvId,+cb.dataset.clrv);return}if(e.target.closest('#clAllB')){clHist();return}const h=e.target.closest('button.rvsh2[data-full]');if(h){rvK=h.dataset.full;rvFull(true)}});
 $('#rvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;$('#rvTabs').querySelectorAll('[data-sec]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));

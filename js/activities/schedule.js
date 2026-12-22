@@ -40,21 +40,38 @@ async function pgForecast(r){
     fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&hourly=pm2_5&timezone=auto&forecast_days=5`).then(x=>x.ok?x.json():null).catch(()=>null)]);
   if(!j||!j.hourly)return null;const pm={};if(aq&&aq.hourly)aq.hourly.time.forEach((t,i)=>pm[t]=aq.hourly.pm2_5[i]);
   pgFc={H:j.hourly,pm,st};pgFcKey=key;return pgFc}
-function pgScore(F,i,n){const H=F.H,ix=[...Array(n).keys()].map(k=>Math.min(H.time.length-1,i+k));
+/* viento según el rumbo de la ruta y la hora en que pasas por cada tramo. head/back: km/h en contra (+) o a favor (−) en toda la ruta y en la segunda mitad; pct: % del recorrido en contra */
+function pgWind(T,F,i,n){if(!T||T.length<2)return null;const P=thinIdx(T.length,80).map(k=>T[k]),H=F.H,L=[];let D=0;for(let k=1;k<P.length;k++){const l=hav(P[k-1],P[k]);L.push(l);D+=l}
+  if(!D)return null;let d=0,a=0,b=0,bd=0,c=0;L.forEach((l,k)=>{const f=(d+l/2)/D,j=Math.min(H.time.length-1,i+Math.min(n-1,Math.floor(f*n))),W=H.wind_speed_10m[j]||0,h=W*Math.cos((H.wind_direction_10m[j]-bearing(P[k],P[k+1]))*Math.PI/180);
+    a+=h*l;if(f>.5){b+=h*l;bd+=l}if(W>=8&&h>W/2)c+=l;d+=l});
+  return {head:a/D,back:bd?b/bd:0,pct:Math.round(c/D*100)}}
+const pgWindTx=x=>x.W<8?'viento suave':!x.w?`viento ${Math.round(x.W)} km/h`:`viento ${Math.round(x.W)} km/h, ${x.w.back>=4?'en contra a la vuelta':x.w.back<=-4?'a favor a la vuelta':'en contra en '+x.w.pct+' %'}`;
+/* mejores horarios de los próximos 14 días (uno por día), con luz para toda la salida. day: solo ese día */
+function pgTop(r,F,dur,day0){const n=Math.max(1,Math.ceil(dur)),now=Date.now(),best={},H=F.H;
+  for(let i=0;i<H.time.length;i++){const day=H.time[i].slice(0,10),hh=+H.time[i].slice(11,13);if(hh<5||hh>20||(day0&&day!==day0)||H.temperature_2m[i]==null)continue;
+    const st=parseYmd(day);st.setHours(hh,0,0,0);if(st.getTime()<now+20*60000||st.getTime()>now+14*864e5)continue;
+    const sun=sunTimes(parseYmd(day),F.st[0],F.st[1]);if(!sun||st<new Date(sun.rise.getTime()-15*60000)||new Date(st.getTime()+dur*36e5)>sun.set)continue;
+    const x=pgScore(F,i,n,r.track);x.day=day;x.hh=hh;if(!best[day]||x.sc>best[day].sc)best[day]=x}
+  return Object.values(best).sort((a,b)=>b.sc-a.sc)}
+const pgDia=x=>{const d=parseYmd(x.day);return `${['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${pad(x.hh)}:00`};
+const pgRows=top=>top.length?top.map(x=>{const [lab,col]=scLab(x.sc);return `<li><button data-d="${x.day}" data-h="${pad(x.hh)}:00"><span class="cn" style="background:${col}">${Math.max(0,Math.round(x.sc))}</span><span><b>${pgDia(x)}</b> · ${lab}<small>${Math.round(x.Tn)===Math.round(x.Tx)?Math.round(x.Tx):Math.round(x.Tn)+"–"+Math.round(x.Tx)}° · lluvia ${Math.round(x.R)} % · ${pgWindTx(x)}</small></span></button></li>`}).join('')+'<li class="none" style="font-size:13px">Toca una para usarla.</li>'
+  :'<li class="none">No encontré horarios con luz suficiente en las próximas 2 semanas.</li>';
+function pgScore(F,i,n,T_){const H=F.H,ix=[...Array(n).keys()].map(k=>Math.min(H.time.length-1,i+k));
   const T=ix.reduce((a,k)=>a+H.temperature_2m[k],0)/n,Tx=Math.max(...ix.map(k=>H.temperature_2m[k])),Tn=Math.min(...ix.map(k=>H.temperature_2m[k])),R=Math.max(...ix.map(k=>H.precipitation_probability[k]??0)),W=ix.reduce((a,k)=>a+H.wind_speed_10m[k],0)/n;
   const uv=Math.max(...ix.map(k=>(H.uv_index||[])[k]??0)),pms=ix.map(k=>F.pm[H.time[k]]).filter(v=>v!=null),pm=pms.length?pms.reduce((a,b)=>a+b,0)/pms.length:null;
-  const sc=100-Math.max(0,Math.abs(T-19)-4)*2.5-R*0.6-Math.max(0,W-10)*1.5-Math.max(0,uv-7)*3-(pm!=null?Math.max(0,pm-25)*0.6:0);
-  return {sc,T,Tx,Tn,R,W,uv,pm,dir:H.wind_direction_10m[ix[0]]}}
+  const w=pgWind(T_,F,i,n);
+  const sc=100-(w?Math.max(0,w.head)*1.2+Math.max(0,w.back)*.8:0)-Math.max(0,Math.abs(T-19)-4)*2.5-R*0.6-Math.max(0,W-10)*1.5-Math.max(0,uv-7)*3-(pm!=null?Math.max(0,pm-25)*0.6:0);
+  return {sc,w,T,Tx,Tn,R,W,uv,pm,dir:H.wind_direction_10m[ix[0]]}}
 function pgDur(r){const v=+$('#pgV').value||r.spd;return Math.max(.5,hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',v))}
 function progWx(){clearTimeout(pgWxT);pgWxT=setTimeout(progWxRun,250)}
 /* resumen del clima de una ruta para una fecha y hora (lo usan «Programar salida» y la vista de la ruta planificada) */
-function wxPlanHtml(F,date,time,dur){
+function wxPlanHtml(F,date,time,dur,T_){
   const n=Math.max(1,Math.ceil(dur)),[H,M]=time.split(':').map(Number),i=F.H.time.indexOf(`${date}T${pad(H)}:00`);
   if(i<0)return null;
-    const x=pgScore(F,i,n),[lab,col]=scLab(x.sc),dep=parseYmd(date);dep.setHours(H,M,0,0);const end=new Date(dep.getTime()+dur*36e5);
+    const x=pgScore(F,i,n,T_),[lab,col]=scLab(x.sc),dep=parseYmd(date);dep.setHours(H,M,0,0);const end=new Date(dep.getTime()+dur*36e5);
     const sun=sunTimes(parseYmd(date),F.st[0],F.st[1]),dark=sun&&(dep<new Date(sun.rise.getTime()-15*60000)||end>sun.set);
     const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(x.dir/45)%8],[pl,pc]=pmCat(x.pm);
-    const why=[];if(x.R>=40)why.push(`lluvia ${Math.round(x.R)} %`);if(x.W>=20)why.push(`viento fuerte (${Math.round(x.W)} km/h)`);if(x.Tx>=30)why.push(`calor (${Math.round(x.Tx)}°)`);if(x.Tn<=5)why.push(`frío (${Math.round(x.Tn)}°)`);if(x.uv>=8)why.push(`UV ${Math.round(x.uv)}`);if(x.pm!=null&&x.pm>=50)why.push('mala calidad del aire');if(dark)why.push('terminarías sin luz de día');
+    const why=[];if(x.R>=40)why.push(`lluvia ${Math.round(x.R)} %`);if(x.W>=20)why.push(`viento fuerte (${Math.round(x.W)} km/h)`);if(x.w&&x.w.back>=8)why.push('viento en contra a la vuelta');if(x.Tx>=30)why.push(`calor (${Math.round(x.Tx)}°)`);if(x.Tn<=5)why.push(`frío (${Math.round(x.Tn)}°)`);if(x.uv>=8)why.push(`UV ${Math.round(x.uv)}`);if(x.pm!=null&&x.pm>=50)why.push('mala calidad del aire');if(dark)why.push('terminarías sin luz de día');
   const h=`<div class="pwh"><span class="cn" style="background:${col}">${Math.max(0,Math.round(x.sc))}</span><div><b style="color:${col}">${dark&&x.sc>=50?'Ojo con la luz':lab+' fecha para salir'}</b><small>${hmT(dep)} a ${hmT(end)} aprox. · ${why.length?why.join(' · '):'sin problemas de clima'}</small></div></div>
       <div class="wx"><div><small>Temp.</small><span class="num">${Math.round(x.Tn)===Math.round(x.Tx)?Math.round(x.Tx):Math.round(x.Tn)+"–"+Math.round(x.Tx)}°</span></div><div><small>Lluvia</small><span class="num">${Math.round(x.R)}%</span></div><div><small>Viento ${dir}</small><span class="num">${Math.round(x.W)}<small> km/h</small></span></div></div>
       <p class="note" style="margin:6px 0 0">${x.pm!=null?`Aire <b style="color:${pc}">${pl.toLowerCase()}</b> · `:''}UV ${Math.round(x.uv)}${sun?` · luz de ${hmT(sun.rise)} a ${hmT(sun.set)}`:''} · Open-Meteo</p>`;
@@ -69,7 +86,7 @@ async function progWxRun(){
   if(days<0){box.innerHTML='<p class="note">Esa fecha ya pasó.</p>';return}
   box.innerHTML='<p class="note">Consultando el clima…</p>';
   try{const F=await pgForecast(r);if(!F)throw 0;if(r.id!==progId)return;
-    const dur=pgDur(r),W=wxPlanHtml(F,date,time,dur);
+    const dur=pgDur(r),W=wxPlanHtml(F,date,time,dur,r.track);
     if(!W){box.innerHTML='<p class="note">No hay pronóstico para esa hora.</p>';return}
     const x={sc:W.sc},dark=W.dark;
     box.innerHTML=W.h+`
@@ -79,19 +96,23 @@ async function progWxRun(){
 async function pgBest(){
   const r=load().find(x=>x.id===progId),ul=$('#pgBestL')||($('#pgWx').insertAdjacentHTML('beforeend','<ul class="climbs" id="pgBestL"></ul>'),$('#pgBestL'));
   ul.innerHTML='<li class="none">Buscando…</li>';
-  try{const F=await pgForecast(r);if(!F)throw 0;const dur=pgDur(r),n=Math.max(1,Math.ceil(dur)),now=Date.now(),best={},H=F.H;
-    for(let i=0;i<H.time.length;i++){const t=H.time[i],day=t.slice(0,10),hh=+t.slice(11,13);if(hh<5||hh>20)continue;
-      const st=parseYmd(day);st.setHours(hh,0,0,0);if(st.getTime()<now+20*60000||st.getTime()>now+14*864e5)continue;
-      const sun=sunTimes(parseYmd(day),F.st[0],F.st[1]);if(!sun||st<new Date(sun.rise.getTime()-15*60000)||new Date(st.getTime()+dur*36e5)>sun.set)continue;
-      const x=pgScore(F,i,n);x.day=day;x.hh=hh;if(!best[day]||x.sc>best[day].sc)best[day]=x}
-    const top=Object.values(best).sort((a,b)=>b.sc-a.sc).slice(0,4),dia=['dom','lun','mar','mié','jue','vie','sáb'];
-    ul.innerHTML=top.length?top.map(x=>{const d=parseYmd(x.day),[lab,col]=scLab(x.sc);return `<li><button data-d="${x.day}" data-h="${pad(x.hh)}:00"><span class="cn" style="background:${col}">${Math.max(0,Math.round(x.sc))}</span><span><b>${dia[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${pad(x.hh)}:00</b> · ${lab}<small>${Math.round(x.Tn)===Math.round(x.Tx)?Math.round(x.Tx):Math.round(x.Tn)+"–"+Math.round(x.Tx)}° · lluvia ${Math.round(x.R)} % · viento ${Math.round(x.W)} km/h</small></span></button></li>`}).join('')+'<li class="none" style="font-size:13px">Toca una para usarla.</li>'
-      :'<li class="none">No encontré horarios con luz suficiente en las próximas 2 semanas.</li>';
+  try{const F=await pgForecast(r);if(!F)throw 0;ul.innerHTML=pgRows(pgTop(r,F,pgDur(r)).slice(0,4));
   }catch(e){ul.innerHTML='<li class="none">No se pudo consultar el pronóstico.</li>'}
 }
 $('#pgWx').addEventListener('click',e=>{if(e.target.closest('#pgBest')){e.target.closest('#pgBest').remove();pgBest();return}
   const b=e.target.closest('button[data-d]');if(b){$('#pgD').value=b.dataset.d;$('#pgH').value=b.dataset.h;progWx()}});
 ['#pgD','#pgH','#pgV'].forEach(i=>$(i).addEventListener('change',progWx));
+
+/* mejor día y hora desde Planificar, sin guardar la ruta */
+$('#wxBest').onclick=async()=>{const ul=$('#wxBestL');if(track.length<2)return toast('Primero marca la ruta');ul.innerHTML='<li class="none">Buscando…</li>';
+  try{const s=stats(),r={track},F=await pgForecast(r);if(!F)throw 0;ul.innerHTML=pgRows(pgTop(r,F,Math.max(.5,planHours(s))).slice(0,4))}catch(e){ul.innerHTML='<li class="none">No se pudo consultar el pronóstico.</li>'}};
+$('#wxBestL').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;$('#fDate').value=b.dataset.d;$('#fTime').value=b.dataset.h;['#fDate','#fTime'].forEach(i=>$(i).dispatchEvent(new Event('change',{bubbles:true})));$('#wxBestL').innerHTML='';toast('Fecha elegida: '+b.dataset.d.split('-').reverse().slice(0,2).join('/')+' a las '+b.dataset.h)});
+/* Inicio: clima de la próxima salida o, si no hay fecha, cuándo conviene hacer tu última ruta planificada */
+async function hwxFill(el){const r=load().find(x=>x.id===el.dataset.wx);if(!r||!r.track||r.track.length<2)return;
+  try{const F=await pgForecast(r);if(!F||!el.isConnected)return;const dur=Math.max(.5,hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)),dot=x=>`<b style="color:${scLab(x.sc)[1]}">${scLab(x.sc)[0]}</b>`;
+    const B=pgTop(r,F,dur,r.date||'')[0];if(!r.date){if(B)el.innerHTML=`Mejor momento: <b>${pgDia(B)}</b> · ${dot(B)} · ${pgWindTx(B)}`;return}
+    const i=F.H.time.indexOf(r.date+'T'+(r.time||'08:00').slice(0,2)+':00');if(i<0||F.H.temperature_2m[i]==null)return;const x=pgScore(F,i,Math.max(1,Math.ceil(dur)),r.track);
+    el.innerHTML=`${dot(x)} · ${Math.round(x.Tn)}–${Math.round(x.Tx)}° · lluvia ${Math.round(x.R)} % · ${pgWindTx(x)}${B&&B.sc-x.sc>=10?`<br>Ese día conviene más a las <b>${pad(B.hh)}:00</b>`:''}`}catch(e){}}
 
 /* si editas una ruta guardada, el día y la hora de Planificar también la reprograman */
 ['#fDate','#fTime'].forEach(i=>$(i).addEventListener('change',()=>{if(!editId)return;const all=load(),r=all.find(x=>x.id===editId);if(!r||r.done)return;r.date=$('#fDate').value;r.time=$('#fTime').value;if(store(all))renderRides()}));
