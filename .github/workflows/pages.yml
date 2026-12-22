@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p _site
           node tools/build.js _site/index.html
-          cp sw.js manifest.json icon-*.png _site/
+          cp sw.js manifest.json privacidad.html icon-*.png _site/
           if [ -d vendor ]; then cp -r vendor _site/; fi
           # versión = huella de los archivos de la app (la misma que calcula «App Android»), no del commit: así un cambio solo en
           # docs/ no hace que la APK instalada avise «Hay una versión nueva» sin que exista otra APK (2026-12-20)

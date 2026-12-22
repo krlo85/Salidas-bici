@@ -142,6 +142,10 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — Política de privacidad
+- Página `privacidad.html` en la web, aprobada por el usuario: Google la exige para publicar el permiso de Drive. **Si la app suma un servicio externo, un dato o un permiso nuevo, hay que actualizarla.**
+- No cambia el código de la app.
+
 ### 2026-12-22 — Respaldo en Google Drive desde el APK (rama `claude/beta-1`)
 - **Pedido del usuario**: mejora 8 del estudio («y de las mejoras la 8 y publicas»).
 - **Problema**: el respaldo en Drive existía solo para la web y sin ID de cliente; en el APK Google no deja iniciar sesión dentro del WebView. Además, conectar un teléfono nuevo habría reemplazado el respaldo de Drive por uno vacío.

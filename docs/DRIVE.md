@@ -18,7 +18,9 @@ Con hacerlo una vez sirve para todos los que instalen el APK. Si no está hecho,
    - Nombre: `BiciCleteam Android`
    - Nombre del paquete: `cl.krlo85.salidasbici`
    - Huella SHA-1: `C4:87:88:42:48:F9:B2:C8:6F:55:06:BC:E4:EE:28:9D:03:62:33:F0`
-6. **Publicar**: https://console.cloud.google.com/auth/audience → **Publicar app**. En modo «Prueba» solo pueden entrar los usuarios
+6. **Marca**: https://console.cloud.google.com/auth/branding → página principal `https://krlo85.github.io/Salidas-bici/`, política de privacidad
+   `https://krlo85.github.io/Salidas-bici/privacidad.html`, dominio autorizado `krlo85.github.io`. Sin logotipo.
+7. **Publicar**: https://console.cloud.google.com/auth/audience → **Publicar app**. En modo «Prueba» solo pueden entrar los usuarios
    de prueba y Google puede pedir el permiso de nuevo cada 7 días. `drive.appdata` está en la lista de permisos **no confidenciales**.
 
 La huella SHA-1 es pública (va dentro de cada APK). Si algún día cambia la clave de firma, hay que crear otro cliente con la huella nueva.
