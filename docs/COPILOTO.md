@@ -65,7 +65,7 @@ del copiloto salen del GPS del teléfono. Así el BSC200 sigue grabando solo, si
 - **H. Documentación y pruebas**: pruebas automáticas por etapa; la prueba de autonomía de 4 h y las de audífonos, pantalla apagada
   y BSC200 solo las puede hacer el usuario y no se marcan como aprobadas sin su resultado.
 
-## 4.1 Etapa B+F hecha (2026-12-22, rama `claude/jolly-fermi-ktj6h7`): batería y modos de energía
+## 4.1 Etapa B+F publicada (2026-12-22, app-v118): batería y modos de energía
 
 - `android/native/BiciBatteryPlugin.java` («BiciBattery»): lee el estado de batería que Android deja disponible (nivel, carga,
   temperatura, corriente si la informa). Sin permisos nuevos; registrado por `android/patch.py`; «Comprobar APK» revisa el registro.
