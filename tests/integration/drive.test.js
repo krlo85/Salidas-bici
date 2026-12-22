@@ -1,47 +1,45 @@
-/* Respaldo en Google Drive desde la app Android (2026-12-22): permiso con el complemento nativo BiciDrive (simulado) y Drive simulado.
-   Lo principal: nunca se pisa un respaldo que tiene salidas que este teléfono no tiene. No se prueba contra Google real. */
+/* Respaldo en Google Drive desde la app Android e historial de copias (G2, 2026-12-22), con Google simulado (tests/lib/drive-sim.js).
+   Lo principal: nunca se pierde una copia que tiene salidas que este equipo no tiene. No se prueba contra Google real. */
+const sim=require('../lib/drive-sim.js');
 const E=(p,fn,a)=>p.evaluate(fn,a),wait=(p,ms)=>p.waitForTimeout(ms);
-const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'Location'};
 const ride=(id,km=20)=>({id,name:'Salida '+id,date:'2026-12-10',time:'08:00',done:true,km,up:100});
-const setup=(st={})=>async p=>{
-  const D=p.__d=Object.assign({file:null,puts:0,status401:0,tokens:[]},st);p.on('dialog',d=>{(p.__dlg=p.__dlg||[]).push(d.message());p.__no?d.dismiss():d.accept()});
-  await p.addInitScript(()=>{const noop=new Proxy({},{get:()=>async()=>({})});window.__drv={token:[],clear:[]};let n=0;
-    const BiciDrive={async token(o){window.__drv.token.push(o.interactive);if(!window.__perm&&!o.interactive)return {need:true};if(window.__cfg){const e=new Error('[28444] Developer console is not set up correctly.');e.code='10';throw e}window.__perm=true;return {token:'tk'+(++n)}},async clear(o){window.__drv.clear.push(o.token)}};
-    window.Capacitor={isNativePlatform:()=>true,Plugins:new Proxy({BiciDrive,BackgroundGeolocation:{addWatcher:async()=>'w',removeWatcher:async()=>{}}},{get:(t,k)=>t[k]||noop})}});
-  await p.route(/www\.googleapis\.com/,async r=>{const q=r.request(),u=q.url(),m=q.method();if(m==='OPTIONS')return r.fulfill({status:204,headers:H});
-    D.tokens.push(q.headers().authorization);if(D.status401>0){D.status401--;return r.fulfill({status:401,headers:H,body:'{}'})}
-    if(/uploadType=resumable/.test(u)){D.meta=JSON.parse(q.postData());D.how=m;return r.fulfill({status:200,headers:{...H,Location:'https://www.googleapis.com/upload/sesion1'}})}
-    if(/upload\/sesion1/.test(u)){D.puts++;D.file={id:'f1',modifiedTime:'2026-12-22T1'+(D.puts%10)+':00:00Z',appProperties:D.meta.appProperties,body:q.postData()};return r.fulfill({status:200,headers:H,body:'{}'})}
-    if(/alt=media/.test(u))return r.fulfill({status:200,headers:H,body:D.file.body});
-    const {body,...f}=D.file||{};return r.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify({files:D.file?[f]:[]})})})};
+const setup=async p=>{p.__d=sim.cloud();sim.dialogs(p);await sim.android(p);await sim.route(p,p.__d)};
 const open=async p=>{await E(p,()=>__t.showTab('set'));await p.click('#rowBk summary');await wait(p,200)};
-const ids=o=>JSON.parse(JSON.parse(o).data['salidas-bici-v1']).map(r=>r.id).sort();
-/* respaldo íntegro hecho por «otro teléfono» con dos salidas */
+const con=async p=>{await open(p);await p.click('#gdCon');await wait(p,1500)};
+const put=(p,L)=>E(p,r=>__t.storeNow(r),L.map(x=>ride(x)));
+const cps=p=>p.__d.files.filter(f=>/^(respaldo~|bicicleteam-respaldo)/.test(f.name));
+const ids=f=>JSON.parse(JSON.parse(f.body).data['salidas-bici-v1']).map(r=>r.id).sort();
+/* copia hecha por «otro teléfono» con dos salidas, en el formato antiguo */
 const ajeno=async p=>{const b=await E(p,async rs=>{await __t.storeNow(rs);const s=JSON.stringify(await __t.buildBackup());await __t.storeNow([]);return s},[ride('v1'),ride('v2')]);
-  p.__d.file={id:'f0',modifiedTime:'2026-12-01T10:00:00Z',appProperties:{n:'2',dev:'otro'},body:b}};
+  return sim.add(p.__d,'bicicleteam-respaldo.json',b,{appProperties:{n:'2',dev:'otro'}})};
 module.exports=[
- {name:'drive: conectar pide el permiso, sube el respaldo y lo muestra',setup:setup(),run:async(p,t)=>{
-   await E(p,r=>__t.storeNow(r),[ride('a')]);await open(p);await p.click('#gdCon');await wait(p,1500);const D=p.__d;
-   t.eq(D.puts,1,0,'una subida');t.eq(ids(D.file.body),['a'],0,'con la salida');t.eq([D.how,D.meta.parents,D.meta.appProperties.n],['POST',['appDataFolder'],'1'],0,'archivo nuevo en la carpeta privada');
-   t.ok(/Último respaldo/.test(await p.textContent('#gdInfo')),'estado: '+await p.textContent('#gdInfo'));
-   await p.click('#gdNow');await wait(p,1200);t.eq([D.how,D.puts],['PATCH',2],0,'la segunda vez actualiza el mismo archivo')}},
- {name:'drive: teléfono nuevo (vacío) no pisa el respaldo anterior: lo recupera y recién entonces sube',setup:setup(),run:async(p,t)=>{
-   await ajeno(p);await open(p);await p.click('#gdCon');await wait(p,2000);
-   t.eq(await E(p,()=>__t.load().map(r=>r.id).sort()),['v1','v2'],0,'salidas recuperadas');t.eq(ids(p.__d.file.body),['v1','v2'],0,'Drive sigue completo')}},
- {name:'drive: si no quieres recuperar, el respaldo de Drive queda intacto',setup:setup(),run:async(p,t)=>{
-   await ajeno(p);p.__no=true;await open(p);await p.click('#gdCon');await wait(p,1500);t.eq(p.__d.puts,0,0,'sin subidas');
-   await E(p,r=>__t.storeNow(r),[ride('n1')]);await E(p,()=>__t.gdBackup(false));t.eq(p.__d.puts,0,0,'el automático tampoco lo pisa');t.eq(ids(p.__d.file.body),['v1','v2'],0,'intacto');
-   await p.click('#gdNow');await wait(p,800);t.eq(p.__d.puts,0,0,'el manual pregunta y respeta el «no»')}},
- {name:'drive: el automático no reemplaza por uno con menos salidas, salvo las que borraste',setup:setup(),run:async(p,t)=>{
-   await E(p,r=>__t.storeNow(r),[ride('a'),ride('b')]);await open(p);await p.click('#gdCon');await wait(p,1500);
-   await E(p,r=>__t.storeNow(r),[ride('a')]);await E(p,()=>__t.gdBackup(false));t.eq(p.__d.puts,1,0,'no sube con una salida perdida');
-   await E(p,()=>{__t.bkDeleted();return __t.gdBackup(false)});t.eq([p.__d.puts,ids(p.__d.file.body)],[2,['a']],0,'con el borrado confirmado sí')}},
- {name:'drive: token vencido se renueva solo; sin cambios no vuelve a subir; el automático nunca abre ventanas',setup:setup(),run:async(p,t)=>{
-   await E(p,r=>__t.storeNow(r),[ride('a')]);await open(p);await p.click('#gdCon');await wait(p,1500);
-   await E(p,r=>__t.storeNow(r),[ride('a'),ride('c')]);p.__d.status401=1;await E(p,()=>__t.gdBackup(false));t.eq(p.__d.puts,2,0,'subió tras renovar');t.eq(await E(p,()=>window.__drv.clear),['tk1'],0,'olvidó el vencido');
-   await E(p,()=>__t.gdBackup(false));t.eq(p.__d.puts,2,0,'sin cambios no sube');
+ {name:'drive: conectar pide el permiso, sube la copia de hoy y la actualiza el mismo día',setup,run:async(p,t)=>{
+   await put(p,['a']);await con(p);t.eq(cps(p).map(ids),[['a']],0,'una copia');t.ok(/Último respaldo/.test(await p.textContent('#gdInfo')),'estado: '+await p.textContent('#gdInfo'));
+   await put(p,['a','b']);await E(p,()=>__t.gdBackup(false));t.eq(cps(p).map(ids),[['a','b']],0,'el mismo día se actualiza la misma')}},
+ {name:'drive: historial · guarda 5 días y además la copia con más salidas; no toca las de otro equipo',setup,run:async(p,t)=>{
+   await put(p,['a']);await con(p);const dev=await E(p,()=>__t.gdDev()),D=p.__d;D.files=[];
+   sim.add(D,'respaldo~otro~tel~2026-11-01~9.json','{}');sim.add(D,`respaldo~${dev}~tel~2026-12-01~30.json`,'{}');for(let i=2;i<=7;i++)sim.add(D,`respaldo~${dev}~tel~2026-12-0${i}~${i}.json`,'{}');
+   await put(p,['a','b']);await E(p,()=>__t.gdBackup(false));const L=cps(p).map(f=>f.name.split('~'));
+   t.eq(L.filter(x=>x[1]==='otro').length,1,0,'la de otro equipo sigue');const m=L.filter(x=>x[1]===dev).map(x=>x[3]).sort();
+   t.eq(m.length,6,0,'5 últimas + la más completa');t.ok(m.includes('2026-12-01'),'sigue la de 30 salidas');t.ok(!m.includes('2026-12-02')&&!m.includes('2026-12-03'),'se fueron las antiguas: '+m)}},
+ {name:'drive: elegir una copia de la lista recupera lo borrado',setup,run:async(p,t)=>{
+   await put(p,['a','b']);await con(p);p.__d.files[0].name=p.__d.files[0].name.replace(/~\d{4}-\d\d-\d\d~/,'~2026-12-20~');
+   await put(p,['a']);await E(p,()=>{__t.bkDeleted();return __t.gdBackup(false)});t.eq(cps(p).length,2,0,'copia nueva y la anterior');
+   await p.click('#gdGet');await wait(p,500);t.eq(await p.locator('#gdHist .gdc').count(),2,0,'dos para elegir');t.ok(/2 salidas · este equipo/.test(await p.textContent('#gdHist')),await p.textContent('#gdHist'));
+   await p.click('#gdHist .gdc:nth-of-type(2)');await wait(p,900);t.eq(await E(p,()=>__t.load().map(r=>r.id).sort()),['a','b'],0,'volvió la borrada')}},
+ {name:'drive: teléfono nuevo recupera la copia anterior (formato antiguo) y la deja intacta',setup,run:async(p,t)=>{
+   const f=await ajeno(p);await con(p);await wait(p,600);t.eq(await E(p,()=>__t.load().map(r=>r.id).sort()),['v1','v2'],0,'recuperadas');
+   t.ok(p.__d.files.some(x=>x.id===f.id&&x.name==='bicicleteam-respaldo.json'),'la antigua sigue');t.eq(cps(p).length,2,0,'más la propia')}},
+ {name:'drive: si no quieres recuperar, la copia anterior queda intacta',setup,run:async(p,t)=>{
+   const f=await ajeno(p);p.__no=true;await con(p);await put(p,['n1']);await E(p,()=>__t.gdBackup(false));t.eq(ids(p.__d.files.find(x=>x.id===f.id)),['v1','v2'])}},
+ {name:'drive: con menos salidas que la copia de hoy (sin borrados) crea otra y no pisa la buena',setup,run:async(p,t)=>{
+   await put(p,['a','b']);await con(p);await put(p,['a']);await E(p,()=>__t.gdBackup(false));t.eq(cps(p).map(ids).sort((a,b)=>b.length-a.length),[['a','b'],['a']],0,'quedan las dos');
+   }},
+ {name:'drive: token vencido y límite de Google se superan solos; sin cambios no sube; el automático nunca abre ventanas',setup,run:async(p,t)=>{
+   await put(p,['a']);await con(p);await put(p,['a','c']);p.__d.status401=1;await E(p,()=>__t.gdBackup(false));t.eq(ids(cps(p)[0]),['a','c'],0,'subió tras renovar');t.eq(await E(p,()=>window.__drv.clear),['tk1'],0,'olvidó el vencido');
+   const n=p.__d.puts;await E(p,()=>__t.gdBackup(false));t.eq(p.__d.puts,n,0,'sin cambios no sube');
+   await put(p,['a','c','d']);p.__d.status429=1;await E(p,()=>__t.gdBackup(false));t.eq(ids(cps(p)[0]),['a','c','d'],0,'reintenta tras el límite');
    await E(p,async()=>{window.__perm=false;__t.gd.token=null;window.__drv.token=[];await __t.gdBackup(false)});t.eq(await E(p,()=>window.__drv.token),[false],0,'sin interacción')}},
- {name:'drive: si falta registrar la app en Google lo dice claro y no queda «conectado»',setup:setup(),run:async(p,t)=>{
-   await E(p,()=>{window.__cfg=true});await open(p);await p.click('#gdCon');await wait(p,600);
-   t.ok(/falta registrar la app en Google/.test(await p.textContent('body')),'mensaje claro');t.ok(await p.isVisible('#gdCon')&&!await E(p,()=>__t.gdOn()),'sigue sin conectar')}},
+ {name:'drive: si falta registrar la app en Google lo dice claro y no queda «conectado»',setup,run:async(p,t)=>{
+   await E(p,()=>{window.__cfg=true});await con(p);t.ok(/falta registrar la app en Google/.test(await p.textContent('body')),'mensaje claro');t.ok(await p.isVisible('#gdCon')&&!await E(p,()=>__t.gdOn()),'sigue sin conectar')}},
 ];
