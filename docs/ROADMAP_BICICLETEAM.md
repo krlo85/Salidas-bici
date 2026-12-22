@@ -151,7 +151,7 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **N1 mejor día y hora**: `pgScore` suma el viento según el rumbo y la hora de paso (`pgWind`), con más peso a la vuelta. Botón en Planificar → Viento y clima; Inicio muestra el clima de la próxima salida o sugiere cuándo hacer la última ruta sin fecha.
 - **N6 mapa de calor** (`js/statistics/heatmap.js`): reemplaza la imagen fija de «Tu mapa»; se mueve, filtra por año y dice en cuántas salidas pasaste. Cuenta salidas, no pasadas.
 - **N5 mis tramos** (`js/statistics/segments.js`): tiempo transcurrido entre dos puntos de cualquier salida; exige mismo sentido, largo parecido y mismo camino.
-- **N2 ruta circular** (`js/routing/loop.js`): km, subida y dirección → hasta 3 circuitos con BRouter, unas 11–13 consultas y cerca de 25 s.
+- **N2 ruta circular** (`js/routing/loop.js`): km, subida y dirección → hasta 3 circuitos con BRouter, unas 11–19 consultas y cerca de 25 s. Según la bici (ruta, gravel, MTB) descarta circuitos por caminos no permitidos o poco aptos (`lpWay`, `lpFit`): la primera versión proponía en ruta 27 km de sendero de cerro (duda del usuario, 2026-12-22).
 - **Pruebas**: `mejor-hora`, `mapa-calor`, `tramos` y `circular`. N2 probado además contra BRouter real desde Santiago. **Falta validar en el teléfono.**
 
 ### 2026-12-22 — Historial, sincronización y entrar con Google (rama `claude/drive-sync`)
