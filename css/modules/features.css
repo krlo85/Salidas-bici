@@ -30,7 +30,7 @@ input:focus,textarea:focus,.sel:focus{border-color:var(--pri-bg)!important;outli
 /* contraste AA (4,5:1): texto oscuro sobre verde y naranja */
 .flybtn{width:100%;margin:10px 0 4px}
 body.viewer .side,body.viewer .bnav,body.viewer .tools,body.viewer .lbtn,body.viewer .mprof,body.viewer .mpshow,body.viewer .hint,body.viewer #rSum{display:none!important}body.viewer .leaflet-overlay-pane path:not(.lvpath),body.viewer .leaflet-marker-pane>:not(.lvmk),body.viewer .leaflet-tooltip-pane,body.viewer .leaflet-popup-pane{display:none}body.viewer .app{display:block;height:100vh}body.viewer .mapcol{height:100vh!important;position:relative}
-.lvcard{position:fixed;z-index:1200;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:#15181df2;border:1px solid #2a303a;border-radius:20px;padding:14px 16px;box-shadow:0 8px 30px #000a}.lvcard[hidden]{display:none}
+.lvcard{position:fixed;z-index:1200;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 8px 30px #000a}.lvcard[hidden]{display:none}
 #lvInfo b{font-size:19px;display:block}#lvInfo small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.lvw{color:#ffb4a0!important}
 .lvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}.lvg span{font:700 26px Satoshi,sans-serif}.lvg i{display:block;font:600 12px Satoshi,sans-serif;font-style:normal;color:var(--mute)}
 .lvme{width:34px;height:34px;border-radius:50%;background:var(--route);border:4px solid #fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--pri-bg) 25%,transparent),0 3px 10px #000a}

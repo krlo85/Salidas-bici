@@ -142,6 +142,21 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — «Sígueme en vivo»: link, envío y conexión (rama `claude/jolly-fermi-ktj6h7`)
+- **Pedido del usuario** (captura): al abrir el link no se veía bien la ubicación y «Enviar por WhatsApp» iba siempre al contacto de emergencia.
+- **Causas y arreglos** (`js/live/live.js`, `js/navigation/rec-store.js`, `css/modules/features.css`):
+  - tarjeta del link con letras oscuras sobre fondo oscuro en tema claro → usa los colores del tema;
+  - «Enviar el link» abre el menú de compartir del teléfono para elegir a quién; «Enviar a mi contacto de emergencia» es otro botón;
+    el texto del mensaje llevaba código de ícono (`<svg…>`) → texto limpio;
+  - relojes distintos entre teléfonos mostraban «hace -14 s» o «sin señal» → la antigüedad se mide con la hora de llegada;
+  - conexión con «señal de vida» cada 30 s: con la pantalla apagada Android atrasa los relojes de la app y el servidor la cortaba → 120 s;
+  - si el servidor no responde, el link lo dice (antes quedaba en «Conectando…»); quien comparte ve «Conectado» y la hora del último envío;
+  - quien abre el link ya no ve «Grabación interrumpida» de su propio teléfono encima del mapa.
+  - Lo mismo de los relojes y la conexión aplica al grupo en vivo.
+- **Pruebas**: nueva `tests/e2e/envivo.js` con servidor MQTT simulado (`tests/lib/fake-mqtt.js`): falla con el código anterior
+  («hace -615 s», sin estado, sin aviso de servidor caído). Probado además con un servidor MQTT real (mosquitto) en dos navegadores.
+- **Pendiente**: probar en el teléfono con la pantalla apagada durante una salida.
+
 ### 2026-12-22 — Salida grupal: fase 1, auditoría y plan (rama `claude/jolly-fermi-ktj6h7`)
 - `docs/GRUPO.md`: qué existe (grupo en vivo por MQTT público con cifrado de extremo a extremo, Sígueme en vivo, SOS al contacto),
   qué falta (roles, aprobación, firma por integrante, estados, persistencia de avisos, mensajes, informe grupal), límites (sin

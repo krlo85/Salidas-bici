@@ -41,7 +41,9 @@ async function recRead(){if(!useIDB)return null;let m;try{m=await IDB.get(REC_ME
   const out=[];for(const p of pts.slice(0,m.n||0)){if(!Array.isArray(p)||!isFinite(p[0])||!isFinite(p[1]))continue;const q=out[out.length-1];if(q&&q[3]===p[3]&&q[0]===p[0]&&q[1]===p[1])continue;out.push(p)}
   return {...m,pts:out}}
 /* al abrir la app */
-async function recCheck(){const m=await recRead();if(!m)return;
+/* quien abre un link «Sígueme en vivo» solo mira: no se le ofrece recuperar una grabación propia encima del mapa (2026-12-22);
+   se le ofrecerá la próxima vez que abra la app normalmente */
+async function recCheck(){if(/^#live=/.test(location.hash)||document.body.classList.contains('viewer'))return;const m=await recRead();if(!m)return;
   /* ya se guardó (se cerró la app justo después): no se ofrece de nuevo ni se duplica */
   if(load().some(x=>x.act&&x.act.recId===m.recId)||!m.pts.length){await recClear();return}
   recPend=m;recShow()}
