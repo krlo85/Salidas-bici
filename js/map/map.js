@@ -3,12 +3,17 @@
 /* ---------- mapa ---------- */
 const map=L.map('map',{zoomControl:false}).setView([-33.44,-70.62],12);
 /* teselas guardadas para usar sin señal: primero se busca en la caché del teléfono y, si no está, se pide a internet */
-const TCACHE='bicicleteam-teselas',tKey=u=>u.replace(/\/\/[abcd]\./,'//a.').replace('@2x.png','.png');/* @2x: sin señal se usa la tesela normal guardada */
+const TCACHE='bicicleteam-teselas',tKey=u=>u.replace(/\/\/[abcd]\./,'//a.').replace(/@2x(?=\.png|\?|$)/,'').replace(/[?&]access_token=[^&]*/,'');/* @2x: sin señal se usa la tesela normal guardada */
+/* ¿la capa falla por el servicio (true) o porque no hay red (false)? */
+const tileDown=u=>fetch(u).then(r=>!r.ok,()=>fetch(u,{mode:'no-cors'}).then(()=>true,()=>fetch('https://tile.openstreetmap.org/0/0/0.png',{mode:'no-cors',cache:'no-store'}).then(()=>true,()=>false)));
 const CachedTiles=L.TileLayer.extend({createTile(c,done){
   const img=document.createElement('img'),url=this.getTileUrl(c);img.alt='';img.setAttribute('role','presentation');
   L.DomEvent.on(img,'load',()=>{this._ok=(this._ok||0)+1});
   /* respaldo: si una capa con «fb» (Mapbox) no carga ninguna tesela (sin cuota, clave rechazada, sin red), pasa a OpenStreetMap */
-  L.DomEvent.on(img,'error',()=>{const fb=this.options.fb;if(fb&&!this._ok&&(this._bad=(this._bad||0)+1)>=3){this.options.fb=null;Object.assign(this.options,{tileSize:256,zoomOffset:0,maxZoom:19,attribution:'© OpenStreetMap'});this.setUrl(fb)}});
+  L.DomEvent.on(img,'error',async()=>{const fb=this.options.fb;if(fb&&!this._ok&&!this._chk&&(this._bad=(this._bad||0)+1)>=3){
+    /* sin red no se cambia: el mapa guardado es de esta capa y con OpenStreetMap quedaría en blanco */
+    this._chk=true;const sw=await tileDown(url);this._chk=false;if(!sw||this._ok||!this.options.fb){this._bad=0;return}
+    this.options.fb=null;Object.assign(this.options,{tileSize:256,zoomOffset:0,maxZoom:19,attribution:'© OpenStreetMap'});this.setUrl(fb)}});
   L.DomEvent.on(img,'load',L.Util.bind(this._tileOnLoad,this,done,img));L.DomEvent.on(img,'error',L.Util.bind(this._tileOnError,this,done,img));
   if(!('caches' in window)){img.src=url;return img}
   caches.open(TCACHE).then(ca=>ca.match(tKey(url))).then(r=>r&&r.blob()).then(b=>{if(b&&b.size){const o=URL.createObjectURL(b);img.addEventListener('load',()=>URL.revokeObjectURL(o),{once:true});img.src=o}else img.src=url}).catch(()=>{img.src=url});

@@ -98,13 +98,14 @@ function corridorTiles(z0,z1,buf){
   return out}
 async function offlineSave(){
   if(track.length<2)return toast('Primero arma la ruta');if(!('caches' in window))return toast('Este navegador no permite guardar mapas');
-  const lay=layers[baseName],zmax=Math.min(16,lay.options.maxZoom||16);let z1=zmax,T=corridorTiles(12,z1,500);
-  while(T.size>OFF_MAX&&z1>13){z1--;T=corridorTiles(12,z1,500)}
+  /* zo: con teselas de 512 px (Mapbox) el zoom 16 del mapa pide la tesela 15 */
+  const lay=layers[baseName],zo=lay.options.zoomOffset||0,zmax=Math.min(16,lay.options.maxZoom||16);let z1=zmax,T=corridorTiles(12+zo,z1+zo,500);
+  while(T.size>OFF_MAX&&z1>13){z1--;T=corridorTiles(12+zo,z1+zo,500)}
   if(T.size>OFF_MAX)return toast('La ruta es muy larga para guardar su mapa completo');
   const b=$('#bOff');b.disabled=true;const ca=await caches.open(TCACHE),list=[...T.values()];let i=0,ok=0,fail=0;
-  const url=t=>tKey(lay._url.replace('{s}','a').replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y).replace('{r}',''));
-  const work=async()=>{while(i<list.length){const u=url(list[i++]);
-    try{if(await ca.match(u)){ok++;continue}const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;await ca.put(u,r);ok++}catch(e){fail++}
+  const url=t=>(lay._url.replace('{s}','a').replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y).replace('{r}',''));
+  const work=async()=>{while(i<list.length){const u=url(list[i++]),k=tKey(u);
+    try{if(await ca.match(k)){ok++;continue}const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;await ca.put(k,r);ok++}catch(e){fail++}
     b.textContent=`Guardando mapa… ${Math.round((ok+fail)/list.length*100)} %`}};
   await Promise.all([work(),work(),work(),work()]);
   b.disabled=false;b.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Mapa sin señal';

@@ -142,6 +142,12 @@ una parte «avanzada» pendiente; se registran por separado.
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — «Mapa sin señal» no funcionaba con Mapbox (rama `claude/beta-1`)
+- **Causa** (revisión del código): se guardaba la tesela sin `@2x`, pero el teléfono la pedía con `@2x`, y `tKey` solo lo quitaba en direcciones `.png`: nunca coincidían. Además, sin red la capa pasaba a OpenStreetMap a los 3 errores y dejaba de usar lo guardado.
+- **Cambio**: `tKey` quita `@2x` y la clave (`access_token`) de cualquier dirección; `offlineSave` descarga la dirección real y la guarda con esa llave, con el zoom corregido para teselas de 512 px (`zoomOffset`); `tileDown` distingue servicio caído (pasa a OpenStreetMap) de falta de red (se queda).
+- Los mapas guardados antes con «Mapa» hay que guardarlos de nuevo; los de «Calles» siguen sirviendo.
+- **Pruebas**: caso nuevo en `tests/integration/mapas.test.js`. Pendiente: modo avión en el teléfono.
+
 ### 2026-12-22 — Versión Beta 1 (rama `claude/beta-1`)
 - **Pedido del usuario**: «Compila todo y deja lo que tengo hasta ahora como la versión beta».
 - Incluye todo lo que hay en `main` hasta `06423e3` (app-v123, con la clave de Mapbox ya cargada). Fuera de la beta: ramas `claude/ofm-fix` y `claude/ofm-diag` (OpenFreeMap, descartado) y `claude/ia-roadmap` (solo diseño).
