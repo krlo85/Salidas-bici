@@ -55,4 +55,4 @@ html.native .web-only{display:none}
 .hmsh .pchips{padding:0 14px 10px;flex:none}#hmCanvas{flex:1;min-height:0;z-index:0}.hmft{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}.hmlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:6px}.hmlg i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}.summap[data-hmopen]{cursor:pointer}
 
 /* mis tramos */
-.sgm{height:44vh;min-height:220px;border-radius:14px;overflow:hidden;z-index:0;margin:8px 0}.sgf{display:block;margin:10px 0 0;font-size:14px}.sgf input,.sgf select{display:block;width:100%;margin-top:4px}.sgf input[type=range]{height:36px;accent-color:var(--orange)}.sgk{margin:12px 0}
+.sgm{height:44vh;min-height:220px;border-radius:14px;overflow:hidden;z-index:0;margin:8px 0}.sgf{display:block;margin:10px 0 0;font-size:14px}.sgf input,.sgf select{display:block;width:100%;margin-top:4px}.sgf select{min-height:46px;padding:0 12px;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}.sgf input[type=range]{height:36px;accent-color:var(--orange)}.sgk{margin:12px 0}

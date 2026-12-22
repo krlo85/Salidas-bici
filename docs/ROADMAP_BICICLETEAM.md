@@ -146,6 +146,14 @@ automática, N5 mis tramos, N6 mapa de calor (existe «Tu mapa» como imagen; me
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-22 — N1, N2, N5 y N6 (rama `claude/mejor-momento`, sin publicar)
+- **Pedido del usuario**: «n1, n2, n5 y n6 la aplicación cuenta con algo, mejóralo».
+- **N1 mejor día y hora**: `pgScore` suma el viento según el rumbo y la hora de paso (`pgWind`), con más peso a la vuelta. Botón en Planificar → Viento y clima; Inicio muestra el clima de la próxima salida o sugiere cuándo hacer la última ruta sin fecha.
+- **N6 mapa de calor** (`js/statistics/heatmap.js`): reemplaza la imagen fija de «Tu mapa»; se mueve, filtra por año y dice en cuántas salidas pasaste. Cuenta salidas, no pasadas.
+- **N5 mis tramos** (`js/statistics/segments.js`): tiempo transcurrido entre dos puntos de cualquier salida; exige mismo sentido, largo parecido y mismo camino.
+- **N2 ruta circular** (`js/routing/loop.js`): km, subida y dirección → hasta 3 circuitos con BRouter, unas 11–13 consultas y cerca de 25 s.
+- **Pruebas**: `mejor-hora`, `mapa-calor`, `tramos` y `circular`. N2 probado además contra BRouter real desde Santiago. **Falta validar en el teléfono.**
+
 ### 2026-12-22 — Historial, sincronización y entrar con Google (rama `claude/drive-sync`)
 - **Pedido del usuario**: G1, G2 y G5 del estudio («si funciona, agrega g1, g2 y g5») y acceso «con google».
 - **G2** historial de respaldos: una copia por día y equipo, las últimas 5 y la más completa.
