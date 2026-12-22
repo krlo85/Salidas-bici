@@ -51,6 +51,7 @@ Orden de carga (el mismo del script original):
 30. js/activities/timeline.js
 31. js/activities/pace.js
 32. js/statistics/goals.js
+32a. js/statistics/heatmap.js (mapa de calor: cuántas salidas pasan por cada camino)
 33. js/activities/schedule.js
 33a. js/devices/bridge-ui.js (pantalla «Conectividad de dispositivos» y envío de rutas al BSC200 desde Compartir y el modo brevet)
 33b. js/brevet/brevet-ui.js (módulo 9: pantallas del Modo brevet y barra de registro rápido del ciclocomputador)
