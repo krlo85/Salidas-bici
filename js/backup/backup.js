@@ -149,7 +149,7 @@ $('#mdBk').onclick=()=>abkShare();abkInfo();
 /* ---- respaldo automático en Google Drive (carpeta privada de la app, sin servidor propio) ----
    App Android: el permiso lo da Google Play Services con el complemento nativo BiciDrive (docs/DRIVE.md); Google reconoce la app por su
    paquete y su firma, sin claves aquí. Web: necesita un “ID de cliente OAuth” (GDRIVE_CLIENT_ID), que no es secreto. */
-let GDRIVE_CLIENT_ID='';
+let GDRIVE_CLIENT_ID='469399561548-ns2d324gjnulj7n2s669hrlsf3rvq0it.apps.googleusercontent.com';
 const GDK='salidas-bici-drive',GD_FILE='bicicleteam-respaldo.json',GD_GAP=600000,GD_KEEP=5;
 let gdCps=[];/* copias que se están mostrando para elegir */
 let gd={token:null,exp:0,tc:null,timer:null,busy:false,at:0};

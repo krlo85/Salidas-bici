@@ -152,7 +152,7 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **G1** `js/backup/sync.js`: salidas y rutas entre teléfono y web; solo viaja lo que cambió; borrar se propaga solo si lo confirmó una persona.
 - **Entrar con Google** en Inicio, con «Seguir sin cuenta». No se pide nombre ni correo a Google.
 - **G5** «Agregar al calendario» (Google Calendar, sin permisos): `calUrl` en `js/activities/schedule.js`.
-- **Pruebas**: `drive.test.js`, `sincronizar.test.js` y `calendario.test.js`, con Google simulado. El usuario confirmó el 2026-12-22 que el respaldo en Drive funciona en su teléfono; **lo nuevo no está probado con Google real**. Falta `GDRIVE_CLIENT_ID` para la web.
+- **Pruebas**: `drive.test.js`, `sincronizar.test.js` y `calendario.test.js`, con Google simulado. El usuario confirmó el 2026-12-22 que el respaldo en Drive funciona en su teléfono; **lo nuevo no está probado con Google real**. `GDRIVE_CLIENT_ID` de la web configurado el mismo día.
 
 ### 2026-12-22 — Política de privacidad
 - Página `privacidad.html` en la web, aprobada por el usuario: Google la exige para publicar el permiso de Drive. **Si la app suma un servicio externo, un dato o un permiso nuevo, hay que actualizarla.**

@@ -37,7 +37,7 @@ La huella SHA-1 es pública (va dentro de cada APK). Si algún día cambia la cl
   hecha y, si no, la del equipo que sincroniza último; la otra versión queda en IndexedDB (`conflict:…`). Fotos y ajustes no se sincronizan.
 - Con Drive conectado ya no se abre «Compartir» después de cada salida. La copia en Documentos/BiciCleteam sigue igual.
 - En la **web** hace falta un cliente «Aplicación web» en el mismo proyecto, con origen autorizado `https://krlo85.github.io`; su ID (no es
-  secreto) va en `GDRIVE_CLIENT_ID`, `js/backup/backup.js`. La web solo sincroniza (no hace respaldos) y Google pide entrar de nuevo cada
+  secreto) va en `GDRIVE_CLIENT_ID`, `js/backup/backup.js` (configurado el 2026-12-22). La web solo sincroniza (no hace respaldos) y Google pide entrar de nuevo cada
   cierto tiempo, porque ahí el permiso dura 1 hora.
 
 Código: `android/native/BiciDrivePlugin.java` (permiso) y `js/backup/backup.js` (`gd…`). Pruebas: `tests/integration/drive.test.js`.
