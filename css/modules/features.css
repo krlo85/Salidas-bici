@@ -216,15 +216,14 @@ body:not(.editing) #sgSal{display:none}
 
 /* ⚙ Ajustes: solo en Salidas (y en Ajustes para volver), fijo arriba a la derecha en el teléfono */
 body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
-@media(max-width:900px){body[data-tab=mine] #bSet,body[data-tab=set] #bSet{position:fixed;top:calc(10px + var(--sat));right:12px;z-index:1300;box-shadow:0 4px 14px #0006}}
+@media(max-width:900px){body[data-tab=mine] #bSet,body[data-tab=set] #bSet{position:fixed;top:calc(10px + var(--sat));right:12px;z-index:1300;box-shadow:0 4px 14px #0006}/* en el Historial no flota: al bajar tapaba Importar y el menú ⋯ de las tarjetas (2026-12-23) */body[data-tab=mine] #bSet{position:absolute}}
 /* app Android: la barra del teléfono (hora, batería) va encima de la página; se deja su espacio para que no tape botones */
 @media(max-width:900px){body:not(.nav)::after{content:"";position:fixed;z-index:1250;left:0;right:0;top:0;height:var(--sat);background:var(--bg);pointer-events:none}
  body[data-tab=mine] .top,body[data-tab=set] .top{padding-top:calc(14px + var(--sat))}
  .subnav{top:var(--sat)}}
 .shead{padding-top:calc(12px + var(--sat))}
 /* ver ruta de una salida terminada: solo el mapa */
-.tlc[data-card],.rides li[data-card]{cursor:pointer}/* cifras de la tarjeta de cada salida: más compactas y sin cortar «km/h» */
-.tlk{gap:8px;grid-template-columns:repeat(4,auto)!important;justify-content:space-between}.tlk span{font-size:15px!important;white-space:nowrap;line-height:1.2}.tlk i{font-size:10px!important;letter-spacing:.2px!important;margin-bottom:1px}
+.tlc[data-card],.rides li[data-card]{cursor:pointer}
 /* vista de ruta/salida: volver ←, menú ⋯ y botones fijos abajo (como Komoot) */
 .rvic{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px #0002}.rvic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rvMore svg{fill:currentColor;stroke:none}
 .rvs .shead{gap:10px}.rvs .sbox{padding-bottom:calc(96px + var(--sab))}
@@ -263,7 +262,7 @@ body:not([data-tab=mine]):not([data-tab=set]) #bSet{display:none}
 /* botón Navegar de la barra de abajo: el círculo sobresale y la regla general de botones (overflow:hidden) lo recortaba */
 .bnav button{overflow:visible!important}
 /* Cronología en modo claro: mapa de la tarjeta claro y perfil oscuro sobre banda blanca */
-html.light .tlmap{background:#eef0ea}html.light .tlmap .pf{fill:#fff;fill-opacity:.72}html.light .tlmap .pl{stroke:#3b4450;stroke-opacity:.85}html.light .tlmap .pmax{color:#15181d;text-shadow:0 0 3px #fff,0 0 6px #fff}
+html.light .tlmap{background:#eef0ea}
 .ptitle{margin:4px 4px 0;font-size:22px}.pgrp h3{margin:0 0 8px}.pgrp .pkpis{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:620px){.pgrp .pkpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pk[data-pk]{cursor:pointer}.pk[data-pk]:active{transform:scale(.98)}.pk[data-pk] small:first-child::after{content:" ›";color:var(--mute)}
 .pfx{margin-top:8px}.pfx summary{cursor:pointer;font-weight:700;font-size:14px}.pfxr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pfxr .sel{flex:1 1 130px;min-height:40px}.pfck{display:flex;gap:6px;align-items:center;font-size:14px;margin:0 8px 0 2px}.pfck input{width:20px;height:20px}.pfnote{margin:0 4px}
@@ -393,7 +392,7 @@ html.light .rides li.pr{background:none;box-shadow:none}
 .prd{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12.5px;font-weight:800;background:#2f9e5b26;color:#2f9e5b}.prd.m{background:#d9a40026;color:#b98a00}.prd.h{background:#3a2418;color:#ffb38a}html.light .prd.h{background:#3b2a20;color:#fff}
 .prn{color:var(--pri)}.nw{white-space:nowrap}
 /* menú ⋮ de cada salida en la Cronología: todas las acciones en un solo lugar */
-.tlh{position:relative;padding-right:44px!important}.tlmore{position:absolute;top:6px;right:4px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--mute);display:grid;place-items:center;border-radius:12px}.tlmore svg{width:22px;height:22px;fill:currentColor}
+.tlmore{position:absolute;top:6px;right:4px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--mute);display:grid;place-items:center;border-radius:12px}.tlmore svg{width:22px;height:22px;fill:currentColor}
 .tla{display:none!important}.tlc>.tlb:last-child:not(:has(.tlph)){display:none}
 .tlpop{position:fixed;z-index:2600;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0006;padding:6px;display:flex;flex-direction:column}.tlpop[hidden]{display:none}
 .tlpop button{display:flex;align-items:center;gap:10px;justify-content:flex-start;border:0;background:none;min-height:46px;padding:0 12px;font-size:15px;font-weight:600;text-align:left;border-radius:10px;color:var(--ink)}.tlpop button:hover{background:var(--soft)}.tlpop .del{color:#e5484d}.tlpop hr{border:0;border-top:1px solid var(--line);margin:4px 0}

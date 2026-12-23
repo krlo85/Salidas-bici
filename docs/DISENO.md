@@ -27,5 +27,6 @@ oscuro (por defecto) y claro (`html.light`).
 ## Pantallas
 - **Inicio** (`renderHome`): saludo, Grabar salida, última salida, últimas 4 semanas con variación, km por semana,
   carga y fatiga, próxima salida, accesos y sincronización. En escritorio, dos columnas.
-- **Historial**: búsqueda, filtro por tipo y «Destacadas» (récords con insignia), pulso medio.
+- **Historial**: búsqueda, filtro por tipo y «Destacadas» (récords con insignia). Tarjeta con el mapa protagonista,
+  km grandes, frase de la subida (naranja solo si mejoraste) y datos secundarios solo si existen.
 - **Ciclocomputador**: Ajustes → Ciclocomputador → Contraste «Sol directo».

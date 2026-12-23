@@ -34,6 +34,7 @@ Claude Code ya están. Resultados en `tests/out/` (ignorado por git).
 | Prueba | Cubre |
 |---|---|
 | boot | arranque de producción y de pruebas sin errores |
+| tarjeta | tarjeta del Historial: datos según lo que trae la salida, frase de la subida contra la vez anterior, menú, sin desbordes (oscuro, claro, 340 px) |
 | perf | panel de rendimiento |
 | perf2 | Performance M1: indicadores, evolución anual, tabla de salidas → comparador, colores oficiales por métrica claro/oscuro, extensiones, error controlado |
 | asc3 | Performance M3: Análisis de Ascensos (pestañas, colores del perfil, métricas on/off, lectura al tocar, nombre propio, comparador con sectores y conclusión, récords, salidas intactas), claro y oscuro |

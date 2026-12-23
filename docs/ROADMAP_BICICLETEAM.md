@@ -146,6 +146,17 @@ automática, N5 mis tramos, N6 mapa de calor (existe «Tu mapa» como imagen; me
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-23 — Tarjeta del Historial con mapa protagonista (rama `claude/tarjeta-historial`; publicado con autorización del usuario)
+- **Pedido del usuario**: «mejora la tarjeta con los datos faltantes, moderna, minimalista, llamativa»; entre 8 muestras eligió la A.
+- **Cambio** (`renderTimeline` en `js/activities/timeline.js`, `css/modules/rides.css`): mapa arriba con fecha y menú encima; nombre, origen
+  (BSC200, iGPSPORT o Strava, solo si se conoce) y km grandes; tiempo, subida y promedio; frase de la subida principal; y tiempo detenido,
+  pulso, cadencia y temperatura solo si la salida los trae. Fotos, insignias y menú siguen igual.
+- **Frase de la subida** (`tlClimbs`): la subida de más desnivel (mín. 40 m) contra la vez anterior, con `clAll` y `clSame` (sin cálculos
+  nuevos). Naranjo si bajó el tiempo 15 s o más, o si es tu mejor tiempo; gris si no. Se calcula cuando la lista está a la vista.
+- **Se quitan de la tarjeta** el perfil y la altura máxima que iban sobre el mapa (`profOverlay`): siguen en la ficha de la salida.
+- **Botón Ajustes** en el Historial: ya no flota al bajar, porque tapaba «Importar» y el menú ⋯ de las tarjetas.
+- **Pruebas**: `tests/e2e/tarjeta.js` nueva (oscuro, claro y 340 px). Sin mapas reales en el entorno de pruebas. Pendiente: teléfono.
+
 ### 2026-12-22 — Aviso de caminos no aptos en rutas a mano (rama `claude/aviso-camino`, sin publicar)
 - **Pedido del usuario**: que las rutas marcadas a mano también avisen si pasan por un sendero.
 - **Cambio**: `js/routing/way-check.js` revisa cada parte con `lpWay`, la marca con puntos en el mapa y ofrece «Buscar una ruta más apta» (hasta 6 alternativas de BRouter; se puede volver a la original). Una ruta guardada se revisa solo por superficie y tipo de camino; un GPX importado no trae datos y no avisa.
