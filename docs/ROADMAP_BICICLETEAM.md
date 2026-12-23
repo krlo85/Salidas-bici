@@ -146,6 +146,15 @@ automática, N5 mis tramos, N6 mapa de calor (existe «Tu mapa» como imagen; me
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-23 — Tarjeta del Historial más compacta (rama `claude/tarjeta-compacta`; publicado con autorización del usuario)
+- **Pedido del usuario**, con captura del teléfono: «más compacta como la versión anterior pero con la información actual».
+- **Cambio**: mapa de 146 px; nombre y origen en una línea; distancia, tiempo, promedio y subida en una fila de cuatro; frase de la subida
+  y datos secundarios en una línea cada uno. Con todos los datos e insignias baja de unos 530 a 331 px (pantalla de 390). No se quita ningún dato.
+- La captura muestra una salida con origen «BSC200» y el mapa real bien dibujado en la tarjeta.
+- **Pruebas**: `tests/e2e/tarjeta.js` revisa la altura y que quepa en una línea. Pendiente: que el usuario la vea en su teléfono.
+- **Hallazgo, sin corregir**: el caso «corte de red a la mitad» de `sincronizar.test.js` falla a veces (1 de 20 aquí; 4 de 20 en `b7a3f96`,
+  antes de la tarjeta): tras un corte, la nube puede quedar con archivos repetidos (9 en vez de 7). En el teléfono no se pierden ni se repiten salidas.
+
 ### 2026-12-23 — Tarjeta del Historial con mapa protagonista (rama `claude/tarjeta-historial`; publicado con autorización del usuario)
 - **Pedido del usuario**: «mejora la tarjeta con los datos faltantes, moderna, minimalista, llamativa»; entre 8 muestras eligió la A.
 - **Cambio** (`renderTimeline` en `js/activities/timeline.js`, `css/modules/rides.css`): mapa arriba con fecha y menú encima; nombre, origen

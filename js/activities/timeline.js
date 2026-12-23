@@ -28,7 +28,7 @@ async function miniMap(pts,W,H,pB,many,light){const S=2,cv=document.createElemen
   const dot=(p,col)=>{c.beginPath();c.arc(p[0],p[1],7,0,7);c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke()};dot(Q[Q.length-1],'#d7263d');dot(Q[0],'#2f9e5b');
   return cv.toDataURL('image/jpeg',.82)}
 const miniIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const el=e.target;miniIO.unobserve(el);const id=el.dataset.mm,r=load().find(x=>x.id===id);if(!r)return;
-  const W=el.classList.contains('prt')?96:Math.max(240,Math.round(el.clientWidth)||320),H=el.clientHeight||170,th=el.classList.contains('prt'),lt=th||document.documentElement.classList.contains('light'),key=id+':'+W+(th?'L'+(r.track||[]).length:lt?'l':'d');try{const u=miniC[key]||(miniC[key]=await miniMap(actOf(r).pts,W,H,th?0:-44,false,lt));const im=el.querySelector('img');im.src=u;im.hidden=false;el.querySelector('.trk')&&el.querySelector('.trk').remove()}catch(err){}}),{rootMargin:'200px'}):null;
+  const W=el.classList.contains('prt')?96:Math.max(240,Math.round(el.clientWidth)||320),H=el.clientHeight||170,th=el.classList.contains('prt'),lt=th||document.documentElement.classList.contains('light'),key=id+':'+W+(th?'L'+(r.track||[]).length:lt?'l':'d');try{const u=miniC[key]||(miniC[key]=await miniMap(actOf(r).pts,W,H,th?0:-28,false,lt));const im=el.querySelector('img');im.src=u;im.hidden=false;el.querySelector('.trk')&&el.querySelector('.trk').remove()}catch(err){}}),{rootMargin:'200px'}):null;
 function rideDate(r){return r.date?parseYmd(r.date):null}
 /* fotos tomadas durante la salida (por hora) */
 function ridePhotos(r){const A=r.act;if(!A||!A.pts||A.pts.length<2||!PHOTOS.length)return [];const t0=A.pts[0][3],t1=A.pts[A.pts.length-1][3];return PHOTOS.filter(p=>p.rid===r.id||(!p.rid&&p.t>=t0-60&&p.t<=t1+60))}
@@ -47,11 +47,11 @@ function tlExtras(r,p){const A=r.act;if(!A)return '';const q=p||perfDer(r),stop=
    «mismo segmento» del módulo de subidas (clAll, clSame). Se calcula cuando la lista está a la vista y queda en memoria (tlCb) */
 const tlCb=new Map();let tlCbSig='',tlCbBusy=false;
 const tlMin=t=>t<600?Math.floor(t/60)+' min'+(t%60?' '+Math.round(t%60)+' s':''):fmtDur(Math.round(t/60)*60);
-function tlPhrase(c,prev){const nm=clNm(c),h=`${nm?esc(nm)+' en ':'Subiste en '}${tlMin(c.t)}`;let l=`${fmtKm(c.len)} al ${nf(c.avg,1)} %`,good=false;
+function tlPhrase(c,prev){const nm=clNm(c),h=`${nm?esc(nm)+' en ':'Subiste en '}${tlMin(c.t)}`;let l=`${fmtKm(c.len)} al ${nf(c.avg,1)}\u00a0%`,good=false;
   if(prev.length){const u=prev[prev.length-1],best=Math.min(...prev.map(x=>x.t)),df=c.t-u.t,ad=Math.abs(df);good=df<=-15;
-    l=ad<15?'Casi igual que la última vez':tlMin(ad<60?ad:Math.round(ad/60)*60)+(df<0?' menos':' más')+' que la última vez';
+    l=ad<15?'Casi igual que antes':tlMin(ad<60?ad:Math.round(ad/60)*60)+(df<0?' menos':' más')+' que antes';
     if(prev.length>1&&c.t<=best-1){l='Tu mejor tiempo de '+(prev.length+1)+' subidas';good=true}}
-  return `<div class="tlcl${good?' ok':''}">${ic('climb')}<span><b>${h}</b><small>${l}</small></span></div>`}
+  return `<div class="tlcl${good?' ok':''}">${ic('climb')}<span><b>${h}</b> <small>${l}</small></span></div>`}
 async function tlClimbs(){const R=load().filter(r=>r.done&&r.act&&r.act.pts&&r.act.pts.length>2),sig=clSig()+'|'+R.map(r=>r.id+':'+r.act.pts.length+':'+Math.round(r.act.dist||0)).join();
   if(sig===tlCbSig||tlCbBusy)return;tlCbBusy=true;
   try{const all=await clAll(),T={},by={};R.forEach(r=>T[r.id]=r.act.start||(r.act.pts[0][3]||0)*1000);all.forEach(c=>(by[c.rid]=by[c.rid]||[]).push(c));
@@ -76,9 +76,9 @@ function renderTimeline(){
     const a=actOf(r),A=r.act,sp=SPORTS[r.sport]?r.sport:'ruta',ph=ridePhotos(r),de=tlFrom(r),x=tlExtras(r,PA[r.id]);
     html+=`<li class="tle"><div class="tlc" data-card="${esc(r.id)}" role="button" tabindex="0" aria-label="Ver la salida ${esc(r.name)}"><div class="tlmap" data-mm="${esc(r.id)}"><div class="trk">${trackSvg(a.pts,320,170,null,'')}</div><img alt="" hidden></div>
       <span class="tldt">${d?dia[d.getDay()]+' '+d.getDate()+' '+MESL[d.getMonth()].slice(0,3)+(r.time?' · '+esc(r.time):''):'sin fecha'}</span><button class="tlmore" data-menu="${esc(r.id)}" aria-label="Opciones de la salida" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
-      <div class="tlb tlh"><div class="tltop"><div class="tlnm"><div class="t">${esc(r.name)}</div><small>${SPORTS[sp].n}${de?' · '+de:''}</small></div><div class="tlkm">${nf(a.km,1)}<i> km</i></div></div>
+      <div class="tlb tlh"><div class="tltop"><div class="tlnm"><div class="t">${esc(r.name)}</div></div><small>${SPORTS[sp].n}${de?' · '+de:''}</small></div>
       ${BD[r.id]?`<div class="tlbd">${BD[r.id].map(b=>`<span class="tlbadge">${b}</span>`).join('')}</div>`:''}
-      <div class="tl3"><span>${a.mov?fmtDur(a.mov):'–'}<i>pedaleando</i></span><span>${Math.round(a.up).toLocaleString('es-CL')} m<i>de subida</i></span><span>${a.spd?nf(a.spd,1)+' km/h':'–'}<i>promedio</i></span></div>
+      <div class="tl3"><span>${nf(a.km,1)} km<i>distancia</i></span><span>${a.mov?fmtDur(a.mov):'–'}<i>pedaleando</i></span><span>${a.spd?nf(a.spd,1)+' km/h':'–'}<i>promedio</i></span><span>${Math.round(a.up).toLocaleString('es-CL')} m<i>de subida</i></span></div>
       <div class="tlcb" data-cb="${esc(r.id)}">${tlCb.get(r.id)||''}</div>${x?`<div class="tlx">${x}</div>`:''}</div><div class="tlb">${ph.length?`<div class="tlph" data-ph="${esc(r.id)}">${ph.slice(0,4).map(p=>`<span data-pid="${esc(p.id)}"></span>`).join('')}${ph.length>4?`<em>+${ph.length-4}</em>`:''}</div>`:''}
       <div class="a tla" hidden>${A?`<button data-f3="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg> Ver en 3D</button><button data-pf="${esc(r.id)}"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Fotos</button><button data-a="${esc(r.id)}">Análisis</button><button data-g="${esc(r.id)}">GPX</button><button data-s="${esc(r.id)}" class="strava">${A.strava?'Ver en Strava':'Subir a Strava'}</button>`:''}<button data-x="${esc(r.id)}" aria-label="Borrar">Borrar</button></div></div></div></li>`}
   ul.innerHTML=html;tlClimbWatch(ul);
