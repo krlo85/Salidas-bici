@@ -156,7 +156,16 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
-### 2026-12-24 — Récords personales: historial y comparación (rama `claude/jolly-fermi-ktj6h7`, sin publicar)
+### 2026-12-24 — Mis tramos: puntos en el mapa y edición (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
+- **Pedido del usuario:** poder editar los tramos y marcar el inicio y el final en el mapa, porque con los deslizadores era muy difícil.
+- Al crear, se toca el mapa para poner la partida y luego la llegada, o se arrastran los puntos P y L: siempre quedan sobre el recorrido.
+  Elegir un punto acerca el mapa; botones de −50, −10, +10 y +50 m para afinar. Los deslizadores siguen, plegados.
+- «Editar tramo» en la ficha: cambia nombre, partida y llegada. Si se mueve, los tiempos se calculan de nuevo en todas las salidas; si solo
+  cambia el nombre, el trazado no se toca. Si ninguna salida pasa por el tramo, solo se puede cambiar el nombre.
+- El tramo guarda además `rid` (salida de origen); los antiguos sin `rid` funcionan igual.
+- **Pruebas**: `tests/integration/tramos.test.js` (toque, arrastre, ajuste fino, editar, cancelar, ida y vuelta por la misma calle).
+
+### 2026-12-24 — Récords personales: historial y comparación (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
 - Módulo 2 de `docs/MODULOS_PENDIENTES.md` (`js/statistics/records.js`). En Performance → Récords cada récord muestra la marca anterior; al
   tocarlo se abre su historial con gráfico, las mejores marcas por año y por mes, y el botón para ver la salida (antes el toque abría
   la salida directo). Mismos 12 récords de antes; respeta los filtros del panel. No guarda datos nuevos.

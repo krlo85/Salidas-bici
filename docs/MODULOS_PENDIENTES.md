@@ -16,8 +16,8 @@ Las líneas citadas pueden moverse: buscar por el nombre de la función.
 
 | # | Módulo | Esfuerzo | Depende de |
 |---|---|---|---|
-| 1 | Barra de progreso en «Sígueme en vivo» — **hecho 2026-12-24, sin publicar** | Muy bajo | — |
-| 2 | Récords personales: historial y récord anterior — **hecho 2026-12-24, sin publicar** | Bajo–medio | — |
+| 1 | Barra de progreso en «Sígueme en vivo» — **hecho 2026-12-24, app-v130** | Muy bajo | — |
+| 2 | Récords personales: historial y récord anterior — **hecho 2026-12-24** | Bajo–medio | — |
 | 3 | Desacoplamiento cardíaco por salida | Medio | — |
 | 4 | Dificultad de rutas de 0 a 100 | Medio | — |
 | 5 | Rutas alternativas al desviarse | Medio–alto | — |
