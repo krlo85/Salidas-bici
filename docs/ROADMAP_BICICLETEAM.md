@@ -156,6 +156,14 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-24 — Ciclista en el mapa de quien mira tu ubicación (rama `claude/jolly-fermi-ktj6h7`)
+- El usuario eligió el diseño A de tres: ciclista visto desde arriba, que gira hacia donde vas. Reemplaza el círculo con la inicial y la flecha
+  (`LV_CY`, `js/live/live.js`). Detenido conserva el último rumbo; en pausa o terminado se ve gris. No cambia lo que se envía ni la privacidad.
+- Salidas grupales: el mismo ciclista, con polera de un color distinto por persona y su nombre debajo (derecho aunque el mapa gire). Si dos
+  coinciden en color, uno cambia solo a uno libre (hay 7). Más de 5 min sin actualizar: gris.
+- **Corregido:** las distancias del grupo al navegar se veían con letra blanca sobre fondo casi blanco.
+- **Pruebas**: `tests/e2e/envivo.js` y `tests/integration/group.test.js`. Falta verlo en teléfonos reales.
+
 ### 2026-12-24 — Informe de la salida (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
 - Módulo 6 de `docs/MODULOS_PENDIENTES.md` (`js/activities/report.js`). Sirve para todas las salidas hechas, también antiguas e importadas: botón
   «Informe de la salida» en la ficha y «Ver informe de la salida» al terminar de grabar. Se calcula al abrirlo; no guarda datos.

@@ -37,16 +37,16 @@ await B.addInitScript(()=>{const real=Date.now.bind(Date);Date.now=()=>real()-60
 await B.goto(link.replace(/^https?:\/\/[^#]+/,'http://localhost:8765/_test.html'));await B.waitForTimeout(1500);
 let info=await B.textContent('#lvInfo');ok(/en vivo/.test(info)&&/actualizado hace \d+ s/.test(info)&&!/-/.test(info.match(/hace [^V]*/)[0]),'link abierto: «'+info.slice(0,60)+'»');
 ok(!(await B.isVisible('#mRec')),'quien mira no ve «Grabación interrumpida» aunque haya una en ese teléfono');
-ok(await B.evaluate(()=>!!document.querySelector('.lvme'))&&await B.isVisible('#lvCenter'),'marcador del ciclista y botón «Ver al ciclista»');
+ok(await B.evaluate(()=>!!document.querySelector('.lvcy svg'))&&await B.isVisible('#lvCenter'),'marcador del ciclista y botón «Ver al ciclista»');
 ok(/Velocidad/.test(info)&&/Recorrido/.test(info),'velocidad y recorrido');
 ok(/Karlos te comparte su ubicación/.test(await B.textContent('#lvTop'))&&/mientras dure su salida/.test(await B.textContent('#lvTop')),'arriba: «'+(await B.textContent('#lvTop'))+'»');
-ok(await B.evaluate(()=>/K/.test(document.querySelector('.lvme').textContent)),'marcador con la inicial');
+ok(await B.evaluate(()=>/^K/.test(document.querySelector('.lvcy').getAttribute('aria-label'))),'marcador con el nombre');
 ok(await B.isVisible('#lvDir')&&await B.isVisible('#lvBoth'),'botones «Cómo llegar» y «Verme también»');
 await A.waitForTimeout(500);ok(/Abrió tu link hace/.test(await A.textContent('#lvWho')),'quien comparte ve «Monse abrió tu link»');
 /* sigue llegando en vivo */
-await A.evaluate(()=>{for(let i=20;i<40;i++){window.__off+=1000;__t.onPos(-33.43+i*6/111320,-70.65,8,0,false,500)}});await A.waitForTimeout(600);
+await A.evaluate(()=>{for(let i=20;i<40;i++){window.__off+=1000;__t.onPos(-33.43+i*6/111320,-70.65+(i-19)*7/92900,8,0,false,500)}});await A.waitForTimeout(600);
 info=await B.textContent('#lvInfo');ok(/en vivo/.test(info)&&/hace [0-9] s/.test(info),'nueva posición llega en vivo: '+info.match(/actualizado hace \d+ s/));
-ok(await B.evaluate(()=>!!document.querySelector('.lvhd'))&&await B.isVisible('#lvTrail'),'flecha de hacia dónde va y «Ver su recorrido»');
+ok(await B.evaluate(()=>(h=>h>=40&&h<=60)(parseInt(document.querySelector('.lvcy i').style.transform.slice(7))))&&await B.isVisible('#lvTrail'),'ciclista girado hacia donde va y «Ver su recorrido»');
 ok(await B.evaluate(()=>document.querySelectorAll('path.lvpath').length>=2),'recorrido dibujado en el mapa');
 /* barra de progreso: sin ruta no aparece; navegando una ruta de 20 km, en el km 8,7 → 43 % (el aviso sale por el envío real) */
 ok(!(await B.$('.lvpr')),'sin ruta no hay barra de progreso');

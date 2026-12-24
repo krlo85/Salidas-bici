@@ -22,9 +22,13 @@ async function joinGroup(id,k,name,pid,color){
   c.on('offline',()=>{if(grp===g){g.status='Sin conexión';renderGrp()}});
   c.on('message',async(topic,payload,pk)=>{if(grp!==g)return;const p=topic.split('/').pop();if(p===g.pid)return;const s=payload.toString();
     if(!s){delete g.members[p];renderGrp();return}
-    try{const o=await gDec(s),now=Date.now();g.members[p]={...o,rx:now,lt:pk&&pk.retain?Math.min(now,o.t||now):now};renderGrp();grpAlerts()}catch(e){}});
+    try{const o=await gDec(s),now=Date.now(),old=g.members[p];g.members[p]={...o,rx:now,lt:pk&&pk.retain?Math.min(now,o.t||now):now};grpMember(g,p,g.members[p],old);renderGrp();grpAlerts()}catch(e){}});
   grpWatchStart();
 }
+/* rumbo: se calcula aquí con las dos últimas posiciones (no se envía nada nuevo). Color: se elige al azar al entrar; si otro ya usa el tuyo,
+   cambia solo uno de los dos (el de identificador mayor) a uno libre, para que no haya dos ciclistas iguales */
+function grpMember(g,p,m,old){if(old&&old.la!=null&&m.la!=null&&hav([old.la,old.lo],[m.la,m.lo])>8)m.h=lvBrg([old.la,old.lo],[m.la,m.lo]);else m.h=old?old.h:null;
+  if(m.c===g.color&&g.pid>p){const u=Object.values(g.members).map(x=>x.c),f=GCOL.find(c=>!u.includes(c));if(f){g.color=f;saveGrp();grpPublish(true)}}}
 function leaveGroup(silent){
   if(!grp)return;const g=grp;grp=null;saveGrp();
   try{if(g.c){g.c.publish(gTopic(g.id)+'/'+g.pid,'',{retain:true,qos:0});setTimeout(()=>g.c.end(true),400)}}catch(e){}
@@ -52,6 +56,11 @@ function relOf(m){
   return {txt:'fuera de la ruta'};
 }
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?`hace ${s} s`:`hace ${Math.round(s/60)} min`};
+/* ciclista visto desde arriba (elegido por el usuario, 2026-12-24). Dibujado apuntando al norte: se gira con el rumbo.
+   En el grupo, cada uno con su color de polera y su nombre */
+const LV_CY=(()=>{const bike='M32 7V24M32 66V89',legs='M25 62L22 74M39 62L42 70',p=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+  return `<svg viewBox="0 0 64 96" width="48" height="72" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${p(bike,'#fff',10)}${p('M15 23H49','#fff',9)}${p('M20 41L16 24M44 41L48 24','#fff',12)}${p(bike,'#1b2430',5)}${p('M15 23H49','#1b2430',4)}${p(legs,'#fff',12)}${p(legs,'#1b2430',7)}<path d="M20 40C20 34 25 32 32 32S44 34 44 40L41 64C40 70 24 70 23 64Z" fill="var(--cy,#fc5a1e)" stroke="#fff" stroke-width="3"/>${p('M32 46V64','#ffd0bd',3)}${p('M21 40L16 25M43 40L48 25','var(--cy,#fc5a1e)',7)}${p('M17 28L16 24M47 28L48 24','#f3c19d',6)}<ellipse cx="32" cy="32" rx="9.5" ry="12" fill="#1a6dff" stroke="#fff" stroke-width="3"/>${p('M28 25V38M32 23V40M36 25V38','#fff',1.8)}</svg>`})();
+const lvCyc=(n,h,{c,off,tag}={})=>`<div class="lvcy${off?' off':''}"${/^#[0-9a-f]{6}$/i.test(c||'')?` style="--cy:${c}"`:''} role="img" aria-label="${esc(n)}"><i style="transform:rotate(${Math.round(+h||0)}deg)">${LV_CY}</i>${tag?`<u><b>${esc(n)}</b></u>`:''}</div>`;
 function renderGrp(){
   const card=$('#grpCard'),ss=$('#ssGrp'),gn=$('#grpNone');if(gn)gn.hidden=!!grp;if(ss)if(ss){const n=grp?Object.keys(grp.members).length+1:0;ss.textContent=grp?(n>1?'En grupo · '+n+' ciclistas':'En grupo · solo tú por ahora')+' · eres '+grp.name:'No estás en un grupo'}
   if(!grp){card.hidden=true;grpLayer.clearLayers();return}
@@ -61,7 +70,7 @@ function renderGrp(){
   $('#grpStat').textContent=`${grp.status} · tú eres ${grp.name}`;
   $('#grpList').innerHTML=ms.length?ms.map(m=>{const r=relOf(m);return `<li><span class="gdot" style="background:${esc(m.c||'#888')}">${esc((m.n||'?').slice(0,1).toUpperCase())}</span><span><b>${esc(m.n||'Ciclista')}</b> · ${esc(r.txt)}<small>${m.s!=null?Math.round(m.s*3.6)+' km/h · ':''}${ago(m.lt||m.rx)}</small></span></li>`}).join(''):'<li class="none">Esperando a que se unan… Comparte la ruta con “Compartir ruta”.</li>';
   grpLayer.clearLayers();
-  ms.forEach(m=>{if(m.la==null)return;L.marker([m.la,m.lo],{icon:L.divIcon({className:'',html:`<div class="gm" style="background:${esc(m.c||'#888')}">${esc((m.n||'?').slice(0,1).toUpperCase())}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:900}).bindPopup(`<b>${esc(m.n||'Ciclista')}</b><br><small>${esc(relOf(m).txt)} · ${ago(m.lt||m.rx)}</small>`).addTo(grpLayer)});
+  ms.forEach(m=>{if(m.la==null)return;L.marker([m.la,m.lo],{icon:L.divIcon({className:'lvmk',html:lvCyc(m.n||'Ciclista',m.h,{c:m.c,off:now-(m.lt||m.rx)>5*60e3,tag:true}),iconSize:[72,72],iconAnchor:[36,36]}),zIndexOffset:900}).bindPopup(`<b>${esc(m.n||'Ciclista')}</b><br><small>${esc(relOf(m).txt)} · ${ago(m.lt||m.rx)}</small>`).addTo(grpLayer)});
   if(nav)grpNavChip();
 }
 function grpNavChip(){const el=$('#nGroup');if(!grp||!nav){el.hidden=true;return}const ms=Object.values(grp.members).filter(m=>m.la!=null);
@@ -239,8 +248,8 @@ function lvRender(){
   if(v.tr.length>1){L.polyline(v.tr,{color:'#ffffff',weight:9,opacity:.9,className:'lvpath',interactive:false}).addTo(liveLayer);L.polyline(v.tr,{color:'#FF5A1F',weight:5,className:'lvpath',interactive:false}).addTo(liveLayer)}
   if(v.you)L.circleMarker(v.you,{radius:8,color:'#fff',weight:3,fillColor:'#2585E8',fillOpacity:1,className:'lvpath',interactive:false}).addTo(liveLayer);
   const m=v.me,now=Date.now();
-  if(m){const ini=esc((m.n||'?').trim().slice(0,1).toUpperCase()||'?');
-    L.marker([m.la,m.lo],{zIndexOffset:1000,icon:L.divIcon({className:'lvmk',iconSize:[46,46],iconAnchor:[23,23],html:`${m.h!=null&&m.mv&&!v.pz?`<i class="lvhd" style="transform:rotate(${m.h}deg)"></i>`:''}<div class="lvme${v.pz||v.end?' off':''}">${ini}</div>`})}).addTo(liveLayer);
+  if(m){/* detenido conserva el último rumbo; sin rumbo conocido apunta al norte */
+    L.marker([m.la,m.lo],{zIndexOffset:1000,interactive:false,keyboard:false,icon:L.divIcon({className:'lvmk',iconSize:[72,72],iconAnchor:[36,36],html:lvCyc(m.n||'Ciclista',m.h,{off:v.pz||v.end})})}).addTo(liveLayer);
     if(!v.fit){v.fit=true;v.route&&v.route.r?map.fitBounds(L.latLngBounds(v.route.r).extend([m.la,m.lo]),{padding:[40,40]}):map.setView([m.la,m.lo],15)}}
   else if(v.route&&v.route.r&&!v.fit){v.fit=true;map.fitBounds(L.latLngBounds(v.route.r),{padding:[40,40]})}
   const nm=(m&&m.n)||v.pzN||'',top=$('#lvTop');top.hidden=!nm;

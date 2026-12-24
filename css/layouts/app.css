@@ -137,7 +137,7 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
 .turn.warn{background:#ffe0d4;color:#7d2413}.turn.warn b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d7263d;color:#fff;font-size:24px}
 .gchip{margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--soft);font-size:13px;font-weight:700;line-height:1.3}.gchip.ok{background:#dff3e4;color:#1d6b35}.gchip.bad{background:#fde2e0;color:#a4161a}.gchip[hidden]{display:none}
 .gchip.cop,.gchip.cop.ok,.gchip.cop.bad{background:var(--card,#fff);color:var(--ink,#15181d);border-left:4px solid var(--pri,#1a73e8)}.gchip.cop b{color:var(--pri,#1a73e8)}.gchip.cop b{margin-right:4px}.gchip.cop.warn{background:#fff1d6;color:#7a4a00;border-left-color:#f39200}.gchip.cop.bad{border-left-color:#d93025}.gchip.cop.ok{border-left-color:#1e8e3e}
-.gm{width:30px;height:30px;border-radius:50%;color:#fff;font:800 14px/1 Satoshi,sans-serif;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 1px 5px #0007}
+
 .gdot{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800}
 .glist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.glist small{display:block;color:var(--mute);font-size:13px}
 .poim{width:30px;height:30px;border-radius:50%;background:#15181d;border:2px solid #fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px #0008}

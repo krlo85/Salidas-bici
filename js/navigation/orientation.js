@@ -9,12 +9,12 @@ function rotSetup(on){
   const el=$('#map'),col=$('.mapcol');
   if(on){const w=col.clientWidth,h=col.clientHeight,D=Math.ceil(Math.hypot(w,h));
     Object.assign(el.style,{left:((w-D)/2)+'px',top:((h-D)/2)+'px',width:D+'px',height:D+'px',right:'auto',bottom:'auto'});document.body.classList.add('rot')}
-  else{['left','top','width','height','right','bottom','transform'].forEach(k=>el.style[k]='');document.body.classList.remove('rot');rot.ang=0}
+  else{['left','top','width','height','right','bottom','transform'].forEach(k=>el.style[k]='');el.style.removeProperty('--un');document.body.classList.remove('rot');rot.ang=0}
   rot.on=on;map.invalidateSize({pan:false});northUpd()}
 /* gira el mapa para que la dirección de avance quede arriba (por el camino más corto, sin vueltas de 360°) */
 function rotTo(hdg){
   if(!rot.on||hdg==null||isNaN(hdg))return;let t=-hdg;while(t-rot.ang>180)t-=360;while(t-rot.ang<-180)t+=360;
-  if(Math.abs(t-rot.ang)<3)return;rot.ang=t;$('#map').style.transform=rotTf(t);northUpd()}
+  if(Math.abs(t-rot.ang)<3)return;rot.ang=t;$('#map').style.transform=rotTf(t);$('#map').style.setProperty('--un',-t+'deg');/* los nombres del grupo quedan derechos */northUpd()}
 const rotTf=t=>`rotate(${t}deg)`;
 function northUpd(){const b=$('#nNorth');if(!b)return;b.querySelector('svg').style.transform=`rotate(${rot.on?rot.ang:0}deg)`;
   b.setAttribute('aria-label',rot.on?'Mapa en dirección de avance. Toca para poner el norte arriba':'Mapa con el norte arriba. Toca para girar según tu dirección');b.classList.toggle('on',rot.on)}
