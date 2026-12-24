@@ -36,6 +36,8 @@ module.exports=[
  {name:'sincronizar: corte de red a la mitad no pierde nada y se completa después',setup,run:async(p,t)=>{
    await set(p,[ride('a')]);await con(p);await set(p,[...'abcdefg'].map(x=>ride(x)));p.__d.failAfter=5;await sync(p);t.ok(nube(p).length<7,'quedó a medias: '+nube(p).length);p.__d.failAfter=null;await sync(p);
    t.eq([nube(p).length,(await get(p)).length],[7,7],0,'completo y sin duplicados')}},
+ {name:'sincronizar: si una subida falla, espera las que van en camino y no empieza más',run:async(p,t)=>{
+   t.eq(await E(p,async()=>{const ini=[],fin=[];let m='';try{await __t.syPool([1,2,3,4,5,6],async x=>{ini.push(x);await new Promise(r=>setTimeout(r,x===1?20:120));if(x===1)throw new Error('corte');fin.push(x)})}catch(e){m=e.message}return [m,ini.length,fin.length]}),['corte',4,3])}},
  {name:'sincronizar: listas de varias páginas y nubes con duplicados',setup,run:async(p,t)=>{
    p.__d.page=2;await set(p,[...'abcde'].map(x=>ride(x)));await con(p);const f=nube(p)[0];sim.add(p.__d,f.name,f.body);await sync(p);t.eq([nube(p).length,(await get(p)).length],[5,5])}},
  {name:'sincronizar: apagado no envía salidas sueltas y la ruta que estás editando no se cambia',setup,run:async(p,t)=>{

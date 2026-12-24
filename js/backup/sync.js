@@ -29,7 +29,9 @@ function syPlan(L,R,B,D){const P={up:[],down:[],delHere:[],delThere:[],both:[],s
     else if(r.h===l)P.same.push(id);
     else if(b===l)P.down.push(id);else if(b===r.h)P.up.push(id);else P.both.push(id)}
   return P}
-async function syPool(list,fn){let i=0;const w=async()=>{while(i<list.length){const x=list[i++];await fn(x)}};await Promise.all([w(),w(),w(),w()].slice(0,Math.max(1,list.length)))}
+/* de a 4 a la vez. Si una falla no se empiezan más y se espera a las que van en camino antes de avisar: si no, seguían subiendo con la
+   sincronización ya terminada y la siguiente creaba el archivo otra vez (repetidos en Drive, 2026-12-24) */
+async function syPool(list,fn){let i=0,err=null;const w=async()=>{while(!err&&i<list.length){const x=list[i++];try{await fn(x)}catch(e){err=err||e}}};await Promise.all([w(),w(),w(),w()]);if(err)throw err}
 let syLast=null;/* resumen de la última sincronización: {up, down, del, conf} */
 /* sincroniza; el token ya está listo (gdBackup). Lanza si falla la conexión: lo ya hecho queda anotado y se sigue la próxima vez */
 async function syRun(manual){if(!syOn()||!useIDB||storeDeg)return null;

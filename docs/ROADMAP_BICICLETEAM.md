@@ -156,6 +156,10 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-24 — Sincronizar con Drive: sin repetidos tras un corte de red (rama `claude/jolly-fermi-ktj6h7`)
+- La prueba «corte de red a la mitad» fallaba a veces (1 de 6): `syPool` avisaba el error con otras subidas en camino y, si se sincronizaba
+  enseguida, quedaban archivos repetidos en Drive (la sincronización siguiente los borraba; no se perdían salidas). Ahora espera a que terminen.
+
 ### 2026-12-24 — El perfil volvía a perder el punto del mapa tras ver una subida (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
 - **Reporte del usuario (captura):** en una ruta planificada, al mover el dedo sobre el perfil el punto no se movía en el mapa.
 - **Causa:** la ficha de una subida tomaba prestado `anlScrub`; si se redibujaba (llegaba el nombre del cerro, o se tocaba anterior/siguiente)
