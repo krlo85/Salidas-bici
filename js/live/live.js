@@ -249,7 +249,10 @@ function lvRender(){
   const old=now-m.lt>5*60e3,alive=now-v.rx<5*60e3,dist=v.you?hav(v.you,[m.la,m.lo]):null;
   const head=v.end?' · dejó de compartir (terminó)':v.pz?' · en pausa':old?(alive?' · sin moverse':' · sin señal'):' · en vivo';
   const sub=v.end?`Última posición ${ago(m.lt)}`:v.pz?`Pausó su ubicación · última posición ${ago(m.lt)}`:old?(alive?`Sin moverse · posición GPS ${ago(m.lt)}`:`Sin señal · última posición ${ago(m.lt)}`):`${m.mv?'En movimiento':'Detenido'} · actualizado ${ago(m.lt)}`;
+  /* progreso de la ruta: solo si navega una ruta y comparte su recorrido (m.D); no llega al 100 % antes de terminarla */
+  const pct=m.D>0?Math.max(0,Math.min(100,Math.floor(m.d/m.D*100))):null;
   $('#lvInfo').innerHTML=`<b>${esc(m.n)}${head}</b><small>${sub}${dist!=null?` · a ${fmtKm(dist)} de ti`:''}</small>
+    ${pct!=null?`<div class="lvpr" role="progressbar" aria-label="Progreso de la ruta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span><i style="width:${pct}%"></i></span><b>${pct} % de la ruta</b></div>`:''}
     <div class="lvg">${m.s!=null?`<span><i>Velocidad</i>${Math.round(m.s*3.6)} km/h</span>`:''}${m.rd!=null?`<span><i>Recorrido</i>${fmtKm(m.rd)}</span>`:''}${m.D?`<span><i>Faltan</i>${fmtKm(Math.max(0,m.D-m.d))}</span><span><i>Llega aprox.</i>${esc(m.eta||'–')}</span>`:''}${m.b!=null?`<span><i>Batería</i>${m.b} %</span>`:''}</div>${m.off?'<small class="lvw">Va fuera de la ruta planificada</small>':''}`;
   $('#lvCenter').hidden=$('#lvDir').hidden=false;$('#lvTrail').hidden=v.tr.length<2}
 $('#lvCenter').onclick=()=>{if(lview&&lview.me)map.setView([lview.me.la,lview.me.lo],16)};

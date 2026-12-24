@@ -1,7 +1,7 @@
 # Módulos pendientes: plan de trabajo
 
 Origen: «Prompt maestro — evolución funcional» del usuario (2026-12-24). Aquí queda lo que se decidió, lo que ya existe en el código
-(revisado en `main`, commit `eb8c4fa`) y lo que falta. **Nada de esto está programado todavía.**
+(revisado en `main`, commit `eb8c4fa`) y lo que falta. **Hecho: módulo 1 (sin publicar). Los demás no están programados.**
 Las líneas citadas pueden moverse: buscar por el nombre de la función.
 
 ## Decisiones del usuario (2026-12-24)
@@ -16,7 +16,7 @@ Las líneas citadas pueden moverse: buscar por el nombre de la función.
 
 | # | Módulo | Esfuerzo | Depende de |
 |---|---|---|---|
-| 1 | Barra de progreso en «Sígueme en vivo» | Muy bajo | — |
+| 1 | Barra de progreso en «Sígueme en vivo» — **hecho 2026-12-24, sin publicar** | Muy bajo | — |
 | 2 | Récords personales: historial y récord anterior | Bajo–medio | — |
 | 3 | Desacoplamiento cardíaco por salida | Medio | — |
 | 4 | Dificultad de rutas de 0 a 100 | Medio | — |

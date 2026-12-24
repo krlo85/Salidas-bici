@@ -48,6 +48,13 @@ await A.evaluate(()=>{for(let i=20;i<40;i++){window.__off+=1000;__t.onPos(-33.43
 info=await B.textContent('#lvInfo');ok(/en vivo/.test(info)&&/hace [0-9] s/.test(info),'nueva posición llega en vivo: '+info.match(/actualizado hace \d+ s/));
 ok(await B.evaluate(()=>!!document.querySelector('.lvhd'))&&await B.isVisible('#lvTrail'),'flecha de hacia dónde va y «Ver su recorrido»');
 ok(await B.evaluate(()=>document.querySelectorAll('path.lvpath').length>=2),'recorrido dibujado en el mapa');
+/* barra de progreso: sin ruta no aparece; navegando una ruta de 20 km, en el km 8,7 → 43 % (el aviso sale por el envío real) */
+ok(!(await B.$('.lvpr')),'sin ruta no hay barra de progreso');
+const ruta=d=>A.evaluate(async d=>{const n=__t.nav;n.free=false;n.cum=[0,20000];n.d=d;await __t.liveSend(true)},d);
+await ruta(19990);await B.waitForTimeout(400);ok(/99 % de la ruta/.test(await B.textContent('#lvInfo')),'a 10 m del final dice 99 %, no 100 %');
+await ruta(8700);await B.waitForTimeout(400);
+const pr=await B.evaluate(()=>{const x=document.querySelector('.lvpr');if(!x)return null;const s=x.querySelector('span').getBoundingClientRect(),i=x.querySelector('i').getBoundingClientRect();return {t:x.textContent,now:x.getAttribute('aria-valuenow'),w:i.width/s.width,ancho:s.width}});
+ok(pr&&/43 % de la ruta/.test(pr.t)&&pr.now==='43'&&Math.abs(pr.w-.43)<.01&&pr.ancho>120,'barra de progreso: '+JSON.stringify(pr));
 await B.screenshot({path:OUT+'envivo-vista.png'});
 /* tarjeta legible (captura del usuario: letras oscuras sobre fondo oscuro) */
 const ct=await B.evaluate(()=>{const L=c=>{const m=c.match(/[\d.]+/g).map(Number).map(v=>/^color\(/.test(c)?v*255:v),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2])};
@@ -55,6 +62,7 @@ const ct=await B.evaluate(()=>{const L=c=>{const m=c.match(/[\d.]+/g).map(Number
   const bgOf=x=>{for(;x;x=x.parentElement){const c=getComputedStyle(x).backgroundColor;if(!/rgba\(0, 0, 0, 0\)|transparent/.test(c))return L(c)}return 1};
   return Math.min(...[...document.querySelectorAll('#lvInfo b,#lvInfo small,.lvg span,.lvg i,#lvCard button,#lvTop span,#lvTop small')].filter(x=>x.offsetParent).map(x=>{const a=L(getComputedStyle(x).color),bg=bgOf(x);return (Math.max(a,bg)+.05)/(Math.min(a,bg)+.05)}))});
 ok(ct>=4.5,'tarjeta del link legible (contraste mínimo '+ct.toFixed(1)+')');
+await A.evaluate(()=>{__t.nav.free=true;return __t.liveSend(true)});await B.waitForTimeout(400);ok(!(await B.$('.lvpr')),'al dejar la ruta, la barra desaparece');
 ok(await A.evaluate(()=>/keepalive:120/.test(__t.mqttClient.toString())),'keepalive de 120 s (Android atrasa los relojes con la pantalla apagada)');
 /* terminar: quien mira lo ve */
 /* privacidad: sin velocidad ni batería → quien mira solo ve dónde está */

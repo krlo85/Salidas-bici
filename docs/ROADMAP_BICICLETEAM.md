@@ -135,7 +135,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | — | Modularización integral (arquitectura) | **Etapas 1–4/8 hechas, 3 parcial, 5 y 9 pendientes** (rama `claude/modular`, publicada en app-v62) | 34 módulos JS y 9 hojas CSS por dominio; `tools/build.js` arma un `index.html` idéntico al original; capa de datos de salidas en `js/database/rides-store.js`; pruebas en `tests/` (ver `docs/ARCHITECTURE.md`, `MIGRATION_PLAN.md`) | Repositorio de preferencias, eventos entre módulos, deduplicar CSS |
 | — | Sistema de pruebas, versiones y calidad (módulo 27) | **Implementado y publicado** (app-v63); validación en dispositivo real **pendiente** | 18 pruebas unitarias, 10 de integración, 9 de GPS simulado, 14 de regresión; `tools/validate.js` con informe (MD/JSON/HTML) y cobertura V8; workflow «Calidad»; `docs/TESTING.md`, `RELEASE_CHECKLIST.md`, `VERSION_CONTROL.md`, `QUALITY_REPORT.md` | Pruebas manuales en el teléfono; recuperación de la grabación tras cerrar la app (no existe) |
 
-**Próximos módulos** (decisión del usuario, 2026-12-24): 6 módulos planificados, sin programar; orden, alcance y lo que ya existe en
+**Próximos módulos** (decisión del usuario, 2026-12-24): 6 módulos planificados (el 1, hecho y sin publicar); orden, alcance y lo que ya existe en
 `docs/MODULOS_PENDIENTES.md`. Descartados: FTP y zonas de potencia, predicción de rendimiento, avisos de llegada y de retraso en vivo.
 
 **A futuro, cuando la app esté estable** (decisión del usuario, 2026-12-22): N3 votación de rutas o fechas con el grupo · N4 lista de asistentes
@@ -148,6 +148,13 @@ automática, N5 mis tramos, N6 mapa de calor (existe «Tu mapa» como imagen; me
 
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
+
+### 2026-12-24 — «Sígueme en vivo»: barra de progreso (rama `claude/jolly-fermi-ktj6h7`, sin publicar)
+- Módulo 1 de `docs/MODULOS_PENDIENTES.md`. Quien abre el link ve una barra con el % de la ruta recorrida, calculado con el avance y el
+  largo que el teléfono ya enviaba (`lvRender`). Solo aparece al navegar una ruta y si se comparte la velocidad y el recorrido. No cambia
+  el GPS, el envío ni la privacidad.
+- **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
+  Falta probar en el teléfono.
 
 ### 2026-12-23 — Tarjeta del Historial más compacta (rama `claude/tarjeta-compacta`; publicado con autorización del usuario)
 - **Pedido del usuario**, con captura del teléfono: «más compacta como la versión anterior pero con la información actual».
