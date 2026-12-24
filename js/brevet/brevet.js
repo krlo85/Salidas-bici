@@ -136,7 +136,7 @@ function brFatigue(pts,p,B,win){const S=pts&&pts.length>30?rideS(pts):null;if(!S
   win=win||Math.min(3600,(tN-t0)/4);const A=S.filter(x=>x.t-t0>=600&&x.t-t0<=600+win),Z=S.filter(x=>tN-x.t<=win);
   const flatOf=W=>W.filter((x,i)=>i>0&&x.v>8&&W[i-1].e!=null&&x.e!=null&&Math.abs((x.e-W[i-1].e)/Math.max(1,x.d-W[i-1].d)*100)<2.5);
   const avg=(W,f)=>{const v=W.map(f).filter(x=>x!=null&&x>0);return v.length>20?v.reduce((a,b)=>a+b,0)/v.length:null};
-  const fa=flatOf(A),fz=flatOf(Z),r1=avg(fa,x=>x.hr?x.v/x.hr:null),r2=avg(fz,x=>x.hr?x.v/x.hr:null),drift=r1&&r2?(r1-r2)/r1*100:null;
+  const fa=flatOf(A),fz=flatOf(Z),ph=W=>W.filter(x=>hrValid(x.hr)).map(x=>({o:x.v,h:x.hr,w:1})),pa=ph(fa),pz=ph(fz),dr=pa.length>20&&pz.length>20?dcDrift(pa,pz):null,drift=dr?dr.pct:null;/* misma fórmula que la ficha de la salida (decoupling.js) */
   const c1=avg(A,x=>x.cad),c2=avg(Z,x=>x.cad),cdrop=c1&&c2?(c1-c2)/c1*100:null,v1=avg(fa,x=>x.v),v2=avg(fz,x=>x.v),vdrop=v1&&v2?(v1-v2)/v1*100:null;
   const lim=(B&&+B.limitH>0?B.limitH:p?p.total/3600:H*2)||1;let sc=Math.min(45,H/lim*45),ev=[`${nf(H,1)} h de actividad (${Math.round(H/lim*100)} % del tiempo ${B&&+B.limitH>0?'límite':'previsto'}).`];
   if(drift!=null){sc+=Math.max(0,drift)*1.5;ev.push(`Pulso para la misma velocidad en plano: ${drift>0?'+':''}${nf(drift,1)} % de desacople (más pulso por km/h = más fatiga).`)}else ev.push('Sin pulso: no se mide el desacople pulso/velocidad.');

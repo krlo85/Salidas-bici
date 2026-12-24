@@ -156,6 +156,17 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-24 — Desacoplamiento cardíaco (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
+- Módulo 3 de `docs/MODULOS_PENDIENTES.md` (`js/statistics/decoupling.js`). Compara rendimiento por latido entre la primera y la segunda mitad:
+  potencia real si hay potenciómetro; si no, velocidad en plano (menos de 1,5 %). Se ve en la salida (Frecuencia cardíaca) y en Performance →
+  Pulso y potencia (evolución, sin mezclar potencia y velocidad). No guarda datos ni cambia salidas.
+- No cuentan los primeros 10 min, detenciones y bajadas largas (ni el minuto siguiente), cortes del GPS ni pulso inválido. Mínimo 40 min
+  pedaleando y 8 min comparables por mitad; si no, dice por qué. Se marca «poco fiable» si cambió el ritmo, una mitad subía más o hay pocos minutos.
+- `dcDrift` es la única fórmula: el modo brevet (`brFatigue`) ahora la usa (promedios de velocidad y pulso, y descarta pulso inválido).
+- **Corregido:** desde las fichas de Performance (Récords, indicadores), la salida se abría detrás de la hoja y no se veía.
+- **Corregido:** la última etiqueta del eje quedaba cortada en los gráficos de línea de Performance.
+- **Pruebas**: `tests/integration/decoupling.test.js` (4, salidas sintéticas con resultado conocido). Falta revisarlo con salidas reales.
+
 ### 2026-12-24 — Sincronizar con Drive: sin repetidos tras un corte de red (rama `claude/jolly-fermi-ktj6h7`)
 - La prueba «corte de red a la mitad» fallaba a veces (1 de 6): `syPool` avisaba el error con otras subidas en camino y, si se sincronizaba
   enseguida, quedaban archivos repetidos en Drive (la sincronización siguiente los borraba; no se perdían salidas). Ahora espera a que terminen.

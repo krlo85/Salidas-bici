@@ -38,5 +38,5 @@ module.exports=[
    await p.click('[data-rct=y]');t.ok(/2026.*45,5 km.*\+13,5 km vs\. 2025/s.test(await p.textContent('#pkB .pkl')),await p.textContent('#pkB .pkl'));
    await p.click('[data-rct=m]');t.eq(await p.locator('#pkB .pkl li').count(),4);await p.screenshot({path:require('path').join(__dirname,'..','out','records-mes.png')});
    await p.click('#pkBack');await p.click('[data-rc=mo]');t.ok(/73,5 km/.test(await p.textContent('#pkB'))&&!(await p.locator('[data-rct=m]').count()),'mejor mes sin «Por mes»');await p.click('#pkBack');
-   await p.click('[data-rc=dist]');await p.click('#pkB .pri[data-tl]');await p.waitForTimeout(600);t.ok(await E(p,()=>/La larga/.test((document.querySelector('#rvw')||document.body).textContent)),'abre la salida')}},
+   await p.click('[data-rc=dist]');await p.click('#pkB .pri[data-tl]');await p.waitForTimeout(600);t.eq(await p.textContent('#rvT'),'<b>La larga</b>');t.ok(await E(p,()=>!!document.elementFromPoint(195,600).closest('#rv')),'la salida queda a la vista, no detrás de la hoja')}},
 ];

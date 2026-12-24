@@ -101,7 +101,7 @@ function hzAnalyze(){const box=$('#hzAn');if(!box)return;if(!hrZones()){box.inne
   box.innerHTML=`<div class="kpis hzk"><div><small>Pulso promedio</small><b>${A.avg?A.avg+' ppm':'–'}</b></div><div><small>Pulso máximo</small><b>${A.max?A.max+' ppm':'–'}</b></div><div><small>Salidas con pulso</small><b>${A.with}${A.without?` <small>de ${A.with+A.without}</small>`:''}</b></div></div>${hzBarHtml(A.z,A.none)}${ev}`}
 function hzCompare(){const box=$('#hzCmp');if(!box)return;const R=[...hzSel].map(id=>load().find(r=>r.id===id)).filter(Boolean);if(R.length<1){box.innerHTML='';return}
   box.innerHTML=R.map(r=>{const t=hrTimes(r.act.pts),T=t.tot||1;return `<div class="hzc"><div class="hzch"><b>${esc(r.name)}</b><small>${(r.date||'').split('-').reverse().join('/')} · ${t.avg?t.avg+' ppm prom. · '+t.max+' máx.':'sin pulso'}</small></div><div class="hzbar">${t.z.map((v,i)=>v?`<i style="width:${v/T*100}%;background:${ZC[i]}" title="Z${i+1} ${Math.round(v/T*100)} %"></i>`:'').join('')}</div><small class="hzpc">${t.z.map((v,i)=>`Z${i+1} ${Math.round(v/T*100)} %`).join(' · ')}</small></div>`}).join('')}
-$('#pkBack').onclick=()=>{$('#pkw').hidden=true};$('#pkw').addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b)viewRide(b.dataset.tl)});
+$('#pkBack').onclick=()=>{$('#pkw').hidden=true};$('#pkw').addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b){/* la ficha de la salida queda debajo de esta hoja: hay que cerrarla */$('#pkw').hidden=true;viewRide(b.dataset.tl)}});
 $('#hzwBack').onclick=()=>{$('#hzw').hidden=true;renderProfile()};
 $('#hzw').addEventListener('click',e=>{const b=e.target.closest('[data-hzp]');if(b){hzF.p=b.dataset.hzp;hzRender()}});
 $('#hzw').addEventListener('change',e=>{const t=e.target,v=+t.value||0;
