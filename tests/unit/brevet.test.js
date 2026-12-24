@@ -70,7 +70,8 @@ module.exports=[
    t.eq(r.log,['food','ctl_in']);t.eq(r.store,2,0,'registros guardados al instante');t.ok(r.eta,'llegada estimada futura');t.ok(/25/.test(r.fld),'dato del ciclocomputador: '+r.fld);
    await E(p,()=>{__t.stopNav()});await p.waitForTimeout(200);await E(p,()=>document.querySelector('#mSave').click());await p.waitForTimeout(600);
    const s=await E(p,()=>{const B=__t.BR.list[0],r=__t.load().find(x=>x.id===B.rideId);return {st:B.status,act:__t.BR.active,ride:!!r,km:r&&r.act.dist/1000}});
-   t.eq([s.st,s.act,s.ride],['done',null,true],0,'salida unida al brevet');t.eq(s.km,10,0.3)}},
+   t.eq([s.st,s.act,s.ride],['done',null,true],0,'salida unida al brevet');t.eq(s.km,10,0.3);
+   /* al terminar se ofrece el informe de la salida, con acceso al del brevet */await p.click('#mdInf');await p.waitForSelector('#infC');t.ok(await p.isVisible('#infB [data-infbr]'),'enlace al informe de brevet')}},
  {name:'brevet: informe planificado vs real con detención larga y deriva del pulso',run:async(p,t)=>{await base(p);
    const r=await E(p,async()=>{const pts=[];let la=-33.4,tt=1.75e9;
      /* 100 km a 7 m/s (25,2 km/h), un punto cada 5 s; parada de 60 min en el km 50; pulso de 130 a 150 ppm a la misma velocidad */

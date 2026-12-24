@@ -156,6 +156,14 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-24 — Informe de la salida (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
+- Módulo 6 de `docs/MODULOS_PENDIENTES.md` (`js/activities/report.js`). Sirve para todas las salidas hechas, también antiguas e importadas: botón
+  «Informe de la salida» en la ficha y «Ver informe de la salida» al terminar de grabar. Se calcula al abrirlo; no guarda datos.
+- Reúne: conclusión con reglas locales, resumen, récords, mismo recorrido y promedio de las 10 anteriores, tramos, subidas, pulso con zonas y
+  desacoplamiento, esfuerzo y carga. Solo compara con salidas anteriores a esa. Los consejos de descanso, solo en la última salida y si es reciente.
+- Comida y agua: solo en el informe de brevet, donde se registran; aquí no se inventan.
+- **Pruebas**: `tests/integration/report.test.js`. Falta revisarlo con salidas reales.
+
 ### 2026-12-24 — Desacoplamiento cardíaco (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
 - Módulo 3 de `docs/MODULOS_PENDIENTES.md` (`js/statistics/decoupling.js`). Compara rendimiento por latido entre la primera y la segunda mitad:
   potencia real si hay potenciómetro; si no, velocidad en plano (menos de 1,5 %). Se ve en la salida (Frecuencia cardíaca) y en Performance →

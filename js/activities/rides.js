@@ -39,7 +39,7 @@ function rvInfo(bi){const S=rvS||[],p=bi>=0?S[bi]:null,gr=p?gradeAtS(S,bi):null,
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clpop]');if(b)clOpen(rvId,+b.dataset.clpop)});
 function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const A=r.act,P=(A&&A.pts&&A.pts.length>1?A.pts:r.track||[]).map(p=>[p[0],p[1]]);if(P.length<2){toast('Esta salida no tiene recorrido');return}
-  $('#rv').hidden=false;$('#rv').scrollTop=0;rvBuild(r);
+  $('#infw').hidden=true;/* el informe va encima de esta ficha */$('#rv').hidden=false;$('#rv').scrollTop=0;rvBuild(r);
   if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false);const fb=document.createElement('button');fb.id='rvFull';fb.className='rvic rvfx';fb.setAttribute('aria-label','Mapa a pantalla completa');fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';fb.onclick=e=>{e.stopPropagation();rvFull(!$('#rv').classList.contains('full'))};['pointerdown','mousedown','touchstart','dblclick'].forEach(t=>fb.addEventListener(t,e=>e.stopPropagation()));rvMap.getContainer().append(fb)}
   $('#rv').classList.remove('full');
   const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
@@ -107,7 +107,7 @@ function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=S
   $('#rvBody').querySelectorAll('.rvph2 [data-pid]').forEach(async b=>{const u=await photoSrc(b.dataset.pid);if(u)b.style.backgroundImage=`url(${u})`;b.onclick=()=>openPhoto(b.dataset.pid)});
   const th=$('#rvThumb');th.hidden=!ph.length;$('#rvPhAdd').hidden=!done;if(ph.length){photoSrc(ph[0].id).then(u=>{if(u)th.style.backgroundImage=`url(${u})`});th.onclick=()=>$('#rvs-f').scrollIntoView({behavior:'smooth'})}
   const pin=$('#rvPhIn');if(pin)pin.onclick=()=>$('#rvPh').click();const an=$('#rvAnl');if(an)an.onclick=()=>openAnalysis(r.id);
-  $('#rvEdit').hidden=done;$('.rvbar').hidden=done;$('#rvPh').hidden=!done;if(!done&&r.date)rvWxFill(r)}
+  $('#rvInf').hidden=!done;$('#rvEdit').hidden=done;$('.rvbar').hidden=done;$('#rvPh').hidden=!done;if(!done&&r.date)rvWxFill(r)}
 async function rvWxFill(r){const box=$('#rvWx');if(!box)return;const P=$('#rvWxP');if(P)P.onclick=()=>openProg(r.id);
   const days=Math.round((parseYmd(r.date)-parseYmd(ymd(new Date())))/864e5);
   if(days<0){box.innerHTML='<p class="note">Esa fecha ya pasó.</p>';return}if(days>15){box.innerHTML=`<p class="note">El pronóstico llega hasta 16 días: el clima aparece desde el ${(()=>{const d=new Date(parseYmd(r.date).getTime()-15*864e5);return d.getDate()+'/'+(d.getMonth()+1)})()}.</p>`;return}

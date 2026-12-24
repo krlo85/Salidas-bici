@@ -565,3 +565,4 @@ body.eco *,body.eco *::before,body.eco *::after{animation:none!important;transit
 /* récords personales: detalle */
 .rctb{margin:12px 0}.rcro{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;min-height:52px;border-bottom:1px solid var(--line)}.pkl em{text-align:right}.pkl em small{font-weight:400}
 .hkp b.dcl{font-size:19px;line-height:1.2}.dcx summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mute)}
+.infc{margin:0;padding-left:18px}.infc li{margin:0 0 8px;line-height:1.45}.infc li:last-child{margin:0}#infB .card{margin-bottom:12px}#infB .card p{margin:0 0 8px}#infB .rcro>span,#infB .pkl button>span{min-width:0;flex:1;overflow-wrap:anywhere}#infB .pkl em{flex:none;max-width:45%}#infB .rvadd{white-space:normal}#infB .tb{font-size:13px}#infB .tb th,#infB .tb td{padding:8px 3px}#infB .hkp{margin-bottom:12px}#rvInf{margin:10px 0 0}#rvInf[hidden]{display:none}
