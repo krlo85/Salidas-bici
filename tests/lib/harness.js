@@ -2,6 +2,7 @@
    Cada archivo de prueba exporta una lista de casos {name, run(page, t)} que se ejecutan en una página nueva y limpia
    (contexto aislado: IndexedDB y localStorage vacíos, nunca los datos reales del usuario).
    t.eq(real, esperado, tolerancia), t.ok(cond, msg), t.skip(motivo). Un caso puede traer setup(page): se ejecuta antes de abrir la app (p. ej. simular un servicio). */
+require('./sin-overpass.js');
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const URL_='http://localhost:8765/_test.html';
 class Fail extends Error{}class Skip extends Error{}

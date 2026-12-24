@@ -26,8 +26,8 @@ const srv=cp.spawn('python3',['-m','http.server','8765'],{cwd:root,stdio:'ignore
    const o=await runFiles(files,'funcionales');R.funcionales=o.results;R.cobertura=o.coverage;const f=o.results.filter(r=>r.status==='fallo');paso('Pruebas unitarias, de integración y de GPS',!f.length,`${o.results.filter(r=>r.status==='ok').length} OK, ${f.length} fallidas, ${o.results.filter(r=>r.status==='pendiente').length} pendientes`)}
  catch(e){paso('Pruebas unitarias, de integración y de GPS',false,e.message)}
  if(!rapido){const L=fs.readdirSync(path.join(root,'tests','e2e')).filter(x=>x.endsWith('.js')).map(x=>x.replace(/\.js$/,'')).sort();
-   for(const t of L){let o='';try{o=cp.execSync(`timeout 300 node tests/e2e/${t}.js`,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']})}catch(e){o=(e.stdout||'')+(e.stderr||'')+' Error'}
-     const fail=/Error|ERRORES \["|errores \["/.test(o);R.regresion.push({prueba:t,ok:!fail,det:fail?(o.split('\n').find(l=>/Error|ERRORES|errores/.test(l))||'').slice(0,200):''});console.log(`${fail?'✗':'✓'} regresión ${t}`)}
+   for(const t of L){let o='';try{o=cp.execSync(`timeout 300 node -r ./tests/lib/sin-overpass.js tests/e2e/${t}.js`,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']})}catch(e){o=(e.stdout||'')+(e.stderr||'')+' Error'}
+     const fail=/Error|ERRORES \["|errores \["/.test(o);R.regresion.push({prueba:t,ok:!fail,det:fail?(o.split('\n').find(l=>/Error|ERRORES|errores/.test(l))||'').slice(0,200):''});console.log(`${fail?'✗':'✓'} regresión ${t}${fail?' — '+R.regresion[R.regresion.length-1].det:''}`)}
    const f=R.regresion.filter(r=>!r.ok);paso('Regresión de pantallas y flujos (e2e)',!f.length,`${R.regresion.length-f.length} de ${R.regresion.length}`)}
  else paso('Regresión de pantallas y flujos (e2e)',true,'omitida (--rapido)');
  srv.kill();fin();process.exit(R.pasos.every(p=>p.ok)?0:1)})();

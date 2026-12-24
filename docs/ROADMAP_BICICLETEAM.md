@@ -156,6 +156,12 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-24 — Pruebas: ya no dependen del servidor de Overpass (rama `claude/jolly-fermi-ktj6h7`)
+- «Calidad» falló en un commit solo de documentos: las pruebas consultaban el servidor público de Overpass y, si rechazaba la conexión,
+  el error de consola las hacía fallar. `tests/lib/sin-overpass.js` lo deja fuera en todas las pruebas; las respuestas simuladas siguen
+  igual. El informe ahora muestra el motivo de cada regresión fallida. No cambia la app.
+- **Comprobado** con un servidor local que rechaza igual: 13 pruebas y `cmp2` fallan sin el cambio y pasan con él.
+
 ### 2026-12-23 — Tarjeta del Historial más compacta (rama `claude/tarjeta-compacta`; publicado con autorización del usuario)
 - **Pedido del usuario**, con captura del teléfono: «más compacta como la versión anterior pero con la información actual».
 - **Cambio**: mapa de 146 px; nombre y origen en una línea; distancia, tiempo, promedio y subida en una fila de cuatro; frase de la subida
