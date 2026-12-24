@@ -46,9 +46,9 @@ function anlChart(el,S,key,col,unit,dec,opt){
   const g=el.querySelector('.cur'),gl=g.querySelector('line'),gc=g.querySelector('circle');
   const mv=e=>{const rc=el.getBoundingClientRect(),d=Math.max(0,Math.min(D,(e.clientX-rc.left-L0)/(W-L0-R0)*D));let lo2=0,hi2=pts.length-1;while(hi2-lo2>1){const m=(lo2+hi2)>>1;if(pts[m].d<d)lo2=m;else hi2=m}const p=d-pts[lo2].d<pts[hi2].d-d?pts[lo2]:pts[hi2];
     const X=x(p.d);gl.setAttribute('x1',X);gl.setAttribute('x2',X);gc.setAttribute('cx',X);gc.setAttribute('cy',y(p[key]));g.setAttribute('visibility','visible');
-    const gi=key==='e'?gradeAtS(pts,pts.indexOf(p)):null;sm.textContent=`${nf(p[key],dec)} ${unit}${gi!=null?' · pendiente '+(gi<0?'−':'')+nf(Math.abs(gi),1)+' %':''} · km ${nf(p.d/1000,2)}`;if(anlScrub)anlScrub(p)};
+    const gi=key==='e'?gradeAtS(pts,pts.indexOf(p)):null;sm.textContent=`${nf(p[key],dec)} ${unit}${gi!=null?' · pendiente '+(gi<0?'−':'')+nf(Math.abs(gi),1)+' %':''} · km ${nf(p.d/1000,2)}`;const f=el._scrub||anlScrub;if(f)f(p)};
   el._showD=d0=>{const rc=el.getBoundingClientRect();mv({clientX:rc.left+L0+(W-L0-R0)*d0/D})};
-  el.onpointerdown=e=>{if(e.pointerType!=='mouse')try{el.setPointerCapture(e.pointerId)}catch(_){}mv(e)};el.onpointermove=mv;el.onpointerleave=el.onpointercancel=e=>{/* con el dedo, el punto queda en el mapa al soltar (como Strava); con el ratón se oculta al salir */if(e&&e.pointerType&&e.pointerType!=='mouse')return;g.setAttribute('visibility','hidden');sm.textContent=txt;if(anlScrub)anlScrub(null)};
+  el.onpointerdown=e=>{if(e.pointerType!=='mouse')try{el.setPointerCapture(e.pointerId)}catch(_){}mv(e)};el.onpointermove=mv;el.onpointerleave=el.onpointercancel=e=>{/* con el dedo, el punto queda en el mapa al soltar (como Strava); con el ratón se oculta al salir */if(e&&e.pointerType&&e.pointerType!=='mouse')return;g.setAttribute('visibility','hidden');sm.textContent=txt;const f=el._scrub||anlScrub;if(f)f(null)};
 }
 let anlScrub=null,rvS=null;
 /* serie de puntos de una salida grabada: distancia, altura suavizada, velocidad, pulso… */

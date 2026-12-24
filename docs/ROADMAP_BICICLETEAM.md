@@ -156,6 +156,12 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-24 — El perfil volvía a perder el punto del mapa tras ver una subida (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
+- **Reporte del usuario (captura):** en una ruta planificada, al mover el dedo sobre el perfil el punto no se movía en el mapa.
+- **Causa:** la ficha de una subida tomaba prestado `anlScrub`; si se redibujaba (llegaba el nombre del cerro, o se tocaba anterior/siguiente)
+  guardaba el suyo encima y al volver no lo devolvía. **Arreglo:** la ficha ata el punto a sus propios gráficos (`el._scrub`), sin tocar `anlScrub`.
+- **Pruebas**: `tests/integration/perfil-cursor.test.js` (falla con el código anterior, pasa con el nuevo).
+
 ### 2026-12-24 — Mis tramos: puntos en el mapa y edición (rama `claude/jolly-fermi-ktj6h7`; publicación autorizada por el usuario)
 - **Pedido del usuario:** poder editar los tramos y marcar el inicio y el final en el mapa, porque con los deslizadores era muy difícil.
 - Al crear, se toca el mapa para poner la partida y luego la llegada, o se arrastran los puntos P y L: siempre quedan sobre el recorrido.

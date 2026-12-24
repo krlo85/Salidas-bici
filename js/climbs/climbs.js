@@ -53,7 +53,7 @@ async function clNamesFor(list,redraw){const AB=(list||[]).filter(c=>c.a&&c.b).m
   try{if(await fetchClimbNames(AB)&&redraw)redraw()}catch(e){console.warn('nombres de subidas',e)}}
 const clKm=c=>'km '+nf(c.s/1000,1);
 /* ---- ficha de una subida ---- */
-let clCur=null,clMap=null,clLy=null,clScrubPrev=null;
+let clCur=null,clMap=null,clLy=null;
 function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;const cl=list||clForRide(r),c=cl[i];if(!c)return;clCur={rid,i,cl};
   const {S}=clSeries(r),E=S.filter(p=>p.e!=null),seg=E.filter(p=>p.d>=c.s-1&&p.d<=c.e+1),d0=seg.length?seg[0].d:0,S2=seg.map(p=>({...p,d:p.d-d0}));
   const same=c.meas?clSameIn(c,rid):[];
@@ -74,7 +74,9 @@ function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;cons
     if(clMap){try{clMap.remove()}catch(_){}}clMap=L.map('clMap',{zoomControl:false,attributionControl:true});clMap.attributionControl.setPrefix(false);
     {const ly=layers[baseName];tileLayer(ly._url,{...ly.options}).addTo(clMap)}const full=S.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]),sl=seg.map(p=>[p.lat,p.lng]),cm=L.circleMarker(sl[0]||[0,0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
     clLy=L.layerGroup([L.polyline(thinIdx(full.length,800).map(i=>full[i]),{color:'#8a94a6',weight:3,opacity:.6}),...clSegLines(seg),L.circleMarker(sl[0],{radius:7,color:'#fff',weight:3,fillColor:'#2f9e5b',fillOpacity:1}),L.circleMarker(sl[sl.length-1],{radius:7,color:'#fff',weight:3,fillColor:'#d7263d',fillOpacity:1})]).addTo(clMap);
-    clScrubPrev=anlScrub;anlScrub=p=>{if(!p){cm.remove();return}cm.setLatLng([p.lat,p.lng]).addTo(clMap)};
+    /* el punto de esta ficha va atado a sus propios gráficos: antes tomaba prestado anlScrub y, al redibujarse la ficha (llega el nombre del cerro,
+       anterior/siguiente), no lo devolvía: el perfil de la ruta ya no movía el punto en su mapa (reporte del usuario, 2026-12-24) */
+    $('#clB').querySelectorAll('svg[data-k]').forEach(el=>{el._scrub=p=>{if(!p){cm.remove();return}cm.setLatLng([p.lat,p.lng]).addTo(clMap)}});
     clMap.invalidateSize();if(sl.length>1)clMap.fitBounds(L.latLngBounds(sl),{padding:[24,24]})})}
 /* la subida pintada por pendiente en el mapa (mismos colores del perfil) */
 /* color por pendiente en 200 m (gradeAtS), igual que el perfil: antes 6 puntos, que en rutas planificadas eran pocos metros y saltaba de color */
@@ -84,7 +86,7 @@ function clSameIn(c,rid){const out=[];Object.entries(CLC).forEach(([id,x])=>{con
 function clEvo(el,L_){const P=L_.filter(x=>x.t);if(P.length<2){el.parentElement.hidden=true;return}const W=el.clientWidth||320,H=el.clientHeight||140,l=44,rr=10,tt=12,bb=22,mx=Math.max(...P.map(x=>x.t)),mn=Math.min(...P.map(x=>x.t)),sp=Math.max(30,mx-mn),lo=mn-sp*.1,hi=mx+sp*.1;
   const x=i=>l+(W-l-rr)*(P.length>1?i/(P.length-1):.5),y=t=>tt+(H-tt-bb)*(t-lo)/(hi-lo);let o='';[lo,(lo+hi)/2,hi].forEach(v=>{o+=`<line x1="${l}" x2="${W-rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${mmss(v)}</text>`});
   o+=`<path d="${P.map((p,i)=>(i?'L':'M')+x(i)+','+y(p.t)).join('')}" fill="none" stroke="${MC.time}" stroke-width="2"/>`+P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.t)}" r="4" fill="${MC.time}" stroke="var(--card)" stroke-width="2"><title>${(p.date||'').split('-').reverse().join('/')}: ${mmss(p.t)}</title></circle>`).join('')+`<text x="${l}" y="${H-5}" font-size="10.5" fill="var(--mute)">${(P[0].date||'').split('-').reverse().join('/')}</text><text x="${W-rr}" y="${H-5}" text-anchor="end" font-size="10.5" fill="var(--mute)">${(P[P.length-1].date||'').split('-').reverse().join('/')}</text>`;el.innerHTML=o}
-function clClose(){$('#clf').hidden=true;if(clScrubPrev!==null){anlScrub=clScrubPrev;clScrubPrev=null}}
+function clClose(){$('#clf').hidden=true}
 $('#clBack').onclick=clClose;$('#clPrev').onclick=()=>{if(clCur)clOpen(clCur.rid,clCur.i-1,clCur.cl)};$('#clNext').onclick=()=>{if(clCur)clOpen(clCur.rid,clCur.i+1,clCur.cl)};
 /* ---- historial, récords, filtros y comparador ---- */
 let clF={len:'',gain:'',k:''},clSel=new Set(),clAllC=null;
