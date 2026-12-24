@@ -135,7 +135,7 @@ una parte «avanzada» pendiente; se registran por separado.
 | — | Modularización integral (arquitectura) | **Etapas 1–4/8 hechas, 3 parcial, 5 y 9 pendientes** (rama `claude/modular`, publicada en app-v62) | 34 módulos JS y 9 hojas CSS por dominio; `tools/build.js` arma un `index.html` idéntico al original; capa de datos de salidas en `js/database/rides-store.js`; pruebas en `tests/` (ver `docs/ARCHITECTURE.md`, `MIGRATION_PLAN.md`) | Repositorio de preferencias, eventos entre módulos, deduplicar CSS |
 | — | Sistema de pruebas, versiones y calidad (módulo 27) | **Implementado y publicado** (app-v63); validación en dispositivo real **pendiente** | 18 pruebas unitarias, 10 de integración, 9 de GPS simulado, 14 de regresión; `tools/validate.js` con informe (MD/JSON/HTML) y cobertura V8; workflow «Calidad»; `docs/TESTING.md`, `RELEASE_CHECKLIST.md`, `VERSION_CONTROL.md`, `QUALITY_REPORT.md` | Pruebas manuales en el teléfono; recuperación de la grabación tras cerrar la app (no existe) |
 
-**Próximos módulos** (decisión del usuario, 2026-12-24): 6 módulos planificados (el 1, hecho y sin publicar); orden, alcance y lo que ya existe en
+**Próximos módulos** (decisión del usuario, 2026-12-24): 6 módulos planificados (el 1 y el 2, hechos); orden, alcance y lo que ya existe en
 `docs/MODULOS_PENDIENTES.md`. Descartados: FTP y zonas de potencia, predicción de rendimiento, avisos de llegada y de retraso en vivo.
 
 **A futuro, cuando la app esté estable** (decisión del usuario, 2026-12-22): N3 votación de rutas o fechas con el grupo · N4 lista de asistentes
@@ -155,6 +155,15 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
   el GPS, el envío ni la privacidad.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
+
+### 2026-12-24 — Récords personales: historial y comparación (rama `claude/jolly-fermi-ktj6h7`, sin publicar)
+- Módulo 2 de `docs/MODULOS_PENDIENTES.md` (`js/statistics/records.js`). En Performance → Récords cada récord muestra la marca anterior; al
+  tocarlo se abre su historial con gráfico, las mejores marcas por año y por mes, y el botón para ver la salida (antes el toque abría
+  la salida directo). Mismos 12 récords de antes; respeta los filtros del panel. No guarda datos nuevos.
+- **Velocidad máxima:** un salto del GPS ya no cuenta. Se compara con los puntos de la salida (mediana de 5 velocidades seguidas) y, si no
+  es creíble o pasa de 110 km/h, se usa la de los puntos; la tarjeta dice qué salidas se corrigieron. Vale para todo Performance. El
+  dato guardado no cambia y la ficha de la salida sigue mostrando el original.
+- **Pruebas**: `tests/integration/records.test.js` (4). El límite se probó con recorridos sintéticos: falta revisarlo con las salidas reales.
 
 ### 2026-12-24 — Pruebas: ya no dependen del servidor de Overpass (rama `claude/jolly-fermi-ktj6h7`)
 - «Calidad» falló en un commit solo de documentos: las pruebas consultaban el servidor público de Overpass y, si rechazaba la conexión,
