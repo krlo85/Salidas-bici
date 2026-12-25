@@ -171,7 +171,7 @@ $('#rvPh').onclick=()=>{photoRide=rvId;$('#phRideFile').click()};
 $('#rvMore').onclick=e=>{e.stopPropagation();const btn=$('#rvMore'),open=btn.getAttribute('aria-expanded')==='true';tlMenuClose();if(open)return;const r=load().find(x=>x.id===rvId);if(!r)return;
   tlPop.innerHTML='';const add=(lbl,fn,cls)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');if(cls)b.className=cls;b.innerHTML=lbl;b.onclick=ev=>{ev.stopPropagation();tlMenuClose();fn()};tlPop.append(b)};
   add(ic('edit')+' Cambiar nombre',()=>$('#rvRen').click());
-  if(r.done){add('⇄ Comparar con otras salidas',()=>cmOpen(r.id));add('💪 Esfuerzo percibido',()=>esOpen(r.id));add(ic('swap')+' Editar como ruta nueva',()=>$('#rvEdit').click());if(r.act){add(ic('film')+' Ver en 3D',()=>{$('#rv').hidden=true;flyFit();openFly(r.id)});add(ic('download')+' Descargar GPX',()=>shareGpx(r.name,r.act.pts))}if(r.track&&r.track.length>1)add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
+  if(r.done){add(favLbl(r),()=>rideFav(r.id));add('⇄ Comparar con otras salidas',()=>cmOpen(r.id));add('💪 Esfuerzo percibido',()=>esOpen(r.id));add(ic('swap')+' Editar como ruta nueva',()=>$('#rvEdit').click());if(r.act){add(ic('film')+' Ver en 3D',()=>{$('#rv').hidden=true;flyFit();openFly(r.id)});add(ic('download')+' Descargar GPX',()=>shareGpx(r.name,r.act.pts))}if(r.track&&r.track.length>1)add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
   else{add(ic('calendar')+' '+(r.date?'Cambiar fecha':'Programar'),()=>{$('#rv').hidden=true;openProg(r.id)});add(ic('share')+' Compartir',()=>{$('#rv').hidden=true;shareRide(r.id)});add(ic('play')+' Simular navegación',()=>{$('#rv').hidden=true;simRide(r.id)})}
   /* Modo brevet: preparar una salida larga con esta ruta, o ver el informe si la salida está unida a un brevet */
   if(typeof brFromRoute==='function'){const bl=r.done&&BR.list.find(b=>b.rideId===r.id);if(bl)add('🏁 Informe de brevet',()=>{$('#rv').hidden=true;brOpen('rep',bl.id)});else if(r.track&&r.track.length>1)add('🏁 Preparar brevet o salida larga',()=>{$('#rv').hidden=true;brFromRoute(r.id)})}
@@ -260,7 +260,7 @@ function tlMenu(btn){const open=btn.getAttribute('aria-expanded')==='true';tlMen
   tlPop.innerHTML='';const add=(lbl,fn,cls)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');if(cls)b.className=cls;b.innerHTML=lbl;b.onclick=e=>{e.stopPropagation();tlMenuClose();fn()};tlPop.append(b)};
   add(ic('edit')+' Cambiar nombre',()=>tlRename(card,id));
   if(card.classList.contains('pr'))add('⧉ Duplicar ruta',()=>dupRide(id));
-  if(!card.classList.contains('pr')){add('⇄ Comparar con otras salidas',()=>cmOpen(id));add('💪 Esfuerzo percibido',()=>esOpen(id))}
+  if(!card.classList.contains('pr')){add(favLbl(load().find(x=>x.id===id)),()=>rideFav(id));add('⇄ Comparar con otras salidas',()=>cmOpen(id));add('💪 Esfuerzo percibido',()=>esOpen(id))}
   card.querySelectorAll('.tla button').forEach(o=>{if(o.dataset.x){const rr=load().find(x=>x.id===id);if(card.classList.contains('pr')||(rr&&rr.track&&rr.track.length>1))add(ic('play')+' Simular navegación',()=>simRide(id));tlPop.append(document.createElement('hr'));add(card.classList.contains('pr')?'Borrar ruta':'Borrar salida',()=>delRide(o.dataset.x),'del')}else add(o.dataset.pf?ic('camera')+' Agregar fotos':o.dataset.g?ic('download')+' Descargar GPX':o.dataset.a?ic('climb')+' Análisis':o.dataset.s?ic('upload')+' '+o.textContent:o.innerHTML,()=>o.click(),o.className)});
   tlPop.hidden=false;btn.setAttribute('aria-expanded','true');const r=btn.getBoundingClientRect(),h=tlPop.offsetHeight,w=tlPop.offsetWidth;
   tlPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';tlPop.style.top=(r.bottom+4+h>innerHeight-80?Math.max(8,r.top-h-4):r.bottom+4)+'px';tlPop.querySelector('button').focus()}
@@ -269,6 +269,10 @@ document.addEventListener('scroll',tlMenuClose,true);addEventListener('resize',t
 /* Módulo 4: duplicar una ruta planificada (copia sin fecha, con id nuevo; la original no se toca) */
 function dupRide(id){const all=load(),r=all.find(x=>x.id===id);if(!r||r.done)return;const c=JSON.parse(JSON.stringify(r));c.id=Date.now().toString(36)+rnd(3);c.name=(r.name||'Ruta')+' (copia)';c.date='';c.time='';
   all.push(c);storeNow(all).then(ok=>{if(ok!==false)toast('Ruta duplicada: «'+c.name+'»');renderRides()})}
+/* favorita: campo opcional `fav` de la salida (las que no lo traen siguen igual); viaja en el respaldo y en Drive como el nombre */
+const favLbl=r=>r&&r.fav?'☆ Quitar de favoritas':'⭐ Marcar como favorita';
+async function rideFav(id){const all=load(),i=all.findIndex(x=>x.id===id);if(i<0)return;const {fav,...r}=all[i];all[i]=fav?r:{...r,fav:true};
+  if(await storeNow(all)===false)return toast('No se pudo guardar');toast(fav?'Ya no es favorita':'Marcada como favorita: está en «Destacadas»');renderRides()}
 function tlRename(card,id){const t=card.querySelector('.t');if(!t||t.querySelector('input'))return;const old=t.textContent,inp=document.createElement('input');inp.value=old;inp.maxLength=80;inp.setAttribute('aria-label','Nombre de la salida');inp.enterKeyHint='done';
   t.textContent='';t.append(inp);inp.focus();inp.select();let done=false;
   const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old){const all=load(),i=all.findIndex(x=>x.id===id);if(i>=0){all[i]={...all[i],name:v};store(all).then(k=>{if(k)toast('Nombre guardado')});if(editId===id){$('#fName').value=v;saveDraft()}}}renderRides()};

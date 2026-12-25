@@ -156,6 +156,11 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-25 — Salidas favoritas
+- Pedido del usuario: marcar salidas con una estrella, desde el menú ⋯ de la tarjeta o de la ficha. «Destacadas» muestra las favoritas y los récords.
+- Campo opcional `fav` en la salida: sin migración, las antiguas no cambian; viaja en el respaldo y en Drive.
+- **Pruebas**: `tests/integration/favoritas.test.js`.
+
 ### 2026-12-25 — Ajustes: una sola fila para el iGPSPORT
 - Pedido del usuario: la sección no hacía nada útil. Salen «Vincular cuenta», «Sincronizar ahora» y sus contadores; la fila se une con «Conectividad de dispositivos» en
   «iGPSPORT y archivos FIT»: abrir BSC200, importar archivos FIT y la última salida importada, que se puede abrir. La vía oficial sigue en el código y aparece solo si iGPSPORT la aprueba.

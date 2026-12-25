@@ -64,8 +64,9 @@ function tlClimbWatch(ul){const el=ul.querySelector('.tlc');if(!el)return;if(tlC
 function renderTimeline(){
   const ul=$('#rides'),all=load().filter(r=>r.done).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));
   if(!all.length){ul.innerHTML='<li class="none">Tu cronología está vacía: cada salida que termines o grabes aparece aquí, con su mapa y sus datos.</li>';return}
-  /* destacadas: récords personales (más larga, más desnivel, más rápida, más larga en tiempo) calculados con perfActs */
+  /* destacadas: las favoritas que marca el usuario (rideFav) y los récords personales (más larga, más desnivel, más rápida, más larga en tiempo) calculados con perfActs */
   const BD={},PA={};try{const S=perfActs().acts.filter(a=>a.ok);S.forEach(a=>PA[a.id]=a);const top=(f,n)=>{const x=S.reduce((b,a)=>f(a)>(b?f(b):-1)?a:b,null);if(x&&f(x)>0)(BD[x.id]=BD[x.id]||[]).push(n)};top(a=>a.dist,'🏆 Más larga');top(a=>a.up,'⛰ Más desnivel');top(a=>a.mov>=1200?a.dist/a.mov:0,'⚡ Más rápida');top(a=>a.mov,'⏱ Más tiempo')}catch(e){}
+  all.forEach(r=>{if(r.fav)(BD[r.id]=BD[r.id]||[]).unshift('⭐ Favorita')});
   const q=(($('#tlQ')||{}).value||'').trim().toLowerCase(),fs=($('#tlSp')||{}).value||'';
   const done=all.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!fs||(fs==='star'?BD[r.id]:(SPORTS[r.sport]?r.sport:'ruta')===fs)));
   if(!done.length){ul.innerHTML='<li class="none">Ninguna salida coincide con la búsqueda.</li>';return}
