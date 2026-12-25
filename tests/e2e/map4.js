@@ -33,11 +33,16 @@ async function seed(p){await p.evaluate(async()=>{const mk=(id,name,lat0,km,up,d
 /* 2. Planificadas: filtros, cercanía, duplicar; abrir una ruta la encuadra (antes zoom 20 con el mapa oculto) */
 {const p=await page(b,'claro');await seed(p);await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(500);
   const names=()=>p.$$eval('#rides .pr .t',x=>x.map(e=>e.textContent));ok((await names()).length===3,'3 rutas');
-  await p.selectOption('#plKm','30-60');await p.waitForTimeout(150);ok((await names()).join()==='Farellones','filtro 30–60 km');await p.selectOption('#plKm','');
+  /* filtros plegados: una sola línea, y el buscador de Cronología no aparece aquí (2026-12-25) */
+  ok(!(await p.isVisible('#tlQ'))&&!(await p.isVisible('#plKm'))&&!(await p.isVisible('#plCnt')),'un solo buscador y filtros plegados');
+  const top=await p.evaluate(()=>document.querySelector('#rides .pr').getBoundingClientRect().top-document.querySelector('#segP').getBoundingClientRect().bottom);ok(top<100,'la primera ruta queda a '+Math.round(top)+' px de las pestañas');
+  await p.click('#plFb');await p.screenshot({path:OUT+'filtros.png'});
+  await p.selectOption('#plKm','30-60');await p.waitForTimeout(150);ok((await names()).join()==='Farellones','filtro 30–60 km');ok((await p.textContent('#plFn'))==='1'&&/1 de 3 rutas/.test(await p.textContent('#plCnt')),'el botón avisa 1 filtro puesto y el conteo');await p.click('#plFb');ok(!(await p.isVisible('#plKm'))&&await p.isVisible('#plFn'),'al plegar sigue avisando');await p.click('#plClr');await p.waitForTimeout(100);ok((await names()).length===3&&!(await p.isVisible('#plFn')),'«Quitar filtros»');await p.click('#plFb');await p.selectOption('#plKm','');
   await p.selectOption('#plUp','1500-1e9');await p.waitForTimeout(150);ok((await names()).join()==='Farellones','filtro > 1.500 m');await p.selectOption('#plUp','');
   await p.selectOption('#plDf','h');await p.waitForTimeout(150);ok((await names()).join()==='Farellones,Costanera'||(await names()).join()==='Costanera,Farellones','filtro Difícil: '+(await names()).join());
   await p.selectOption('#plDf','f');await p.waitForTimeout(150);ok((await names()).join()==='Yerba loca','filtro Fácil');await p.selectOption('#plDf','');
   await p.evaluate(()=>__t.map.setView([-33.59,-70.65],12));await p.click('#plNear');await p.waitForTimeout(150);ok((await names())[0]==='Costanera','más cercana al centro del mapa primero: '+(await names()).join());await p.click('#plNear');
+  await p.click('#plFb');await p.screenshot({path:OUT+'filtros0.png'});await p.click('#segH');await p.waitForTimeout(200);ok(await p.isVisible('#tlQ')&&!(await p.isVisible('#plQ'))&&await p.isVisible('#tlImp'),'Cronología: solo su buscador');await p.screenshot({path:OUT+'filtros-cron.png'});await p.click('#segP');await p.waitForTimeout(200);
   await p.click('.pr .tlmore[data-menu="r1"]');await p.waitForTimeout(200);await p.click('.tlpop button:has-text("Duplicar ruta")');await p.waitForTimeout(500);
   const d=await p.evaluate(()=>__t.load().filter(r=>/Yerba loca/.test(r.name)).map(r=>({n:r.name,id:r.id,tr:r.track.length,date:r.date})));
   ok(d.length===2&&d.some(x=>x.n==='Yerba loca (copia)'&&x.tr===80&&!x.date)&&new Set(d.map(x=>x.id)).size===2,'duplicar: copia con id nuevo y la original intacta');

@@ -219,12 +219,17 @@ function totals(done){
   const line=(lab,o)=>`<div><b>${lab}</b> · ${o.n} ${o.n===1?'salida':'salidas'} · ${nf(o.km,0)} km · ↑${Math.round(o.up).toLocaleString('es-CL')} m · ${fmtDur(o.t)}</div>`;
   return `<li class="sum">${line('Este mes',sum(ym))}${line('Este año',sum(y))}</li>`;
 }
+const PL_S=['#plSp','#plKm','#plUp','#plDf'],PL_B=['#plDt','#plNd','#plNear'];
+const plOn=()=>[...PL_S.filter(k=>$(k).value),...PL_B.filter(k=>$(k).getAttribute('aria-pressed')==='true')];
+function plUi(n,tx){const i=$('#plFn');i.hidden=!n;i.textContent=n||'';$('#plFb').setAttribute('aria-label',n?`Filtros: ${n} ${n===1?'puesto':'puestos'}`:'Filtros');PL_S.forEach(k=>$(k).classList.toggle('on',!!$(k).value));$('#plCnt').hidden=!tx;$('#plCnt span').textContent=tx}
+$('#plFb').onclick=()=>{const p=$('#plPan');p.hidden=!p.hidden;$('#plFb').setAttribute('aria-expanded',String(!p.hidden))};
+$('#plClr').onclick=()=>{PL_S.forEach(k=>$(k).value='');PL_B.forEach(k=>$(k).setAttribute('aria-pressed','false'));$('#plQ').value='';renderRides()};
 function renderRides(){
   const all=load(),today=ymd(new Date()),ul=$('#rides');
   const pend=all.filter(r=>!r.done),done=all.filter(r=>r.done);
   $('#cnt').textContent=pend.length?pend.length:'';if(showDone){renderTimeline();return}
   const list=showDone?done.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):pend.sort((a,b)=>((a.date||'9')+a.time).localeCompare((b.date||'9')+b.time));
-  if(!list.length){ul.innerHTML=`<li class="none">${showDone?'Aún no tienes salidas hechas: se agregan solas al terminar una ruta o grabar una salida.':'No tienes salidas planificadas. Dibuja una ruta, ponle fecha y guárdala.'}</li>`;return}
+  if(!list.length){plUi(plOn().length,'');ul.innerHTML=`<li class="none">${showDone?'Aún no tienes salidas hechas: se agregan solas al terminar una ruta o grabar una salida.':'No tienes salidas planificadas. Dibuja una ruta, ponle fecha y guárdala.'}</li>`;return}
   const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],dia=['dom','lun','mar','mié','jue','vie','sáb'];
   const nextId=(pend.find(r=>(r.date||'')>=today)||{}).id;
   /* rutas guardadas: buscador, filtros y fila con miniatura del mapa (como Komoot) */
@@ -235,7 +240,8 @@ function renderRides(){
   let shown=list.filter(r=>(!q||(r.name||'').toLowerCase().includes(q))&&(!fs||(SPORTS[r.sport]?r.sport:'ruta')===fs)&&(!fd||r.date)&&(!fn||!r.date)
     &&rg('#plKm',+r.km||0)&&rg('#plUp',+r.up||0)&&(!fdf||(difficulty((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta')[1]||'f')===fdf));
   if($('#plNear')&&$('#plNear').getAttribute('aria-pressed')==='true'){const c=map.getCenter(),c0=[c.lat,c.lng],st=r=>{const t=r.track&&r.track[0]||(r.wps&&r.wps[0]&&[r.wps[0].lat,r.wps[0].lng]);return t?hav(c0,t):1e12};shown=shown.map(r=>[st(r),r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
-  $('#plCnt').textContent=shown.length===list.length?`${list.length} ${list.length===1?'ruta':'rutas'}`:`${shown.length} de ${list.length} rutas`;
+  /* filtros plegados: el botón dice cuántos hay puestos; el conteo aparece solo al buscar o filtrar */
+  const nf_=plOn().length;plUi(nf_,q||nf_?`${shown.length} de ${list.length} ${list.length===1?'ruta':'rutas'}`:'');
   if(!shown.length){ul.innerHTML='<li class="none">Ninguna ruta coincide con la búsqueda.</li>';return}
   const bike='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="3.2"/><circle cx="18" cy="16" r="3.2"/><path d="M6 16l4-7h5l3 7M10 9l3 7h-7M14 6h2.5"/></svg>';
   ul.innerHTML=shown.map(r=>{const d=r.date?parseYmd(r.date):null,sp=SPORTS[r.sport]?r.sport:'ruta',D=(+r.km||0)*1000,h=hours(D,+r.up||0,sp,r.spd),df=difficulty(D,+r.up||0,sp);

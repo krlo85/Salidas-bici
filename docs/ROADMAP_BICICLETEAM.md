@@ -156,6 +156,12 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-25 — Historial: filtros en una sola línea (rama `claude/jolly-fermi-ktj6h7`)
+- Pedido del usuario: los filtros ocupaban mucha pantalla. Planificadas queda con buscador, botón de filtros (con la cantidad puesta) e importar; los
+  filtros se despliegan al tocarlo. El conteo y «Quitar filtros» aparecen solo al buscar o filtrar. Cronología también queda en una línea.
+- **Corregido:** el buscador de Cronología se veía también en Planificadas, donde no hacía nada (`.tlf` ignoraba `hidden`).
+- **Pruebas**: `tests/e2e/map4.js`.
+
 ### 2026-12-24 — Ciclista en el mapa de quien mira tu ubicación (rama `claude/jolly-fermi-ktj6h7`)
 - El usuario eligió el diseño A de tres: ciclista visto desde arriba, que gira hacia donde vas. Reemplaza el círculo con la inicial y la flecha
   (`LV_CY`, `js/live/live.js`). Detenido conserva el último rumbo; en pausa o terminado se ve gris. No cambia lo que se envía ni la privacidad.

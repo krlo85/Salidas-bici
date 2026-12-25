@@ -70,7 +70,7 @@ body[data-tab=home] .side{margin-top:0;border-radius:0;box-shadow:none}body[data
 /* ===== Historial ===== */
 .tlb .hrc{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;font-weight:700;color:#e5484d;margin-left:6px}
 .tlbadge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--pri);margin:4px 4px 0 0}
-.tlf{display:flex;gap:8px;align-items:center;margin:8px 0 4px}.tlf .plq{flex:1;margin:0}.tlf select{flex:none;width:auto}
+.tlf{display:flex;gap:8px;align-items:center;margin:8px 0 4px}.tlf[hidden]{display:none}/* sin esto el buscador de Cronología se veía también en Planificadas */.tlf .plq{flex:1;min-width:0;margin:0}.tlf select{flex:none;width:112px;min-height:46px}
 /* ===== Ciclocomputador: contraste para sol directo ===== */
 .cc.sun{background:#fff;color:#000}.cc.sun .cct{background:#fff;border:2px solid #000}.cc.sun .cct small,.cc.sun .cct .num small{color:#222}.cc.sun .cct .na{color:#444}
 .cc.sun .ccb button{background:#f1f1f1!important;border:2px solid #000!important;color:#000!important}.cc.sun .ccb .ccbig{background:var(--pri-bg)!important;color:#000!important;border-color:#000!important}.cc.sun .ccb .ccbig.on{background:#1f8f4e!important;color:#fff!important}.cc.sun .ccb .ccend{background:#fff!important;color:#b00!important;border-color:#b00!important}
@@ -85,7 +85,7 @@ body[data-tab=home] .side{margin-top:0;border-radius:0;box-shadow:none}body[data
 .rbt .rbbar{width:6px;margin-left:9px;border-radius:3px;background:var(--c);flex:none}
 .rbt button>span:last-child{padding:6px 0}.rbt b{font-size:14px;font-weight:600}.rbt em{font-style:normal;font-weight:800;color:var(--c)}.rbt small{display:block;color:var(--mute);font-size:12.5px}
 /* importar una salida del ciclocomputador (módulo 14) */
-.tlf{flex-wrap:wrap}.tlf .plq{flex:1 1 100%}.tlf select{flex:1 1 auto}.tlf .tlimp{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:700;white-space:nowrap}.tlf .tlimp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
 
 /* aviso de almacenamiento con problemas (BUG-002) */
 .stwarn{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:3000;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#7a1f12;color:#fff;font-size:13px;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.35)}.stwarn[hidden]{display:none}.stwarn span{flex:1}.stwarn button{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#fff;color:#7a1f12;font-weight:800}

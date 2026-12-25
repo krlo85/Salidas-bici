@@ -174,6 +174,6 @@ function importMsg(R){const p=[];if(R.nuevas.length)p.push(R.nuevas.length===1?'
   if(R.errores.length)p.push(R.errores.length===1?`«${R.errores[0].f}»: ${R.errores[0].m}`:R.errores.length+' archivos con problemas: '+R.errores.map(e=>`«${e.f}» ${e.m}`).join('; '));
   if(R.omitidas&&R.omitidas.length)p.push(R.omitidas.length+' omitidas (no son de bicicleta)');
   return p.join(' · ')||'No se importó nada'}
-$('#tlImp').onclick=()=>$('#actFile').click();
+$('#tlImp').onclick=$('#plImp').onclick=()=>$('#actFile').click();
 $('#actFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;toast('Importando…');
   const R=await importActs(fs);toast(importMsg(R));const one=R.nuevas.length+R.rutas.length+R.actualizadas.length===1&&!R.errores.length?(R.nuevas[0]||R.rutas[0]||R.actualizadas[0]):null;if(one)viewRide(one.id)};

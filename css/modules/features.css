@@ -380,10 +380,12 @@ html.light .pcg button.l0,html.light .pcl-leg .l0{background:#eef0f3}
 .pnew{font-style:normal;color:var(--pri);font-weight:800}
 .gbar{position:relative}.gbar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55;text-decoration:none}.gexp{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
 /* rutas guardadas (Planificadas) */
-.plh{display:flex;flex-direction:column;gap:10px}.plh[hidden]{display:none}
+.plh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}.plh .plq{flex:1;min-width:0}.plh[hidden]{display:none}
 .plq{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px}.plq svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}.plq input,html.light .plq input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;min-height:48px;font-size:16px;padding:0;outline:none}
-.plf{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.plf::-webkit-scrollbar{display:none}.plf select,.plf button{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:14px;font-weight:600;color:var(--ink)}.plf select{appearance:none;-webkit-appearance:none;padding-right:30px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%23999' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center/16px!important;color:var(--pri)!important;width:auto!important}
-.plf button[aria-pressed=true]{background:var(--soft);border-color:var(--pri-bg);color:var(--pri)}.plc{margin:0;color:var(--mute);font-size:14px}
+.plq input{min-width:0;width:100%}.plq{padding:0 14px}#tab-mine .plq input{min-height:44px}
+.plib{position:relative;flex:none;width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.plib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.plib[aria-expanded=true]{border-color:var(--pri-bg);color:var(--pri)}.plib i{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--pri-bg);color:#fff;font:700 12px/20px var(--num);text-align:center}.plib i[hidden]{display:none}
+.plpan{flex:1 0 100%;display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.plpan[hidden]{display:none}.plg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.plg3{grid-template-columns:repeat(3,minmax(0,1fr))}.plg select,.plg button{width:100%;min-width:0;min-height:44px;margin:0;padding:0 10px;border-radius:12px;border:1px solid var(--line);background-color:var(--bg);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600}.plg button{padding:0 4px}
+.plg button[aria-pressed=true],.plg select.on{border-color:var(--pri-bg);color:var(--pri)}.plc{flex:1 0 100%;display:flex;justify-content:space-between;align-items:center}.plc[hidden]{display:none}.plc{margin:0;color:var(--mute);font-size:14px}
 .rides li.pr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;background:none;border:0;border-radius:0;padding:4px 0 12px;box-shadow:none;cursor:pointer;border-bottom:1px solid var(--line)}
 html.light .rides li.pr{background:none;box-shadow:none}
 .prt{position:relative;width:96px;height:96px!important;border-radius:14px;overflow:hidden;border:2px solid var(--card)}.prt .trk svg{width:96px!important;height:96px!important}
@@ -470,7 +472,7 @@ body.nav .navbot #nCenter.pri{background:var(--pri,var(--pri-bg))!important;bord
 body.nav .mzc{background:rgba(17,20,26,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}body.nav .mzc button{background:transparent;color:#fff}body.nav .mzc button+button{border-top-color:rgba(255,255,255,.25)}
 body.ccon .mzc,body.saver .mzc,body.nav .mzc{display:none}
 @media(max-width:900px){body:not(.nav):not([data-tab=plan]) .mzc{display:none}}
-.plf2{margin-top:8px}
+
 /* ===== BiciCleteam Performance · Módulo 3: Análisis de Ascensos (js/climbs/ascents.js) ===== */
 .clhti{flex:1;display:flex;flex-direction:column;line-height:1.15}.clhti small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.clhti h3{margin:2px 0 0}
 .pfpill{display:inline-block;margin-left:4px;padding:1px 8px;border:1.5px solid var(--perf);border-radius:999px;color:var(--perf);font-size:10.5px;letter-spacing:.06em}
