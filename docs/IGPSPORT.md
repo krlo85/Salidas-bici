@@ -17,7 +17,7 @@ falta la aprobación de iGPSPORT. No probada con una cuenta real ni en el teléf
 
 ## 2. Arquitectura
 ```
-App iGPSPORT Ride ──(exportar FIT)──► Ajustes › Integraciones › «Importar archivos FIT» ─┐
+App iGPSPORT Ride ──(exportar FIT)──► Ajustes › iGPSPORT y archivos FIT › «Importar archivos FIT» ─┐
                                                                                        ├─► importActs() ─► salida (misma forma que una grabada)
 iGPSPORT Open Platform ◄─OAuth─ igpsport-worker ◄── IG_ADAPTER (list, fit) ─► igSync ──┘        + archivo original en IndexedDB raw:<id>
 ```

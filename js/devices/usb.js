@@ -15,7 +15,7 @@ const dvB64=b=>{let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode
 const dvUnB64=s=>{const t=atob(s||''),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b};
 async function dvUsbInit(){const P=dvUsbP();if(!P||dvUsbS.ready)return;dvUsbS.ready=true;
   try{await P.addListener('usb',ev=>{dvUsbS.evT=Date.now();dvUsbS.dev=ev&&ev.attached?ev:null;dvLog(ev&&ev.attached?`Cable USB conectado: ${dvUsbKind(ev)||'dispositivo'}${ev.product?' ('+ev.product+')':''}`:'Cable USB desconectado');
-    if(!ev||!ev.attached)dvUsbS.err='';if(ev&&ev.attached&&DV.cfg.notify)toast('Dispositivo USB conectado: abre Ajustes › Conectividad de dispositivos');dvRender&&dvRender()})}catch(e){}
+    if(!ev||!ev.attached)dvUsbS.err='';if(ev&&ev.attached&&DV.cfg.notify)toast('Dispositivo USB conectado: abre Ajustes › iGPSPORT y archivos FIT › Abrir BSC200');dvRender&&dvRender()})}catch(e){}
   try{const r=await P.devices();dvUsbS.devs=(r&&r.devices)||[];if(!dvUsbS.evT)dvUsbS.dev=dvUsbS.devs[0]||null}catch(e){}/* un aviso que llegó antes manda */dvRender&&dvRender()}
 /* el usuario elige la carpeta (la raíz del BSC200 o su carpeta iGPSPORT); queda guardada con su permiso */
 async function dvUsbPick(){const P=dvUsbP();if(!P)return toast('El USB funciona en la app Android');

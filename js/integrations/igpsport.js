@@ -3,7 +3,7 @@
    · Dos vías, UN solo motor (importActs de integrations/act-import, el mismo de Cronología › Importar):
        1) Oficial: iGPSPORT Open Platform (OAuth 2.0, acceso que iGPSPORT aprueba por correo). Pasa por el servidor propio
           «igpsport-worker», que guarda el secreto de la app: el teléfono nunca lo ve. SIN CONFIGURAR mientras iGPSPORT no apruebe el
-          acceso (IG_CFG vacío): el botón «Vincular cuenta» queda desactivado y no se hace ninguna solicitud a iGPSPORT.
+          acceso (IG_CFG vacío): no se muestra «Vincular cuenta» (igBasic) y no se hace ninguna solicitud a iGPSPORT.
        2) Alternativa (funciona hoy): importar los archivos FIT originales exportados desde la app iGPSPORT Ride (también GPX).
    · Nunca se pide ni se guarda la contraseña de iGPSPORT. Los tokens viven en 'salidas-bici-igpsport-token' (fuera del respaldo, BK_SKIP)
      y nunca se escriben en mensajes, historial ni consola.
@@ -100,13 +100,23 @@ async function igFiles(fs){if(!fs.length)return;toast('Importando…');igBusy=tr
   try{const R=await importActs(fs,{meta:()=>({via:'igpsport-archivo'})});const m=importMsg(R);igLog('archivo',R,m,!R.errores.length);toast(m);
     const one=R.nuevas.length===1&&!R.errores.length?R.nuevas[0]:null;if(one)viewRide(one.id);return R}
   finally{igBusy=false;igRender()}}
-/* ---- tarjeta en Ajustes › Integraciones y sincronización ---- */
-const igCount=()=>load().filter(r=>r.act&&/^igpsport/.test(r.act.via||'')).length;
+/* ---- tarjeta en Ajustes › iGPSPORT y archivos FIT ---- */
+/* todas las que vienen de un equipo iGPSPORT, por cualquier vía (la misma marca de origen de Cronología, tlFrom) */
+const igRides=()=>load().filter(r=>r.act&&/^(BSC200|iGPSPORT)$/.test(tlFrom(r)));
+const igCount=()=>igRides().length;
+/* sin acceso aprobado por iGPSPORT no se muestran «Vincular» ni «Sincronizar»: solo las vías que funcionan hoy */
+function igBasic(err){const L=igRides().sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||''))),r=L[0],d=r&&rideDate(r);
+  return `<div class="igc">${r?`<button class="iglast" id="igLast" data-id="${esc(r.id)}"><small>Última salida de tu iGPSPORT</small><b>${esc(r.name)}</b><small>${d?d.getDate()+' de '+MESL[d.getMonth()].toLowerCase()+' · ':''}${nf(actOf(r).km,1)} km · ${L.length} ${L.length===1?'importada':'importadas'} en total</small></button>`:'<p class="note" style="margin-top:0">Todavía no hay salidas de tu iGPSPORT en BiciCleteam.</p>'}
+    ${err?`<p class="note igerr" role="alert">⚠ ${esc(err)}</p>`:''}
+    <div class="igopt"><button id="igImp"${igBusy?' disabled':''}><b>${igBusy?'Importando…':'Importar archivos FIT'}</b><small>Los que exportas desde iGPSPORT Ride</small></button></div>
+    <p class="note">Una misma actividad nunca se importa dos veces, y se guarda el archivo original.</p>
+    ${IG.log.length?igLogHtml('Historial de importaciones'):''}</div>`}
+const igLogHtml=t=>`<details class="iglog"><summary>${t} (${IG.log.length})</summary>${IG.log.length?'<ul>'+IG.log.slice(0,30).map(l=>`<li class="${l.ok?'':'x'}"><b>${esc(igWhen(l.t))} · ${esc(l.via)}</b><small>${esc(l.msg)}</small></li>`).join('')+'</ul>':'<p class="note">Todavía no hay sincronizaciones.</p>'}</details>`;
 function igWhen(t){if(!t)return 'nunca';const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'recién';if(m<60)return 'hace '+m+' min';if(m<1440)return 'hace '+Math.round(m/60)+' h';
   const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
-function igRender(){const box=$('#igBox');if(!box)return;const s=igTok(),on=!!(s&&!s.dead),cfg=igOk(),pend=Object.keys(IG.pend).length,ss=$('#ssIg');
-  const st=!cfg?'Desconectado · importación de archivos FIT':s&&s.dead?'Autorización vencida':on?'Conectado · '+igWhen(IG.last):'Desconectado';if(ss)ss.textContent='iGPSPORT: '+st;
+function igRender(){const box=$('#igBox');if(!box)return;const s=igTok(),on=!!(s&&!s.dead),cfg=igOk(),pend=Object.keys(IG.pend).length;
   const lo=IG.log[0],err=lo&&!lo.ok?lo.msg:'';
+  if(!cfg&&!s){box.innerHTML=igBasic(err);return}
   box.innerHTML=`<div class="igc"><div class="ighd"><span class="iglogo" aria-hidden="true">iGPS</span><span><b>iGPSPORT Ride</b>
       <small class="igst ${on?'on':s&&s.dead?'x':''}">${on?'Conectado':s&&s.dead?'Autorización vencida':'Desconectado'}${igBusy?' · <span class="igspin" aria-hidden="true"></span> Sincronizando…':''}</small></span></div>
     <div class="kpis igk"><div><small>Última sincronización</small><b>${esc(igWhen(IG.last))}</b></div><div><small>Actividades importadas</small><b>${igCount()}</b></div><div><small>Pendientes</small><b>${pend}</b></div></div>
@@ -117,9 +127,9 @@ function igRender(){const box=$('#igBox');if(!box)return;const s=igTok(),on=!!(s
     ${s?'<div class="row"><button id="igOff"'+(igBusy?' disabled':'')+'>Desconectar</button></div>':''}
     <div class="row"><button id="igImp"${igBusy?' disabled':''}>Importar archivos FIT</button></div>
     <p class="note">Se conserva el archivo original (todas las series, vueltas y sensores) y la salida pasa por los mismos análisis que una grabada con BiciCleteam. Una misma actividad nunca se importa dos veces.</p>
-    <details class="iglog"><summary>Historial de sincronizaciones (${IG.log.length})</summary>${IG.log.length?'<ul>'+IG.log.slice(0,30).map(l=>`<li class="${l.ok?'':'x'}"><b>${esc(igWhen(l.t))} · ${esc(l.via)}</b><small>${esc(l.msg)}</small></li>`).join('')+'</ul>':'<p class="note">Todavía no hay sincronizaciones.</p>'}</details></div>`}
+    ${igLogHtml('Historial de sincronizaciones')}</div>`}
 $('#igBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='igCon')igConnect();else if(b.id==='igSyn')igSync(true);else if(b.id==='igOff')igDisconnect();else if(b.id==='igImp')$('#igFile').click()});
+  if(b.id==='igCon')igConnect();else if(b.id==='igSyn')igSync(true);else if(b.id==='igOff')igDisconnect();else if(b.id==='igImp')$('#igFile').click();else if(b.id==='igLast')viewRide(b.dataset.id)});
 $('#igFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await igFiles(fs)};
-$('#rowIg').addEventListener('toggle',()=>{if($('#rowIg').open)igRender()});
+$('#rowDev').addEventListener('toggle',()=>{if($('#rowDev').open)igRender()});
 igRender();setTimeout(async()=>{try{if(!await igReturn())igAuto()}catch(e){}},1500);

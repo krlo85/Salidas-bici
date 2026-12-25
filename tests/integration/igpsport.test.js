@@ -5,7 +5,7 @@
 const {makeFit}=require('../lib/fit-make.js');
 const base={start:1796000000,n:1201,step:6,dt:1,hr:i=>120+Math.floor(i/40),cad:85,pw:180,grade:2,sub:7,asc:240};
 const W='https://igw.test';
-const openCard=async p=>{if(!await p.isVisible('#rowIg summary')){await p.click('#bSet');await p.waitForTimeout(300)}if(!await p.evaluate(()=>document.querySelector('#rowIg').open))await p.click('#rowIg summary');await p.waitForTimeout(200)};
+const openCard=async p=>{if(!await p.isVisible('#rowDev summary')){await p.click('#bSet');await p.waitForTimeout(300)}if(!await p.evaluate(()=>document.querySelector('#rowDev').open))await p.click('#rowDev summary');await p.waitForTimeout(200)};
 const pick=async(p,files)=>{await p.evaluate(()=>{document.querySelector('#toast').textContent=''});const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#igImp')]);await fc.setFiles(files);
   await p.waitForFunction(()=>document.querySelector('#toast').textContent&&!/Importando/.test(document.querySelector('#toast').textContent),null,{timeout:10000});return p.textContent('#toast')};
 const F=(name,buf)=>({name,mimeType:'application/octet-stream',buffer:buf});
@@ -31,12 +31,16 @@ async function link(p,S,code){await cfg(p);await p.click('#igCon');await p.waitF
 const two=S=>{S.acts=[{id:'101',start:1796000000000,name:'Subida al cerro'},{id:'102',start:1796100000000,name:'Fondo'}];S.fits={'101':makeFit(base),'102':makeFit({...base,start:1796100000})}};
 const settle=p=>p.waitForFunction(()=>!__t.igBusy,null,{timeout:15000});
 module.exports=[
- {name:'tarjeta iGPSPORT en Ajustes › Integraciones: sin aprobación de iGPSPORT queda desconectada, sin pedir contraseña ni conectarse',run:async(p,t)=>{const hosts=[];p.on('request',r=>{if(/igpsport/i.test(r.url()))hosts.push(r.url())});
-   await openCard(p);t.ok(await p.isVisible('#igBox .iglogo'),'logotipo');
-   const c=await p.evaluate(()=>({tx:document.querySelector('#igBox').textContent,con:document.querySelector('#igCon').disabled,syn:document.querySelector('#igSyn').disabled,imp:document.querySelector('#igImp').disabled,off:!!document.querySelector('#igOff'),pw:!!document.querySelector('#igBox input[type=password]')}));
-   t.ok(/Desconectado/.test(c.tx),'estado Desconectado');t.ok(/pendiente de aprobación de iGPSPORT/.test(c.tx),'explica que falta la aprobación');t.ok(/Última sincronización/.test(c.tx)&&/nunca/.test(c.tx),'última sincronización: nunca');
-   t.ok(/Actividades importadas\s*0/.test(c.tx),'contador en 0');t.eq([c.con,c.syn,c.imp,c.off,c.pw],[true,true,false,false,false],0,'Vincular y Sincronizar desactivados, Importar FIT activo, sin Desconectar, sin campo de contraseña');
-   t.ok(/Historial de sincronizaciones/.test(c.tx),'apartado de historial');await p.waitForTimeout(2000);t.eq(hosts,[],0,'ninguna solicitud a iGPSPORT')}},
+ {name:'Ajustes › iGPSPORT y archivos FIT: sin aprobación de iGPSPORT solo muestra lo que funciona, sin pedir contraseña ni conectarse',run:async(p,t)=>{const hosts=[];p.on('request',r=>{if(/igpsport/i.test(r.url()))hosts.push(r.url())});
+   await openCard(p);t.ok(!(await p.$('#igCon'))&&!(await p.$('#igSyn')),'sin botones que no pueden funcionar');t.eq(await p.evaluate(()=>document.querySelectorAll('#igBox button:disabled,#igBox input[type=password]').length),0,0,'nada desactivado ni contraseña');
+   t.ok(/Todavía no hay salidas/.test(await p.textContent('#igBox')),'estado vacío');
+   await p.click('#bDev');await p.waitForTimeout(200);t.ok(await p.isVisible('#dvw [data-dv="on"]'),'«Abrir BSC200» abre la conexión con el BSC200');await p.click('#dvBack');
+   await p.waitForTimeout(1500);t.eq(hosts,[],0,'ninguna solicitud a iGPSPORT')}},
+ {name:'la tarjeta cuenta las salidas del iGPSPORT por cualquier vía y abre la última',run:async(p,t)=>{
+   await p.evaluate(()=>{const mk=(id,name,date,act)=>({id,name,date,time:'09:00',km:30,up:300,sport:'ruta',done:true,track:[[-33.4,-70.6,600],[-33.41,-70.61,610]],act:{dist:30000,moving:5400,up:300,...act}});
+     __t.store([mk('a','Por Cronología','2026-12-01',{dev:{man:115}}),mk('b','Por Bluetooth','2026-12-19',{via:'bsc200'}),mk('c','Grabada aquí','2026-12-20',{})])});
+   await openCard(p);const x=await p.textContent('#igLast');t.ok(/Por Bluetooth/.test(x)&&/19 de diciembre/.test(x)&&/2 importadas/.test(x),'última y total: '+x);
+   await p.click('#igLast');await p.waitForTimeout(500);t.ok(await p.isVisible('#rv')&&/Por Bluetooth/.test(await p.textContent('#rv')),'abre la salida')}},
  {name:'importar el FIT original desde la tarjeta: conserva vueltas, calorías, temperatura, potencia normalizada y el archivo íntegro',run:async(p,t)=>{await openCard(p);
    const buf=makeFit({...base,temp:21,sx:{kcal:512,np:205,tempAvg:22,cadMax:112},laps:3});
    const tx=await pick(p,[F('Ride_2026.fit',buf)]);t.ok(/Salida importada/.test(tx),'aviso: '+tx);
@@ -47,7 +51,7 @@ module.exports=[
    t.eq(r.rawLen,buf.length,0,'archivo original guardado completo');t.eq(r.raw,Array.from(buf.subarray(0,16)).join(','),0,'mismos bytes');
    const h='sha256:'+require('crypto').createHash('sha256').update(buf).digest('hex');t.eq(r.hash,h,0,'huella SHA-256 del archivo original');
    t.eq(r.dist,7200,1);t.eq(r.hr,[135,150],1);t.eq(r.pw,180);
-   const tx2=await p.evaluate(()=>document.querySelector('#igBox').textContent);t.ok(/Actividades importadas\s*1/.test(tx2),'contador 1');t.ok(/archivo/.test(tx2)&&/Salida importada/.test(tx2),'queda en el historial')}},
+   const tx2=await p.evaluate(()=>document.querySelector('#igBox').textContent);t.ok(/1 importada en total/.test(tx2),'contador 1');t.ok(/archivo/.test(tx2)&&/Salida importada/.test(tx2),'queda en el historial')}},
  {name:'mismo archivo con otro nombre: no se duplica (huella del archivo)',run:async(p,t)=>{await openCard(p);const buf=makeFit(base);
    await pick(p,[F('a.fit',buf)]);await p.waitForTimeout(300);await p.click('#rvBack');await p.waitForTimeout(300);await openCard(p);
    const tx=await pick(p,[F('copia (1).fit',buf)]);t.ok(/Ya estaba/.test(tx),tx);t.eq(await p.evaluate(()=>__t.load().length),1)}},

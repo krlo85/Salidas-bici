@@ -156,6 +156,12 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-25 — Ajustes: una sola fila para el iGPSPORT
+- Pedido del usuario: la sección no hacía nada útil. Salen «Vincular cuenta», «Sincronizar ahora» y sus contadores; la fila se une con «Conectividad de dispositivos» en
+  «iGPSPORT y archivos FIT»: abrir BSC200, importar archivos FIT y la última salida importada, que se puede abrir. La vía oficial sigue en el código y aparece solo si iGPSPORT la aprueba.
+- **Corregido:** el contador decía 0 porque solo sumaba lo importado desde ese botón; ahora cuenta todo lo del iGPSPORT (`tlFrom`).
+- **Pruebas**: `tests/integration/igpsport.test.js`.
+
 ### 2026-12-25 — Historial: filtros en una sola línea (rama `claude/jolly-fermi-ktj6h7`)
 - Pedido del usuario: los filtros ocupaban mucha pantalla. Planificadas queda con buscador, botón de filtros (con la cantidad puesta) e importar; los
   filtros se despliegan al tocarlo. El conteo y «Quitar filtros» aparecen solo al buscar o filtrar. Cronología también queda en una línea.
