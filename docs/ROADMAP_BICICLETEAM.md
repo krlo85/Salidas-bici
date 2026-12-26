@@ -161,6 +161,7 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - Un solo dibujo en `tools/icons.js`, que genera los `icon-*.png` de la web, los iconos de Android (adaptable, antiguo y de un solo tono para iconos temáticos) y la pantalla de inicio.
 - Pantalla de inicio de Android: icono sobre el fondo oscuro de la app; antes salía la imagen de fábrica de Capacitor (`android/patch.py`).
 - El encabezado de la app seguía con el dibujo anterior (lo vio el usuario): ahora sale del mismo generador.
+- En Inicio, la barra de estado del teléfono tapaba el icono y el engranaje (lo vio el usuario): la pestaña no dejaba ese espacio, como sí lo hacían Historial y Ajustes.
 - Pendiente: ver el icono y la pantalla de inicio en el teléfono del usuario.
 
 ### 2026-12-26 — Ficha de la ruta: sentido de circulación
