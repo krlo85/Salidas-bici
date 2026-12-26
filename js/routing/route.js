@@ -137,11 +137,15 @@ function renderRoute(){
 /* flechas con el sentido de circulación, cada ~110 px de pantalla (se rehacen al cambiar el zoom) */
 const arrowG=L.layerGroup().addTo(map);
 const ARROW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 11L8 5l4.5 6" fill="none" stroke="#0b0d10" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M3.5 11L8 5l4.5 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function drawArrows(){
-  arrowG.clearLayers();if(track.length<2)return;
-  const c=tcum(),D=c[c.length-1],z=map.getZoom(),lat=map.getCenter().lat,mpp=40075016*Math.cos(lat*Math.PI/180)/2**(z+8),step=Math.max(60,110*mpp),B=map.getBounds().pad(.2);let n=0;
-  for(let d=step/2;d<D-step/4&&n<400;d+=step){const p=trackAt(d);if(!B.contains(p))continue;const br=bearing(trackAt(Math.max(0,d-15)),trackAt(Math.min(D,d+15)));
-    L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="rarr" style="transform:rotate(${br.toFixed(0)}deg)">${ARROW}</div>`,iconSize:[16,16],iconAnchor:[8,8]})}).addTo(arrowG);n++}}
+/* dibuja en G las flechas del recorrido T (c = distancias acumuladas) sobre el mapa m, cada `px` de pantalla; sirve para Planificar y la ficha.
+   `win` = metros a cada lado para el rumbo: con el mapa alejado conviene la dirección general, no la de cada curva */
+function dirArrows(m,T,c,G,px,win){
+  G.clearLayers();if(T.length<2)return;
+  const D=c[c.length-1],z=m.getZoom(),lat=m.getCenter().lat,mpp=40075016*Math.cos(lat*Math.PI/180)/2**(z+8),step=Math.max(60,px*mpp),w=win?Math.max(15,win*mpp):15,B=m.getBounds().pad(.2);let n=0;
+  const at=d=>{let a=0,b=c.length-1;while(b-a>1){const k=(a+b)>>1;if(c[k]<=d)a=k;else b=k}const L0=c[b]-c[a],t=L0>0?Math.min(1,Math.max(0,(d-c[a])/L0)):0;return [T[a][0]+(T[b][0]-T[a][0])*t,T[a][1]+(T[b][1]-T[a][1])*t]};
+  for(let d=step/2;d<D-step/4&&n<400;d+=step){const p=at(d);if(!B.contains(p))continue;const br=bearing(at(Math.max(0,d-w)),at(Math.min(D,d+w)));
+    L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="rarr" style="transform:rotate(${br.toFixed(0)}deg)">${ARROW}</div>`,iconSize:[16,16],iconAnchor:[8,8]})}).addTo(G);n++}}
+function drawArrows(){if(track.length<2){arrowG.clearLayers();return}dirArrows(map,track,tcum(),arrowG,110)}
 map.on('zoomend moveend',()=>{if(track.length>1)drawArrows()});
 /* arrastrar el trazado para pasar por otra calle (como Komoot) */
 let dragHit=null,noClickUntil=0;

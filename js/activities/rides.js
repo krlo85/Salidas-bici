@@ -46,9 +46,14 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   if(rvLy)rvLy.remove();const tl=thinIdx(P.length,1500).map(i=>P[i]);
   rvClim=clForRide(r);const climbLines=rvClim.flatMap(c=>{const sg=(rvS||[]).filter(p=>p.e!=null&&p.d>=c.s&&p.d<=c.e).map(p=>[p.lat,p.lng]);return sg.length>1?[L.polyline(sg,{color:'#C2410C',weight:3.5,opacity:1,lineCap:'round',lineJoin:'round'})]:[]});
   /* trazo fino como la referencia (pedido 2026-12-20): borde blanco + línea naranja de 3 px; inicio y fin con rótulo */
-  const pin=(ll,t)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:'rvpin',html:`<b>${t}</b><i></i>`,iconSize:[0,0]})});
+  const pin=(ll,t)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:'rvpin',html:`${t?`<b>${t}</b>`:''}<i></i>`,iconSize:[0,0]})});
   rvLy=L.layerGroup([L.polyline(tl,{color:'#fff',weight:6,opacity:.9,lineCap:'round',lineJoin:'round'}),L.polyline(tl,{color:'#FF5A1F',weight:3,lineCap:'round',lineJoin:'round'}),...climbLines,
-    pin(P[0],'INICIO'),pin(P[P.length-1],'FIN')]).addTo(rvMap);
+    ]).addTo(rvMap);
+  /* sentido de circulación: flechas sobre el trazo, y un solo rótulo «INICIO · FIN» cuando en pantalla quedan uno encima del otro (rutas circulares) */
+  const dirG=L.layerGroup().addTo(rvLy),pinG=L.layerGroup().addTo(rvLy),Pc=cum(P),A0=P[0],A1=P[P.length-1];
+  rvMap._dir=()=>{if(!rvMap._loaded)return;dirArrows(rvMap,P,Pc,dirG,70,8);pinG.clearLayers();const a=rvMap.latLngToContainerPoint(A0),b=rvMap.latLngToContainerPoint(A1);
+    if(Math.abs(a.x-b.x)<58&&Math.abs(a.y-b.y)<24)pinG.addLayer(pin(A1,'')).addLayer(pin(A0,'INICIO · FIN'));else pinG.addLayer(pin(A0,'INICIO')).addLayer(pin(A1,'FIN'))};
+  if(!rvMap._dirOn){rvMap._dirOn=1;rvMap.on('zoomend moveend',()=>{if(rvMap._dir&&!$('#rv').hidden)rvMap._dir()})}rvMap._dir();
   const cm=L.circleMarker(P[0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
   anlScrub=p=>{if(!p||$('#rv').hidden){cm.remove();if($('#rv').hidden)rvInfo(-1);return}/* al sacar el ratón del gráfico la línea de datos queda, para poder tocar «ver» */const S=rvS||[];let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m].d<p.d)lo=m;else hi=m}const bi=S.length?(p.d-S[lo].d<=S[hi].d-p.d?lo:hi):-1;if(bi>=0&&rvMap._show)rvMap._show(bi,true);else cm.setLatLng([p.lat,p.lng]).addTo(rvMap)};
   /* tocar la ruta en el mapa: altura, pendiente y velocidad en ese punto, y el mismo punto marcado en el perfil */

@@ -156,6 +156,11 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-26 — Ficha de la ruta: sentido de circulación
+- Pedido del usuario: en la ficha no se sabía hacia dónde se recorre. El mapa muestra flechas (las mismas de Planificar, `dirArrows`) y, en rutas
+  circulares, un solo rótulo «INICIO · FIN» en vez de dos encimados; al acercar el mapa se separan. También en las salidas hechas.
+- **Pruebas**: `tests/integration/sentido.test.js`.
+
 ### 2026-12-25 — Salidas favoritas
 - Pedido del usuario: marcar salidas con una estrella, desde el menú ⋯ de la tarjeta o de la ficha. «Destacadas» muestra las favoritas y los récords.
 - Campo opcional `fav` en la salida: sin migración, las antiguas no cambian; viaja en el respaldo y en Drive.
