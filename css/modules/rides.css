@@ -20,7 +20,7 @@
 .bnav b{position:absolute;top:-4px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--route);color:#fff;font-size:11px;line-height:18px;font-weight:800}.bnav b:empty{display:none}
 body.nav .bnav{display:none}
 .side{padding-bottom:96px!important}
-.top div{display:flex;flex-direction:column;line-height:1.15}.top .brand{display:block;color:var(--ink);line-height:0;margin-bottom:3px}.top .brand svg{height:22px;width:auto}.top small{color:var(--mute);font-size:13px}
+.top div{display:flex;flex-direction:column;line-height:1.15}.top .brand{display:block;color:var(--ink);line-height:0;margin-bottom:3px}.top .brand svg{height:19px;width:auto}.top small{color:var(--mute);font-size:13px}
 body:not(.editing) #secWx{display:none}
 body:not(.hasroute) #secRes,body:not(.hasroute) #tab-plan .subnav [data-go=secRes]{display:none}
 .editbar{background:color-mix(in srgb,var(--pri-bg) 10%,var(--card));border:1px solid color-mix(in srgb,var(--pri-bg) 40%,transparent);border-radius:16px;padding:12px 14px;margin:0 0 10px}.editbar span{display:block;font-size:16px}.editbar small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.editbar .row{margin-top:10px}
