@@ -19,6 +19,10 @@ if os.path.exists(bg):
 for d in os.listdir('res'):
     for f in os.listdir(f'res/{d}'):
         os.makedirs(f'{A}/res/{d}',exist_ok=True);shutil.copy(f'res/{d}/{f}',f'{A}/res/{d}/{f}')
+# pantalla de inicio: el icono de la app sobre su fondo oscuro (antes salía la imagen de fábrica de Capacitor)
+st=f'{A}/res/values/styles.xml';x=open(st).read();old='<item name="android:background">@drawable/splash</item>'
+if x.count(old)!=1:sys.exit('styles.xml cambió: revisa patch.py antes de poner la pantalla de inicio')
+open(st,'w').write(x.replace(old,'<item name="windowSplashScreenBackground">@color/ic_launcher_background</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_cadencia</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>'))
 # complemento nativo propio «BiciUsb» (USB OTG del ciclocomputador, docs/BSC200.md): se copia al paquete de la app y se registra
 pkg=json.load(open('capacitor.config.json'))['appId'];jd=f'{A}/java/'+pkg.replace('.','/')
 # y «BiciBattery» (nivel de batería para el monitor de energía, docs/COPILOTO.md): solo lectura, sin permisos nuevos

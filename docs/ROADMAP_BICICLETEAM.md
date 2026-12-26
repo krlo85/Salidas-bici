@@ -156,6 +156,12 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Pruebas**: `tests/e2e/envivo.js` (sin ruta no aparece; 43 %; 99 % a 10 m del final; desaparece al dejar la ruta), con servidor simulado.
   Falta probar en el teléfono.
 
+### 2026-12-26 — Icono nuevo «Cadencia» y pantalla de inicio
+- Icono elegido por el usuario entre 8 propuestas (Cadencia, combinación F): ocho radios que crecen de azul a rojo alrededor de un punto blanco, con los colores de velocidad, altitud, potencia y pulso.
+- Un solo dibujo en `tools/icons.js`, que genera los `icon-*.png` de la web, los iconos de Android (adaptable, antiguo y de un solo tono para iconos temáticos) y la pantalla de inicio.
+- Pantalla de inicio de Android: icono sobre el fondo oscuro de la app; antes salía la imagen de fábrica de Capacitor (`android/patch.py`).
+- Pendiente: ver el icono y la pantalla de inicio en el teléfono del usuario.
+
 ### 2026-12-26 — Ficha de la ruta: sentido de circulación
 - Pedido del usuario: en la ficha no se sabía hacia dónde se recorre. El mapa muestra flechas (las mismas de Planificar, `dirArrows`) y, en rutas
   circulares, un solo rótulo «INICIO · FIN» en vez de dos encimados; al acercar el mapa se separan. También en las salidas hechas.
