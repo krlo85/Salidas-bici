@@ -1,5 +1,5 @@
 /* BiciCleteam · genera el icono «Cadencia» (radios que crecen de azul a rojo) desde un solo dibujo.
-   Uso: node tools/icons.js   → icon-*.png (web), android/res/mipmap-* (Android antiguo) y los vectores del icono adaptable, el de un solo tono y la pantalla de inicio.
+   Uso: node tools/icons.js   → icon-*.png (web), el icono del encabezado (index.html), android/res/mipmap-* (Android antiguo) y los vectores del icono adaptable, el de un solo tono y la pantalla de inicio.
    Solo hace falta volver a correrlo si cambia el dibujo; los archivos generados van en el repositorio. */
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const R=path.join(__dirname,'..'),BG='#0B0D10',HUB='#FFFFFF';
@@ -31,6 +31,10 @@ const ad=`<?xml version="1.0" encoding="utf-8"?>
 </adaptive-icon>
 `;
 put('android/res/mipmap-anydpi-v26/ic_launcher.xml',ad);put('android/res/mipmap-anydpi-v26/ic_launcher_round.xml',ad);
+/* encabezado de la app: el mismo dibujo dentro de index.html */
+{const f='index.html',t=fs.readFileSync(path.join(R,f),'utf8'),re=/(<div class="top">\s*)<svg[\s\S]*?<\/svg>/;
+  if(!re.test(t))throw new Error('No se encontró el icono del encabezado en index.html');
+  put(f,t.replace(re,(m,a)=>a+svg(40,{r:24,bg:'#1A1D23'}).replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg id="appLogo" aria-hidden="true"')))}
 (async()=>{const b=await chromium.launch(),p=await b.newPage();
   const png=async(f,s,o,tr)=>{await p.setViewportSize({width:s,height:s});await p.setContent(`<style>*{margin:0}svg{display:block}</style>${svg(s,o)}`);await p.screenshot({path:path.join(R,f),omitBackground:!!tr})};
   for(const s of [180,192,512])await png(`icon-${s}.png`,s,{});

@@ -160,6 +160,7 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - Icono elegido por el usuario entre 8 propuestas (Cadencia, combinación F): ocho radios que crecen de azul a rojo alrededor de un punto blanco, con los colores de velocidad, altitud, potencia y pulso.
 - Un solo dibujo en `tools/icons.js`, que genera los `icon-*.png` de la web, los iconos de Android (adaptable, antiguo y de un solo tono para iconos temáticos) y la pantalla de inicio.
 - Pantalla de inicio de Android: icono sobre el fondo oscuro de la app; antes salía la imagen de fábrica de Capacitor (`android/patch.py`).
+- El encabezado de la app seguía con el dibujo anterior (lo vio el usuario): ahora sale del mismo generador.
 - Pendiente: ver el icono y la pantalla de inicio en el teléfono del usuario.
 
 ### 2026-12-26 — Ficha de la ruta: sentido de circulación
