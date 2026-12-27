@@ -14,6 +14,8 @@ async function newPage(browser,setup){const ctx=await browser.newContext({viewpo
   page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::|ERR_/.test(m.text()))errs.push('console: '+m.text())});
   await page.addInitScript(()=>{const real=Date.now.bind(Date);window.__off=0;Date.now=()=>real()+window.__off;localStorage.setItem('salidas-bici-tema','claro')});
   await page.coverage.startJSCoverage({resetOnNavigation:false});
+  /* la altura del terreno (Open-Meteo) no se pide a internet: el resultado dependía de si el equipo tenía red. Un caso que la necesite la simula en setup */
+  await page.route('https://api.open-meteo.com/v1/elevation**',r=>r.abort());
   if(setup)await setup(page);
   await page.goto(URL_);await page.waitForFunction(()=>window.__t&&document.querySelector('.bnav'),null,{timeout:15000});await page.waitForTimeout(500);return {ctx,page,errs}}
 /* bytes del script principal ejecutados (cobertura de bloques de V8) */

@@ -149,7 +149,7 @@ automática, N5 mis tramos, N6 mapa de calor (existe «Tu mapa» como imagen; me
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2026-12-27 — Altura del terreno en las salidas grabadas con el teléfono (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+### 2026-12-27 — Altura del terreno en las salidas grabadas con el teléfono (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Error informado** (captura, «Subida 1 de 1», Salida 27/12, calle San Luis): 5,3–6 % y 22 m en 699 m en un falso plano de 1–2 % como mucho.
   **Causa**: la pendiente estaba bien calculada, pero sobre la altura cruda del GPS del teléfono, que se corre 10–30 m al empezar a grabar; el
   suavizado quita el ruido, no un corrimiento lento. Contraste con un modelo de terreno de la zona: ≈ 10 m por km.
@@ -159,7 +159,10 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
   van en IndexedDB `terreno`. Sin internet queda la del GPS, marcada «aproximada», y se reintenta al abrirla.
 - **Límites**: el modelo tiene celdas de 90 m (rampas cortas, puentes y túneles salen suavizados). Las salidas antiguas se corrigen al
   abrirlas. La pendiente en vivo al grabar sin ruta sigue usando la altura del GPS.
-- **Pruebas**: `tests/integration/terreno.test.js`, con el terreno simulado. Falta probar en el teléfono y con Open-Meteo real.
+- **Pruebas**: `tests/integration/terreno.test.js`, con el terreno simulado. El arnés ya no pide alturas a internet: en GitHub
+  la app usó Open-Meteo real y cambió el resultado de `metricas.test.js`. Falta validar en el teléfono con esta salida.
+- El usuario grabó esta salida con el teléfono para probar la grabación con la pantalla apagada e informa que funciona (2026-12-27). Duración
+  de la prueba sin confirmar.
 
 ### 2026-12-24 — «Sígueme en vivo»: barra de progreso (rama `claude/jolly-fermi-ktj6h7`, sin publicar)
 - Módulo 1 de `docs/MODULOS_PENDIENTES.md`. Quien abre el link ve una barra con el % de la ruta recorrida, calculado con el avance y el
