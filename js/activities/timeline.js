@@ -2,7 +2,7 @@
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
 /* ---- Cronología y Resumen (como el perfil de Komoot) ---- */
 const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const actOf=r=>{const A=r.act||{};return {km:A.dist!=null?A.dist/1000:+r.km||0,up:A.up!=null?A.up:+r.up||0,mov:A.moving||0,spd:A.moving?A.dist/A.moving*3.6:0,pts:A.pts&&A.pts.length>1?A.pts:(r.track||[])}};
+const actOf=r=>{const A=r.act||{};return {km:A.dist!=null?A.dist/1000:+r.km||0,up:A.up!=null?actUp(A):+r.up||0,mov:A.moving||0,spd:A.moving?A.dist/A.moving*3.6:0,pts:A.pts&&A.pts.length>1?A.pts:(r.track||[])}};
 /* mini mapa de la salida: la línea del recorrido en SVG, sin pedir teselas */
 function trackSvg(pts,w,h,col,extra){if(!pts||pts.length<2)return '';const idx=thinIdx(pts.length,220),P=idx.map(i=>pts[i]);
   const la0=P.reduce((s,p)=>s+p[0],0)/P.length,k=Math.cos(la0*Math.PI/180),xs=P.map(p=>p[1]*k),ys=P.map(p=>-p[0]);

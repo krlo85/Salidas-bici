@@ -62,7 +62,7 @@ function despike(S){let n=0;const E=S.map(p=>p.e);for(let i=0;i<S.length;i++){if
 function rideS(P,D){
   /* sg = número de tramo: sube en cada corte del GPS (salto descartado de la distancia). La pendiente, el suavizado y la pendiente máxima de
      las subidas no cruzan un corte: la altura de ambos lados quedaba a 0 m de distancia y fabricaba pendientes (13–15 % en una subida al 5 %) */
-  const S=[];let d=0,sg=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st;else sg++}S.push({d,sg,lat:P[i][0],lng:P[i][1],e:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
+  const S=[],T=terrOf(P);/* altura del terreno si la salida se grabó con el GPS del teléfono (elevation/terrain.js) */let d=0,sg=0;for(let i=0;i<P.length;i++){if(i){const st=hav(P[i-1],P[i]),dt=(P[i][3]||0)-(P[i-1][3]||0);if(st<Math.max(250,dt*30))d+=st;else sg++}S.push({d,sg,lat:P[i][0],lng:P[i][1],e:T?T[i]:P[i][2]??null,t:P[i][3]||0,hr:P[i][4]??null,cad:P[i][5]??null,pw:P[i][6]??null})}
   /* posición congelada antes de un corte (túnel, sin señal: el GPS repite el último punto mientras se sigue pedaleando y el barómetro sigue
      subiendo): esa altura no tiene ubicación real y quedaba a distancia 0 (11,6 % en un tramo que en los puntos con GPS va al 4,4 %) */
   S.scale=1;if(D>0&&S.length>1&&S[S.length-1].d>0){const k=D/S[S.length-1].d;if(Math.abs(k-1)<=0.05&&k!==1){S.forEach(p=>p.d*=k);S.scale=k}}
@@ -80,7 +80,7 @@ function openAnalysis(id,box){
     if(!sp[k])sp[k]={k,dist:0,t:0,up:0,hr:0,hn:0};const s=sp[k];s.dist+=ds;if(dt>0&&dt<=15&&ds/dt>=0.8)s.t+=dt;
     if(a.e!=null&&b.e!=null&&b.e>a.e)s.up+=b.e-a.e;if(b.hr){s.hr+=b.hr;s.hn++}}
   const hasHr=sp.some(s=>s&&s.hn);
-  const kp=[['Distancia',nf(A.dist/1000,2)+' km'],['En movimiento',fmtDur(A.moving)],['Tiempo total',fmtDur(A.elapsed||A.moving)],['Vel. promedio',(A.moving?nf(A.dist/A.moving*3.6,1):'0')+' km/h'],['Vel. máxima',nf(A.max||0,1)+' km/h'],['Subida',A.up+' m']];
+  const kp=[['Distancia',nf(A.dist/1000,2)+' km'],['En movimiento',fmtDur(A.moving)],['Tiempo total',fmtDur(A.elapsed||A.moving)],['Vel. promedio',(A.moving?nf(A.dist/A.moving*3.6,1):'0')+' km/h'],['Vel. máxima',nf(A.max||0,1)+' km/h'],['Subida',actUp(A)+' m']];
   if(A.wk)kp.push(['Entrenamiento',A.wk]);
   if(A.hrAvg)kp.push(['Pulso prom. / máx.',A.hrAvg+' / '+A.hrMax+' ppm']);if(A.cadAvg)kp.push(['Cadencia prom.',A.cadAvg+' rpm']);
   /* calorías estimadas con tu peso (MET según la velocidad media; con potencia, por el trabajo mecánico) */
@@ -91,7 +91,7 @@ function openAnalysis(id,box){
     h+=`<h3>Planificado vs. real</h3><div class="scroll"><table class="tb"><thead><tr><th></th><th>Plan</th><th>Real</th><th>Dif.</th></tr></thead><tbody>
     ${row('Distancia',nf(pl.km,1)+' km',nf(A.dist/1000,1)+' km',df(pl.km,A.dist/1000,' km',1))}
     ${row('Duración',fmtDur(pl.h*3600),fmtDur(A.moving),df(pl.h*60,rv*60,' min',0))}
-    ${row('Subida',Math.round(pl.up)+' m',A.up+' m',df(pl.up,A.up,' m',0))}
+    ${row('Subida',Math.round(pl.up)+' m',actUp(A)+' m',df(pl.up,actUp(A),' m',0))}
     ${row('Vel. prom.',pl.h?nf(pl.km/pl.h,1)+' km/h':'–',rv?nf(A.dist/1000/rv,1)+' km/h':'–',pl.h&&rv?df(pl.km/pl.h,A.dist/1000/rv,' km/h',1):'–')}</tbody></table></div>`}
   const ch=[['e','Elevación','m',0],['v','Velocidad','km/h',1],['hr','Pulso','ppm',0],['cad','Cadencia','rpm',0],['pw','Potencia','W',0]].map(([k,n,u,d])=>[k,n,MCK[k],u,d]);
   h+=ch.map(([k,n])=>`<div class="ch"><div class="chh"><b>${n}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join('');

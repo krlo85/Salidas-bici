@@ -285,7 +285,7 @@ function openGo(){
   if(!has&&!R.length){startNav(true);return}
   $('#goRoute').hidden=!has;if(has)$('#goRouteTx').textContent=`${$('#fName').value.trim()||'Ruta actual'} · ${fmtKm(S.D)} · ↑${Math.round(S.up)} m`;
   $('#goSavedBox').hidden=!R.length;
-  $('#goSaved').innerHTML=R.slice(0,30).map(r=>`<li><button data-id="${esc(r.id)}"><span class="cn" style="background:${r.done?'#5b6372':'var(--pri-bg)'}">${r.done?ic('check'):ic('play')}</span><span><b>${esc(r.name)}</b><small>${r.date?esc(r.date.split('-').reverse().join('/'))+' · ':''}${nf(r.act?r.act.dist/1000:+r.km||0,1)} km · ↑${Math.round(r.act?r.act.up:+r.up||0)} m${r.done?' · hecha':''}</small></span></button></li>`).join('');
+  $('#goSaved').innerHTML=R.slice(0,30).map(r=>`<li><button data-id="${esc(r.id)}"><span class="cn" style="background:${r.done?'#5b6372':'var(--pri-bg)'}">${r.done?ic('check'):ic('play')}</span><span><b>${esc(r.name)}</b><small>${r.date?esc(r.date.split('-').reverse().join('/'))+' · ':''}${nf(r.act?r.act.dist/1000:+r.km||0,1)} km · ↑${Math.round(r.act?actUp(r.act):+r.up||0)} m${r.done?' · hecha':''}</small></span></button></li>`).join('');
   $('#mGo').hidden=false;
 }
 $('#goSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#mGo').hidden=true;openRide(b.dataset.id);setTimeout(()=>startNav(false),150)});
@@ -377,7 +377,7 @@ $('#mSave').onclick=async()=>{
   if(typeof brSaved==='function')brSaved(r.id);
   /* respaldo automático (teléfono + ofrecer Drive) con la salida ya incluida */
   bkAfterRide();
-  {renderRides();buildPace();renderPace();checkGoals();lastSavedRide=r.id;$('#mDone').querySelectorAll('[data-mdr]').forEach(x=>x.setAttribute('aria-pressed','false'));$('#mdRl').textContent='';if(stOk()&&stGet()&&SY.cfg.autoOut&&stCan('write'))setTimeout(()=>{stMark(r.id,{dir:'out',st:'pend',n:0});stSync({manual:false,force:true})},2500);$('#mDoneT').textContent=a.planId?'¡Ruta completada!':'Salida guardada';$('#mDone').hidden=false}
+  {renderRides();buildPace();renderPace();checkGoals();lastSavedRide=r.id;terrFix(r);$('#mDone').querySelectorAll('[data-mdr]').forEach(x=>x.setAttribute('aria-pressed','false'));$('#mdRl').textContent='';if(stOk()&&stGet()&&SY.cfg.autoOut&&stCan('write'))setTimeout(()=>{stMark(r.id,{dir:'out',st:'pend',n:0});stSync({manual:false,force:true})},2500);$('#mDoneT').textContent=a.planId?'¡Ruta completada!':'Salida guardada';$('#mDone').hidden=false}
 };
 function backHome(){
   if(!nav||!nav.last)return toast('Esperando señal GPS…');

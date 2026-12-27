@@ -104,6 +104,7 @@ No hay un segundo perfil ni otro cálculo de pendiente: se usan las mismas pieza
 ## Limitaciones
 
 - Sin datos de altura (algunas importaciones o GPX) no se detectan subidas.
+- Salidas grabadas con el GPS del teléfono: se usa la altura del modelo de terreno (`js/elevation/terrain.js`); sin internet, la del GPS, aproximada.
 - La pendiente máxima se mide en tramos de 200–300 m: rampas más cortas se ven suavizadas.
 - La velocidad máxima de una subida usa ventanas de ±15 s y puede incluir unos segundos antes del inicio.
 - Las subidas no tienen nombre propio: se identifican por la salida y el km.

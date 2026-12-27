@@ -47,6 +47,7 @@ Orden de carga (el mismo del script original):
 26. js/training/load.js
 27. js/comparisons/compare.js
 28. js/elevation/profile.js
+28b. js/elevation/terrain.js (altura del terreno para salidas con altura del GPS: `terrFix`, `terrOf`, `actUp`; la aplica `rideS`)
 29. js/climbs/climbs.js
 30. js/activities/timeline.js
 31. js/activities/pace.js

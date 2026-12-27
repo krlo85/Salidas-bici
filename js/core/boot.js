@@ -5,7 +5,7 @@
 /* al volver IndexedDB durante la sesión (BUG-002): recargar fotos, subidas, lista y revisar la grabación interrumpida */
 onStoreRecover.push(()=>photosLoad(),async()=>{clLoaded=false;await clLoad()},()=>{renderRides();buildPace();renderPace();checkGoals()},()=>recCheck());
 $('#stRetry').onclick=async()=>{const b=$('#stRetry');b.disabled=true;try{if(!await idbRetryNow())toast('El almacenamiento sigue sin responder: se reintentará solo')}finally{b.disabled=false}};
-await initDB();upMigrate();clLoad();photosLoad();
+await initDB();await terrLoad();upMigrate();clLoad();photosLoad();
 $('#fDate').value=ymd(new Date(Date.now()+864e5));wxWhenTx();
 renderSports();drawMarkers();paint();renderRides();
 try{const d=JSON.parse(localStorage.getItem(LSD));

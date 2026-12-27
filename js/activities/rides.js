@@ -39,7 +39,7 @@ function rvInfo(bi){const S=rvS||[],p=bi>=0?S[bi]:null,gr=p?gradeAtS(S,bi):null,
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clpop]');if(b)clOpen(rvId,+b.dataset.clpop)});
 function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   const A=r.act,P=(A&&A.pts&&A.pts.length>1?A.pts:r.track||[]).map(p=>[p[0],p[1]]);if(P.length<2){toast('Esta salida no tiene recorrido');return}
-  $('#infw').hidden=true;/* el informe va encima de esta ficha */$('#rv').hidden=false;$('#rv').scrollTop=0;rvBuild(r);
+  $('#infw').hidden=true;/* el informe va encima de esta ficha */$('#rv').hidden=false;$('#rv').scrollTop=0;rvBuild(r);terrFix(r);
   if(!rvMap){rvMap=L.map('rvMap',{zoomControl:false,attributionControl:true});rvMap.attributionControl.setPrefix(false);const fb=document.createElement('button');fb.id='rvFull';fb.className='rvic rvfx';fb.setAttribute('aria-label','Mapa a pantalla completa');fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';fb.onclick=e=>{e.stopPropagation();rvFull(!$('#rv').classList.contains('full'))};['pointerdown','mousedown','touchstart','dblclick'].forEach(t=>fb.addEventListener(t,e=>e.stopPropagation()));rvMap.getContainer().append(fb)}
   $('#rv').classList.remove('full');
   const ly=layers[baseName];if(rvMap._base!==baseName){if(rvMap._bl)rvMap.removeLayer(rvMap._bl);rvMap._bl=tileLayer(ly._url,{...ly.options});rvMap._bl.addTo(rvMap);rvMap._base=baseName}
@@ -210,7 +210,7 @@ function openRide(id){
 async function delRide(id){const r=load().find(x=>x.id===id);if(!r)return false;
   const msg=r.done?`¿Borrar la salida «${r.name}»?\n\nSe quitan su recorrido, sus datos y el esfuerzo anotado, y dejan de contar en tus estadísticas, metas y carga. No se puede deshacer (salvo desde un respaldo).`:`¿Borrar la ruta planificada «${r.name}»?\n\nNo se puede deshacer.`;
   if(!confirm(msg))return false;
-  const ok=await storeNow(load().filter(x=>x.id!==id));if(!ok)return false;bkDeleted();gdDel(id);
+  const ok=await storeNow(load().filter(x=>x.id!==id));if(!ok)return false;bkDeleted();gdDel(id);terrDel(r);
   if(editId===id){editId=null;$('#planT').textContent='Guardar ruta';try{updEditUI()}catch(e){}}
   try{if(typeof CLC==='object'&&CLC&&CLC[id]){delete CLC[id];if(useIDB)IDB.set('subidas',CLC).catch(()=>{})}}catch(e){}
   if(rvId===id)$('#rv').hidden=true;tlMenuClose&&tlMenuClose();
@@ -220,7 +220,7 @@ async function delRide(id){const r=load().find(x=>x.id===id);if(!r)return false;
 let showDone=false;
 function totals(done){
   const now=new Date(),ym=ymd(now).slice(0,7),y=ym.slice(0,4);
-  const sum=f=>{const L=done.filter(r=>(r.date||'').startsWith(f));let km=0,up=0,t=0;L.forEach(r=>{const A=r.act;km+=A?A.dist/1000:+r.km||0;up+=A?A.up:+r.up||0;t+=A?A.moving:hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)*3600});return {n:L.length,km,up,t}};
+  const sum=f=>{const L=done.filter(r=>(r.date||'').startsWith(f));let km=0,up=0,t=0;L.forEach(r=>{const A=r.act;km+=A?A.dist/1000:+r.km||0;up+=A?actUp(A):+r.up||0;t+=A?A.moving:hours((+r.km||0)*1000,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)*3600});return {n:L.length,km,up,t}};
   const line=(lab,o)=>`<div><b>${lab}</b> · ${o.n} ${o.n===1?'salida':'salidas'} · ${nf(o.km,0)} km · ↑${Math.round(o.up).toLocaleString('es-CL')} m · ${fmtDur(o.t)}</div>`;
   return `<li class="sum">${line('Este mes',sum(ym))}${line('Este año',sum(y))}</li>`;
 }

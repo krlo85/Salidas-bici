@@ -7,7 +7,8 @@
    · distancia: act.dist (la del equipo o la de la grabación). La serie de puntos (rideS con la distancia total) se escala a ella;
    · tiempo en movimiento y total: act.moving y act.elapsed (los de la grabación o del equipo);
    · desnivel +: act.up, con su origen (upSrc): 'equipo' (FIT), 'barómetro' (umbral 0,4 m), 'gps' (gpsGain, grabación del teléfono),
-     'calculado' (gpsGain, importación sin barómetro) o 'strava';
+     'calculado' (gpsGain, importación sin barómetro) o 'strava'. Los dos de GPS pasan a 'terreno' cuando ya se tiene la altura del
+     modelo de terreno (elevation/terrain.js);
    · desnivel −: el del mismo origen guardado en act.dn (importaciones nuevas) o, para el GPS, gpsGain de la misma serie; si el origen no
      lo trae (Strava, importaciones anteriores), se deduce: subida − (altura final − altura inicial) y queda marcado dnSrc='derivado'.
    Nada de esto modifica la salida guardada: es cálculo con caché (MET_V en la clave). */
@@ -17,6 +18,7 @@ function rideMetrics(r){const A=r&&r.done&&r.act;if(!A)return null;const P=A.pts
   let el=+A.elapsed||0;if(!el&&P.length>1&&P[0][3]&&P[P.length-1][3])el=P[P.length-1][3]-P[0][3];
   const S=P.length>1?rideS(P):null,dist=+A.dist>0?+A.dist:(S?S[S.length-1].d:0);
   const upSrc=A.upSrc||(A.src==='strava'?'strava':'gps');let up=A.up!=null?+A.up:null,dn=null,dnSrc=null;
+  if(terrOf(P)){const g=gpsGain(P);if(g){const o={dist,moving:+A.moving||0,elapsed:Math.max(el,+A.moving||0),up:Math.round(g.up),dn:Math.round(g.dn),upSrc:'terreno',dnSrc:'terreno'};metC.set(k,o);return o}}
   if(A.dn!=null){dn=+A.dn;dnSrc=A.dnSrc||upSrc}
   else if(upSrc==='gps'||upSrc==='calculado'){const g=P.length>2?gpsGain(P):null;if(g){if(up==null)up=Math.round(g.up);dn=g.dn;dnSrc=upSrc}}
   if(up==null){const g=P.length>2?gpsGain(P):null;up=g?g.up:0}

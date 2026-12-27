@@ -32,7 +32,7 @@ function clDetect(S,meas,r){const E=S.filter(p=>p.e!=null);if(E.length<3)return 
 let CLC={},clLoaded=false,clSaveT=null;
 async function clLoad(){if(clLoaded)return;let st={};try{st=(useIDB&&await IDB.get('subidas'))||{}}catch(e){}CLC={...st,...CLC};clLoaded=true}
 const clSave=()=>{clearTimeout(clSaveT);clSaveT=setTimeout(()=>{if(useIDB)IDB.set('subidas',CLC).catch(()=>{})},800)};
-function clForRide(r){const n=r.act&&r.act.pts?r.act.pts.length+':'+Math.round(r.act.dist||0):(r.samples||[]).length+':'+Math.round((+r.km||0)*1000),k=clSig(),c=CLC[r.id];
+function clForRide(r){const n=r.act&&r.act.pts?r.act.pts.length+':'+Math.round(r.act.dist||0)+(terrOf(r.act.pts)?':T':''):(r.samples||[]).length+':'+Math.round((+r.km||0)*1000),k=clSig(),c=CLC[r.id];
   if(c&&c.sig===k&&c.n===n)return c.cl;const {S,meas}=clSeries(r),cl=clDetect(S,meas,r);if(r.done){CLC[r.id]={sig:k,n,cl};clSave()}return cl}
 /* todas las subidas de las salidas hechas, en tandas para no trabar la pantalla */
 async function clAll(onProg){await clLoad();const R=load().filter(r=>r.done&&r.act&&r.act.pts&&r.act.pts.length>2),out=[];
@@ -54,13 +54,13 @@ async function clNamesFor(list,redraw){const AB=(list||[]).filter(c=>c.a&&c.b).m
 const clKm=c=>'km '+nf(c.s/1000,1);
 /* ---- ficha de una subida ---- */
 let clCur=null,clMap=null,clLy=null;
-function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;const cl=list||clForRide(r),c=cl[i];if(!c)return;clCur={rid,i,cl};
+function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;const cl=list||clForRide(r),c=cl[i];if(!c)return;clCur={rid,i,cl};terrFix(r);
   const {S}=clSeries(r),E=S.filter(p=>p.e!=null),seg=E.filter(p=>p.d>=c.s-1&&p.d<=c.e+1),d0=seg.length?seg[0].d:0,S2=seg.map(p=>({...p,d:p.d-d0}));
   const same=c.meas?clSameIn(c,rid):[];
   const k2=(l,v,t)=>`<div${t?` title="${esc(t)}"`:''}><small>${l}</small><b>${v}</b></div>`,na='<span class="clna">sin datos</span>';
   $('#clT').textContent=clNm(c)||`Subida ${c.n} de ${cl.length}`;$('#clS').textContent=`${clNm(c)?`Subida ${c.n} de ${cl.length} · `:''}${r.name} · ${clKm(c)}`;
   clNamesFor(cl,()=>{if(clCur&&clCur.rid===rid&&clCur.i===i&&!$('#clT').closest('[hidden]'))clOpen(rid,i,list)});
-  $('#clB').innerHTML=`<div class="clhd"><span class="clchip" style="background:${CL_C[c.k]}">${CL_N[c.k]}</span><small>Índice ${nf(c.I,1)} · ${c.meas?'tiempos medidos':'tiempos estimados con tu ritmo'}</small></div>
+  $('#clB').innerHTML=`<div class="clhd"><span class="clchip" style="background:${CL_C[c.k]}">${CL_N[c.k]}</span><small>Índice ${nf(c.I,1)} · ${c.meas?'tiempos medidos':'tiempos estimados con tu ritmo'}${terrGps(r)?terrOf(r.act.pts)?' · altura del terreno':' · altura del GPS, aproximada':''}</small></div>
     <div class="clmap" id="clMap"></div>
     <div class="ch rvch"><div class="chh"><b>Perfil</b><small></small></div><div class="fig2"><svg data-k="e" id="clPr"></svg></div></div>
     <div class="kpis clk">${k2('Distancia',fmtKm(c.len))}${k2('Desnivel',Math.round(c.gain)+' m')}${k2('Pendiente media',nf(c.avg,1)+' %')}${k2('Pendiente máx.',Math.round(c.max)+' %','Máxima en tramos de 200–300 m')}${k2('Altura',Math.round(c.e0)+' → '+Math.round(c.e1)+' m')}
