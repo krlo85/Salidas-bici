@@ -5,6 +5,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
 const ok=(c,m)=>{if(!c)throw new Error('Falla: '+m);console.log('✓',m)};
 try{
+await p.route(/open-meteo/,r=>r.abort());/* con la altura real del terreno la subida simulada no existe */
 await p.addInitScript(()=>{localStorage.setItem('salidas-bici-tema','claro');localStorage.setItem('salidas-bici-perfil',JSON.stringify({hrMax:190,hrRest:50,age:0,kg:0,hrSet:true,ftp:0}))});
 await p.goto('http://localhost:8765/_test.html');await p.waitForTimeout(1000);
 await p.evaluate(async()=>{const pts=[];let la=-33.40,e=600,t=Date.parse('2026-12-01T12:00:00Z')/1000;

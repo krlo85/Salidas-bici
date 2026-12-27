@@ -35,8 +35,10 @@ async function syPool(list,fn){let i=0,err=null;const w=async()=>{while(!err&&i<
 let syLast=null;/* resumen de la última sincronización: {up, down, del, conf} */
 /* sincroniza; el token ya está listo (gdBackup). Lanza si falla la conexión: lo ya hecho queda anotado y se sigue la próxima vez */
 async function syRun(manual){if(!syOn()||!useIDB||storeDeg)return null;
-  const L=new Map(),my=new Map();for(const r of load()){my.set(r.id,r);L.set(r.id,syHash(r))}
-  const B={...(await IDB.get(SY_BASE)||{})},D=new Set(syDels()),{m:R,dup}=await syRemote(),P=syPlan(L,R,B,D),S={up:0,down:0,del:0,conf:0};
+  /* salidas y borrados se leen en el mismo instante, antes de cualquier espera: si se borraba una entremedio, quedaba «igual en ambos
+     lados», se olvidaba el borrado y la salida volvía a aparecer (2026-12-27) */
+  const D=new Set(syDels()),L=new Map(),my=new Map();for(const r of load()){my.set(r.id,r);L.set(r.id,syHash(r))}
+  const B={...(await IDB.get(SY_BASE)||{})},{m:R,dup}=await syRemote(),P=syPlan(L,R,B,D),S={up:0,down:0,del:0,conf:0};
   /* una ruta abierta para editar no se cambia por debajo */
   const free=id=>id!==editId;P.down=P.down.filter(free);P.delHere=P.delHere.filter(free);P.both=P.both.filter(free);
   /* freno: muchos borrados de golpe que llegan de otro equipo se confirman */

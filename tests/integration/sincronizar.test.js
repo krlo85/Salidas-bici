@@ -31,8 +31,13 @@ module.exports=[
    const q=await two(p,[ride('a'),ride('b')]);await del(p,'a');await mod(q,'a',{name:'Editada'});await sync(q);await sync(p);t.eq((await get(p))[0],'a:Editada',0,'gana la edición');
    await del(p,'b');await sync(p);await sync(q);t.eq((await get(q)).length,1,0,'b borrada');await E(p,r=>__t.storeNow([...__t.load(),r]),ride('b'));await sync(p);await sync(q);t.eq((await get(q)).length,2,0,'b revive');await q.__c.close()}},
  {name:'sincronizar: muchos borrados de golpe quedan en espera hasta confirmarlos',setup,run:async(p,t)=>{
-   const L=[...'abcdefgh'].map(x=>ride(x)),q=await two(p,L);for(const x of 'abcdef')await del(p,x);await sync(p);await sync(q);t.eq((await get(q)).length,8,0,'en espera');
+   const L=[...'abcdefgh'].map(x=>ride(x)),q=await two(p,L);/* que ya haya pasado la revisión automática de los 6 s: si cae entre dos borrados, llegan por partes y no hay freno */await wait(p,6500);for(const x of 'abcdef')await del(p,x);await sync(p);await sync(q);t.eq((await get(q)).length,8,0,'en espera');
    await E(q,()=>__t.gdBackup(true));t.eq((await get(q)).length,2,0,'con confirmación sí');await q.__c.close()}},
+ {name:'sincronizar: una salida borrada justo cuando empieza la sincronización no vuelve a aparecer',setup,run:async(p,t)=>{
+   await set(p,[ride('a'),ride('b')]);await con(p);await sync(p);
+   const hit=await E(p,async()=>{while(__t.gd.busy)await new Promise(r=>setTimeout(r,50));const g=__t.IDB.get;let hit=0;
+     __t.IDB.get=async function(k){const v=await g.call(this,k);if(k==='sync:base'&&!hit){hit=1;await __t.delRide('a')}return v};try{await __t.gdBackup(false)}finally{__t.IDB.get=g}return hit});
+   t.eq(hit,1,0,'se borró a la mitad');await sync(p);t.eq(await get(p),['b:Salida b'],0,'sigue borrada');t.eq(nube(p).filter(f=>f.name.endsWith('~1.json')).length,1,0,'borrado enviado')}},
  {name:'sincronizar: corte de red a la mitad no pierde nada y se completa después',setup,run:async(p,t)=>{
    await set(p,[ride('a')]);await con(p);await set(p,[...'abcdefg'].map(x=>ride(x)));p.__d.failAfter=5;await sync(p);t.ok(nube(p).length<7,'quedó a medias: '+nube(p).length);p.__d.failAfter=null;await sync(p);
    t.eq([nube(p).length,(await get(p)).length],[7,7],0,'completo y sin duplicados')}},

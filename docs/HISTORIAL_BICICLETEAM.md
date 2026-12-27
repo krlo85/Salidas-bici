@@ -9,6 +9,13 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-27 — Una salida borrada podía volver a aparecer con Drive (rama `claude/great-rubin-pbr6mu`, sin publicar)
+- **Hallazgo** (falla de «Calidad» en el PR #40): si se borraba una salida justo al empezar una sincronización, `syRun` leía las salidas antes
+  del borrado y la lista de borrados después; la daba por igual en ambos lados, olvidaba el borrado y la siguiente sincronización la traía de
+  vuelta. **Corrección** (`js/backup/sync.js`): las dos listas se leen en el mismo instante. Sin cambios de datos.
+- **Pruebas**: caso nuevo en `sincronizar.test.js` (falla con el código anterior); el de «muchos borrados» espera a que pase la revisión
+  automática. `rvinfo` fallaba cuando Open-Meteo respondía: las pruebas ya no le piden la altura a internet. Falta probar en el teléfono.
+
 ### 2026-12-27 — ROADMAP dividido y lectura por tramos (rama `claude/great-rubin-pbr6mu`, sin publicar)
 - **Pedido del usuario**: gastar menos tokens por sesión. Los cambios (§4) y las pruebas (§5) pasan del ROADMAP a este archivo, sin
   borrar registros. También los que estaban por error dentro de §9 («Reglas importantes»), ahora en «Registros que estaban en §9».
