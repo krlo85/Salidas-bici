@@ -83,7 +83,7 @@ Todas las anteriores, salvo el mapa «Oscuro», quitado a pedido del usuario. El
 Sin cambios en el formato de las salidas ni en el historial. **El GPS no se duplicó**: la precisión llega por el mismo `onPos`.
 
 ## 8. Pruebas
-Ver `docs/ROADMAP_BICICLETEAM.md` (2026-12-20, Módulo 4). Tipos:
+Ver `docs/HISTORIAL_BICICLETEAM.md` (2026-12-20, Módulo 4). Tipos:
 - **Navegador (Chromium + Playwright)**, con teselas simuladas porque este entorno no llega a los servidores de mapas, y GPS
   simulado (`watchPosition` reemplazado): `tests/e2e/map4.js` en claro y oscuro + validación completa.
 - **Simulador Android**: no disponible en este entorno.

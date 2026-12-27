@@ -16,7 +16,7 @@ Una APK **no** está validada solo porque compiló (nivel 4). En el roadmap: «P
 ## Antes de subir a `main`
 1. `git status` limpio salvo los cambios previstos; revisar `git diff`.
 2. `bash tests/run.sh` sin fallas (integridad, sintaxis, armado, unitarias, integración, GPS simulado, regresión).
-3. Actualizar `docs/ROADMAP_BICICLETEAM.md` (estado, cambios, pruebas).
+3. Actualizar `docs/ROADMAP_BICICLETEAM.md` (estado) y `docs/HISTORIAL_BICICLETEAM.md` (cambios, pruebas).
 4. Subir la rama `claude/<tema>` y luego `main` (avance directo, sin forzar).
 
 ## Después de publicar

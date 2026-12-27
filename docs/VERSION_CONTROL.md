@@ -12,7 +12,7 @@
 3. `bash tests/run.sh` antes de pasar a `main`.
 4. Subir la rama: `git push -u origin claude/<tema>`.
 5. Publicar (con autorización del usuario): `git push origin HEAD:main` **solo si es avance directo** (`git merge-base --is-ancestor origin/main HEAD`).
-6. Registrar en `docs/ROADMAP_BICICLETEAM.md`.
+6. Registrar en `docs/HISTORIAL_BICICLETEAM.md` (y en `docs/ROADMAP_BICICLETEAM.md` si cambia un estado o una decisión).
 
 ## Consultar y comparar
 - Qué cambió en una versión: `git log --oneline app-v61..app-v62`, `git diff --stat app-v61 app-v62`.

@@ -75,5 +75,5 @@ Las líneas citadas pueden moverse: buscar por el nombre de la función.
 1. Traer `main` a la rama antes de empezar (hay otras sesiones trabajando).
 2. Programar reutilizando lo de «Ya existe» y agregar una prueba que recorra botones visibles.
 3. `node tools/validate.js --rapido` más las regresiones de la pantalla tocada; validación completa para los módulos 3 a 6.
-4. Registrar en `ROADMAP_BICICLETEAM.md`, actualizar esta lista y abrir un PR en borrador.
+4. Registrar en `HISTORIAL_BICICLETEAM.md`, actualizar el estado en `ROADMAP_BICICLETEAM.md`, actualizar esta lista y abrir un PR en borrador.
 5. No marcar «Validado» sin la prueba del usuario en su teléfono.

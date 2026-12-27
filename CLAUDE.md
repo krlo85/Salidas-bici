@@ -3,8 +3,11 @@
 App de ciclismo (web + Android con Capacitor). El usuario escribe en español: responder en español, claro y breve.
 
 ## Antes de trabajar
-1. Leer `docs/ROADMAP_BICICLETEAM.md` (estado de módulos, decisiones, historial y pendientes) y, según el tema,
+1. Leer `docs/ROADMAP_BICICLETEAM.md` (estado de módulos, decisiones y pendientes) y, según el tema,
    `docs/ARCHITECTURE.md`, `docs/MODULES.md`, `docs/TESTING.md`, `docs/RELEASE_CHECKLIST.md`.
+   El historial de cambios y pruebas está en `docs/HISTORIAL_BICICLETEAM.md`: no leerlo entero, buscar el tema con `grep -n`.
+   Archivos de más de 30 KB (`nav.js`, `features.css`, `index.html`, etc.): buscar primero con `grep -n` y leer solo el tramo
+   necesario; enteros solo si la tarea de verdad lo exige. Antes de editar, leer completa la función que se cambia y buscar quién la usa.
 2. No reconstruir la app, no eliminar funciones, no duplicar cálculos (usar las fuentes únicas de `docs/MODULES.md`).
 3. No marcar nada como «Validado» sin prueba del usuario en su teléfono.
 
@@ -32,6 +35,7 @@ App de ciclismo (web + Android con Capacitor). El usuario escribe en español: r
 - Editar documentos con el editor de archivos (no `sed` de reemplazo) y revisar `git diff` antes de cada commit y push.
 - Trabajar en una rama `claude/<tema>`; pasar a `main` solo por avance directo. Nunca `--force`, `reset --hard` ni borrar ramas sin autorización.
 - Después de publicar, revisar los workflows «Calidad», «Publicar en GitHub Pages» y «App Android» e informar el resultado.
-- Registrar cada cambio en `docs/ROADMAP_BICICLETEAM.md`.
+- Registrar cada cambio al comienzo de §4 en `docs/HISTORIAL_BICICLETEAM.md` y, si cambia el estado de un módulo, una decisión o un
+  pendiente, actualizar también `docs/ROADMAP_BICICLETEAM.md`.
 - Al usuario: link del APK `https://github.com/krlo85/Salidas-bici/releases/latest/download/BiciCleteam.apk`,
   qué cambió, qué se probó y qué no (Android real siempre pendiente).

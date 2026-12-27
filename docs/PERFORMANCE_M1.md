@@ -99,7 +99,7 @@ IndexedDB a través de `perfActs` (solo salidas hechas, sin duplicados, sin plan
 y no aparecen las tarjetas nuevas.
 
 ## Fase 5 · Pruebas
-Ver la sección de pruebas en `docs/ROADMAP_BICICLETEAM.md` (2026-12-20) y `docs/QUALITY_REPORT.md`.
+Ver la sección de pruebas en `docs/HISTORIAL_BICICLETEAM.md` (2026-12-20) y `docs/QUALITY_REPORT.md`.
 - Unitarias nuevas (`tests/unit/calculos.test.js`): tendencia (sube, baja, estable, sin datos, nulos), evolución anual (años sin
   salidas, comparación a la misma fecha), indicadores de 12 semanas (volumen, regularidad, racha, sin datos suficientes).
 - Regresión nueva `tests/e2e/perf2.js` (claro y oscuro, camino real Salidas → Rendimiento): indicadores, tabla anual y gráfico, tabla de
