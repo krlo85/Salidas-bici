@@ -3,10 +3,11 @@
    · INDEPENDIENTE de los sensores (js/sensors/ble.js): otra conexión, otra cola y otros listeners. No toca sens, BT ni bleInit.
    · Cola propia: una operación GATT a la vez (DV.cfg.maxOps), con tiempo límite y reintentos solo en lecturas.
    · Una sola conexión con el BSC200 (DV_MAXCONN). Nunca se fuerza la desconexión de otra app.
+   · El BSC200 se SUELTA al terminar (DV.cfg.release): si BiciCleteam lo retiene, iGPSPORT Ride pierde su conexión. Cada acción lo vuelve a tomar sola (dvEnsure).
    · Estado en 'salidas-bici-dispositivos' (entra solo en el respaldo): dispositivo, ajustes, registro, transferencias y actividades ya revisadas (acts).
    · Las actividades descargadas entran por importActs (mismo motor que los archivos FIT): sin duplicados, con el FIT original guardado. */
 const DVK='salidas-bici-dispositivos',DV_MAXCONN=1,DV_TO=8000,DV_DLTO=20000,DV_TRIES=3;
-let DV={dev:null,cfg:{reconnect:true,notify:true,auto:true,fmt:'fit',maxOps:1},log:[],xf:[],acts:{},lastSync:0};
+let DV={dev:null,cfg:{reconnect:true,notify:true,auto:true,release:true,fmt:'fit',maxOps:1},log:[],xf:[],acts:{},lastSync:0};
 try{const v=JSON.parse(localStorage.getItem(DVK)||'null');if(v)DV={...DV,...v,cfg:{...DV.cfg,...(v.cfg||{})},acts:v.acts||{}}}catch(e){}
 const dvSave=()=>{DV.log=DV.log.slice(0,80);DV.xf=DV.xf.slice(0,40);try{localStorage.setItem(DVK,JSON.stringify(DV))}catch(e){}};
 /* estado en memoria (no se guarda): idle · buscando · detectado · conectando · conectado · sincronizando · ok · error */
@@ -19,7 +20,7 @@ const dvToHex=b=>Array.from(b,x=>(x<16?'0':'')+x.toString(16)).join('');
 /* ---------- transportes ---------- */
 const DV_SVCS=Object.values(BSC_G).map(g=>g.svc);
 function dvCapT(){const B=NP.BluetoothLe,L={};let ini=null;
-  return {kind:'BLE (Android)',
+  return {kind:'BLE (Android)',known:()=>true,/* se puede volver a conectar por su id, sin elegirlo otra vez */
     init:()=>ini||(ini=B.initialize({androidNeverForLocation:true}).catch(e=>{ini=null;throw e})),
     /* sin filtro de nombre: no se sabe aún cómo se anuncia el BSC200 real («BSC200…» u otro prefijo); el nombre elegido se valida con bscIs200 */
     pick:async()=>{const d=await B.requestDevice({optionalServices:[...DV_SVCS,BSC_STD.bat[0],BSC_STD.fw[0]]});return {id:d.deviceId,name:d.name||''}},
@@ -34,7 +35,7 @@ function dvCapT(){const B=NP.BluetoothLe,L={};let ini=null;
     close:async id=>{Object.keys(L).forEach(k=>{try{L[k].remove()}catch(e){}delete L[k]});try{await B.disconnect({deviceId:id})}catch(e){}}}}
 function dvWebT(){let dev=null,srv=null;const C={},H={};
   const ch=async(svc,c)=>C[svc+c]||(C[svc+c]=await (await srv.getPrimaryService(svc)).getCharacteristic(c));
-  return {kind:'Web Bluetooth',init:async()=>{},
+  return {kind:'Web Bluetooth',known:id=>!!dev&&dev.id===id,init:async()=>{},
     pick:async()=>{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[...DV_SVCS,'battery_service','device_information']});return {id:dev.id,name:dev.name||''}},
     connect:async(id,onLost)=>{dev.removeEventListener('gattserverdisconnected',H.l||(()=>{}));H.l=()=>onLost();dev.addEventListener('gattserverdisconnected',H.l);srv=await dev.gatt.connect();Object.keys(C).forEach(k=>delete C[k])},
     services:async()=>{const out=[];for(const s of DV_SVCS){try{await srv.getPrimaryService(s);out.push(s)}catch(e){}}return out},
@@ -46,7 +47,7 @@ function dvWebT(){let dev=null,srv=null;const C={},H={};
 function dvTransport(){if(dvT)return dvT;if(CAP&&NP&&NP.BluetoothLe)return dvT=dvCapT();if(navigator.bluetooth)return dvT=dvWebT();return null}
 /* ---------- cola propia de operaciones GATT ---------- */
 let dvQn=0;const dvQw=[];
-function dvQ(fn){return new Promise((ok,ko)=>{const run=async()=>{dvQn++;try{ok(await fn())}catch(e){ko(e)}finally{dvQn--;const n=dvQw.shift();if(n)n()}};
+function dvQ(fn){return new Promise((ok,ko)=>{const run=async()=>{dvQn++;try{ok(await fn())}catch(e){ko(e)}finally{dvQn--;dvRelArm();const n=dvQw.shift();if(n)n()}};
   if(dvQn<Math.max(1,DV.cfg.maxOps|0||1))run();else dvQw.push(run)})}
 const dvWait=(p,ms,msg)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(new Error(msg||'El BSC200 no respondió a tiempo')),ms))]);
 async function dvTry(fn,n){let e;for(let i=0;i<=(n||0);i++){try{return await fn()}catch(x){e=x;if(!dvS.id)break;await new Promise(r=>setTimeout(r,400*(i+1)))}}throw e}
@@ -80,6 +81,22 @@ async function dvInfo(){const t=dvT,id=dvS.id,d=DV.dev;if(!d)return;
   try{const o=await dvAsk('cmd',BSC_M.bat(),BSC_S.FACTORY,BSC_OP.FAC_BAT_GET,5000);const v=BSC_R.bat(o.msg||{});if(v!=null){d.bat=v;d.batT=Date.now()}}catch(e){}
   try{const o=await dvAsk('cmd',BSC_M.sn(),BSC_S.FACTORY,BSC_OP.FAC_SN_GET,5000);const s=BSC_R.sn(o.msg||{});if(s)d.sn=s}catch(e){}
   dvSave();dvRender&&dvRender()}
+/* soltar la conexión: DV_IDLE ms después de la última operación, o apenas se sale de la app, si no hay nada en curso */
+let dvIdle=15000,dvRelT=null,dvRelP=null,dvSkipAuto=false;
+const dvFree=()=>DV.cfg.release&&dvS.id&&!dvS.busy&&!dvQn&&!dvQw.length&&!dvWaiters.length&&!dvDl&&dvS.st!=='conectando';
+function dvRelArm(){clearTimeout(dvRelT);if(DV.cfg.release&&dvS.id)dvRelT=setTimeout(()=>{if(dvFree())dvRelease();else dvRelArm()},dvIdle)}
+function dvRelease(){const id=dvS.id;if(!id)return dvRelP;clearTimeout(dvRelT);dvS.want=false;dvS.id=null;const bad=dvS.st==='error',m=dvS.msg;
+  dvRelP=Promise.resolve(dvT.close(id)).catch(()=>{}).then(()=>{dvRelP=null});
+  if(!bad)dvSet('idle',(m&&m!=='Conectado'?m+' · ':'')+'BSC200 libre para iGPSPORT Ride');dvLog('Conexión liberada para otras apps');return dvRelP}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dvFree())dvRelease()});
+/* conecta si hace falta para una acción: primero con el BSC200 ya conocido, sin volver a elegirlo; si no responde, se elige de la lista */
+let dvEnsP=null;
+function dvEnsure(){if(dvEnsP)return dvEnsP;if(dvS.id)return Promise.resolve(true);
+  return dvEnsP=(async()=>{dvSkipAuto=true;/* la acción pedida no compite con la sincronización automática */
+    const t=dvTransport(),d=DV.dev;
+    if(t&&d&&t.known&&t.known(d.id)){try{await t.init();dvS.name=d.name;await dvOpen(d.id,false);return true}
+      catch(e){dvS.id=null;dvS.want=false;try{await t.close(d.id)}catch(_){}dvLog('Conexión directa: '+(e&&e.message||e),false)}}
+    await dvConnect();return !!dvS.id&&dvS.st==='conectado'})().finally(()=>{dvEnsP=null;dvSkipAuto=false})}
 async function dvConnect(){if(dvS.id&&/conect|sincron/.test(dvS.st))return;const t=dvTransport();
   if(!t)return dvSet('error','Este navegador no permite Bluetooth. Usa la app Android o Chrome.');
   if(DV_MAXCONN<1)return;
@@ -88,15 +105,18 @@ async function dvConnect(){if(dvS.id&&/conect|sincron/.test(dvS.st))return;const
     if(!bscIs200(d.name))throw new Error(`«${d.name||'sin nombre'}» no es un BSC200. Elige el que se llama BSC200 (esta integración solo está hecha para ese modelo).`);
     await dvOpen(d.id,false)}
   catch(e){const m=String(e&&e.message||e||'');dvS.id=null;if(/cancel/i.test(m)){dvSet('idle','');return}dvSet('error',m||'No se pudo conectar');dvLog('Conexión: '+(m||'error'),false)}}
-async function dvOpen(id,re){const t=dvT;dvS.id=id;dvS.want=true;dvSet('conectando',re?'Reconectando con el BSC200…':'Conectando con el BSC200…');
+async function dvOpen(id,re){const t=dvT,skip=dvSkipAuto;if(dvRelP)await dvRelP;dvS.id=id;dvS.want=true;dvSet('conectando',re?'Reconectando con el BSC200…':'Conectando con el BSC200…');
   await dvWait(t.connect(id,()=>dvLost(id)),20000,'El BSC200 no aceptó la conexión. Si iGPSPORT Ride está conectado a él, ciérralo e intenta otra vez.');
   await dvSetup();dvSet('conectado','Conectado');dvLog(re?'Reconectado':'Conectado'+(dvS.name?' a '+dvS.name:''));
   if(t.bonded){const b=await t.bonded(id);if(DV.dev)DV.dev.bonded=b}
-  dvInfo().then(()=>{if(DV.cfg.auto&&dvS.id===id&&!dvS.busy)dvSync(false)})}
-async function dvDisconnect(){const id=dvS.id;dvS.want=false;dvS.id=null;dvS.routes=null;dvS.stop=true;dvWaiters.splice(0).forEach(w=>w.ko(new Error('Desconectado')));dvDlAbort('Desconectado');
+  dvInfo().then(()=>{dvRelArm();if(!skip&&DV.cfg.auto&&dvS.id===id&&!dvS.busy)dvSync(false)})}
+async function dvDisconnect(){const id=dvS.id;clearTimeout(dvRelT);dvS.want=false;dvS.id=null;dvS.routes=null;dvS.stop=true;dvWaiters.splice(0).forEach(w=>w.ko(new Error('Desconectado')));dvDlAbort('Desconectado');
   if(id&&dvT)await dvT.close(id);dvSet('idle','Desconectado');dvLog('Desconectado por el usuario')}
 /* pérdida de la conexión: lo que estaba en curso queda como fallido (se puede reintentar) y se reconecta si está activado */
-async function dvLost(id){if(dvS.id!==id)return;dvS.id=null;dvWaiters.splice(0).forEach(w=>w.ko(new Error('Se perdió la conexión con el BSC200')));dvDlAbort('Se perdió la conexión con el BSC200');const x=DV.xf.find(x=>x.st==='curso');if(x){x.st='error';x.msg='Se cortó la conexión durante el envío';dvSave()}
+async function dvLost(id){if(dvS.id!==id)return;const idle=dvFree();dvS.id=null;clearTimeout(dvRelT);
+  /* se cortó sin nada en curso: probablemente lo tomó iGPSPORT Ride. No se le quita; la próxima acción se conecta sola */
+  if(idle){dvS.want=false;dvSet('idle','El BSC200 se desconectó: se conecta solo al sincronizar o enviar');dvLog('Conexión cortada sin transferencias en curso');return}
+  dvWaiters.splice(0).forEach(w=>w.ko(new Error('Se perdió la conexión con el BSC200')));dvDlAbort('Se perdió la conexión con el BSC200');const x=DV.xf.find(x=>x.st==='curso');if(x){x.st='error';x.msg='Se cortó la conexión durante el envío';dvSave()}
   dvS.busy=null;dvSet('error','Se perdió la conexión con el BSC200');dvLog('Se perdió la conexión',false);
   if(!dvS.want||!DV.cfg.reconnect)return;
   for(let i=1;i<=3;i++){await new Promise(r=>setTimeout(r,2000*Math.pow(2,i-1)));if(!dvS.want||dvS.id)return;try{await dvOpen(id,true);return}catch(e){dvS.id=null}}
@@ -188,4 +208,4 @@ async function dvSync(manual,only){if(!dvS.id){if(manual)toast('Conecta el BSC20
     if(manual||tot.nuevas.length){toast('BSC200: '+m);if(DV.cfg.notify&&tot.nuevas.length)try{vib&&vib([60,60,60])}catch(e){}}
     return tot}
   catch(e){const m='No se pudo sincronizar: '+(e&&e.message||e);dvLog(m,false);dvS.busy=null;if(dvS.id)dvSet('error',m);if(manual)toast(m);return null}
-  finally{dvS.busy=null;dvS.prog=0;dvSave();dvRender&&dvRender()}}
+  finally{dvS.busy=null;dvS.prog=0;dvSave();dvRelArm();dvRender&&dvRender()}}

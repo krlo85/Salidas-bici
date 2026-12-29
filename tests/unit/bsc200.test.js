@@ -6,7 +6,7 @@ const E=(page,fn,arg)=>page.evaluate(fn,arg);
 const {makeFit,EPOCH}=require('../lib/fit-make.js');
 /* BSC200 simulado: une los trozos por canal, responde batería, serie, lista de rutas (en trozos de 20 bytes) y confirma rutas nuevas */
 const mock=p=>E(p,()=>{const M=window.__M={w:[],frames:[],files:[],routes:[{id:11,type:2,name:'Vuelta corta'},{id:12,type:3,name:'Cerro'},{id:13,type:3,name:'Costa'}],max:2,cutAfter:0,writes:0,ids:[],lost:null,cb:{},buf:{},name:'BSC200 4F2A',rejectConnect:0,silent:false,acts:[],gets:[],dlCut:0};
-  __t.DV.cfg.auto=false;/* la sincronización al conectar se prueba aparte */
+  __t.DV.cfg.auto=false;/* la sincronización al conectar se prueba aparte */__t.DV.cfg.release=false;/* soltar al terminar también */
   const G=__t.BSC_G,chanOf=svc=>Object.keys(G).find(k=>G[k].svc===svc),pbEnc=__t.pbEnc,F=__t.bscFrame,pbDec=__t.pbDec;
   const send=(chan,f,n)=>{const cb=M.cb[chan];if(!cb)return;n=n||f.length;for(let i=0;i<f.length;i+=n){const part=f.slice(i,i+n);setTimeout(()=>cb(part),2)}};
   const reply=(chan,f)=>{M.frames.push({chan,f});if(M.silent)return;const o=__t.bscParse(f);
@@ -201,3 +201,29 @@ module.exports.push(
    t.eq([o.f.act,o.f.crs],[null,null],0,'sin carpetas del BSC200');t.ok(/No se encontró la carpeta de actividades/.test(o.msg)&&/DCIM, Music/.test(o.msg),o.msg)}});
 /* lo usa también la prueba de pantalla tests/e2e/bsc200.js */
 module.exports.mock=mock;module.exports.route=route;module.exports.fits=fits;module.exports.putActs=putActs;module.exports.usbMock=usbMock;
+/* pedido del usuario (2026-12-29): al conectar el BSC200 a BiciCleteam, iGPSPORT Ride perdía la conexión */
+const rel=p=>E(p,()=>{__M.closed=0;__M.picks=0;const c=__M.t.close,k=__M.t.pick;__M.t.close=async id=>{__M.closed++;return c(id)};__M.t.pick=()=>{__M.picks++;return k()};__M.t.known=()=>true;__t.DV.cfg.release=true;__t.dvIdle=400});
+const wait=(p,ms)=>p.waitForTimeout(ms);
+module.exports.push(
+ {name:'BSC200: se suelta solo al terminar, y la acción siguiente se conecta sin volver a elegirlo',run:async(p,t)=>{await mock(p);await rel(p);const F=fits();await putActs(p,F.slice(0,2));
+   await E(p,()=>{__t.DV.cfg.auto=true;__t.dvOpenSheet()});await p.click('[data-dv=on]');
+   await p.waitForFunction(()=>__M.closed===1,null,{timeout:15000});
+   const a=await E(p,()=>({id:__t.dvS.id,st:__t.dvS.st,msg:__t.dvS.msg,n:__t.load().filter(r=>r.act).length}));
+   t.eq(a.id,null,0,'suelto');t.eq(a.st,'idle',0,'sin error');t.eq(a.n,2,0,'antes de soltar terminó de sincronizar');t.ok(/libre para iGPSPORT/.test(a.msg),a.msg);
+   await wait(p,2500);t.eq(await E(p,()=>__M.ids.length),1,0,'no lo vuelve a tomar solo');
+   t.ok(await p.isEnabled('[data-dv=list]'),'los botones siguen disponibles');await p.click('[data-dv=list]');
+   await p.waitForFunction(()=>__t.dvS.routes&&__t.dvS.routes.length===3,null,{timeout:8000});t.eq(await E(p,()=>__M.picks),1,0,'sin elegirlo otra vez');
+   await p.waitForFunction(()=>__M.closed===2,null,{timeout:8000});t.eq(await E(p,()=>__M.ids.length),2,0,'se conectó para la acción y lo soltó')}},
+ {name:'BSC200: no se suelta en medio de un envío, aunque se salga de la app; al quedar libre sí',run:async(p,t)=>{await mock(p);await route(p);await rel(p);
+   const r=await E(p,async()=>{const hide=v=>{Object.defineProperty(document,'hidden',{value:v,configurable:true});document.dispatchEvent(new Event('visibilitychange'))};
+     __t.dvIdle=60;const w=__M.t.write;__M.t.write=async(...a)=>{await new Promise(r=>setTimeout(r,90));return w(...a)};
+     await __t.dvConnect();const up=__t.dvSendRoute('R30');for(let i=0;i<200&&!__t.dvS.busy;i++)await new Promise(r=>setTimeout(r,50));hide(true);await up;const mid=__M.files.length,x=__t.DV.xf[0].st;
+     hide(false);await __t.dvEnsure();__t.dvIdle=60000;__t.dvRelArm();for(let i=0;i<100&&!__t.dvFree();i++)await new Promise(r=>setTimeout(r,50));const c0=__M.closed;hide(true);await new Promise(r=>setTimeout(r,30));return {mid,x,d:__M.closed-c0,id:__t.dvS.id}});
+   t.eq(r.mid,1,0,'la ruta llegó entera');t.eq(r.x,'ok',0,'envío completado');t.eq(r.d,1,0,'al salir de la app se suelta de inmediato');t.eq(r.id,null,0,'libre')}},
+ {name:'BSC200: si otra app lo toma sin nada en curso, no se lo quita; con la opción apagada queda como antes',run:async(p,t)=>{await mock(p);await rel(p);
+   const r=await E(p,async()=>{__t.dvIdle=60000;await __t.dvConnect();for(let i=0;i<100&&!(__t.DV.dev.sn&&__t.dvFree());i++)await new Promise(r=>setTimeout(r,50));__M.lost();await new Promise(r=>setTimeout(r,2600));const a={ids:__M.ids.length,st:__t.dvS.st};
+     __t.DV.cfg.release=false;__t.dvIdle=60;await __t.dvConnect();await new Promise(r=>setTimeout(r,800));const b={id:__t.dvS.id};__M.lost();await new Promise(r=>setTimeout(r,2600));return {a,b,ids:__M.ids.length}});
+   t.eq(r.a.ids,1,0,'no reconecta');t.eq(r.a.st,'idle',0,'no lo marca como error');t.eq(r.b.id,'MOCK-1',0,'apagada: sigue conectado');t.eq(r.ids,3,0,'apagada: reconecta')}},
+ {name:'BSC200: si el conocido no responde, deja elegirlo de la lista',run:async(p,t)=>{await mock(p);await rel(p);
+   const r=await E(p,async()=>{__t.DV.dev={id:'VIEJO',name:'BSC200 1'};__M.rejectConnect=1;const ok=await __t.dvEnsure();return {ok,picks:__M.picks,id:__t.dvS.id}});
+   t.ok(r.ok,'conecta');t.eq(r.picks,1,0,'pide elegir una vez');t.eq(r.id,'MOCK-1',0,'el elegido')}});

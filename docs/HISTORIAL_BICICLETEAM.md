@@ -9,6 +9,18 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-29 — BSC200: soltar la conexión al terminar para no quitársela a iGPSPORT Ride (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+- **Informado por el usuario**: al conectar el ciclocomputador a BiciCleteam, la app de iGPSPORT pierde la conexión.
+  **Causa probable**: el BSC200 aceptaría una sola app a la vez (lo normal en Bluetooth LE) y BiciCleteam lo retenía mientras estuviera abierta;
+  además, si se cortaba, lo volvía a tomar hasta 3 veces.
+- **Cambio** (`js/devices/bridge.js`, `bridge-ui.js`): opción «Soltar el BSC200 al terminar», activada por defecto. Se suelta 15 s después de la
+  última operación, o al salir de la app, nunca con una transferencia en curso. Si se corta sin nada en curso, no se reconecta. Sincronizar,
+  ver, enviar, borrar o reintentar conectan solos (`dvEnsure`) con el BSC200 ya conocido, sin elegirlo otra vez.
+- **Límite**: mientras BiciCleteam sincroniza o envía, iGPSPORT Ride puede quedar desconectada. Volver a conectarse depende de esa app.
+- **Sin verificar**: el efecto del comando de vínculo (`BSC_M.bond`) que se envía al conectar; no se cambió. Si iGPSPORT Ride no recupera la
+  conexión después de soltar, es lo siguiente que hay que revisar.
+- **Pruebas**: 4 casos nuevos en `tests/unit/bsc200.test.js`, con un BSC200 simulado. Falta probar con el BSC200 y el teléfono.
+
 ### 2026-12-28 — `CLAUDE.md`: mapa del código y lectura del ROADMAP por partes (rama `claude/claude-md-ahorro-tokens`, publicado con autorización del usuario)
 - **Pedido del usuario**: gastar menos tokens por sesión. `CLAUDE.md` ya no pide leer el ROADMAP entero (35 KB) en cada tarea: se busca el módulo
   y se leen su estado, dependencias y decisiones; entero solo para módulos nuevos o cambios de arquitectura. Se agregan un mapa de
