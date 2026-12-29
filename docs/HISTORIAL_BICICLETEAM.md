@@ -19,7 +19,9 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Límite**: mientras BiciCleteam sincroniza o envía, iGPSPORT Ride puede quedar desconectada. Volver a conectarse depende de esa app.
 - **Sin verificar**: el efecto del comando de vínculo (`BSC_M.bond`) que se envía al conectar; no se cambió. Si iGPSPORT Ride no recupera la
   conexión después de soltar, es lo siguiente que hay que revisar.
-- **Pruebas**: 4 casos nuevos en `tests/unit/bsc200.test.js`, con un BSC200 simulado. Falta probar con el BSC200 y el teléfono.
+- **Pruebas**: 4 casos nuevos en `tests/unit/bsc200.test.js`, con un BSC200 simulado.
+- **Validado por el usuario** en su teléfono con el BSC200 real (2026-12-29, app-v143): conectó, terminó la transferencia y después pudo entrar
+  a la app de iGPSPORT.
 
 ### 2026-12-28 — `CLAUDE.md`: mapa del código y lectura del ROADMAP por partes (rama `claude/claude-md-ahorro-tokens`, publicado con autorización del usuario)
 - **Pedido del usuario**: gastar menos tokens por sesión. `CLAUDE.md` ya no pide leer el ROADMAP entero (35 KB) en cada tarea: se busca el módulo
