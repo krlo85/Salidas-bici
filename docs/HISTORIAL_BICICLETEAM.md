@@ -9,7 +9,7 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2026-12-29 — BSC200: soltar la conexión al terminar para no quitársela a iGPSPORT Ride (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+### 2026-12-29 — BSC200: soltar la conexión al terminar para no quitársela a iGPSPORT Ride (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Informado por el usuario**: al conectar el ciclocomputador a BiciCleteam, la app de iGPSPORT pierde la conexión.
   **Causa probable**: el BSC200 aceptaría una sola app a la vez (lo normal en Bluetooth LE) y BiciCleteam lo retenía mientras estuviera abierta;
   además, si se cortaba, lo volvía a tomar hasta 3 veces.
