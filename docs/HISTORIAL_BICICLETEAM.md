@@ -9,7 +9,7 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2026-12-28 — `CLAUDE.md`: mapa del código y lectura del ROADMAP por partes (rama `claude/claude-md-ahorro-tokens`, sin publicar)
+### 2026-12-28 — `CLAUDE.md`: mapa del código y lectura del ROADMAP por partes (rama `claude/claude-md-ahorro-tokens`, publicado con autorización del usuario)
 - **Pedido del usuario**: gastar menos tokens por sesión. `CLAUDE.md` ya no pide leer el ROADMAP entero (35 KB) en cada tarea: se busca el módulo
   y se leen su estado, dependencias y decisiones; entero solo para módulos nuevos o cambios de arquitectura. Se agregan un mapa de
   archivos por tema y la sección «Gastar menos tokens». Las reglas de código, pruebas y publicación no cambian.
