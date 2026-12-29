@@ -20,7 +20,7 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Sin verificar**: el efecto del comando de vínculo (`BSC_M.bond`) que se envía al conectar; no se cambió. Si iGPSPORT Ride no recupera la
   conexión después de soltar, es lo siguiente que hay que revisar.
 - **Pruebas**: 4 casos nuevos en `tests/unit/bsc200.test.js`, con un BSC200 simulado.
-- **Validado por el usuario** en su teléfono con el BSC200 real (2026-12-29, app-v143): conectó, terminó la transferencia y después pudo entrar
+- **Validado por el usuario** en su teléfono con el BSC200 real (2026-12-29, app-v143): conectó, descargó actividades y después pudo entrar
   a la app de iGPSPORT.
 
 ### 2026-12-28 — `CLAUDE.md`: mapa del código y lectura del ROADMAP por partes (rama `claude/claude-md-ahorro-tokens`, publicado con autorización del usuario)
@@ -54,7 +54,8 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **Límites**: el modelo tiene celdas de 90 m (rampas cortas, puentes y túneles salen suavizados). Las salidas antiguas se corrigen al
   abrirlas. La pendiente en vivo al grabar sin ruta sigue usando la altura del GPS.
 - **Pruebas**: `tests/integration/terreno.test.js`, con el terreno simulado. El arnés ya no pide alturas a internet: en GitHub
-  la app usó Open-Meteo real y cambió el resultado de `metricas.test.js`. Falta validar en el teléfono con esta salida.
+  la app usó Open-Meteo real y cambió el resultado de `metricas.test.js`. **Validado por el usuario** en su teléfono (2026-12-29):
+  la «Salida 27/12» ya no muestra la subida falsa del km 0,3.
 - El usuario grabó esta salida con el teléfono para probar la grabación con la pantalla apagada e informa que funciona (2026-12-27). Duración
   de la prueba sin confirmar.
 
