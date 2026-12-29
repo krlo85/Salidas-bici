@@ -3,13 +3,45 @@
 App de ciclismo (web + Android con Capacitor). El usuario escribe en español: responder en español, claro y breve.
 
 ## Antes de trabajar
-1. Leer `docs/ROADMAP_BICICLETEAM.md` (estado de módulos, decisiones y pendientes) y, según el tema,
-   `docs/ARCHITECTURE.md`, `docs/MODULES.md`, `docs/TESTING.md`, `docs/RELEASE_CHECKLIST.md`.
-   El historial de cambios y pruebas está en `docs/HISTORIAL_BICICLETEAM.md`: no leerlo entero, buscar el tema con `grep -n`.
-   Archivos de más de 30 KB (`nav.js`, `features.css`, `index.html`, etc.): buscar primero con `grep -n` y leer solo el tramo
-   necesario; enteros solo si la tarea de verdad lo exige. Antes de editar, leer completa la función que se cambia y buscar quién la usa.
+1. Ubicar el código con el mapa de abajo e ir directo al archivo. No recorrer el proyecto ni leer documentos enteros «por si acaso».
+   Esta regla reemplaza la indicación del ROADMAP (inicio y §8) de leerlo completo en cada sesión.
+   - `docs/ROADMAP_BICICLETEAM.md`: buscar el módulo con `grep -n` y leer solo su fila de la tabla (§2/§3), sus dependencias (§6) y las
+     decisiones que lo mencionan (§7). Entero solo para un módulo nuevo o un cambio de arquitectura.
+   - `docs/MODULES.md`: `grep -n` del módulo (de qué depende, quién usa sus funciones) y sus «Reglas para agregar o cambiar un módulo».
+   - `docs/HISTORIAL_BICICLETEAM.md` (165 KB): nunca entero; `grep -n` del tema.
+   - `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/RELEASE_CHECKLIST.md`: solo si la tarea toca arquitectura o datos, pruebas o publicación.
+   - Archivos de más de 30 KB (marcados con * en el mapa): `grep -n` primero y leer solo el tramo necesario.
+   - Antes de editar, leer completa la función que se cambia y buscar quién la usa.
 2. No reconstruir la app, no eliminar funciones, no duplicar cálculos (usar las fuentes únicas de `docs/MODULES.md`).
 3. No marcar nada como «Validado» sin prueba del usuario en su teléfono.
+
+## Mapa: dónde está cada cosa (* = más de 30 KB)
+| Tema | Archivos en `js/` |
+|---|---|
+| Navegación, voz, copiloto, energía | `navigation/` (`nav.js`*, `voice.js`, `copilot.js`, `energy.js`, `rec-store.js` = grabación en curso) |
+| Ciclocomputador en pantalla, sensores | `cycling-computer/cc.js`, `sensors/ble.js` |
+| Mapa, rutas, ruta circular | `map/map.js`*, `routing/` (`route.js`, `loop.js`, `way-check.js`, `extras.js`) |
+| Puertos y subidas | `routing/ports.js`, `climbs/` (`route-climbs.js` = en la ruta, `climbs.js`* = análisis) |
+| Altimetría | `elevation/` |
+| Historial y ficha de la salida | `activities/` (`rides.js`*, `timeline.js`, `report.js`, `multichart.js`, `analysis.js`) |
+| Performance, récords, tramos, metas | `statistics/` (`performance.js`*, `metrics.js`, `records.js`, `segments.js`, `goals.js`) |
+| Zonas, carga, comparador | `heart-rate/zones.js`, `training/load.js`, `comparisons/compare.js` |
+| BSC200, iGPSPORT, importar FIT/GPX | `devices/`, `integrations/`, `igpsport-worker/` (en la raíz) |
+| En vivo, grupo, compartir, SOS | `live/live.js`*, `share/share.js`, `emergency/sos.js` |
+| Datos, respaldo, Drive | `database/rides-store.js`, `backup/` (`backup.js`*, `sync.js`) |
+| Brevet | `brevet/` (`brevet.js` = motor, `brevet-ui.js`*) |
+| Inicio, arranque | `ui/home.js`, `core/` |
+
+Estilos: `css/base/` (colores y sistema visual), `css/modules/` (`features.css`*, `rides.css`, `plan.css`…). Pantallas: `index.html`*. Android: `android/`.
+Si se agrega, mueve o borra un módulo, actualizar este mapa.
+
+## Gastar menos tokens
+- Un tema por sesión. Si el usuario pide algo distinto, terminar lo actual y sugerir abrir otra sesión.
+- Comandos con salida larga: mostrar solo errores y resumen (`| tail -n 20`, `git diff --stat` antes del `git diff`).
+- No abrir imágenes de `Referencias_UI/` ni `docs/capturas/` salvo en tareas de diseño, y solo la que corresponda.
+- No volver a leer un archivo ya leído que no cambió, ni repetir una prueba que ya pasó sin cambios de código.
+- Respuesta final breve: qué cambió, qué se probó y qué falta. Sin pegar código salvo que lo pidan.
+- Ahorrar nunca es motivo para saltarse una prueba de la sección «Pruebas» ni la revisión de quién usa una función.
 
 ## Código
 - El código vive en `js/` (módulos por dominio) y `css/`. `index.html` es una plantilla: no abrirla directo para probar.

@@ -9,6 +9,13 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2026-12-28 — `CLAUDE.md`: mapa del código y lectura del ROADMAP por partes (rama `claude/claude-md-ahorro-tokens`, sin publicar)
+- **Pedido del usuario**: gastar menos tokens por sesión. `CLAUDE.md` ya no pide leer el ROADMAP entero (35 KB) en cada tarea: se busca el módulo
+  y se leen su estado, dependencias y decisiones; entero solo para módulos nuevos o cambios de arquitectura. Se agregan un mapa de
+  archivos por tema y la sección «Gastar menos tokens». Las reglas de código, pruebas y publicación no cambian.
+- Solo documentos: la app no cambia. Se comprobó que los archivos `.js` del mapa existen; el ahorro no se ha medido.
+- **Pendiente**: el ROADMAP todavía pide leerse completo (inicio y §8) y su §1 describe la app como un solo `index.html`.
+
 ### 2026-12-27 — Una salida borrada podía volver a aparecer con Drive (rama `claude/great-rubin-pbr6mu`, sin publicar)
 - **Hallazgo** (falla de «Calidad» en el PR #40): si se borraba una salida justo al empezar una sincronización, `syRun` leía las salidas antes
   del borrado y la lista de borrados después; la daba por igual en ambos lados, olvidaba el borrado y la siguiente sincronización la traía de
