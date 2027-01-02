@@ -1,9 +1,12 @@
 package cl.krlo85.salidasbici;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.Build;
+import android.os.PowerManager;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -44,6 +47,26 @@ public class BiciBatteryPlugin extends Plugin {
             int now = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
             if (now != Integer.MIN_VALUE && now != 0) r.put("currentUa", now);
         }
+        call.resolve(r);
+    }
+
+    /** ¿Android puede cortar la grabación con la pantalla apagada? Solo lee el estado; cambiarlo es decisión del usuario en Ajustes. */
+    @PluginMethod
+    public void background(PluginCall call) {
+        Context c = getContext();
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        if (pm == null || am == null) {
+            call.reject("Android no informó el estado de segundo plano");
+            return;
+        }
+        boolean p = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+        int loc = p ? pm.getLocationPowerSaveMode() : PowerManager.LOCATION_MODE_NO_CHANGE;
+        JSObject r = new JSObject();
+        r.put("optimized", !pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        r.put("restricted", p && am.isBackgroundRestricted());
+        r.put("saver", pm.isPowerSaveMode());
+        r.put("gpsOff", loc == PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF || loc == PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF);
         call.resolve(r);
     }
 }

@@ -19,9 +19,9 @@ async function icData(){const out=[],now=Date.now();
   /* audífonos: Android no le informa a la app qué salida de audio está activa */
   out.push({k:'aud',n:'Audífonos',v:'El teléfono no lo informa',s:'la voz sale por donde el teléfono envíe el audio: audífonos Bluetooth si están conectados, si no el altavoz'});
   /* sensores */
-  {const ks=Object.keys(sens.dev),ok=CAP||!!navigator.bluetooth;
-    out.push({k:'sens',n:'Sensores Bluetooth',v:!ok?'No disponible':ks.length?ks.length+(ks.length>1?' conectados':' conectado'):'Ninguno conectado',
-      s:ks.map(k=>BT[k].n+(sv(k)!=null?' transmitiendo':' sin datos recientes')).join(' · ')||'pulso, cadencia y potencia se conectan en «Sensores Bluetooth»'})}
+  {const ks=Object.keys(sens.dev),on=ks.filter(sensOn),ok=CAP||!!navigator.bluetooth;
+    out.push({k:'sens',n:'Sensores Bluetooth',v:!ok?'No disponible':on.length?on.length+(on.length>1?' conectados':' conectado'):ks.length?'Reconectando':'Ninguno conectado',
+      s:ks.map(k=>BT[k].n+(sens.dev[k].off?' reconectando':sv(k)!=null?' transmitiendo':' sin datos recientes')).join(' · ')||'pulso, cadencia y potencia se conectan en «Sensores Bluetooth»'})}
   /* BSC200 */
   {const st=(DV_ST[dvS.st]||[dvS.st])[0],d=DV.dev,b=d&&d.bat!=null?` · batería ${d.bat} %`:'';
     out.push({k:'bsc',n:'Ciclocomputador BSC200',v:st+(dvS.name||d&&d.name?' · '+esc(dvS.name||d.name):''),s:(d?'último uso '+dvAgo(d.lastConn):'nunca conectado')+b+' · graba por su cuenta, no depende del teléfono',bad:dvS.st==='error'})}
@@ -30,6 +30,8 @@ async function icData(){const out=[],now=Date.now();
   /* energía */
   {const md=EN_MODES[enMode()]||EN_MODES.normal,a=enAuto();
     out.push({k:'en',n:'Energía',v:md.n+(batLv!=null?` · batería ${batLv} %`:''),s:a!=null?'autonomía medida '+enH(a):'la autonomía se mide al navegar'})}
+  /* segundo plano (Android) */
+  {const b=await bgState();if(b)out.push({k:'bg',n:'Pantalla apagada',v:b.restricted?'Restringida':b.optimized?'Batería optimizada':'Sin restricciones',s:bgTxt(b),bad:bgBad(b)})}
   /* último error */
   {const e=DV.lastErr;out.push({k:'err',n:'Último error',v:e?dvAgo(e.t):'Ninguno',s:e?esc(e.msg):'sin errores de conexión registrados',bad:!!e&&now-e.t<864e5})}
   return out}

@@ -18,7 +18,7 @@ Orden de carga (el mismo del script original):
  8e. js/devices/usb.js (Device Bridge: BSC200 por cable USB OTG con el complemento nativo BiciUsb; carpeta, actividades y rutas)
  9. js/cycling-computer/cc.js
  9b. js/navigation/rec-store.js (AUD-01: grabación en curso protegida; después de nav y cc)
-10. js/sensors/ble.js
+10. js/sensors/ble.js (sensores: reconexión `sensLost`, sensores guardados `sensMem`/`sensAuto` al empezar la salida; `sensOn(k)` = conectado de verdad)
 11. js/emergency/sos.js
 12. js/navigation/orientation.js
 13. js/activities/analysis.js

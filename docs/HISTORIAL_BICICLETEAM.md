@@ -9,6 +9,16 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2027-01-02 — Etapa A: sensores que se reconectan y se recuerdan; aviso si Android restringe la app (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+- **Antes**: al perder un sensor se intentaba 5 veces y se abandonaba; había que conectarlo a mano en cada apertura. La guía de batería
+  salía una sola vez y no sabía si el teléfono estaba bien configurado.
+- **Sensores** (`js/sensors/ble.js`): se reintenta mientras dure la salida (sin salida, 10 min), cada vez más espaciado. Un aviso al perderlo y uno
+  al recuperarlo. En Android se recuerdan (`salidas-bici-sensores`, fuera del respaldo) y se buscan 5 min al empezar la salida, no al abrir la
+  app. Primero se comprueba que el sensor se anuncie: si otro equipo lo tiene tomado, no se intenta quitárselo. «Desconectar» u «Olvidar» lo borran.
+- **Batería** (`BiciBatteryPlugin.background`, `nav.js`): lee si Android restringe la app o si el ahorro de energía apaga el GPS. La guía muestra el
+  estado real y vuelve a salir al empezar una salida solo en esos casos. También en «Integración y copiloto». Sin permisos nuevos.
+- **Pruebas**: `tests/integration/sensores.test.js` con sensores simulados; el complemento compila contra el SDK 35. Falta el teléfono real.
+
 ### 2027-01-02 — Performance Upgrade 2027, fase 1: auditoría y plan (solo documentos)
 - Informe en `docs/PERFORMANCE_UPGRADE_2027.md`. Sin cambios de código. Plan aprobado por el usuario el 2027-01-02, empezando por la etapa A.
 

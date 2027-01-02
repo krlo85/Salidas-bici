@@ -119,6 +119,6 @@ function hzLive(){if(!nav)return;const h=sv('hr'),z=hrZone(h),now=Date.now(),A=h
   const fire=(k,txt,gap)=>{if(hzSt.at[k]&&now-hzSt.at[k]<gap)return;hzSt.at[k]=now;toast(txt);const n=$('#navTop');if(n){n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}if(A.sound){cue('off')}};
   if(A.max>0&&hrValid(h)&&h>A.max){on=true;fire('max',`Pulso ${h} ppm: sobre tu límite de ${A.max}`,12e4)}
   if(A.hiZ>0&&z!=null&&z+1>=A.hiZ){if(!hzSt.hiT)hzSt.hiT=now;if(now-hzSt.hiT>=A.hiMin*6e4){on=true;fire('hi',`Llevas ${Math.round((now-hzSt.hiT)/6e4)} min en Z${z+1}: considera bajar la intensidad`,6e5)}}else hzSt.hiT=0;
-  if(A.lost&&sens.dev&&sens.dev.hr){if(h==null){if(!hzSt.lostT)hzSt.lostT=now;if(now-hzSt.lostT>=2e4)fire('lost','Se perdió la lectura del pulsómetro',12e4)}else hzSt.lostT=0}
+  if(A.lost&&sens.dev&&sens.dev.hr){if(h==null){if(!hzSt.lostT)hzSt.lostT=now;/* con la conexión cortada avisa una vez; ya se está reconectando */if(now-hzSt.lostT>=2e4&&!(sens.dev.hr.off&&hzSt.at.lost>hzSt.lostT))fire('lost','Se perdió la lectura del pulsómetro',12e4)}else hzSt.lostT=0}
   hzSt.on=on}
 

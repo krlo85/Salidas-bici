@@ -30,7 +30,7 @@ Ya hay una fuente única para cada cosa: `nav.rec` en vivo y `rideS`/`grade.js`/
 | # | Prioridad | Problema | Dónde |
 |---|---|---|---|
 | P1 | Alta | Un sensor que se pierde se reintenta 5 veces (unos 30 s más lo que tarde cada intento) y luego se abandona: hay que volver a conectarlo a mano. Al abrir la app tampoco se recuerda el sensor | `js/sensors/ble.js` (`bleLost`) |
-| P2 | Alta | La app no revisa si Android le restringe la batería. Algunos fabricantes cortan el GPS con la pantalla apagada aunque haya servicio en primer plano | `android/native/`, `nav.js` |
+| P2 | Alta | La app muestra una guía la primera vez, pero no revisa si Android le restringe la batería. Algunos fabricantes cortan el GPS con la pantalla apagada aunque haya servicio en primer plano | `android/native/`, `nav.js` |
 | P3 | Media | Dos escalas de color de pendiente: 3/6/9 % al navegar y 2/5/8/12 % en el análisis. La misma cuesta puede verse de distinto color | `GC` en `core/app.js`, `alK` en `elevation/profile.js` |
 | P4 | Media | La rueda de los sensores de velocidad se ignora: en túneles o sin GPS no hay velocidad | `parseBT` en `ble.js` |
 | P5 | Baja | `nav.js`, `performance.js` y `climbs.js` superan los 50 KB. Se dividen solo si un cambio lo necesita | `js/` |
@@ -39,7 +39,7 @@ Ya hay una fuente única para cada cosa: `nav.rec` en vivo y `rideS`/`grade.js`/
 
 | Etapa | Qué incluye | Archivos |
 |---|---|---|
-| A. Estabilidad | P1: reconexión mientras dure la salida y sensores recordados. P2: aviso y acceso al ajuste de batería de Android | `ble.js`, `nav.js`, complemento Android de batería |
+| A. Estabilidad (programada 2027-01-02, falta validar en el teléfono) | P1: reconexión mientras dure la salida y sensores recordados. P2: aviso y acceso al ajuste de batería de Android | `ble.js`, `nav.js`, complemento Android de batería |
 | B. Panel en vivo | Gráficos de velocidad, pulso, cadencia y altura de los últimos minutos; regularidad. Solo con datos reales | `cc.js`, `css/modules/` |
 | C. Navegación | Avisos que faltan y frecuencia de avisos | `nav.js`, `copilot.js`, `voice.js` |
 | D. Ascensos | P3: escala 0–3–6–9–12 % en toda la app; tramo más duro; comparación en vivo con tu mejor subida | `grade.js`, `profile.js`, `nav.js`, `climbs.js` |

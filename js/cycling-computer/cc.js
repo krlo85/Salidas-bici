@@ -35,7 +35,7 @@ function ccTick(){if(!nav||$('#cc').hidden)return;const r=nav.rec,now=Date.now()
   else if(age>15){gp.textContent='Sin GPS';gp.className='ccgps x';msg.hidden=false;msg.textContent=`Sin señal GPS hace ${Math.round(age)} s: la distancia se retoma cuando vuelva`}
   else{gp.textContent='GPS';gp.className='ccgps';msg.hidden=true}
   ccSubs();ccProUpd();if(typeof brCcTick==='function')brCcTick();
-  {const sn=['hr','cad','pw'].filter(k=>sens.dev&&sens.dev[k]).map(k=>({hr:'FC',cad:'Cad.',pw:'Pot.'})[k]);if(!gp.classList.contains('x')&&!gp.classList.contains('w')&&sn.length)gp.textContent='GPS • '+sn.join(' • ')}
+  {const sn=['hr','cad','pw'].filter(sensOn).map(k=>({hr:'FC',cad:'Cad.',pw:'Pot.'})[k]);if(!gp.classList.contains('x')&&!gp.classList.contains('w')&&sn.length)gp.textContent='GPS • '+sn.join(' • ')}
   $('#ccBat').textContent=batLv!=null?'🔋 '+batLv+' %':'';const d=new Date();$('#ccClk').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
   /* alertas visuales (vibración corta, como máximo una por minuto cada una) */
   const al=(k,on,txt)=>{const t=$('#ccG').querySelector(`.cct[data-k="${k}"]`);if(t)t.classList.toggle('alrt',on);if(on&&(!ccAl[k]||now-ccAl[k]>60000)){ccAl[k]=now;vib([120,80,120]);toast(txt)}};

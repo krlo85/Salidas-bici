@@ -81,7 +81,7 @@ function startNav(forceFree){
   if(CAP){nav.bgwP=NP.BackgroundGeolocation.addWatcher({backgroundTitle:'BiciCleteam',backgroundMessage:'Navegando y grabando tu salida',requestPermissions:true,stale:false,distanceFilter:0},
     (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED')toast('Sin permiso de ubicación: actívalo en Ajustes → Apps → BiciCleteam → Permisos');return}if(loc)onPos(loc.latitude,loc.longitude,loc.speed,loc.bearing,false,loc.altitude,loc.accuracy)}).catch(()=>toast('No se pudo iniciar el GPS'))}
   else if('geolocation' in navigator){try{nav.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.speed,p.coords.heading,false,p.coords.altitude,p.coords.accuracy),()=>{if(nav&&!nav.sim&&!nav.last)toast('Sin señal GPS: revisa que la ubicación esté activada')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}catch(e){}}
-  audioOn();dayMap(true);wake();updNav();batTip();mapProfUpd();drawClimbHL();if(ccCfg.auto)setTimeout(ccOpen,150);setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
+  audioOn();dayMap(true);wake();updNav();batCheck();sensAuto();mapProfUpd();drawClimbHL();if(ccCfg.auto)setTimeout(ccOpen,150);setTimeout(()=>{if(!nav)return;rotSetup(headUp());placeNorth();if(nav.last||!nav.free)followTo(nav.last?nav.last.p:[track[0][0],track[0][1]],true)},90);
 }
 /* de día, el mapa oscuro (invertido) se leía mal a pleno sol. Desde 2026-12-20 no hay mapa oscuro: esto queda solo por compatibilidad */
 let mapBefore=null;
@@ -94,7 +94,17 @@ function dayMap_(on){
 function planLayers(on){[routeG,arrowG,climbHL,waterLayer,tripLayer].forEach(l=>on?l.addTo(map):l.remove());markers.forEach(m=>on?m.addTo(map):m.remove())}
 /* aviso de batería: en Android, la primera vez que se graba (y desde Ajustes); abre los ajustes de la app con el plugin de GPS */
 const BATK='salidas-bici-aviso-bateria';
-function batTip(force){if(!CAP&&!force)return;try{if(!force&&localStorage.getItem(BATK)==='1')return;localStorage.setItem(BATK,'1')}catch(e){}$('#mBat').hidden=false}
+function batTip(force){if(!CAP&&!force)return;try{if(!force&&localStorage.getItem(BATK)==='1')return;localStorage.setItem(BATK,'1')}catch(e){}$('#mBat').hidden=false;batSt()}
+/* estado real que informa Android (complemento BiciBattery): {restricted, optimized, saver, gpsOff} o null si no lo informa */
+async function bgState(){try{if(!CAP||!NP.BiciBattery)return null;const b=await NP.BiciBattery.background();return b&&b.optimized!=null?b:null}catch(e){return null}}
+const bgBad=b=>!!(b.restricted||b.saver&&b.gpsOff);
+function bgTxt(b){return b.restricted?'Android tiene restringida la app: la grabación se puede cortar. Cambia Batería a «Sin restricciones»'
+  :b.saver&&b.gpsOff?'El ahorro de energía del teléfono apaga el GPS con la pantalla apagada: desactívalo para grabar'
+  :b.optimized?'Android puede limitar la app: para salidas largas elige «Sin restricciones»':'La batería está bien configurada para grabar'}
+async function batSt(){const el=$('#batSt');if(!el)return;const b=await bgState();el.hidden=!b;if(b){el.textContent='Ahora: '+bgTxt(b)+'.';el.classList.toggle('bad',bgBad(b))}}
+/* al empezar una salida: la primera vez muestra la guía; después solo si Android realmente va a cortar la grabación */
+async function batCheck(){if(!CAP)return;batTip();const b=await bgState();if(b&&bgBad(b)&&nav&&!nav.sim&&$('#mBat').hidden)batTip(true)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#mBat').hidden)batSt()});
 $('#batOk').onclick=()=>{$('#mBat').hidden=true};$('#batTipB').onclick=()=>batTip(true);
 $('#batOpen').onclick=()=>{$('#mBat').hidden=true;try{NP&&NP.BackgroundGeolocation&&NP.BackgroundGeolocation.openSettings()}catch(e){toast('Abre Ajustes → Apps → BiciCleteam')}};
 function stopNav(){

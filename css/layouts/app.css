@@ -155,7 +155,8 @@ body.saver .navbot{background:#111;color:#eee;box-shadow:none}body.saver .navbot
 .navbot .sos{background:#c62828;border-color:#c62828;color:#fff}
 button.alt{border-color:var(--pri-bg);color:var(--pri);background:transparent}
 .hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hold::after{content:"";position:absolute;inset:0;background:#fff5;transform:scaleX(0);transform-origin:left;transition:transform .15s}.hold.holding::after{transform:scaleX(1);transition:transform 1.2s linear}
-.sens{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sens small{display:block;color:var(--mute);font-size:13px}.sens button{min-height:48px;font-size:14px}
+.batst{margin:0 0 10px;font-weight:600}.batst.bad{color:var(--st-bad)}
+.sens>div{flex:1;min-width:0}.sens{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sens small{display:block;color:var(--mute);font-size:13px}.sens button{min-height:48px;font-size:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;margin-top:8px;padding:0 14px;text-align:center}
 .btn.pri{background:#25a244;border-color:#25a244;color:#fff}.btn.red{background:#c62828;border-color:#c62828;color:#fff}.btn[hidden]{display:none}
 .sheet{position:fixed;inset:0;z-index:2500;background:var(--bg);overflow-y:auto}.sheet[hidden]{display:none}
