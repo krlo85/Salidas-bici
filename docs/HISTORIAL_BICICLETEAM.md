@@ -21,6 +21,7 @@ de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 - **No cambia**: desnivel, alturas, subidas detectadas ni datos guardados. Las subidas guardadas se recalculan (CL_V 5).
   Los tiempos estimados pueden variar un poco, porque usan las pendientes nuevas.
 - **Pruebas**: `tests/integration/pendientes.test.js`. Falta validar en el teléfono.
+- **Prueba corregida**: `decoupling.test.js` fallaba desde el 1 de enero, también con el código publicado: usaba salidas de diciembre y el período «Año».
 
 ### 2026-12-29 — BSC200: soltar la conexión al terminar para no quitársela a iGPSPORT Ride (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Informado por el usuario**: al conectar el ciclocomputador a BiciCleteam, la app de iGPSPORT pierde la conexión.

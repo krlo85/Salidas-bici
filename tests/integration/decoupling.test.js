@@ -28,7 +28,7 @@ module.exports=[
    await p.click('#dcH [data-dc=c]');await p.waitForTimeout(150);t.ok((await p.textContent('#pkS')).includes('Salida c'),'pasa a otra');await p.click('#pkB .pri[data-tl]');await p.waitForTimeout(500);
    t.eq(await p.textContent('#rvT'),'Salida c');t.ok(await E(p,()=>!!document.elementFromPoint(195,600).closest('#rv')),'la salida a la vista');
    await E(p,()=>__t.viewRide('x'));await p.waitForTimeout(300);t.ok(/40 minutos/.test(await p.textContent('#rvs-hr')),'corta: dice por qué');await p.click('#rvBack');
-   await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(200);if(!await p.isVisible('.psec[data-psec=hr]'))await p.click('#bPerf');await p.click('[data-pp=all]').catch(()=>{});await p.waitForTimeout(200);
+   await p.click('.bnav [data-tab=mine]');await p.waitForTimeout(200);if(!await p.isVisible('.psec[data-psec=hr]'))await p.click('#bPerf');await p.click('[data-pf=all]');/* todo el período: con el predeterminado (el año) fallaba al cambiar de año */await p.waitForTimeout(200);
    await p.click('.psec[data-psec=hr] > summary');await p.waitForFunction(()=>document.querySelectorAll('#pDC li').length>=4);t.ok(/Con potencia/.test(await p.textContent('#pDC'))&&/Con velocidad en plano/.test(await p.textContent('#pDC')),'separadas');t.eq(await p.locator('#dcGv svg').count(),1);
    await p.locator('#pDC').scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'desacople-perf.png'});await p.click('#pDC [data-dc=a]');t.ok(await p.isVisible('#pkw'))}},
 ];
