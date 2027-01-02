@@ -33,7 +33,7 @@ async function pick(p,c){await p.tap('#bLayers');await p.waitForTimeout(250);awa
 /* 1. ruta con superficie, altura y pronóstico: cada modo colorea, cierra el panel y deja la leyenda a la vista */
 {const {p,ctx}=await page(b);
   let s=await pick(p,'pend'),c=await cols(p);
-  ok(!s.open,'Pendiente: el panel se cierra y deja ver la ruta');ok(s.vis&&/Pendiente/.test(s.leg)&&/9 % o más/.test(s.leg),'Pendiente: leyenda sobre el mapa');
+  ok(!s.open,'Pendiente: el panel se cierra y deja ver la ruta');ok(s.vis&&/Pendiente/.test(s.leg)&&['bajada','0–3 %','3–6 %','6–9 %','9–12 %','> 12 %'].every(x=>s.leg.includes(x)),'Pendiente: leyenda sobre el mapa');
   ok(c.includes('#2f9e5b')&&c.includes('#d7263d'),'Pendiente: tramo plano verde y subida roja ('+c.join(' ')+')');
   ok(s.pressed==='pend'&&s.bg===s.acc&&s.fg==='rgb(255, 255, 255)','botón elegido con el color de acento y texto blanco tras tocarlo ('+s.bg+')');
   await p.screenshot({path:OUT+'colorear-pend.png'});

@@ -33,5 +33,10 @@ const SPORTS={
  mtb:{n:'MTB',v:13,m:2,cl:500,p:['mtb','trekking']}};
 const SURF={asf:{n:'Asfalto',c:'#4a5561'},ado:{n:'Adoquín',c:'#9c7a63'},rip:{n:'Ripio / grava',c:'#d1a85a'},tie:{n:'Tierra',c:'#8b5a2b'},sd:{n:'Sin dato',c:'#bcc3c9'}};
 const WAY={cic:{n:'Ciclovía',c:'#2f9e5b'},calle:{n:'Calle',c:'#7b8a99'},ppal:{n:'Calle principal',c:'#e0a100'},carr:{n:'Carretera',c:'#d7263d'},hue:{n:'Camino rural',c:'#a87b3f'},sen:{n:'Sendero',c:'#5d8a3a'},otro:{n:'Otro',c:'#bcc3c9'}};
-const GC=g=>g<3?'#2f9e5b':g<6?'#d9a400':g<9?'#ef7d1a':'#d7263d';
+/* ESCALA ÚNICA de colores de pendiente para toda la app (colores aprobados por el usuario, 2027-01-02): [nombre, rango, color]. Nadie más
+   define cortes ni colores de pendiente. Entre −0,5 % y 0 % cuenta como suave: es el margen de error de la altura */
+const GR_CL=[['Bajada','< 0 %','#3f8fd6'],['Suave','0–3 %','#2f9e5b'],['Moderada','3–6 %','#d9a400'],['Exigente','6–9 %','#ef7d1a'],['Dura','9–12 %','#d7263d'],['Muy exigente','> 12 %','#8e2bb8']];
+const grK=g=>g<-.5?0:g<3?1:g<6?2:g<9?3:g<=12?4:5,GC=g=>GR_CL[grK(g)][2];
+/* para cifras sobre fondo oscuro: el rojo y el morado se aclaran para que se lean al sol */
+const GCt=g=>['','','','','#ff5d6c','#cf8cf2'][grK(g)]||GC(g);
 

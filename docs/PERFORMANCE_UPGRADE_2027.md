@@ -42,7 +42,7 @@ Ya hay una fuente única para cada cosa: `nav.rec` en vivo y `rideS`/`grade.js`/
 | A. Estabilidad (programada 2027-01-02, falta validar en el teléfono) | P1: reconexión mientras dure la salida y sensores recordados. P2: aviso y acceso al ajuste de batería de Android | `ble.js`, `nav.js`, complemento Android de batería |
 | ~~B. Panel en vivo~~ (descartada por el usuario el 2027-01-02: la pantalla ya muestra suficientes datos) | Gráficos de velocidad, pulso, cadencia y altura de los últimos minutos; regularidad. Solo con datos reales | `cc.js`, `css/modules/` |
 | C. Navegación (programada 2027-01-02, falta validar en el teléfono) | Avisos que faltan y frecuencia de avisos | `nav.js`, `copilot.js`, `voice.js` |
-| D. Ascensos | P3: escala 0–3–6–9–12 % en toda la app; tramo más duro; comparación en vivo con tu mejor subida | `grade.js`, `profile.js`, `nav.js`, `climbs.js` |
+| D. Ascensos (programada 2027-01-02, falta validar en el teléfono) | P3: escala 0–3–6–9–12 % en toda la app; tramo más duro; comparación en vivo con tu mejor subida | `grade.js`, `profile.js`, `nav.js`, `climbs.js` |
 | E. Estadísticas | «Hoy», comparación por sectores, ritmo de la salida | `performance.js`, `compare.js` |
 
 P4 (velocidad por rueda) queda como opcional: necesita el perímetro de la rueda y toca la distancia grabada.

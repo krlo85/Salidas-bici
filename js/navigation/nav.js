@@ -175,7 +175,7 @@ function checkAlerts(){
       else if(!f.b&&to<=300){f.a=f.b=1;alertNav(`En ${kmV(to)} empieza ${vName(c)}: ${kmV(c.len)} al ${pcV(c.avg)} por ciento, ${Math.round(c.gain)} metros de desnivel`,'climb',{ev:'climbSoon',c,i,to})}
     }else if(d<c.e){
       const left=c.e-d,lk=Math.ceil(left/1000);
-      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;f.t0=Date.now();const rc=climbRec(c);alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima${rc.best?'. Tu récord aquí: '+durV(rc.best):''}`,'climb',{ev:'climbStart',c,i,left,best:rc.best||null})}
+      if(!f.st){f.st=f.a=f.b=1;f.lk=lk;f.t0=d-c.s<=100?Date.now():null;/* entrando a media subida el tiempo no sirve para el récord */const rc=climbRec(c);alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima${rc.best?'. Tu récord aquí: '+durV(rc.best):''}`,'climb',{ev:'climbStart',c,i,left,best:rc.best||null})}
       else if(cproOn()&&(()=>{const sg=c.segs||(c.segs=climbSegs(c)),k=Math.floor((d-c.s)/SEG);if(f.sk==null)f.sk=0;if(k>f.sk&&sg[k]&&left>300){f.sk=k;const g0=sg[k-1].g,g1=sg[k].g;if(Math.abs(g1-g0)>=2||g1>=8){navBus.emit('climbSeg',{c,i,g0,g1,left});say(`Próximos 500 metros al ${Math.round(g1)} por ciento`);return true}}return false})()){}
       else if(lk<f.lk&&left>400){f.lk=lk;navBus.emit('climbKm',{c,i,left,km:lk,g:gradeAt(d)});say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAt(d))} por ciento`)}
       else if(!f.h&&left<=400){f.h=1;f.lk=0;navBus.emit('climbLast',{c,i,left});say('Últimos 400 metros de subida')}
@@ -191,18 +191,22 @@ const SEG=500;
 const cproOn=()=>{try{return localStorage.getItem('salidas-bici-cpro')!=='0'}catch(e){return true}};
 /* pendiente de cada tramo redondeada, para que el color calce con la cifra que se muestra */
 function climbSegs(c,seg=SEG){const o=[];for(let a=c.s;a<c.e-1;a+=seg){const b=Math.min(c.e,a+seg);o.push({a,b,g:Math.round(grSeg(a,b))})}return o}
+/* en vivo contra tu mejor marca en esta misma subida; nada en la simulación, sin récord o si no partiste desde abajo */
+function cpGap(c,d){const f=nav.flags[climbs.indexOf(c)];if(nav.sim||!f||!f.t0||d-c.s<100)return '';const t=(Date.now()-f.t0)/1000,g=climbGap(climbRec(c),(d-c.s)/c.len,t);if(g==null)return '';
+  const s=Math.round(Math.abs(g));return `<span class="cpgap ${s<3?'':g>0?'ok':'bad'}">${s<3?'Igual que tu récord':`${mmss(s)} ${g>0?'adelante':'atrás'} de tu récord`} (${mmss(climbRec(c).best)})</span>`}
 function updClimbPro(d,cur,nx){
   const el=$('#cPro'),c=cur||(nx&&nx.s-d<=500?nx:null),show=!!c&&cproOn()&&nav.cproHide!==(c&&c.s)&&nav.off<3;
   el.hidden=!show;document.body.classList.toggle('cpro-on',show);if(!show)return;
-  const segs=c.segs||(c.segs=climbSegs(c)),inC=d>=c.s,k=inC?Math.min(segs.length-1,Math.floor((d-c.s)/SEG)):-1,sg=segs[Math.max(0,k)],nxs=segs[k+1];
+  const segs=c.segs||(c.segs=climbSegs(c)),inC=d>=c.s,k=inC?Math.min(segs.length-1,Math.floor((d-c.s)/SEG)):-1,sg=segs[Math.max(0,k)],nxs=segs[k+1],hd=hardSeg(c,segs);
   $('#cpN').textContent=cName(c);$('#cpS').textContent=inC?`${fmtKm(c.len)} al ${nf(c.avg,1)} % · máx. ${Math.round(c.max)} %`:`Empieza en ${fmtKm(c.s-d)}`;
-  const gE=$('#cpG');gE.textContent=Math.round(sg.g)+' %';gE.style.color=GC(sg.g);
-  $('#cpNx').innerHTML=inC?(nxs?`Siguientes 500 m: <b style="color:${GC(nxs.g)}">${Math.round(nxs.g)} %</b>`:'Último tramo: ¡ya llegas a la cima!'):`Primer tramo: <b style="color:${GC(segs[0].g)}">${Math.round(segs[0].g)} %</b>`;
+  const gE=$('#cpG');gE.textContent=Math.round(sg.g)+' %';gE.style.color=GCt(sg.g);
+  $('#cpNx').innerHTML=inC?(nxs?`Siguientes 500 m: <b style="color:${GCt(nxs.g)}">${Math.round(nxs.g)} %</b>${hd&&hd.a>d&&hd!==nxs?` · más duro en ${fmtKm(hd.a-d)}: <b style="color:${GCt(hd.g)}">${hd.g} %</b>`:''}`:'Último tramo: ¡ya llegas a la cima!')+cpGap(c,d):`Primer tramo: <b style="color:${GCt(segs[0].g)}">${Math.round(segs[0].g)} %</b>${hd&&hd!==segs[0]?` · el más duro: <b style="color:${GCt(hd.g)}">${hd.g} %</b>`:''}`;
   const key=c.s+'|'+Math.round(d/10);if(key===nav.cproK)return;nav.cproK=key;
   const s=$('#cpSvg'),W=s.clientWidth||340,H=s.clientHeight||84,lo=eAtD(c.s)-5,hi=c.top+12,x=v=>(v-c.s)/(c.e-c.s)*W,y=v=>14+(H-30)*(1-(v-lo)/Math.max(1,hi-lo));
   let o='';segs.forEach(q=>{const n=8,pts=[];for(let i=0;i<=n;i++){const dd=q.a+(q.b-q.a)*i/n;pts.push(x(dd).toFixed(1)+','+y(eAtD(dd)).toFixed(1))}
     o+=`<path d="M${pts.join('L')}L${x(q.b).toFixed(1)},${H-14}L${x(q.a).toFixed(1)},${H-14}Z" fill="${GC(q.g)}" stroke="#0b0d10" stroke-width="1" shape-rendering="crispEdges"/>`;
     if(x(q.b)-x(q.a)>22)o+=`<text paint-order="stroke" stroke="#0b0d10" stroke-width="3" x="${((x(q.a)+x(q.b))/2).toFixed(1)}" y="${(y(eAtD((q.a+q.b)/2))-6).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${Math.round(q.g)}</text>`});
+  if(hd)o+=`<rect class="hard" x="${(x(hd.a)+1).toFixed(1)}" y="1" width="${(x(hd.b)-x(hd.a)-2).toFixed(1)}" height="${H-15}" rx="3" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>`;
   for(let km=1;km*1000<c.len;km++)o+=`<text x="${x(c.s+km*1000).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="11" fill="#dfe3e8">${km}</text>`;
   if(inC){const px=x(d);o+=`<line x1="${px}" x2="${px}" y1="0" y2="${H-14}" stroke="#fff" stroke-width="2"/><circle cx="${px}" cy="${y(eAtD(d))}" r="6" fill="#fff" stroke="#1a73e8" stroke-width="3"/>`}
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
@@ -419,7 +423,7 @@ const FIELDS={
   v:{n:'Velocidad',f:()=>{const v=spdNow();return v==null?'–':`${Math.round(uSpd(v))}<small>${uSU()}</small>`}},
   done:{n:'Recorrido',f:()=>uDst(nav.free?nav.rec.dist:nav.d)},
   left:{n:'Faltan',f:()=>nav.free?'–':fmtKm(Math.max(0,nav.cum[nav.cum.length-1]-nav.d))},
-  g:{n:'Pendiente',f:()=>nav.g==null?'–':Math.round(nav.g)+' %',c:()=>nav.g!=null&&nav.g>=3?GC(nav.g):''},
+  g:{n:'Pendiente',f:()=>nav.g==null?'–':Math.round(nav.g)+' %',c:()=>nav.g!=null&&nav.g>=3?GCt(nav.g):''},
   t:{n:'Tiempo',f:()=>clockDur(nav.rec.moving)+(nav.rec.paused&&nav.rec.pts.length?'<small>pausa</small>':'')},
   avg:{n:'Promedio',f:()=>nav.rec.moving>20?`${nf(uSpd(nav.rec.dist/nav.rec.moving),1)}<small>${uSU()}</small>`:'–'},
   up:{n:'Subida hecha',f:()=>uAlt(nav.rec.up)},

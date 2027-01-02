@@ -29,15 +29,18 @@ Pantalla de análisis del desnivel de una salida grabada o de una ruta planifica
 
 | Categoría | Pendiente | Color |
 |---|---|---|
-| Descenso | < 0 % (bajo −0,5 %) | azul |
-| Plano o falso plano | 0 – 2 % | gris |
-| Suave | 2 – 5 % | verde |
-| Moderada | 5 – 8 % | amarillo |
-| Exigente | 8 – 12 % | naranjo |
-| Muy exigente | > 12 % | rojo |
+| Bajada | < 0 % (bajo −0,5 %) | azul |
+| Suave (incluye el plano) | 0 – 3 % | verde |
+| Moderada | 3 – 6 % | amarillo |
+| Exigente | 6 – 9 % | naranjo |
+| Dura | 9 – 12 % | rojo |
+| Muy exigente | > 12 % | morado |
 
-Entre −0,5 % y 0 % se cuenta como plano: es el margen de error de la altura, y sin ese margen un plano
-con ruido sale como «descenso» a pedazos.
+Es la escala única de toda la app (`GR_CL` en `js/core/app.js`, colores aprobados por el usuario el 2027-01-02): mapa,
+perfil, subidas, navegación, historial, análisis e imagen para compartir. Nadie más define cortes ni colores de pendiente.
+
+Entre −0,5 % y 0 % se cuenta como suave: es el margen de error de la altura, y sin ese margen un plano
+con ruido sale como «bajada» a pedazos.
 
 ## Algoritmos
 
@@ -119,5 +122,4 @@ se recalculan.
 
 - Las alturas de una salida dependen del GPS o barómetro del equipo; las de una ruta, del modelo de terreno.
 - Rampas de menos de 300 m salen suavizadas; las de menos de 200 m no crean un tramo propio.
-- Las categorías de este módulo (6, según el pedido) son distintas de los colores del mapa de
-  Planificar y de la navegación (`GC`: < 3, 3–6, 6–9, > 9 %), que no se cambiaron.
+- Un plano y una subida de hasta 3 % comparten categoría («Suave»): la cifra de la pendiente los distingue.
