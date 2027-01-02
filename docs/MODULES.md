@@ -37,6 +37,7 @@ Orden de carga (el mismo del script original):
     (más abajo, después de bridge-ui.js) js/navigation/integration.js: «Integración y copiloto» en Ajustes; solo lee estados (nav, sens, DV, energía, voz)
 18. js/share/share.js
 19. js/activities/fly3d.js
+19b. js/activities/fly-video.js (video MP4 del vuelo 3D y `shareFile`; usa `flyDraw` de fly3d y `vendor/mp4-muxer`)
 20. js/activities/photos.js
 21. js/live/live.js
 22. js/heart-rate/zones.js

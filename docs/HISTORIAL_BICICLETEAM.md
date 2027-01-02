@@ -9,6 +9,20 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2027-01-02 — Performance Upgrade 2027, fase 1: auditoría y plan (solo documentos)
+- Informe en `docs/PERFORMANCE_UPGRADE_2027.md`. Sin cambios de código; espera la aprobación del usuario para empezar por la etapa A.
+
+### 2027-01-02 — Video del vuelo 3D: MP4 que abre en el teléfono y cámara fluida (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+- **Informado por el usuario**: el video creado desde una salida no se reproduce en su teléfono y la imagen no es fluida; pide algo como Strava o Komoot.
+- **Causa probable**: se grababa la pantalla con `MediaRecorder`. Según el teléfono salía WebM o un MP4 por trozos, que muchos reproductores no abren, y
+  se perdían cuadros cuando el teléfono iba lento. La cámara corregía el rumbo en cada cuadro y acercaba o frenaba de forma desigual.
+- **Cambio**: módulo nuevo `js/activities/fly-video.js`. El video se arma cuadro a cuadro (WebCodecs, H.264, 720 × 1280, 30 por segundo) y se guarda como MP4 normal
+  (`vendor/mp4-muxer` 5.2.2, MIT). Al terminar se ve en la app, con «Compartir» y «Guardar». El archivo se escribe por partes. Se puede cancelar.
+  En `fly3d.js` la cámara se calcula entera antes de empezar: velocidad constante, curvas y altura suavizadas, comienzo y final con toda la ruta y los totales.
+  Altura, velocidad y pendiente salen de `rideS`/`gradeAtS`, como en la ficha. El texto de una salida ya no usa el desnivel de la ruta abierta en el plan.
+- **Límite**: crear el video puede tardar más que su duración, según el teléfono. Sin H.264 en el teléfono, avisa en vez de entregar un archivo que no abre.
+- **Pruebas**: `tests/integration/video.test.js`; archivo revisado con ffprobe. Falta probar en el teléfono.
+
 ### 2027-01-02 — Drive: el freno de borrados masivos también cuenta los que llegan por partes (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Cómo apareció**: «Calidad» de `main` (app-v144) falló una vez en «muchos borrados de golpe quedan en espera», con código que no toca Drive.
 - **Causa**: el freno (más de 5 borrados y más del 30 % de las salidas) miraba cada sincronización por separado. En dos tandas (4 y 2 de 8) ninguna

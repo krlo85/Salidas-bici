@@ -51,7 +51,9 @@ body.viewer .side,body.viewer .bnav,body.viewer .tools,body.viewer .lbtn,body.vi
 #flyMap,#flyCv{position:absolute;left:0;top:0;width:720px;height:1280px}#flyCv{z-index:2}
 #flyMsg{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;background:#0b0d10e6;border:1px solid #2a303a;color:#fff;padding:14px 22px;border-radius:16px;font-size:28px;white-space:nowrap}
 .flybar{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:4;padding:0 12px}.flybar button{min-height:48px}
-.fly.rec .flybar #flyPlay,.fly.rec .flybar #flyX{visibility:hidden}.fly.rec #flyRec{background:#d7263d;border-color:#d7263d;color:#fff}
+.fly.rec .flybar #flyPlay{display:none}.fvout{position:absolute;inset:0;z-index:6;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}.fvout[hidden]{display:none}
+.fvout video{flex:1;min-height:0;max-width:100%;border-radius:14px;background:#0b0d10}.fvout p{margin:0;color:#c9d0d6;font-size:14px}.fvbar{display:flex;gap:8px;width:100%;max-width:480px}.fvbar button{flex:1;min-height:48px}
+.fly.rec #flyRec{background:#d7263d;border-color:#d7263d;color:#fff}
 .cardimg{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:14px;border:1px solid #2a303a;margin-top:6px}
 #shWa{background:#25d366;border-color:#25d366;color:#0b0d10}.bnav b{color:var(--on-pri)}
 .col span{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}.col.ok svg{fill:var(--ok)}

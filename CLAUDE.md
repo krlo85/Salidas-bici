@@ -23,7 +23,7 @@ App de ciclismo (web + Android con Capacitor). El usuario escribe en español: r
 | Mapa, rutas, ruta circular | `map/map.js`*, `routing/` (`route.js`, `loop.js`, `way-check.js`, `extras.js`) |
 | Puertos y subidas | `routing/ports.js`, `climbs/` (`route-climbs.js` = en la ruta, `climbs.js`* = análisis) |
 | Altimetría, pendientes | `elevation/` (`grade.js` = criterio único de pendientes, `profile.js`, `terrain.js`) |
-| Historial y ficha de la salida | `activities/` (`rides.js`*, `timeline.js`, `report.js`, `multichart.js`, `analysis.js`) |
+| Historial y ficha de la salida | `activities/` (`rides.js`*, `timeline.js`, `report.js`, `multichart.js`, `analysis.js`; vuelo 3D y video: `fly3d.js`, `fly-video.js`) |
 | Performance, récords, tramos, metas | `statistics/` (`performance.js`*, `metrics.js`, `records.js`, `segments.js`, `goals.js`) |
 | Zonas, carga, comparador | `heart-rate/zones.js`, `training/load.js`, `comparisons/compare.js` |
 | BSC200, iGPSPORT, importar FIT/GPX | `devices/`, `integrations/`, `igpsport-worker/` (en la raíz) |

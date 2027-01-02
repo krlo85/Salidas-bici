@@ -43,7 +43,7 @@ compilación) que también se distribuye como app Android mediante Capacitor.
 |---|---|
 | Interfaz y lógica | HTML5, CSS, JavaScript (ES2020+), sin framework |
 | Mapas 2D | Leaflet (`vendor/leaflet`), teselas OpenStreetMap con caché propia (`CachedTiles`) |
-| Vista 3D / video | MapLibre GL (`vendor/maplibre`), carga diferida |
+| Vista 3D / video | MapLibre GL (`vendor/maplibre`) y mp4-muxer (`vendor/mp4-muxer`), carga diferida; video con WebCodecs (H.264) |
 | App Android | Capacitor (`android/package.json`, `android/capacitor.config.json`, `android/patch.py`) |
 | Sensores | Web Bluetooth (pulsómetro, cadencia, potencia) |
 | Integración continua | GitHub Actions (`.github/workflows/pages.yml`, `android.yml`) |

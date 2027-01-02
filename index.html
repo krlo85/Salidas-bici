@@ -264,7 +264,7 @@
   <button id="shCopy" style="width:100%;margin-top:8px">Copiar link</button>
   <button id="shMore" style="width:100%;margin-top:8px">Más opciones…</button>
   <button id="shClose" style="width:100%;margin-top:8px">Cerrar</button></div></div>
-<div class="fly" id="fly" hidden><div class="flystage" id="flyStage"><div id="flyMap"></div><canvas id="flyCv" aria-label="Vuelo 3D de la ruta"></canvas><p id="flyMsg" hidden></p></div><div class="flybar"><button id="flyPlay" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Reproducir</button><button class="pri" id="flyRec" disabled><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Grabar video</button><button id="flyX" aria-label="Cerrar el vuelo 3D"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
+<div class="fly" id="fly" hidden><div class="flystage" id="flyStage"><div id="flyMap"></div><canvas id="flyCv" aria-label="Vuelo 3D de la ruta"></canvas><p id="flyMsg" hidden></p></div><div class="fvout" id="fvOut" hidden><video id="fvVid" controls playsinline loop muted></video><p id="fvInfo"></p><div class="fvbar"><button class="pri" id="fvShare">Compartir</button><button id="fvSave">Guardar</button><button id="fvBack">Volver</button></div></div><div class="flybar"><button id="flyPlay" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Reproducir</button><button class="pri" id="flyRec" disabled><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Crear video</button><button id="flyX" aria-label="Cerrar el vuelo 3D"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
 <div class="modal" id="mPhoto" hidden><div class="box"><img id="phImg" class="cardimg" alt="Foto de la ruta"><p class="note" id="phTxt" style="margin:8px 0"></p><div class="row"><button id="phDel">Borrar foto</button><button class="pri" id="phClose">Cerrar</button></div></div></div>
 <div class="modal" id="mLive" hidden><div class="box lvbox"><div class="lvh"><h3><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg> Compartir mi ubicación</h3><button id="lvCfgB" class="lvgear" aria-label="Privacidad y batería"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
 <div class="lvst off" id="lvSt"><i></i><div><b id="lvStT">No estás compartiendo</b><small id="lvStat"></small></div><button id="lvPause" hidden>Pausar</button></div>
@@ -352,6 +352,7 @@
 <script src="js/navigation/voice.js?v=__APPV__"></script>
 <script src="js/share/share.js?v=__APPV__"></script>
 <script src="js/activities/fly3d.js?v=__APPV__"></script>
+<script src="js/activities/fly-video.js?v=__APPV__"></script>
 <script src="js/activities/photos.js?v=__APPV__"></script>
 <script src="js/live/live.js?v=__APPV__"></script>
 <script src="js/heart-rate/zones.js?v=__APPV__"></script>
