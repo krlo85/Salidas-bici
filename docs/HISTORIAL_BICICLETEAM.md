@@ -10,9 +10,9 @@ Registro desde la creación de este documento. Los cambios anteriores están en 
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
 ### 2027-01-02 — Performance Upgrade 2027, fase 1: auditoría y plan (solo documentos)
-- Informe en `docs/PERFORMANCE_UPGRADE_2027.md`. Sin cambios de código; espera la aprobación del usuario para empezar por la etapa A.
+- Informe en `docs/PERFORMANCE_UPGRADE_2027.md`. Sin cambios de código. Plan aprobado por el usuario el 2027-01-02, empezando por la etapa A.
 
-### 2027-01-02 — Video del vuelo 3D: MP4 que abre en el teléfono y cámara fluida (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+### 2027-01-02 — Video del vuelo 3D: MP4 que abre en el teléfono y cámara fluida (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Informado por el usuario**: el video creado desde una salida no se reproduce en su teléfono y la imagen no es fluida; pide algo como Strava o Komoot.
 - **Causa probable**: se grababa la pantalla con `MediaRecorder`. Según el teléfono salía WebM o un MP4 por trozos, que muchos reproductores no abren, y
   se perdían cuadros cuando el teléfono iba lento. La cámara corregía el rumbo en cada cuadro y acercaba o frenaba de forma desigual.

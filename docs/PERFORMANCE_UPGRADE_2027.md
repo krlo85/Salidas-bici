@@ -1,7 +1,7 @@
 # Performance Upgrade 2027 — Fase 1: auditoría y plan (2027-01-02)
 
 Pedido del usuario: mejorar rendimiento, navegación, ascensos y estadísticas sobre lo que ya existe, por fases.
-**Esta fase no cambia código.** La fase 3 empieza cuando el usuario apruebe este plan.
+**Esta fase no cambió código.** Plan aprobado por el usuario el 2027-01-02, empezando por la etapa A.
 
 ## 1. Arquitectura actual
 
