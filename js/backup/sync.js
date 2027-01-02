@@ -10,6 +10,8 @@
 const SY_BASE='sync:base',SY_PRE='salida~';
 const syOn=()=>gdOn()&&gdGet('-sync')!=='0';
 const syDels=()=>{try{const a=JSON.parse(gdGet('-borrar')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+/* borrados que llegaron de otro equipo y se aplicaron aquí sin preguntar en las últimas 24 h: [[id, cuándo]] (para el freno) */
+const SY_DIA=864e5,syRec=()=>{try{const a=JSON.parse(gdGet('-llegaron')||'[]');return Array.isArray(a)?a.filter(x=>Array.isArray(x)&&Math.abs(Date.now()-x[1])<SY_DIA):[]}catch(e){return []}};
 /* registro de un borrado confirmado */
 function gdDel(id){if(!gdOn())return;const a=syDels();if(!a.includes(id)){a.push(id);gdSet('-borrar',JSON.stringify(a))}}
 /* huella del contenido. Las listas largas (recorrido) no se modifican por dentro: basta su referencia para no recalcular cada vez */
@@ -41,8 +43,11 @@ async function syRun(manual){if(!syOn()||!useIDB||storeDeg)return null;
   const B={...(await IDB.get(SY_BASE)||{})},{m:R,dup}=await syRemote(),P=syPlan(L,R,B,D),S={up:0,down:0,del:0,conf:0};
   /* una ruta abierta para editar no se cambia por debajo */
   const free=id=>id!==editId;P.down=P.down.filter(free);P.delHere=P.delHere.filter(free);P.both=P.both.filter(free);
-  /* freno: muchos borrados de golpe que llegan de otro equipo se confirman */
-  if(P.delHere.length>5&&P.delHere.length>L.size*.3&&!(manual&&confirm(`En otro equipo se borraron ${P.delHere.length} de tus ${L.size} salidas.\n\n¿Borrarlas también aquí?`))){S.hold=P.delHere.length;P.delHere=[]}
+  /* freno: muchos borrados que llegan de otro equipo se confirman. Se suman los de las últimas 24 h: si llegaban en dos tandas, ninguna
+     pasaba el límite y se borraban sin preguntar (2027-01-02). Las que volvieron no cuentan; al confirmar, la cuenta parte de cero */
+  const rec=syRec().filter(([id])=>!L.has(id)),nd=P.delHere.length,nt=nd+rec.length;let okDel=false;
+  if(nd&&nt>5&&nt>(L.size+rec.length)*.3){okDel=!!manual&&confirm(`En otro equipo se ${nd===1?'borró 1':'borraron '+nd} de tus ${L.size} salidas${rec.length?` (en las últimas 24 horas ya se ${rec.length===1?'había borrado 1':'habían borrado '+rec.length}`+')':''}.\n\n¿${nd===1?'Borrarla':'Borrarlas'} también aquí?`);
+    if(!okDel){S.hold=nd;P.delHere=[]}}
   const total=P.up.length+P.down.length+P.both.length;let n=0;const tick=()=>{n++;if(total>8&&n%5===0)gdInfo(`Sincronizando ${n} de ${total}…`)};
   const get=async id=>{const o=await (await gdFetch(`https://www.googleapis.com/drive/v3/files/${R.get(id).f}?alt=media`)).json();if(!o||!o.r||o.r.id!==id)throw new Error('una salida de Drive está dañada');return o.r};
   const put=async id=>{const r=my.get(id),h=L.get(id);await gdPut(R.has(id)?R.get(id).f:null,syName(id,h,false),JSON.stringify({v:1,r}));B[id]=h;S.up++};
@@ -59,6 +64,8 @@ async function syRun(manual){if(!syOn()||!useIDB||storeDeg)return null;
       if(del.has(r.id)&&igual){gone.push(r.id);continue}
       if(got.has(r.id)&&igual){out.push(got.get(r.id));done.push(r.id);continue}out.push(r)}
     for(const [id,r] of got)if(!seen.has(id)&&!L.has(id)&&!syDels().some(x=>x===id&&!D.has(x))){out.push(r);done.push(id)}
+    /* se anota antes de guardar: si algo se corta después, el freno queda más estricto, nunca más suelto */
+    if(gone.length){const x=okDel?[]:[...rec,...gone.map(id=>[id,Date.now()])];gdSet('-llegaron',x.length?JSON.stringify(x):null)}
     if(done.length||gone.length){gd.quiet=true;let ok;try{ok=await storeNow(out)}finally{gd.quiet=false}if(!ok)throw new Error('no se pudo guardar en este equipo');
       done.forEach(id=>{B[id]=R.get(id).h;S.down++});gone.forEach(id=>{delete B[id];S.del++});
       gone.forEach(()=>gdSet('-borradas',String((+gdGet('-borradas')||0)+1)));
@@ -74,7 +81,7 @@ async function syRun(manual){if(!syOn()||!useIDB||storeDeg)return null;
 /* pantallas que muestran salidas */
 function syPaint(){try{renderRides()}catch(e){}try{buildPace();renderPace();checkGoals()}catch(e){}try{if(curTab==='home')renderHome();if(curTab==='mine'&&document.body.dataset.seg==='prog')renderPerf()}catch(e){}}
 function syMsg(S){if(!S)return '';const p=[];const k=(n,a,b)=>n+' '+(n===1?a:b);if(S.down)p.push(k(S.down,'recibida','recibidas'));if(S.up)p.push(k(S.up,'enviada','enviadas'));if(S.del)p.push(k(S.del,'borrada','borradas'));
-  return (p.length?'Sincronizado: '+p.join(', '):'Todo sincronizado')+(S.conf?` · ${k(S.conf,'salida había cambiado','salidas habían cambiado')} en dos equipos (se guardó la otra versión aparte)`:'')+(S.hold?` · ${S.hold} borrados en espera: toca «Sincronizar ahora»`:'')}
+  return (p.length?'Sincronizado: '+p.join(', '):'Todo sincronizado')+(S.conf?` · ${k(S.conf,'salida había cambiado','salidas habían cambiado')} en dos equipos (se guardó la otra versión aparte)`:'')+(S.hold?` · ${k(S.hold,'borrado','borrados')} en espera: toca «Sincronizar ahora»`:'')}
 /* al volver a la app se revisa si hay algo nuevo (como mucho cada 5 min) */
 let sySeen=0;
 function syCheck(){if(!syOn()||!gdCan()||nav||Date.now()-sySeen<300000||navigator.onLine===false||(!CAP&&!gdOk()))return;sySeen=Date.now();gdBackup(false,true)}

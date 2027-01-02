@@ -9,6 +9,15 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2027-01-02 — Drive: el freno de borrados masivos también cuenta los que llegan por partes (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+- **Cómo apareció**: «Calidad» de `main` (app-v144) falló una vez en «muchos borrados de golpe quedan en espera», con código que no toca Drive.
+- **Causa**: el freno (más de 5 borrados y más del 30 % de las salidas) miraba cada sincronización por separado. En dos tandas (4 y 2 de 8) ninguna
+  lo pasaba y se borraban sin preguntar. Reproducido con dos equipos simulados.
+- **Cambio** (`js/backup/sync.js`): se suman los borrados recibidos y aplicados sin preguntar en las últimas 24 h (registro local `-llegaron`, no va en
+  el respaldo). Las salidas que volvieron no cuentan; al confirmar, la cuenta parte de cero. Los pocos borrados siguen pasando solos.
+- **Límite**: los que llegaron antes de pasar el límite ya están aplicados; el freno detiene los siguientes.
+- **Pruebas**: dos casos nuevos en `sincronizar.test.js` (por partes y más de 24 h); el caso intermitente ya no depende de la sincronización automática.
+
 ### 2027-01-02 — Un solo criterio para todas las pendientes (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Error informado** (captura, «Doble ascenso Pie Andino»): pendiente máx. 17,0 % / −17,2 %. **Causa**: se medía en 200 m sobre la altura del
   modelo de terreno sin suavizar; en un camino de ladera, unos metros de error de posición dan 10–20 m de altura falsa.

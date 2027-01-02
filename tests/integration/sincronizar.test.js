@@ -31,8 +31,17 @@ module.exports=[
    const q=await two(p,[ride('a'),ride('b')]);await del(p,'a');await mod(q,'a',{name:'Editada'});await sync(q);await sync(p);t.eq((await get(p))[0],'a:Editada',0,'gana la edición');
    await del(p,'b');await sync(p);await sync(q);t.eq((await get(q)).length,1,0,'b borrada');await E(p,r=>__t.storeNow([...__t.load(),r]),ride('b'));await sync(p);await sync(q);t.eq((await get(q)).length,2,0,'b revive');await q.__c.close()}},
  {name:'sincronizar: muchos borrados de golpe quedan en espera hasta confirmarlos',setup,run:async(p,t)=>{
-   const L=[...'abcdefgh'].map(x=>ride(x)),q=await two(p,L);/* que ya haya pasado la revisión automática de los 6 s: si cae entre dos borrados, llegan por partes y no hay freno */await wait(p,6500);for(const x of 'abcdef')await del(p,x);await sync(p);await sync(q);t.eq((await get(q)).length,8,0,'en espera');
+   const L=[...'abcdefgh'].map(x=>ride(x)),q=await two(p,L);/* que ya haya pasado la revisión automática de los 6 s: si cae entre dos borrados, llegan por partes y no hay freno */await wait(p,6500);
+   /* ni la del otro equipo, que podía leer la nube a mitad de la subida de los borrados */await E(q,async()=>{while(__t.gd.busy)await new Promise(r=>setTimeout(r,50));clearTimeout(__t.gd.timer)});for(const x of 'abcdef')await del(p,x);await sync(p);await sync(q);t.eq((await get(q)).length,8,0,'en espera');
    await E(q,()=>__t.gdBackup(true));t.eq((await get(q)).length,2,0,'con confirmación sí');await q.__c.close()}},
+ {name:'sincronizar: los borrados que llegan por partes también se frenan, y los pocos pasan sin preguntar',setup,run:async(p,t)=>{
+   const q=await two(p,[...'abcdefgh'].map(x=>ride(x)));const n=async()=>(await get(q)).length,baja=async s=>{for(const x of s)await del(p,x);await sync(p);await sync(q);return n()};
+   t.eq(await baja('abcd'),4,0,'4 de 8: pasan');t.eq(await baja('ef'),4,0,'con 2 más ya son 6: en espera');await sync(q);t.eq(await n(),4,0,'siguen en espera');
+   await E(q,()=>__t.gdBackup(true));t.eq(await n(),2,0,'con confirmación sí');t.eq(await baja('g'),1,0,'después de confirmar, la cuenta parte de cero');await q.__c.close()}},
+ {name:'sincronizar: los borrados de hace más de 24 horas no cuentan para el freno',setup,run:async(p,t)=>{
+   const q=await two(p,[...'abcdefgh'].map(x=>ride(x)));for(const x of 'abcd')await del(p,x);await sync(p);await sync(q);
+   await E(q,()=>{const k=Object.keys(localStorage).find(k=>k.endsWith('-llegaron')),a=JSON.parse(localStorage[k]);a.forEach(x=>x[1]-=25*36e5);localStorage[k]=JSON.stringify(a)});
+   for(const x of 'ef')await del(p,x);await sync(p);await sync(q);t.eq((await get(q)).length,2,0,'pasan');await q.__c.close()}},
  {name:'sincronizar: una salida borrada justo cuando empieza la sincronización no vuelve a aparecer',setup,run:async(p,t)=>{
    await set(p,[ride('a'),ride('b')]);await con(p);await sync(p);
    const hit=await E(p,async()=>{while(__t.gd.busy)await new Promise(r=>setTimeout(r,50));const g=__t.IDB.get;let hit=0;
