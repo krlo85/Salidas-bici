@@ -9,6 +9,16 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2027-01-02 — Etapa D: escala única de colores de pendiente, tramo más duro, récord en vivo y dónde bajó el ritmo (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+- **Escala única** (`GR_CL`, `GC`, `grK` en `core/app.js`; `AL_CL`/`alK` salen de ahí): bajada azul, 0–3 verde, 3–6 amarillo, 6–9 naranjo, 9–12 rojo,
+  > 12 % morado. Antes había dos escalas y la misma cuesta cambiaba de color según la pantalla. La dificultad de las subidas usa los mismos colores.
+- **Arreglado de paso**: el perfil de la salida pintaba las bajadas como si fueran subidas.
+- **Tramo más duro**: marcado en el perfil de la subida (planificar, navegar y ficha) y anunciado en la vista de subida.
+- **Récord en vivo**: «0:45 adelante de tu récord» mientras se sube. Entrar a media subida ya no cuenta como marca en la cima.
+- **Dónde bajaste el ritmo**: en la ficha de la subida, por tramos y descontando la pendiente.
+- **Límite**: si el récord o la ruta tienen la altura aproximada, el tramo más duro también lo es. Detalle en `docs/SUBIDAS.md`.
+- **Pruebas**: `tests/integration/subidas-vivo.test.js`. Falta verlo en el teléfono.
+
 ### 2027-01-02 — Etapa C: «Volviste a la ruta», bajadas, «Continúa recto» y cuánto habla la voz (rama `claude/fervent-keller-sxu2qo`, sin publicar)
 - **«Volviste a la ruta»** (`nav.js`): solo si se avisó la salida y con 3 posiciones seguidas dentro. En el borde de los 60 m ya no se repite
   «Estás fuera de la ruta».

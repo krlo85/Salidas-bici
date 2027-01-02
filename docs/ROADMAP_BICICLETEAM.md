@@ -192,7 +192,8 @@ aquí, con su motivo, sin borrar la anterior.**
 | 2026-12-12 | Subida = suma de tramos de **3 m o más** (`GAIN_TH`) sobre la altura suavizada; migración única `upv = 2` que conserva `upRaw` | coherencia y trazabilidad del dato antiguo |
 | 2027-01-02 | Pendientes con criterio único (`js/elevation/grade.js`): altura suavizada y 300 m (±150) en cada punto; la máxima es la mayor de esas. Reemplaza la fila siguiente | pedido del usuario: el mismo punto daba cifras distintas según la pantalla y el terreno inventaba rampas (17 % en el Pie Andino) |
 | 2026-12-12 | Pendiente en un punto = desnivel en ±40 m (`gradeAt`), la misma en el mapa y en los gráficos | evitar cifras distintas para el mismo punto |
-| 2026-12-12 | Colores de pendiente: verde < 3 %, amarillo 3–6 %, naranjo 6–9 %, rojo > 9 % (`GC`) | igual que la leyenda de Planificar |
+| 2026-12-12 | Colores de pendiente: verde < 3 %, amarillo 3–6 %, naranjo 6–9 %, rojo > 9 % (`GC`) | igual que la leyenda de Planificar. Reemplazada el 2027-01-02 |
+| 2027-01-02 | Escala única de pendientes para toda la app (`GR_CL`, `core/app.js`): bajada azul, 0–3 verde, 3–6 amarillo, 6–9 naranjo, 9–12 rojo, > 12 % morado | pedido del usuario, colores aprobados por él |
 | 2026-12-12 | Vista de ruta/salida estilo Komoot (mapa arriba, hoja con datos, pestañas, pantalla completa con panel de gráficos); acciones secundarias en menús ⋮ | pedido del usuario |
 | 2026-12-12 | Rendimiento: solo salidas hechas; duplicados = mismo día, inicio ±2 min y distancia ±5 %; datos suficientes = ≥100 m y ≥1 min en movimiento; velocidad media = Σ distancia / Σ tiempo en movimiento; comparación con el período anterior **hasta el mismo día** si el actual está en curso | ver `docs/RENDIMIENTO.md` |
 | 2026-12-12 | Color de las series de los gráficos de rendimiento: `#f26b0f` (validado contra superficies clara y oscura) | contraste en ambos modos |

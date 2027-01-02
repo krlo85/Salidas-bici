@@ -7,7 +7,7 @@
    umbrales: si cambian, se recalculan. Las salidas nunca se modifican. */
 const CL_V=5,/* 3: pendientes sin cruzar cortes del GPS · 4: km escalados a la distancia de la salida (BUG-003) · 5: criterio único de pendientes (elevation/grade.js) */CLK='salidas-bici-subidas';
 let clCfg={minLen:500,minGain:15,th:[1,2.5,5,8]};try{Object.assign(clCfg,JSON.parse(localStorage.getItem(CLK)||'{}'))}catch(e){}
-const CL_N=['Fácil','Moderada','Exigente','Muy exigente','Extrema'],CL_C=['#2f9e5b','#d9a400','#ef7d1a','#d7263d','#7a1f3d'];
+const CL_N=['Fácil','Moderada','Exigente','Muy exigente','Extrema'],CL_C=GR_CL.slice(1).map(c=>c[2]);/* dificultad (índice), con los mismos colores de la pendiente */
 const clSig=()=>CL_V+'|'+clCfg.minLen+'|'+clCfg.minGain+'|'+clCfg.th.join(',');
 /* índice de dificultad: núcleo FIETS (desnivel² / (10 × distancia), que junta desnivel, distancia y pendiente),
    + rampas duras (0,1 por punto de pendiente máxima sobre 12 %) + altura sobre 1.000 m (1 por cada 1.000 m) */
@@ -52,24 +52,42 @@ const clName=c=>`${clNm(c)?clNm(c)+' · ':''}${CL_N[c.k]} · ${fmtKm(c.len)} al 
 async function clNamesFor(list,redraw){const AB=(list||[]).filter(c=>c.a&&c.b).map(c=>[c.a,c.b]);if(!AB.length)return;
   try{if(await fetchClimbNames(AB)&&redraw)redraw()}catch(e){console.warn('nombres de subidas',e)}}
 const clKm=c=>'km '+nf(c.s/1000,1);
+/* el tramo de 500 m más duro {s,e,g}: desnivel ÷ distancia sobre la altura suavizada. null si la subida es corta o pareja (menos de 1 punto sobre la media) */
+function clHard(S2,avg){const n=S2.length,D=n?S2[n-1].d:0;if(D<1000)return null;let b=0,h=null;
+  for(let a=0;a<n;a++){while(b<n-1&&S2[b].d-S2[a].d<500)b++;const L=S2[b].d-S2[a].d;if(L<500)break;if(L>650||S2[a].sg!==S2[b].sg)continue;const g=(grH(S2[b])-grH(S2[a]))/L*100;if(!h||g>h.g)h={s:S2[a].d,e:S2[b].d,g}}
+  return h&&h.g>=avg+1?h:null}
+/* dónde bajó el ritmo: partes iguales de unos 500 m (4 a 12) con su velocidad en movimiento, pendiente y la velocidad que le tocaba (x). x sale de
+   la recta velocidad–pendiente de esta misma subida, así una rampa más dura no cuenta como bajón; si no hay relación clara, es la media.
+   low = 10 % o más bajo lo esperado. Solo con tiempos medidos */
+function clPace(S2){const D=S2.length?S2[S2.length-1].d:0;if(D<1000)return null;const n=Math.max(4,Math.min(12,Math.round(D/500))),P=Array.from({length:n},(_,i)=>({s:D*i/n,e:D*(i+1)/n,t:0,l:0}));
+  clMoving(S2).forEach(m=>{const p=P[Math.min(n-1,Math.floor(m.d/D*n))];p.t+=m.dt;p.l+=m.dd});
+  const eAt=d=>{let i=0;while(i<S2.length-2&&S2[i+1].d<d)i++;const a=S2[i],b=S2[i+1];return grH(a)+(grH(b)-grH(a))*Math.max(0,Math.min(1,(d-a.d)/Math.max(.1,b.d-a.d)))};
+  if(P.some(p=>p.t<10||p.l<(p.e-p.s)*.6))return null;/* con huecos del GPS no se reparte el tiempo a ciegas */
+  P.forEach(p=>{p.v=p.l/p.t*3.6;p.g=(eAt(p.e)-eAt(p.s))/(p.e-p.s)*100});
+  const mg=P.reduce((a,p)=>a+p.g,0)/n,mv=P.reduce((a,p)=>a+p.v,0)/n;let xy=0,xx=0,yy=0;P.forEach(p=>{xy+=(p.g-mg)*(p.v-mv);xx+=(p.g-mg)**2;yy+=(p.v-mv)**2});
+  const k=xx>0&&yy>0&&xy<0&&xy*xy/(xx*yy)>=.3?xy/xx:0;P.forEach(p=>{p.x=Math.max(2,mv+k*(p.g-mg));p.dv=p.v/p.x-1;p.low=p.dv<=-.1});return P}
+function clPaceHtml(P){if(!P)return '';const mx=Math.max(...P.map(p=>p.v)),low=P.filter(p=>p.low),w=low.slice().sort((a,b)=>a.dv-b.dv)[0],km=v=>nf(v/1000,1);
+  return `<h3 class="sub">Dónde bajaste el ritmo</h3><p class="note" style="margin:0 0 6px">${w?`Donde más aflojaste: km ${km(w.s)}–${km(w.e)}, un ${Math.round(-w.dv*100)} % bajo lo que llevabas para esa pendiente.`:'Ritmo parejo: ningún tramo quedó 10 % bajo lo esperado para su pendiente.'}</p>
+    <ul class="clpc">${P.map(p=>`<li${p.low?' class="low"':''}><small>km ${km(p.s)}–${km(p.e)}</small><span><i style="width:${(p.v/mx*100).toFixed(0)}%;background:${GC(p.g)}"></i></span><b>${nf(p.v,1)}<small> km/h</small></b><em>${nf(p.g,1)} %${p.low?' ↓'+Math.round(-p.dv*100)+' %':''}</em></li>`).join('')}</ul>`}
 /* ---- ficha de una subida ---- */
 let clCur=null,clMap=null,clLy=null;
 function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;const cl=list||clForRide(r),c=cl[i];if(!c)return;clCur={rid,i,cl};terrFix(r);
   const {S}=clSeries(r),E=S.filter(p=>p.e!=null),seg=E.filter(p=>p.d>=c.s-1&&p.d<=c.e+1),d0=seg.length?seg[0].d:0,S2=seg.map(p=>({...p,d:p.d-d0}));
-  const same=c.meas?clSameIn(c,rid):[];
+  const same=c.meas?clSameIn(c,rid):[],hard=clHard(S2,c.avg);
   const k2=(l,v,t)=>`<div${t?` title="${esc(t)}"`:''}><small>${l}</small><b>${v}</b></div>`,na='<span class="clna">sin datos</span>';
   $('#clT').textContent=clNm(c)||`Subida ${c.n} de ${cl.length}`;$('#clS').textContent=`${clNm(c)?`Subida ${c.n} de ${cl.length} · `:''}${r.name} · ${clKm(c)}`;
   clNamesFor(cl,()=>{if(clCur&&clCur.rid===rid&&clCur.i===i&&!$('#clT').closest('[hidden]'))clOpen(rid,i,list)});
   $('#clB').innerHTML=`<div class="clhd"><span class="clchip" style="background:${CL_C[c.k]}">${CL_N[c.k]}</span><small>Índice ${nf(c.I,1)} · ${c.meas?'tiempos medidos':'tiempos estimados con tu ritmo'}${terrGps(r)?terrOf(r.act.pts)?' · altura del terreno':' · altura del GPS, aproximada':''}</small></div>
     <div class="clmap" id="clMap"></div>
     <div class="ch rvch"><div class="chh"><b>Perfil</b><small></small></div><div class="fig2"><svg data-k="e" id="clPr"></svg></div></div>
-    <div class="kpis clk">${k2('Distancia',fmtKm(c.len))}${k2('Desnivel',Math.round(c.gain)+' m')}${k2('Pendiente media',nf(c.avg,1)+' %')}${k2('Pendiente máx.',Math.round(c.max)+' %','La mayor medida en 300 m')}${k2('Altura',Math.round(c.e0)+' → '+Math.round(c.e1)+' m')}
+    <div class="kpis clk">${k2('Distancia',fmtKm(c.len))}${k2('Desnivel',Math.round(c.gain)+' m')}${k2('Pendiente media',nf(c.avg,1)+' %')}${k2('Pendiente máx.',Math.round(c.max)+' %','La mayor medida en 300 m')}${hard?k2('Tramo más duro',`${nf(hard.g,1)} % <small>km ${nf(hard.s/1000,1)}–${nf(hard.e/1000,1)}</small>`,'Los 500 m más empinados'):''}${k2('Altura',Math.round(c.e0)+' → '+Math.round(c.e1)+' m')}
       ${k2(c.est?'Tiempo (estimado)':'Tiempo',c.t?fmtDur(c.t):na,c.meas?'En movimiento: no cuenta las detenciones':'')}${k2('Vel. media',c.v?nf(c.v,1)+' km/h':na)}${k2('Vel. máxima',c.vmax?nf(c.vmax,1)+' km/h':na)}${k2(c.est?'VAM (estimada)':'VAM',c.vam?c.vam+' m/h':na,'Metros de desnivel por hora')}
       ${c.meas?k2('Pulso medio / máx.',c.hr?c.hr+' / '+c.hrm+' ppm'+(hrZone(c.hr)!=null?` <small style="color:${ZC[hrZone(c.hr)]}">Z${hrZone(c.hr)+1}</small>`:''):na)+k2('Cadencia media',c.cad?c.cad+' rpm':na)+k2('Potencia media',c.pw?c.pw+' W':na):''}</div>
     ${c.meas?['v','hr','cad','pw'].map(k=>`<div class="ch"><div class="chh"><b>${{v:'Velocidad',hr:'Pulso',cad:'Cadencia',pw:'Potencia'}[k]}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join(''):''}
+    ${c.meas&&c.t?clPaceHtml(clPace(S2)):''}
     ${same.length>1?`<h3 class="sub">Veces que subiste este segmento (${same.length})</h3><div class="fig2 clev"><svg id="clEv"></svg></div><ul class="cllist">${same.slice().reverse().map(x=>`<li${x.rid===rid&&Math.abs(x.s-c.s)<50?' class="clme"':''}><span>${(x.date||'').split('-').reverse().join('/')}</span><b>${x.t?mmss(x.t):'–'}</b><span>${x.vam?x.vam+' m/h':''}</span><span>${x.hr?x.hr+' ppm':''}</span></li>`).join('')}</ul><p class="note">Se considera el mismo segmento si el inicio y el final están a menos de 150 m, y el largo y el desnivel son parecidos.</p>`:''}`;
   $('#clf').hidden=false;$('#clf').scrollTop=0;$('#clPrev').disabled=i<=0;$('#clNext').disabled=i>=cl.length-1;
-  requestAnimationFrame(()=>{anlChart($('#clPr'),S2,'e',MCK.e,'m',0,{grade:true});if(c.meas)['v','hr','cad','pw'].forEach(k=>{const el=$(`#clB svg[data-k="${k}"]`);if(el)anlChart(el,S2,k,MCK[k],{v:'km/h',hr:'ppm',cad:'rpm',pw:'W'}[k],k==='v'?1:0,{bgE:true})});/* con la cuesta de fondo */
+  requestAnimationFrame(()=>{anlChart($('#clPr'),S2,'e',MCK.e,'m',0,{grade:true,mark:hard&&{...hard,t:`más duro ${nf(hard.g,1)} %`}});if(c.meas)['v','hr','cad','pw'].forEach(k=>{const el=$(`#clB svg[data-k="${k}"]`);if(el)anlChart(el,S2,k,MCK[k],{v:'km/h',hr:'ppm',cad:'rpm',pw:'W'}[k],k==='v'?1:0,{bgE:true})});/* con la cuesta de fondo */
     if(same.length>1)clEvo($('#clEv'),same);
     if(clMap){try{clMap.remove()}catch(_){}}clMap=L.map('clMap',{zoomControl:false,attributionControl:true});clMap.attributionControl.setPrefix(false);
     {const ly=layers[baseName];tileLayer(ly._url,{...ly.options}).addTo(clMap)}const full=S.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]),sl=seg.map(p=>[p.lat,p.lng]),cm=L.circleMarker(sl[0]||[0,0],{radius:7,color:'#fff',weight:3,fillColor:'#3fb6ff',fillOpacity:1});
@@ -80,7 +98,7 @@ function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;cons
     clMap.invalidateSize();if(sl.length>1)clMap.fitBounds(L.latLngBounds(sl),{padding:[24,24]})})}
 /* la subida pintada por pendiente en el mapa (mismos colores del perfil) */
 /* color por pendiente en 200 m (gradeAtS), igual que el perfil: antes 6 puntos, que en rutas planificadas eran pocos metros y saltaba de color */
-function clSegLines(seg){const out=[];let run=null;for(let i=1;i<seg.length;i++){const c=GC(Math.max(0,gradeAtS(seg,i)??0));if(!run||run.c!==c){if(run)out.push(L.polyline(run.p,{color:run.c,weight:4}));run={c,p:[[seg[i-1].lat,seg[i-1].lng]]}}run.p.push([seg[i].lat,seg[i].lng])}if(run)out.push(L.polyline(run.p,{color:run.c,weight:6}));return out}
+function clSegLines(seg){const out=[];let run=null;for(let i=1;i<seg.length;i++){const c=GC(gradeAtS(seg,i)??0);if(!run||run.c!==c){if(run)out.push(L.polyline(run.p,{color:run.c,weight:4}));run={c,p:[[seg[i-1].lat,seg[i-1].lng]]}}run.p.push([seg[i].lat,seg[i].lng])}if(run)out.push(L.polyline(run.p,{color:run.c,weight:6}));return out}
 function clSameIn(c,rid){const out=[];Object.entries(CLC).forEach(([id,x])=>{const r=load().find(q=>q.id===id);if(!r)return;(x.cl||[]).forEach(y=>{if(clSame(c,y))out.push({...y,rid:id,date:r.date||''})})});if(!out.some(x=>x.rid===rid))out.push({...c,rid,date:(load().find(q=>q.id===rid)||{}).date||''});return out.sort((a,b)=>a.date.localeCompare(b.date))}
 /* evolución del tiempo en el mismo segmento (más bajo = mejor) */
 function clEvo(el,L_){const P=L_.filter(x=>x.t);if(P.length<2){el.parentElement.hidden=true;return}const W=el.clientWidth||320,H=el.clientHeight||140,l=44,rr=10,tt=12,bb=22,mx=Math.max(...P.map(x=>x.t)),mn=Math.min(...P.map(x=>x.t)),sp=Math.max(30,mx-mn),lo=mn-sp*.1,hi=mx+sp*.1;
@@ -192,7 +210,7 @@ function clMulti(el,S2,on){const eMx=Math.max(...S2.map(p=>p.e??0)),W=el.clientW
   el._at=d0=>{const rc=el.getBoundingClientRect();mv({clientX:rc.left+L0+(W-L0-R0)*d0/D})}}
 /* silueta del ascenso pintada por pendiente: identificación visual (no es una foto) */
 function clSil(S2){const W=320,H=74,D=S2[S2.length-1].d||1,es=S2.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es)+1,x=d=>W*d/D,y=e=>H-4-(H-10)*(e-lo)/(hi-lo);let o='';
-  for(let i=1;i<S2.length;i++)o+=`<path d="M${x(S2[i-1].d).toFixed(1)},${H}L${x(S2[i-1].d).toFixed(1)},${y(S2[i-1].e).toFixed(1)}L${x(S2[i].d).toFixed(1)},${y(S2[i].e).toFixed(1)}L${x(S2[i].d).toFixed(1)},${H}Z" fill="${GC(Math.max(0,S2[i].g||0))}" opacity=".85"/>`;
+  for(let i=1;i<S2.length;i++)o+=`<path d="M${x(S2[i-1].d).toFixed(1)},${H}L${x(S2[i-1].d).toFixed(1)},${y(S2[i-1].e).toFixed(1)}L${x(S2[i].d).toFixed(1)},${y(S2[i].e).toFixed(1)}L${x(S2[i].d).toFixed(1)},${H}Z" fill="${GC(S2[i].g||0)}" opacity=".85"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ascsil" aria-hidden="true">${o}<path d="${S2.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-opacity=".8" stroke-width="1.5"/></svg>`}
 const clK=(ic_,col,v,l)=>`<div class="asck"><span class="ascki" style="color:${col};background:color-mix(in srgb,${col} 16%,transparent)">${ic(ic_)}</span><b>${v}</b><small>${l}</small></div>`;
 const clT=(l,v,col,sub)=>`<div class="asct"><small><i style="background:${col}"></i>${l}</small><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`;

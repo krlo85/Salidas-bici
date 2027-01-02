@@ -226,9 +226,9 @@ function checkExtras(){
 function updExtras(){
   try{placeNorth()}catch(e){}
   const cv=nav.free?null:descCurves.find(c=>c.d-nav.d<=250&&c.d-nav.d>-20),el=$('#nCurve');
-  /* al subir, las cifras toman el color de la pendiente (verde, amarillo, naranja, rojo); cerca de una curva peligrosa en bajada, todo se pone rojo y parpadea */
+  /* al subir, las cifras toman el color de la pendiente (escala única GR_CL); cerca de una curva peligrosa en bajada, todo se pone rojo y parpadea */
   {const B=document.body,curve=!!(cv&&nav.off<3),hasE=!nav.free&&nav.off<3&&samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAt(nav.d):null;
-   B.classList.toggle('curvewarn',curve);const up=!curve&&g!=null&&g>=3;B.classList.toggle('gcol',up);if(up)B.style.setProperty('--gc',GC(g))}
+   B.classList.toggle('curvewarn',curve);const up=!curve&&g!=null&&g>=3;B.classList.toggle('gcol',up);if(up)B.style.setProperty('--gc',GCt(g))}
   if(cv&&nav.off<3){el.hidden=false;$('#nCD').textContent=fmtKm(Math.max(0,cv.d-nav.d));$('#nCT').textContent=`Curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side} · bajada ${Math.round(cv.g)} %`}else el.hidden=true;
   const gx=ghostDelta(),gEl=$('#nGhost');
   if(gx!=null){gEl.hidden=false;gEl.className='gchip '+(gx>=0?'ok':'bad');gEl.textContent=Math.abs(gx)<10?'Récord: vas igual':`Récord: ${mmss(gx)} ${gx>0?'adelante':'atrás'}`;

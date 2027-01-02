@@ -60,7 +60,7 @@ function cmWhy(){if(cmode==='normal'||track.length<2||cmOk)return '';
   if(cmode==='surf')return imported?'Las rutas importadas (GPX) no traen datos de superficie':'Esta ruta no trae datos de superficie (servicio alternativo o ruta antigua): vuelve a calcularla';
   return 'Elige fecha y hora de la salida (hasta 16 días antes) para ver el viento en la ruta'}
 function cmLegend(){const k=(c,t)=>'<span><i style="background:'+c+'"></i>'+t+'</span>';const why=cmWhy();
-  const leg=cmode==='pend'?k(GC(0),'menos de 3 %')+k(GC(4),'3–6 %')+k(GC(7),'6–9 %')+k(GC(10),'9 % o más'):cmode==='surf'?Object.values(SURF).map(s=>k(s.c,s.n)).join(''):cmode==='wind'?k(REL_COL.c,'en contra')+k(REL_COL.f,'a favor')+k(REL_COL.l,'lateral o suave'):'Color normal de la ruta';
+  const leg=cmode==='pend'?GR_CL.map(c=>k(c[2],c[1].replace('< 0 %','bajada'))).join(''):cmode==='surf'?Object.values(SURF).map(s=>k(s.c,s.n)).join(''):cmode==='wind'?k(REL_COL.c,'en contra')+k(REL_COL.f,'a favor')+k(REL_COL.l,'lateral o suave'):'Color normal de la ruta';
   $('#cmLeg').innerHTML=why?'<em>'+esc(why)+'</em>':leg;$('#bLayers').classList.toggle('cm',cmode!=='normal');
   const m=$('#rcLeg');if(m){m.hidden=cmode==='normal'||track.length<2;if(!m.hidden)m.innerHTML='<b>'+{pend:'Pendiente',surf:'Superficie',wind:'Viento'}[cmode]+'</b>'+(why?'<em>'+esc(why)+'</em>':leg)+'<button id="cmX" aria-label="Quitar el color de la ruta">×</button>'}}
 $('#lClose').onclick=()=>$('#lpick').hidden=true;

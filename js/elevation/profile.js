@@ -4,10 +4,8 @@
    Piezas compartidas con el módulo 4: rideS/smoothE/despike (serie procesada), gradeAtS y grMax (criterio único de pendientes, elevation/grade.js),
    gainOf (desnivel con umbral GAIN_TH), findClimbsIn (subidas, y bajadas recorriendo la ruta al revés), clForRide.
    Se trabaja sobre una serie remuestreada cada 25 m (independiente de los puntos originales, que no se tocan). */
-const AL_CL=[['Descenso','#3f8fd6'],['Plano o falso plano','#9aa3ae'],['Suave','#2f9e5b'],['Moderada','#d9a400'],['Exigente','#ef7d1a'],['Muy exigente','#d7263d']];
-const AL_RG=['< 0 %','0–2 %','2–5 %','5–8 %','8–12 %','> 12 %'];
-/* entre −0,5 % y 0 % cuenta como plano: es el margen de error de la altura (si no, un plano con ruido sale «descenso» a pedazos) */
-const alK=g=>g<-.5?0:g<2?1:g<5?2:g<8?3:g<12?4:5;
+/* clases de pendiente: la escala única de la app (GR_CL, core/app.js) */
+const AL_CL=GR_CL.map(c=>[c[0],c[2]]),AL_RG=GR_CL.map(c=>c[1]),alK=grK;
 const AL_STEP=25,alC=new Map();
 /* serie de una salida o ruta: medida (grabada) o de la ruta (alturas del modelo de terreno de BRouter/Open-Meteo) */
 function alSrc(r){if(r.done&&r.act&&r.act.pts&&r.act.pts.length>2)return {S:rideS(r.act.pts,r.act.dist),meas:true,name:r.name,id:r.id,raw:r.act.pts.length,miss:r.act.pts.filter(p=>p[2]==null).length};
@@ -65,7 +63,7 @@ function alList(w){const {A}=alCur,km=v=>nf(v/1000,1),box=$('#alList');document.
   if(w==='t'){const R=A.R,eAt=d=>{const p=alAt(d);return p&&p.e!=null?Math.round(p.e)+' m':'—'},pt=(cls,tit,d)=>`<li class="rbp ${cls}"><i></i><span><b>${tit}</b><small>km ${km(d)} · ${eAt(d)}</small></span></li>`;
     box.innerHTML=`<ol class="rb">${pt('ini','Inicio',0)}${A.sect.map((t,i)=>`<li class="rbt"><button data-als="${t.s}|${t.e}" style="--c:${t.k<0?'#5b6372':AL_CL[t.k][1]}"><span class="rbbar"></span><span><b>${t.k<0?'Sin datos de altura':AL_CL[t.k][0]} · ${fmtKm(t.len)}${t.avg!=null?` · <em>${(t.avg<0?'−':'')+nf(Math.abs(t.avg),1)} %</em>`:''}</b><small>+${Math.round(t.up)} / −${Math.round(t.dn)} m${t.dur?' · '+fmtDur(t.dur):''}</small></span></button></li>${i<A.sect.length-1?pt('mid','',t.e):''}`).join('')}${pt('fin','Término',A.D)}</ol><p class="note">Toca un tramo para marcarlo en el perfil.</p>`}
   else if(w==='c')box.innerHTML=A.climbs.length?`<ul class="alli">${A.climbs.map((c,i)=>`<li><button data-alc="${i}"><i style="background:${CL_C[c.k]}"></i><span><b>${esc(clTitle(c))} · ${CL_N[c.k]} · ${fmtKm(c.len)} al ${nf(c.avg,1)} %</b><small>km ${km(c.s)}–${km(c.e)} · +${Math.round(c.gain)} m · máx. ${Math.round(c.max)} %${c.t?' · '+(c.est?'~':'')+fmtDur(c.t):''}${c.vam?' · '+(c.est?'~':'')+c.vam+' m/h':''}</small></span></button></li>`).join('')}</ul><p class="note">Toca una subida para ver su ficha (módulo de subidas).</p>`:'<p class="note">Sin subidas que superen los mínimos del detector.</p>';
-  else box.innerHTML=A.desc.length?`<ul class="alli">${A.desc.map(c=>`<li><button data-als="${c.s}|${c.e}"><i style="background:#3f8fd6"></i><span><b>Bajada ${c.n} · ${fmtKm(c.len)} al −${nf(Math.abs(c.avg),1)} %</b><small>km ${km(c.s)}–${km(c.e)} · −${Math.round(c.drop)} m · máx. −${Math.round(Math.abs(c.max))} %${c.dur?' · '+fmtDur(c.dur):''}</small></span></button></li>`).join('')}</ul>`:'<p class="note">Sin bajadas que superen los mínimos del detector.</p>'}
+  else box.innerHTML=A.desc.length?`<ul class="alli">${A.desc.map(c=>`<li><button data-als="${c.s}|${c.e}"><i style="background:${GR_CL[0][2]}"></i><span><b>Bajada ${c.n} · ${fmtKm(c.len)} al −${nf(Math.abs(c.avg),1)} %</b><small>km ${km(c.s)}–${km(c.e)} · −${Math.round(c.drop)} m · máx. −${Math.round(Math.abs(c.max))} %${c.dur?' · '+fmtDur(c.dur):''}</small></span></button></li>`).join('')}</ul>`:'<p class="note">Sin bajadas que superen los mínimos del detector.</p>'}
 /* gráfico: área pintada por tramo de pendiente; huecos sin altura quedan vacíos; se dibujan como máximo ~1.200 puntos */
 let alGeo=null;
 function alDraw(){const {A}=alCur,fig=$('#alFig');if(!fig)return;const R=A.R,W=fig.clientWidth||340,H=200,L0=42,R0=8,T0=10,B0=22,D=A.D||1;

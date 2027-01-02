@@ -42,12 +42,17 @@ const climbRecC={};
 function climbRec(c){
   const S=trackAt(c.s),E=trackAt(c.e),key=S.map(v=>v.toFixed(4)).join()+'|'+E.map(v=>v.toFixed(4)).join()+'|'+RIDES.length;
   if(climbRecC[key])return climbRecC[key];const out={n:0,best:null,date:null,last:null};
-  for(const r of load()){const P=r.act&&r.act.pts;if(!P||P.length<10)continue;let bestR=null;
-    for(let i=0;i<P.length;i++){if(hav(P[i],S)>40)continue;let dist=0;
-      for(let j=i+1;j<P.length&&dist<=c.len*1.3;j++){dist+=hav(P[j-1],P[j]);
-        if(dist>=c.len*.8&&hav(P[j],E)<=40){const t=P[j][3]-P[i][3];if(t>0&&(bestR==null||t<bestR))bestR=t;break}}}
-    if(bestR!=null){out.n++;if(out.best==null||bestR<out.best){out.best=bestR;out.date=r.date||null}if(!out.lastD||(r.date||'')>out.lastD){out.lastD=r.date||'';out.last=bestR}}}
+  for(const r of load()){const P=r.act&&r.act.pts;if(!P||P.length<10)continue;let bestR=null,bestQ=null;
+    for(let i=0;i<P.length;i++){if(hav(P[i],S)>40)continue;let dist=0;const q=[[0,0]];
+      for(let j=i+1;j<P.length&&dist<=c.len*1.3;j++){dist+=hav(P[j-1],P[j]);q.push([dist,P[j][3]-P[i][3]]);
+        if(dist>=c.len*.8&&hav(P[j],E)<=40){const t=P[j][3]-P[i][3];if(t>0&&(bestR==null||t<bestR)){bestR=t;bestQ=q}break}}}
+    if(bestR!=null){out.n++;if(out.best==null||bestR<out.best){out.best=bestR;out.date=r.date||null;out.q=bestQ}if(!out.lastD||(r.date||'')>out.lastD){out.lastD=r.date||'';out.last=bestR}}}
   return climbRecC[key]=out}
+/* segundos de ventaja (+) o atraso (−) contra tu récord en la misma parte de la subida; k = avance 0–1, t = tiempo que llevas */
+function climbGap(rc,k,t){const q=rc&&rc.q;if(!q||q.length<3||!(t>0))return null;const d=q[q.length-1][0]*Math.max(0,Math.min(1,k));let i=1;while(i<q.length-1&&q[i][0]<d)i++;const a=q[i-1],b=q[i];
+  return a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(d-a[0])/Math.max(.1,b[0]-a[0])))-t}
+/* tramo más duro de la subida según los tramos dibujados; null si es pareja */
+const hardSeg=(c,segs)=>{if(segs.length<2)return null;const h=segs.reduce((a,b)=>b.g>a.g?b:a);return h.g>=c.avg+1?h:null};
 const durV=s=>{s=Math.round(s);const m=Math.floor(s/60),x=s%60;return (m?`${m} minuto${m>1?'s':''}`:'')+(x?`${m?' ':''}${x} segundo${x>1?'s':''}`:'')||'0 segundos'};
 function recTxt(c){const r=climbRec(c);if(!r.n)return '';const dt=r.date?new Date(r.date+'T12:00').toLocaleDateString('es-CL',{day:'numeric',month:'short'}):'';
   return `${ic('trophy')} ${mmss(r.best)}${dt?' ('+dt+')':''} · ${Math.round(c.gain/r.best*3600)} m/h${r.n>1?` · ${r.n} veces`:''}`}
@@ -74,6 +79,7 @@ function drawClimbIn(c,s,f,tip){
   segs.forEach(q=>{const n=10,pts=[];for(let k=0;k<=n;k++){const d=q.a+(q.b-q.a)*k/n;pts.push(x(d).toFixed(1)+','+y(eAtD(d)).toFixed(1))}
     o+=`<path d="M${pts.join('L')}L${x(q.b).toFixed(1)},${H-B0}L${x(q.a).toFixed(1)},${H-B0}Z" fill="${GC(q.g)}" stroke="#0b0d10" stroke-width="1"/>`;
     if(x(q.b)-x(q.a)>20)o+=`<text x="${((x(q.a)+x(q.b))/2).toFixed(1)}" y="${(y(eAtD((q.a+q.b)/2))-7).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${q.g}</text>`});
+  {const h=hardSeg(c,segs);if(h){const X1=x(h.a),X2=x(h.b),t=`más duro ${h.g} %`,cx=Math.max(L0+36,Math.min(W-R0-36,(X1+X2)/2));o+=`<g class="hard"><rect x="${X1.toFixed(1)}" y="${T0}" width="${(X2-X1).toFixed(1)}" height="${H-T0-B0}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/><text x="${cx.toFixed(1)}" y="${T0-7}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${t}</text></g>`}}
   const maxL=Math.max(2,Math.floor((W-L0-R0)/58)),st=[500,1000,2000,5000,10000].find(v=>c.len/v<=maxL)||20000;for(let d=0;d<=c.len+1;d+=st)o+=`<text x="${x(c.s+d).toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mute)">${nf(d/1000,d%1000?1:0)} km</text>`;
   o+=`<g class="cur" style="display:none"><line class="cl" y1="${T0}" y2="${H-B0}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle class="cc" r="5" fill="${ROUTE}" stroke="#fff" stroke-width="2"/></g>`;
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;

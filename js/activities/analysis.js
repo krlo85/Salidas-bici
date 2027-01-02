@@ -24,7 +24,7 @@ function anlChart(el,S,key,col,unit,dec,opt){
   if(key!=='e'&&opt&&opt.bgE){const E=S.filter(p=>p.e!=null);if(E.length>1){const es=E.map(p=>p.e);let a=Math.min(...es),b=Math.max(...es);if(b-a<1)b=a+1;
     const ye=v=>T0+(H-T0-B0)*(1-.9*(v-a)/(b-a)),le=E.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+ye(p.e).toFixed(1)).join('');
     o+=`<path class="bge" d="${le}L${x(E[E.length-1].d).toFixed(1)},${H-B0}L${x(E[0].d).toFixed(1)},${H-B0}Z" fill="#9aa3ae" fill-opacity=".22" stroke="#9aa3ae" stroke-opacity=".7" stroke-width="1.4"/>`}}
-  /* desnivel: relleno pintado por pendiente (verde <3 %, amarillo 3–6, naranjo 6–9, rojo >9), como Komoot */
+  /* desnivel: relleno pintado por pendiente (escala única GR_CL), como Komoot */
   /* hoja a pantalla completa (referencia «Navegación en ruta», 2026-12-20): perfil gris y las subidas en naranjo, con la principal rotulada */
   if(key==='e'&&opt&&opt.gray){o+=`<path class="pfill" d="${area()}" fill="var(--mute)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--mute)" stroke-opacity=".8" stroke-width="1.8"/>`;
     const cl=opt.climbs||[],top=cl.slice().sort((a,b)=>b.score-a.score)[0];
@@ -32,8 +32,10 @@ function anlChart(el,S,key,col,unit,dec,opt){
       o+=`<path d="${l2}L${x(q[q.length-1].d).toFixed(1)},${H-B0}L${x(q[0].d).toFixed(1)},${H-B0}Z" fill="var(--orange)" opacity=".2"/><path d="${l2}" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linejoin="round"/>`});
     if(top){const q=pts.filter(p=>p.d>=top.s&&p.d<=top.e),pk=q[q.length-1]||pts[0],X=x(pk.d),Y=y(pk.e),t=`${opt.name?opt.name(top)+' ':''}${nf(top.avg,1)} %`,w=t.length*6.6+14,bx=Math.max(L0,Math.min(W-R0-w,X-w/2));
       o+=`<line x1="${X}" x2="${X}" y1="${T0+18}" y2="${H-B0}" stroke="var(--orange)" stroke-dasharray="3 3"/><circle cx="${X}" cy="${Y}" r="4.5" fill="var(--orange)" stroke="#fff" stroke-width="2"/><rect x="${bx}" y="${T0}" width="${w}" height="18" rx="5" fill="var(--orange)"/><text x="${bx+w/2}" y="${T0+13}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`}}
-  else if(key==='e'){const G=pts.map((p,i)=>gradeAtS(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(Math.abs(G[i]||0)):null;if(i===pts.length||cl!==GC(Math.abs(G[i0]||0))){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(Math.abs(G[i0]||0))}" opacity=".4"/>`;i0=i}}
-    o+=`<path d="${ln}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`}
+  else if(key==='e'){const G=pts.map((p,i)=>gradeAtS(pts,i));let i0=0;for(let i=1;i<=pts.length;i++){const cl=i<pts.length?GC(G[i]||0):null;if(i===pts.length||cl!==GC(G[i0]||0)){const seg=pts.slice(i0,Math.min(i+1,pts.length));if(seg.length>1)o+=`<path d="${seg.map((p,j)=>(j?'L':'M')+x(p.d).toFixed(1)+','+y(p.e).toFixed(1)).join('')}L${x(seg[seg.length-1].d).toFixed(1)},${H-B0}L${x(seg[0].d).toFixed(1)},${H-B0}Z" fill="${GC(G[i0]||0)}" opacity=".4"/>`;i0=i}}
+    o+=`<path d="${ln}" fill="none" stroke="var(--ink)" stroke-opacity=".75" stroke-width="1.6"/>`
+    /* opt.mark: {s,e,t} tramo destacado (el más duro de la subida) */
+    if(opt&&opt.mark){const X1=x(opt.mark.s),X2=x(opt.mark.e),cx=Math.max(L0+34,Math.min(W-R0-34,(X1+X2)/2));o+=`<g class="hard"><rect x="${X1.toFixed(1)}" y="${T0}" width="${Math.max(2,X2-X1).toFixed(1)}" height="${H-T0-B0}" fill="var(--ink)" fill-opacity=".07" stroke="var(--ink)" stroke-opacity=".6" stroke-dasharray="3 3"/><text x="${cx.toFixed(1)}" y="${T0+12}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ink)">${esc(opt.mark.t)}</text></g>`}}
   else o+=`<path class="pfill" d="${area()}" fill="${col}" opacity=".1"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
   el.innerHTML=o;
   const vals=pts.map(p=>p[key]),avg=vals.reduce((a,b)=>a+b,0)/vals.length;

@@ -12,6 +12,13 @@ récords y te deja comparar subidas entre sí.
   por pendiente, cifras, gráficos de velocidad, pulso, cadencia y potencia dentro de la subida, y las
   veces que subiste ese mismo segmento con la evolución del tiempo. Flechas ‹ › para pasar a la subida
   anterior o siguiente.
+- **Tramo más duro** (`clHard`): los 500 m más empinados de la subida, marcados en el perfil. No aparece si la subida es corta
+  (menos de 1 km) o pareja (menos de 1 punto sobre la media).
+- **Dónde bajaste el ritmo** (`clPace`, solo salidas grabadas): la subida en partes de unos 500 m, con la velocidad de cada una frente a
+  la que le tocaba por su pendiente. Esa velocidad sale de la misma subida, así que una rampa más dura no cuenta como bajón. Se marca
+  desde 10 % menos. Con huecos del GPS no se muestra.
+- **En vivo** (`cpGap`, al navegar): tiempo adelante o atrás de tu récord en el mismo punto de la subida. El tiempo corre también
+  detenido, igual que el récord. No aparece en la simulación, sin récord o si entraste a media subida.
 - **Salidas → Rendimiento → Ver análisis de subidas**: récords, subidas que repites, todas tus subidas
   con filtros (largo, desnivel, dificultad), comparador y ajustes del detector.
 
