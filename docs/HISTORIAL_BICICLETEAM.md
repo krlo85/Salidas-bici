@@ -9,7 +9,7 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2027-01-02 — Drive: el freno de borrados masivos también cuenta los que llegan por partes (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+### 2027-01-02 — Drive: el freno de borrados masivos también cuenta los que llegan por partes (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Cómo apareció**: «Calidad» de `main` (app-v144) falló una vez en «muchos borrados de golpe quedan en espera», con código que no toca Drive.
 - **Causa**: el freno (más de 5 borrados y más del 30 % de las salidas) miraba cada sincronización por separado. En dos tandas (4 y 2 de 8) ninguna
   lo pasaba y se borraban sin preguntar. Reproducido con dos equipos simulados.
