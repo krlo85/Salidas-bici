@@ -9,7 +9,7 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
-### 2027-01-02 — Un solo criterio para todas las pendientes (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+### 2027-01-02 — Un solo criterio para todas las pendientes (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Error informado** (captura, «Doble ascenso Pie Andino»): pendiente máx. 17,0 % / −17,2 %. **Causa**: se medía en 200 m sobre la altura del
   modelo de terreno sin suavizar; en un camino de ladera, unos metros de error de posición dan 10–20 m de altura falsa.
 - **Pedido del usuario**: unificar la medición de todas las pendientes. Había ventanas de 100, 120, 160, 200, 300 y 600 m, y 200–300 m en las máximas.
