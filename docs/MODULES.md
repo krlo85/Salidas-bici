@@ -32,7 +32,7 @@ Orden de carga (el mismo del script original):
 17a. js/navigation/copilot.js (Smart Copilot: consejos en navegación; solo escucha navBus y habla con say())
 17b. js/navigation/energy.js (energía: batería con el complemento nativo `BiciBattery` o `getBattery`, consumo observado, avisos
     al 30/20/10 %, modos Normal/Brevet/Autonomía máxima; nav.js le consulta `enKeepScreen`, `enDrawOk` y `enSayOk`; no toca el GPS)
-17c. js/navigation/voice.js (voz y avisos: volumen, anticipación de giros, categorías silenciables por texto del aviso, «Quedan N km»
+17c. js/navigation/voice.js (voz y avisos: cantidad `freq`, bajadas `vzDown`, «Continúa recto», volumen, anticipación de giros, categorías silenciables por texto del aviso, «Quedan N km»
     y % del desnivel completado; nav.js le consulta `vzOk`, `vzVol`, `vzPre` y llama `vzTick`; misma cola `say()`)
     (más abajo, después de bridge-ui.js) js/navigation/integration.js: «Integración y copiloto» en Ajustes; solo lee estados (nav, sens, DV, energía, voz)
 18. js/share/share.js

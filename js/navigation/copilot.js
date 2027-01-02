@@ -30,6 +30,7 @@ const COP={
     if(x.fase==='pre')copShow(`Curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side}: frena antes de entrar, no dentro.`,'bad','Frena antes de entrar.');
     else copShow('Mira la salida de la curva y no frenes fuerte.','bad')},
   offRoute(){copShow('Revisa el mapa y vuelve a la línea de la ruta.','bad')},
+  backRoute(){copShow('De vuelta en la ruta.','ok')},
   arrive(){copShow('¡Buena salida! Estira y recupera con agua y comida.','ok')},
   tick(){if(nav&&nav.cop&&Date.now()-nav.cop.at>COP_MS)copHide()}
 };

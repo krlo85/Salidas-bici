@@ -12,7 +12,8 @@ const vRank=l=>{l=String(l||'').replace('_','-').toLowerCase();const i=VLANGS.fi
 async function capLang(){if(ttsLang)return ttsLang;try{const r=await NP.TextToSpeech.getSupportedLanguages();const L=(r&&r.languages)||[];ttsLang=L.slice().sort((a,b)=>vRank(a)-vRank(b)).find(l=>vRank(l)<99)||'es-ES'}catch(e){ttsLang='es-ES'}return ttsLang}
 /* voz: fila propia para que no se atrase. Un aviso que esperó más de 8 s se descarta (ya no corresponde a donde vas) y los urgentes (giros, curvas, fuera de ruta) pasan adelante. */
 let sayQ=[],sayBusy=false;
-const sayUrgent=t=>/^(Gira|En \d|Mantente|Atención|Curva|Fuera|Vuelve|Toma la)/i.test(t);
+/* una bajada no es urgente: si lo fuera, sacaría de la fila «Cima alcanzada» */
+const sayUrgent=t=>!/una bajada/.test(t)&&/^(Gira|En \d|Mantente|Atención|Curva|Fuera|Vuelve|Volviste|Toma la)/i.test(t);
 function say(t){if(!nav||!nav.voice||!t)return;if(typeof enSayOk==='function'&&!enSayOk(t))return;if(typeof vzOk==='function'&&!vzOk(t))return;const it={t,at:Date.now(),u:sayUrgent(t)};
   if(it.u){sayQ=sayQ.filter(x=>x.u);const i=sayQ.findIndex(x=>!x.u);sayQ.unshift(it)}else sayQ.push(it);
   if(sayQ.length>4)sayQ=sayQ.slice(-4);sayPump()}
@@ -32,6 +33,7 @@ const ALERTS={
   climb:{v:[600,150,600,150,600],n:[[440,.15],[554,.15],[659,.3]]},
   top:{v:[100,80,100,80,500],n:[[523,.12],[659,.12],[784,.12],[1047,.35]]},
   off:{v:[1000,200,1000],n:[[220,.5],[0,.1],[220,.5]]},
+  back:{v:[120,80,400],n:[[440,.12],[659,.25]]},
   turn:{v:[120,80,120],n:[[880,.09],[0,.07],[880,.09]]},
   curve:{v:[400,100,100,100,400],n:[[784,.12],[587,.12],[440,.3]]},
   food:{v:[200,100,200,100,200,100,200],n:[[660,.08],[0,.06],[660,.08],[0,.06],[660,.08],[0,.06],[660,.08]]},
@@ -61,7 +63,7 @@ function project(P,all){
   return best;
 }
 function pointAt(d){const c=nav.cum;let k=0;while(k<c.length-2&&c[k+1]<d)k++;const f=Math.min(1,Math.max(0,(d-c[k])/((c[k+1]-c[k])||1)));return [track[k][0]+(track[k+1][0]-track[k][0])*f,track[k][1]+(track[k+1][1]-track[k][1])*f]}
-function navReset(){nav.free=nav.forceFree||track.length<2;nav.doneD=null;if(nav.doneL)nav.doneL.setLatLngs([]);
+function navReset(){nav.free=nav.forceFree||track.length<2;nav.doneD=null;if(nav.doneL)nav.doneL.setLatLngs([]);nav.out=0;
   if(nav.free){nav.cum=[0];nav.k=0;nav.d=0;nav.off=0;nav.flags=[];nav.arrived=false;nav.tflags={};nav.nextTurn=null;nav.colList=[];nav.brev=null;nav.cflags={};nav.wflags={};nav.wpD=[];nav.ghost=null;return}
   nav.cum=cum(track);nav.k=0;nav.all=true;nav.d=0;nav.off=0;nav.flags=climbs.map(()=>({}));nav.arrived=false;findTurns();nav.tflags={};nav.nextTurn=null;findDescCurves();nav.cflags={};nav.wflags={};if(nav.rerouting)nav.ghost=null;nav.wpD=wps.map(w=>project([w.lat,w.lng],true).d)}
 function startNav(forceFree){
@@ -155,7 +157,10 @@ function onPos(lat,lng,spd,hdg,sim,alt,acc){
   if(nav.free){nav.d=nav.rec.dist;nav.off=0;updNav();return}
   let pr=project(P,nav.all);if(!nav.all&&pr.off>80)pr=project(P,true);
   nav.k=pr.k;nav.dist=pr.off;nav.all=false;
-  if(pr.off<=60){nav.off=0;nav.d=pr.d;navDoneUpd()}else{nav.off++;if(nav.off===3)alertNav('Estás fuera de la ruta','off',{ev:'offRoute',dist:nav.dist})}
+  if(pr.off<=60){nav.off=0;nav.d=pr.d;navDoneUpd();
+    /* «Volviste a la ruta»: solo si se avisó la salida y con 3 posiciones seguidas dentro (en el borde de los 60 m no repite) */
+    if(nav.out&&++nav.out>3){nav.out=0;alertNav('Volviste a la ruta','back',{ev:'backRoute'})}}
+  else{nav.off++;if(nav.out)nav.out=1;if(nav.off===3&&!nav.out){nav.out=1;alertNav('Estás fuera de la ruta','off',{ev:'offRoute',dist:nav.dist})}}
   checkAlerts();checkTurns();updNav();
 }
 function checkAlerts(){

@@ -39,7 +39,7 @@ function enLoop(){clearInterval(enT);enT=setInterval(()=>{if(nav||!$('#enMon').c
 function enKeepScreen(){return enMode()==='normal'}
 function enDrawOk(){const m=enMode(),now=Date.now();if(m==='normal')return true;if(document.hidden)return false;
   const gap=m==='brevet'?3000:10000;if(now-enLastDraw<gap)return false;enLastDraw=now;return true}
-const EN_IMP=/^(Gira|En \d|Mantente|Atención|Curva|Fuera|Vuelve|Toma la|Come|Bebe|Control|Llegaste|Estás fuera)/i;
+const EN_IMP=/^(Gira|En \d|Mantente|Atención|Curva|Fuera|Vuelve|Volviste|Toma la|Come|Bebe|Control|Llegaste|Estás fuera)/i;
 function enSayOk(t){return enMode()!=='max'||EN_IMP.test(t)||/control|comer|beber|batería/i.test(t)}
 function enApply(){document.body.classList.toggle('eco',enMode()==='max');if(nav)wake()}
 /* ajustes: modo y monitor */

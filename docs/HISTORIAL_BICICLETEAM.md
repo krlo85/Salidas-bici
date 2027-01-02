@@ -9,6 +9,16 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2027-01-02 — Etapa C: «Volviste a la ruta», bajadas, «Continúa recto» y cuánto habla la voz (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+- **«Volviste a la ruta»** (`nav.js`): solo si se avisó la salida y con 3 posiciones seguidas dentro. En el borde de los 60 m ya no se repite
+  «Estás fuera de la ruta».
+- **Bajadas** (`voice.js`, `vzDown`): aviso 300 m antes con largo y pendiente media (`gradeAt`), desde 500 m, 30 m de caída y 3 %. Si se viene
+  subiendo, espera a pasar la cima. Categoría propia que se puede silenciar.
+- **Cuánto habla** (Ajustes → Voz y avisos): «Pocos» deja lo esencial; «Normal» queda como antes más las bajadas; «Todos» agrega «Continúa recto N
+  kilómetros» (2 km o más sin giros) y las bajadas cortas. Fuera de ruta, curvas cerradas, llegada, comida y batería suenan en los tres.
+- **Límite**: las bajadas salen de la altura del modelo de terreno; en caminos de ladera el largo y la pendiente son aproximados.
+- **Pruebas**: `tests/integration/avisos-nav.test.js`, con una ruta simulada. Falta escucharlos en el teléfono.
+
 ### 2027-01-02 — Etapa A: sensores que se reconectan y se recuerdan; aviso si Android restringe la app (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Antes**: al perder un sensor se intentaba 5 veces y se abandonaba; había que conectarlo a mano en cada apertura. La guía de batería
   salía una sola vez y no sabía si el teléfono estaba bien configurado.

@@ -16,7 +16,7 @@ await p.evaluate(async()=>{const tr=[];const dl=250/111320;for(let i=0;i<=100;i+
 await p.click('.bnav [data-tab=mine]');await p.click('#bSet');await p.waitForTimeout(300);await p.click('h3.foldh:has-text("Navegación")');await p.waitForTimeout(300);
 await p.locator('#vzVol').scrollIntoViewIfNeeded();
 ok(await p.inputValue('#vzVol')==='100'&&await p.inputValue('#vzPre')==='normal'&&await p.inputValue('#vzLeft')==='10','por omisión: volumen 100 %, giro a 160 m, «Quedan» cada 10 km');
-ok((await p.$$('#vzCats [data-vzc]')).length===5&&await p.evaluate(()=>[...document.querySelectorAll('#vzCats [data-vzc]')].every(x=>x.checked)),'5 categorías, todas con voz');
+ok((await p.$$('#vzCats [data-vzc]')).length===6&&await p.evaluate(()=>[...document.querySelectorAll('#vzCats [data-vzc]')].every(x=>x.checked)),'6 categorías, todas con voz');
 await p.fill('#vzVol','60');await p.dispatchEvent('#vzVol','change');await p.selectOption('#vzPre','larga');await p.uncheck('[data-vzc="climb"]');await p.waitForTimeout(200);
 ok(/60 %/.test(await p.textContent('#vzVolT')),'el volumen muestra 60 %');
 const cfg=await p.evaluate(()=>JSON.parse(localStorage.getItem('salidas-bici-voz')));ok(cfg.vol===60&&cfg.pre==='larga'&&cfg.mute.climb===true,'se guarda: '+JSON.stringify(cfg));
