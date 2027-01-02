@@ -162,7 +162,7 @@ function checkAlerts(){
       const left=c.e-d,lk=Math.ceil(left/1000);
       if(!f.st){f.st=f.a=f.b=1;f.lk=lk;f.t0=Date.now();const rc=climbRec(c);alertNav(`Comienza ${c.col?c.col.name:'la subida'}. ${kmV(left)} al ${pcV(c.avg)} por ciento hasta la cima${rc.best?'. Tu récord aquí: '+durV(rc.best):''}`,'climb',{ev:'climbStart',c,i,left,best:rc.best||null})}
       else if(cproOn()&&(()=>{const sg=c.segs||(c.segs=climbSegs(c)),k=Math.floor((d-c.s)/SEG);if(f.sk==null)f.sk=0;if(k>f.sk&&sg[k]&&left>300){f.sk=k;const g0=sg[k-1].g,g1=sg[k].g;if(Math.abs(g1-g0)>=2||g1>=8){navBus.emit('climbSeg',{c,i,g0,g1,left});say(`Próximos 500 metros al ${Math.round(g1)} por ciento`);return true}}return false})()){}
-      else if(lk<f.lk&&left>400){f.lk=lk;navBus.emit('climbKm',{c,i,left,km:lk,g:gradeAvg(d,80)});say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAvg(d,80))} por ciento`)}
+      else if(lk<f.lk&&left>400){f.lk=lk;navBus.emit('climbKm',{c,i,left,km:lk,g:gradeAt(d)});say(`${lk===1?'Falta 1 kilómetro':'Faltan '+lk+' kilómetros'} para la cima. Pendiente ${Math.round(gradeAt(d))} por ciento`)}
       else if(!f.h&&left<=400){f.h=1;f.lk=0;navBus.emit('climbLast',{c,i,left});say('Últimos 400 metros de subida')}
     }else if(f.st&&!f.top){f.top=1;const dur=f.t0?(Date.now()-f.t0)/1000:null,rc=climbRec(c);let rt='';
       if(dur&&!nav.sim){rt=rc.best==null?` Tiempo: ${durV(dur)}. Queda como tu primera marca.`:dur<rc.best?` ¡Nuevo récord! ${durV(dur)}, ${durV(rc.best-dur)} menos que antes.`:` Tiempo: ${durV(dur)}, a ${durV(dur-rc.best)} de tu récord.`}
@@ -175,7 +175,7 @@ function checkAlerts(){
 const SEG=500;
 const cproOn=()=>{try{return localStorage.getItem('salidas-bici-cpro')!=='0'}catch(e){return true}};
 /* pendiente de cada tramo redondeada, para que el color calce con la cifra que se muestra */
-function climbSegs(c,seg=SEG){const o=[];for(let a=c.s;a<c.e-1;a+=seg){const b=Math.min(c.e,a+seg);o.push({a,b,g:Math.round((eAtD(b)-eAtD(a))/Math.max(1,b-a)*100)})}return o}
+function climbSegs(c,seg=SEG){const o=[];for(let a=c.s;a<c.e-1;a+=seg){const b=Math.min(c.e,a+seg);o.push({a,b,g:Math.round(grSeg(a,b))})}return o}
 function updClimbPro(d,cur,nx){
   const el=$('#cPro'),c=cur||(nx&&nx.s-d<=500?nx:null),show=!!c&&cproOn()&&nav.cproHide!==(c&&c.s)&&nav.off<3;
   el.hidden=!show;document.body.classList.toggle('cpro-on',show);if(!show)return;
@@ -204,8 +204,7 @@ function drawMini(c,d){
   if(d>=a&&d<=b)o+=`<line x1="${x(d)}" x2="${x(d)}" y1="0" y2="${H}" stroke="#fff" stroke-width="2"/><circle cx="${x(d)}" cy="${y(eAtD(d))}" r="5" fill="#fff" stroke="#1a73e8" stroke-width="2"/>`;
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
 }
-function freeGrade(){const P=nav.rec.pts;if(P.length<3||P[P.length-1][2]==null)return null;let d=0;
-  for(let i=P.length-1;i>0;i--){d+=hav(P[i-1],P[i]);if(d>=150){return P[i-1][2]==null?null:(P[P.length-1][2]-P[i-1][2])/d*100}}return null}
+const freeGrade=()=>grLast(nav.rec.pts);
 function updNav(){
   if(!nav)return;
   if(nav.free){const r=nav.rec,g=freeGrade();
@@ -218,7 +217,7 @@ function updNav(){
     updData();
     
     return}
-  const D=nav.cum[nav.cum.length-1],d=nav.d,hasE=samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAvg(d,60):null;
+  const D=nav.cum[nav.cum.length-1],d=nav.d,hasE=samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAt(d):null;
   nav.g=g;
   const top=$('#navTop'),cur=climbs.find(c=>d>=c.s&&d<c.e),nx=climbs.find(c=>c.s>d);
   let l1,l2,l3,mc=null;top.classList.remove('climb','off');

@@ -9,6 +9,19 @@ Los registros nuevos van al comienzo de §4. No se eliminan registros. Las menci
 Registro desde la creación de este documento. Los cambios anteriores están en el historial
 de git (`git log`). Fechas en hora local de Chile (UTC−3) salvo indicación.
 
+### 2027-01-02 — Un solo criterio para todas las pendientes (rama `claude/fervent-keller-sxu2qo`, sin publicar)
+- **Error informado** (captura, «Doble ascenso Pie Andino»): pendiente máx. 17,0 % / −17,2 %. **Causa**: se medía en 200 m sobre la altura del
+  modelo de terreno sin suavizar; en un camino de ladera, unos metros de error de posición dan 10–20 m de altura falsa.
+- **Pedido del usuario**: unificar la medición de todas las pendientes. Había ventanas de 100, 120, 160, 200, 300 y 600 m, y 200–300 m en las máximas.
+- **Medición** (Open-Meteo, caminos simulados sobre terreno real de la precordillera, máximo real 9 %): antes 21–46 %; con altura suavizada
+  ±150 m y 300 m, 12–26 %. Con 500 m bajaba a 10–15 %, pero entonces un punto podía marcar más que la «máxima» o la pendiente en vivo llegar
+  muy tarde: se eligió una sola medida, 300 m. Una rampa aislada de 500 m al 12 % queda en 11,9 %; de 300 m, en 10,4 %.
+- **Cambio**: módulo nuevo `js/elevation/grade.js`, usado por perfil, subidas, mapa, navegación, curvas en bajada, grabación sin ruta, 3D, en vivo,
+  imagen para compartir, vuelta a casa, tiempos estimados, ritmo aprendido y brevet. «Pendiente prom.» de la salida pasa a «Pendiente media», la misma del análisis altimétrico.
+- **No cambia**: desnivel, alturas, subidas detectadas ni datos guardados. Las subidas guardadas se recalculan (CL_V 5).
+  Los tiempos estimados pueden variar un poco, porque usan las pendientes nuevas.
+- **Pruebas**: `tests/integration/pendientes.test.js`. Falta validar en el teléfono.
+
 ### 2026-12-29 — BSC200: soltar la conexión al terminar para no quitársela a iGPSPORT Ride (rama `claude/fervent-keller-sxu2qo`, publicado con autorización del usuario)
 - **Informado por el usuario**: al conectar el ciclocomputador a BiciCleteam, la app de iGPSPORT pierde la conexión.
   **Causa probable**: el BSC200 aceptaría una sola app a la vez (lo normal en Bluetooth LE) y BiciCleteam lo retenía mientras estuviera abierta;

@@ -1,9 +1,6 @@
 /* BiciCleteam · análisis de una salida y series procesadas (rideS)
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
 /* ---------- análisis de la salida ---------- */
-/* pendiente en un punto: subida/bajada en ±100 m alrededor (la misma en el mapa y en el gráfico). Antes ±40 m: con las alturas en escalones del
-   modelo de terreno (rutas planificadas) daba picos falsos (24,5 % en una subida de máx. 11 %); 200 m es el mismo tramo de la pendiente máxima */
-function gradeAtS(S,i){if(i<0||!S[i]||S[i].e==null)return null;const p=S[i];let a=i,b=i;while(a>0&&p.d-S[a].d<100&&S[a-1].sg===p.sg)a--;while(b<S.length-1&&S[b].d-p.d<100&&S[b+1].sg===p.sg)b++;return S[a].e!=null&&S[b].e!=null&&S[b].d-S[a].d>10?(S[b].e-S[a].e)/(S[b].d-S[a].d)*100:null}
 function anlChart(el,S,key,col,unit,dec,opt){
   /* referencia (2026-12-20): todo perfil de altura es gris con TODAS las subidas en naranjo (pedido del usuario 2026-12-20; antes solo la principal)
      y la principal rotulada; las bandas por pendiente solo si se piden (ficha de una subida). opt.only: solo la principal */
@@ -67,7 +64,9 @@ function rideS(P,D){
      subiendo): esa altura no tiene ubicación real y quedaba a distancia 0 (11,6 % en un tramo que en los puntos con GPS va al 4,4 %) */
   S.scale=1;if(D>0&&S.length>1&&S[S.length-1].d>0){const k=D/S[S.length-1].d;if(Math.abs(k-1)<=0.05&&k!==1){S.forEach(p=>p.d*=k);S.scale=k}}
   for(let g=1;g<S.length;g++){if(S[g].sg===S[g-1].sg)continue;let k=g-1;while(k>0&&hav([S[k-1].lat,S[k-1].lng],[S[k].lat,S[k].lng])<2){S[k].e=null;k--}}
-  S.spikes=despike(S);if(S.length>2)smoothE(S,Math.min(150,Math.max(60,S[S.length-1].d/40)));
+  S.spikes=despike(S);if(S.length>2){const hw=Math.min(GR_HW,Math.max(60,S[S.length-1].d/40));
+    /* la pendiente se mide siempre igual (grade.js): en salidas cortas, que se suavizan menos, y con altura del terreno, que ya viene suavizada, va aparte en «es» */
+    if(T)S.forEach(p=>p.es=p.e);else if(hw<GR_HW)grSm(S).forEach((p,i)=>S[i].es=p.es);smoothE(S,hw)}
   for(let i=0;i<S.length;i++){let a=i,b=i;while(a>0&&S[i].t-S[a-1].t<=15)a--;while(b<S.length-1&&S[b+1].t-S[i].t<=15)b++;const dt=S[b].t-S[a].t;const v=dt>0?(S[b].d-S[a].d)/dt*3.6:null;S[i].v=v!=null&&v<90?v:null}
   return S}
 /* calorías estimadas: con potencia, por el trabajo mecánico (eficiencia 24 %); si no, MET según la velocidad media y tu peso. null sin peso o sin tiempo */

@@ -76,7 +76,7 @@ function drawCardProfile(ctx,X,Y,W,H){
   const D=samples[n-1].d,es=samples.map(p=>p.e),lo=Math.min(...es),hi=Math.max(...es),rg=Math.max(40,hi-lo),bot=Y+H-34;
   const sx=d=>X+d/D*W,sy=e=>bot-(e-lo)/rg*(H-60);
   for(let i=1;i<n;i++){const a=samples[i-1],b=samples[i];ctx.beginPath();ctx.moveTo(sx(a.d),bot);ctx.lineTo(sx(a.d),sy(a.e));ctx.lineTo(sx(b.d)+.6,sy(b.e));ctx.lineTo(sx(b.d)+.6,bot);ctx.closePath();
-    ctx.fillStyle=GC(gradeAvg((a.d+b.d)/2,300));ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1}
+    ctx.fillStyle=GC(gradeAt((a.d+b.d)/2));ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1}
   ctx.beginPath();samples.forEach((p,i)=>i?ctx.lineTo(sx(p.d),sy(p.e)):ctx.moveTo(sx(p.d),sy(p.e)));ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#9aa3ab';ctx.font='600 24px Satoshi,sans-serif';ctx.textBaseline='alphabetic';
   ctx.textAlign='left';ctx.fillText('0 km',X,Y+H);ctx.textAlign='right';ctx.fillText(fmtKm(D),X+W,Y+H);

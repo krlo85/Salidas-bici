@@ -12,7 +12,7 @@ function flyPath(src){src=src||track;
 function flySource(rid){
   if(!rid){const n=samples.length,hasE=n>1&&samples.every(p=>p.e!=null);
     return {pts:track,name:$('#fName').value.trim()||'Salida en bici',prof:hasE?samples.map(p=>({d:p.d,e:p.e})):null,
-      info:d=>hasE?{el:eAtD(d),gr:gradeAvg(d,150)}:{},photos:routePhotos()}}
+      info:d=>hasE?{el:eAtD(d),gr:gradeAt(d)}:{},photos:routePhotos()}}
   const r=load().find(x=>x.id===rid),A=r&&r.act;if(!A||!A.pts||A.pts.length<2)return null;const P=A.pts,cd=cum(P);
   /* velocidad suavizada (±15 s) en cada punto */
   const v=P.map((p,i)=>{let a=i,b=i;while(a>0&&p[3]-P[a-1][3]<=15)a--;while(b<P.length-1&&P[b+1][3]-p[3]<=15)b++;if(a===b){a=Math.max(0,i-1);b=Math.min(P.length-1,i+1)}const dt=P[b][3]-P[a][3];return dt>0?(cd[b]-cd[a])/dt*3.6:0});

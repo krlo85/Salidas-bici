@@ -49,7 +49,7 @@ async function grpPublish(force){
 function relOf(m){
   if(m.la==null)return {txt:'sin ubicación aún'};
   if(track.length>1){const pr=projTrack([m.la,m.lo]);if(pr&&pr.off<150){const md=myD();
-      const gr=samples.length>1&&samples.every(p=>p.e!=null)?gradeAvg(pr.d,60):null,up=gr!=null&&gr>=3?` · subiendo ${Math.round(gr)} %`:'';
+      const gr=samples.length>1&&samples.every(p=>p.e!=null)?gradeAt(pr.d):null,up=gr!=null&&gr>=3?` · subiendo ${Math.round(gr)} %`:'';
       if(md==null)return {txt:`km ${nf(pr.d/1000,1)} de la ruta${up}`,d:pr.d};
       const df=pr.d-md;return {txt:(Math.abs(df)<60?'contigo':df<0?`${fmtKm(-df)} atrás`:`${fmtKm(df)} adelante`)+up,diff:df}}}
   if(grp&&grp.me)return {txt:`a ${fmtKm(hav(grp.me,[m.la,m.lo]))} de ti (fuera de la ruta)`};

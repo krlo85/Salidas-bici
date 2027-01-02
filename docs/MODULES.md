@@ -47,6 +47,7 @@ Orden de carga (el mismo del script original):
 26. js/training/load.js
 27. js/comparisons/compare.js
 28. js/elevation/profile.js
+28c. js/elevation/grade.js (criterio único de pendientes: `gradeAt`, `gradeAtS`, `grMax`, `grLast`; se carga antes de routing/route.js)
 28b. js/elevation/terrain.js (altura del terreno para salidas con altura del GPS: `terrFix`, `terrOf`, `actUp`; la aplica `rideS`)
 29. js/climbs/climbs.js
 30. js/activities/timeline.js
@@ -100,7 +101,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
 | `sensors/ble` | 71 | 20 | core/app, climbs/route-climbs, navigation/nav, map/map | pw3, renderSensors, sens, sv |
 | `emergency/sos` | 33 | 6 | core/app, climbs/route-climbs, navigation/orientation, navigation/nav | freeOffset, openSos, saver, telDigits |
 | `navigation/orientation` | 33 | 9 | core/app, map/map, climbs/route-climbs, emergency/sos | followTo, headUp, placeNorth, rot, rotSetup, rotTf, rotTo |
-| `activities/analysis` | 73 | 9 | map/map, core/app, heart-rate/zones, navigation/nav, routing/route, database/rides-store, strava/strava | anlChart, anlScrub, gradeAt, openAnalysis, rideKcal, rideS, rvS |
+| `activities/analysis` | 73 | 9 | map/map, core/app, heart-rate/zones, navigation/nav, routing/route, database/rides-store, strava/strava | anlChart, anlScrub, openAnalysis, rideKcal, rideS, rvS |
 | `strava/strava` | 153 | 45 | core/app, database/rides-store, activities/rides, navigation/nav, integrations/files, map/map, sensors/ble | SVK, SY, stCan, stGet, stMark, stOk, stRender, stSync, toStrava |
 | `routing/ports` | 36 | 15 | climbs/route-climbs, map/map, routing/extras, navigation/nav | COLC, COLK, cName, colDone, cols, nameClimbs, routeCols, saveDone, vName |
 | `backup/backup` | 69 | 17 | core/app, routing/ports, strava/strava, database/rides-store, activities/rides, map/map, routing/extras, navigation/nav | GDK, gd, gdOn, gdRender, gdSoon, setStatus |
@@ -136,7 +137,7 @@ qué nombres suyos usan los demás (su **interfaz pública de hecho**).
    llamarse desde código que se ejecute después del arranque.
 3. Las salidas se leen con `load()` y se guardan con `storeNow()`/`store()` (`database/rides-store`), nunca con IndexedDB directo.
 4. Los cálculos compartidos tienen una sola fuente: zonas (`hrZone`, `hrTimes`), carga (`trLoad`, `trState`), subidas
-   (`findClimbsIn`, `clForRide`), altimetría (`alAnalyze`, `gradeAt`), métricas (`perfActs`, `perfDer`), series (`rideS`).
+   (`findClimbsIn`, `clForRide`), altimetría (`alAnalyze`), pendientes (`gradeAt`, `gradeAtS`, `grMax`: nunca calcularlas aparte), métricas (`perfActs`, `perfDer`), series (`rideS`).
    Tarjetas nuevas en el panel de rendimiento: con `perfRegister` (contrato en `docs/PERFORMANCE_M1.md`), no editando `renderPerf`.
    Colores de métricas: `MC`/`MCK` (`core/app`) y `--m-*` (`css/base/base.css`), iguales (lo prueba `tests/unit/ascensos.test.js`); no escribir
    colores de métricas a mano en un módulo. Ascensos: `clSeg`, `clEffort`, `clSectors`, `clQual`, `clComparable`, `clRecord` (`climbs/climbs`, Módulo 3).

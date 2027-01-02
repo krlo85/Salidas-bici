@@ -75,7 +75,7 @@ function viewRide(id){const r=load().find(x=>x.id===id);if(!r)return;rvId=id;
   requestAnimationFrame(()=>{rvMap.invalidateSize();rvMap.fitBounds(L.latLngBounds(tl),{padding:[24,24]})})}
 /* contenido de la vista, como una actividad de Komoot: quién y cuándo, título, descripción, cifras y secciones */
 function rvBuild(r){const A=r.act,done=!!(r.done&&A&&A.pts&&A.pts.length>1),sp=SPORTS[r.sport]?r.sport:'ruta',bici={ruta:'de ruta',gravel:'gravel',mtb:'de montaña'}[sp];
-  const S=done?rideS(A.pts,A.dist):(r.samples||[]).filter(p=>p.lat!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));rvS=S;
+  const S=done?rideS(A.pts,A.dist):(r.samples||[]).filter(p=>p.lat!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));rvS=done?S:grSm(S);
   const D=done?A.dist:(+r.km||0)*1000,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],dd=r.date?parseYmd(r.date):null;
   const fecha=dd?`${dd.getDate()} de ${MES[dd.getMonth()]} de ${dd.getFullYear()}${r.time?' a las '+r.time:''}`:'Sin fecha';
   $('#rvLead').textContent=done?`Saliste con la bici ${bici}.`:`Ruta planificada en bici ${bici}.`;$('#rvM').textContent=fecha+' · '+(sp==='ruta'?'Ciclismo de ruta':sp==='gravel'?'Gravel':'Bicicleta de montaña');
@@ -141,7 +141,7 @@ function rvDraw(){const S=rvS||[],ks=rvKeys();if(!ks.length){$('#rvPan').hidden=
   const st=(v,un,lb)=>`<div><b class="num">${v}${un?` <small>${un}</small>`:''}</b><span>${lb}</span></div>`,mx=vals.length?Math.max(...vals):null;
   $('#rvPT').textContent=r.name||'Salida';
   const sec=M?M.moving:A?A.moving:hours(D,+r.up||0,SPORTS[r.sport]?r.sport:'ruta',r.spd)*3600,mi=Math.round(sec/60),hm=String(Math.floor(mi/60)).padStart(2,'0')+':'+String(mi%60).padStart(2,'0');
-  $('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(hm,'h','Tiempo')+(k==='e'?st('+'+up,'m','Desnivel')+st('~'+nf(km?up/km*100:0,1),'%','Pendiente prom.'):st(vals.length?nf(avg,dec):'–',u,n+' prom.')+st(mx!=null?nf(mx,dec):'–',u,'Máxima'));
+  $('#rvSum').innerHTML=st(nf(km/1000,1),'km','Distancia')+st(hm,'h','Tiempo')+(k==='e'?st('+'+up,'m','Desnivel')+st((g=>g==null?'–':nf(g,1))(alAnalyze(r).gUp),'%','Pendiente media'):st(vals.length?nf(avg,dec):'–',u,n+' prom.')+st(mx!=null?nf(mx,dec):'–',u,'Máxima'));
   const el=$('#rvChart');el.setAttribute('data-k',k);el.closest('.ch').hidden=false;el.closest('.ch').querySelector('b').textContent='';
   const nd=$('#rvNoData');if(nd)nd.remove();$('#rvPGpx').hidden=!(r.act&&r.act.pts&&r.act.pts.length>1);
   /* gráfico combinado: desnivel de fondo y las líneas encendidas; deslizar marca el punto en el mapa */

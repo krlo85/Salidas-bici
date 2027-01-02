@@ -50,11 +50,12 @@ function brProfile(B){const r=brRoute(B),D=(+B.km||0)*1000;let pts=null,src='est
     else if(r.track&&r.track.length>10&&r.track.filter(p=>p[2]!=null).length>r.track.length*.8){let d=0;pts=r.track.map((p,i)=>{if(i)d+=hav(r.track[i-1],p);return [d,p[2]]})}
     const t=r.track&&r.track[0];if(t)ll=[t[0],t[1]];if(pts){src='ruta';pts=pts.filter(p=>p[1]!=null)}}
   const n=Math.max(2,Math.round(D/100))+1,P=[];
-  if(pts&&pts.length>1){const Dr=pts[pts.length-1][0]||1,k=D>0?D/Dr:1;let j=0;
-    for(let i=0;i<n;i++){const d=i/(n-1)*Dr;while(j<pts.length-2&&pts[j+1][0]<d)j++;const a=pts[j],b=pts[j+1],f=Math.max(0,Math.min(1,(d-a[0])/((b[0]-a[0])||1)));P.push([d*k,a[1]+(b[1]-a[1])*f])}
-    for(let it=0;it<2;it++)for(let i=1;i<P.length-1;i++)P[i][1]=(P[i-1][1]+P[i][1]+P[i+1][1])/3}
+  if(pts&&pts.length>1){const Dr=pts[pts.length-1][0]||1,k=D>0?D/Dr:1,H=grSm(pts.map(([d,e])=>({d,e}))),R=[];let j=0;
+    for(let i=0;i<n;i++){const d=i/(n-1)*Dr;while(j<pts.length-2&&pts[j+1][0]<d)j++;const a=pts[j],b=pts[j+1],f=Math.max(0,Math.min(1,(d-a[0])/((b[0]-a[0])||1)));P.push([d*k,a[1]+(b[1]-a[1])*f]);R.push({d,e:P[i][1],es:H[j].es+(H[j+1].es-H[j].es)*f})}
+    for(let it=0;it<2;it++)for(let i=1;i<P.length-1;i++)P[i][1]=(P[i-1][1]+P[i][1]+P[i+1][1])/3;
+    P.forEach((p,i)=>p.push(gradeAtS(R,i)??0))}/* p[2]: pendiente con el criterio único de la app (elevation/grade.js) */
   else{const wl={llano:20,ondulado:8,montana:25}[B.terrain]||8,N=Math.max(1,Math.round(D/1000/wl)),A=(+B.up||0)/(2*N);
-    for(let i=0;i<n;i++){const d=i/(n-1)*D;P.push([d,500+A*(1-Math.cos(2*Math.PI*N*d/(D||1)))])}}
+    for(let i=0;i<n;i++){const d=i/(n-1)*D;P.push([d,500+A*(1-Math.cos(2*Math.PI*N*d/(D||1)))])}const R=P.map(([d,e])=>({d,e}));P.forEach((p,i)=>p.push(gradeAtS(R,i)??0))}
   let up=0,dn=0;for(let i=1;i<P.length;i++){const x=P[i][1]-P[i-1][1];if(x>0)up+=x;else dn-=x}
   return {P,src,ll,up,dn,route:r}}
 
@@ -74,7 +75,7 @@ function brPlan(B,sc){sc=BR_SC[sc]?sc:'real';const S=BR_SC[sc],Pr=brProfile(B),P
   const sunC={},night=t=>{if(!Pr.ll)return false;const day=ymd(t);if(!(day in sunC))sunC[day]=sunTimes(parseYmd(day),Pr.ll[0],Pr.ll[1]);const s=sunC[day];return !!s&&(t<s.rise||t>s.set)};
   let mov=0,el=0,ei=0,stops=0,short=0,nightS=0;const cumK=[[0,0,0]],segs=[];let si=0,seg=null;
   const open=i=>({a:bounds[i],b:bounds[i+1],up:0,dn:0,mov:0,el0:el,e0:null});seg=open(0);
-  for(let i=1;i<P.length;i++){const dk=(P[i][0]-P[i-1][0])/1000,km=P[i][0]/1000;if(dk<=0)continue;const g=Math.max(-20,Math.min(20,(P[i][1]-P[i-1][1])/(dk*1000)*100));
+  for(let i=1;i<P.length;i++){const dk=(P[i][0]-P[i-1][0])/1000,km=P[i][0]/1000;if(dk<=0)continue;const g=Math.max(-20,Math.min(20,(P[i-1][2]+P[i][2])/2));
     const nt=night(new Date(t0.getTime()+el*1000));let v=brV(g,Pc)*S.k*brFat(mov/3600,S.a)*(nt?S.nt:1);v=Math.max(1,v);
     const dt=dk*1000/v;mov+=dt;el+=dt*(1+S.st/60);short+=dt*S.st/60;if(nt)nightS+=dt;const x=P[i][1]-P[i-1][1];if(x>0)seg.up+=x;else seg.dn-=x;seg.mov+=dt;if(seg.e0==null)seg.e0=P[i-1][1];
     while(si<bounds.length-1&&km>=bounds[si+1]-1e-6){seg.el=el-seg.el0;seg.arr=el;seg.e1=P[i][1];
@@ -134,7 +135,7 @@ function brFoodOf(B,k){if(BR_FOOD[k])return {id:k,...BR_FOOD[k],ml:k==='agua'?+(
 /* ---------- fatiga estimada (no es una medición fisiológica) ---------- */
 function brFatigue(pts,p,B,win){const S=pts&&pts.length>30?rideS(pts):null;if(!S)return null;const n=S.length,t0=S[0].t,tN=S[n-1].t,H=(tN-t0)/3600;if(H<.5)return {score:null,lv:'—',ev:['Aún no hay suficiente tiempo de actividad para estimarla.'],H};
   win=win||Math.min(3600,(tN-t0)/4);const A=S.filter(x=>x.t-t0>=600&&x.t-t0<=600+win),Z=S.filter(x=>tN-x.t<=win);
-  const flatOf=W=>W.filter((x,i)=>i>0&&x.v>8&&W[i-1].e!=null&&x.e!=null&&Math.abs((x.e-W[i-1].e)/Math.max(1,x.d-W[i-1].d)*100)<2.5);
+  const ix=new Map(S.map((x,i)=>[x,i])),flatOf=W=>W.filter(x=>{if(!(x.v>8))return false;const g=gradeAtS(S,ix.get(x));return g!=null&&Math.abs(g)<2.5});
   const avg=(W,f)=>{const v=W.map(f).filter(x=>x!=null&&x>0);return v.length>20?v.reduce((a,b)=>a+b,0)/v.length:null};
   const fa=flatOf(A),fz=flatOf(Z),ph=W=>W.filter(x=>hrValid(x.hr)).map(x=>({o:x.v,h:x.hr,w:1})),pa=ph(fa),pz=ph(fz),dr=pa.length>20&&pz.length>20?dcDrift(pa,pz):null,drift=dr?dr.pct:null;/* misma fórmula que la ficha de la salida (decoupling.js) */
   const c1=avg(A,x=>x.cad),c2=avg(Z,x=>x.cad),cdrop=c1&&c2?(c1-c2)/c1*100:null,v1=avg(fa,x=>x.v),v2=avg(fz,x=>x.v),vdrop=v1&&v2?(v1-v2)/v1*100:null;

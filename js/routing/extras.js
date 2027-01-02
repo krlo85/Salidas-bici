@@ -184,7 +184,7 @@ function findDescCurves(){
   const c=tcum(),D=c[n-1],dB=(a,b)=>((b-a+540)%360)-180,cand=[];
   for(let k=1;k<n-1;k++){const d=c[k];if(d<40||d>D-40||c[k]-c[k-1]<0.5)continue;
     const del=dB(bearing(trackAt(d-25),track[k]),bearing(track[k],trackAt(d+25)));if(Math.abs(del)<55)continue;
-    const g=gradeAvg(d,60);if(g>-4)continue;cand.push({d,del,g})}
+    const g=gradeAt(d);if(g>-4)continue;cand.push({d,del,g})}
   let i=0;while(i<cand.length){let j=i;while(j+1<cand.length&&cand[j+1].d-cand[j].d<=40)j++;
     const grp_=cand.slice(i,j+1),m=grp_.reduce((a,b)=>Math.abs(b.del)>Math.abs(a.del)?b:a);
     descCurves.push({d:m.d,ang:Math.abs(m.del),side:m.del>0?'derecha':'izquierda',g:Math.abs(Math.min(...grp_.map(x=>x.g)))});i=j+1}
@@ -227,7 +227,7 @@ function updExtras(){
   try{placeNorth()}catch(e){}
   const cv=nav.free?null:descCurves.find(c=>c.d-nav.d<=250&&c.d-nav.d>-20),el=$('#nCurve');
   /* al subir, las cifras toman el color de la pendiente (verde, amarillo, naranja, rojo); cerca de una curva peligrosa en bajada, todo se pone rojo y parpadea */
-  {const B=document.body,curve=!!(cv&&nav.off<3),hasE=!nav.free&&nav.off<3&&samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAvg(nav.d,60):null;
+  {const B=document.body,curve=!!(cv&&nav.off<3),hasE=!nav.free&&nav.off<3&&samples.length>1&&samples.every(p=>p.e!=null),g=hasE?gradeAt(nav.d):null;
    B.classList.toggle('curvewarn',curve);const up=!curve&&g!=null&&g>=3;B.classList.toggle('gcol',up);if(up)B.style.setProperty('--gc',GC(g))}
   if(cv&&nav.off<3){el.hidden=false;$('#nCD').textContent=fmtKm(Math.max(0,cv.d-nav.d));$('#nCT').textContent=`Curva ${cv.ang>=110?'muy cerrada':'cerrada'} a la ${cv.side} · bajada ${Math.round(cv.g)} %`}else el.hidden=true;
   const gx=ghostDelta(),gEl=$('#nGhost');

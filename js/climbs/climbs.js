@@ -5,7 +5,7 @@
    saltos de GPS descartados, velocidad y sensores), gradeAt/GC/anlChart (pendiente y perfil del módulo 5).
    Los resultados se guardan en IndexedDB (clave «subidas») por salida, con la versión del algoritmo y los
    umbrales: si cambian, se recalculan. Las salidas nunca se modifican. */
-const CL_V=4,/* 3: pendientes sin cruzar cortes del GPS · 4: km escalados a la distancia de la salida (BUG-003) */CLK='salidas-bici-subidas';
+const CL_V=5,/* 3: pendientes sin cruzar cortes del GPS · 4: km escalados a la distancia de la salida (BUG-003) · 5: criterio único de pendientes (elevation/grade.js) */CLK='salidas-bici-subidas';
 let clCfg={minLen:500,minGain:15,th:[1,2.5,5,8]};try{Object.assign(clCfg,JSON.parse(localStorage.getItem(CLK)||'{}'))}catch(e){}
 const CL_N=['Fácil','Moderada','Exigente','Muy exigente','Extrema'],CL_C=['#2f9e5b','#d9a400','#ef7d1a','#d7263d','#7a1f3d'];
 const clSig=()=>CL_V+'|'+clCfg.minLen+'|'+clCfg.minGain+'|'+clCfg.th.join(',');
@@ -15,7 +15,7 @@ const clIndex=c=>c.gain*c.gain/(10*Math.max(1,c.len))+Math.max(0,c.max-12)*.1+Ma
 const clClass=I=>{let k=0;clCfg.th.forEach(t=>{if(I>=t)k++});return k};
 /* serie de puntos: medida (salida grabada) o estimada (ruta planificada: tiempos según tu ritmo) */
 function clSeries(r){if(r.done&&r.act&&r.act.pts&&r.act.pts.length>2)return {S:rideS(r.act.pts,r.act.dist),meas:true};
-  const S=(r.samples||[]).filter(p=>p.lat!=null&&p.e!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));return {S,meas:false}}
+  const S=(r.samples||[]).filter(p=>p.lat!=null&&p.e!=null).map(p=>({d:p.d,lat:p.lat,lng:p.lng,e:p.e}));return {S:grSm(S),meas:false}}
 function clDetect(S,meas,r){const E=S.filter(p=>p.e!=null);if(E.length<3)return [];
   return findClimbsIn(E,{minLen:clCfg.minLen,minGain:clCfg.minGain}).map((c,n)=>{const seg=E.slice(c.si,c.pi+1),a=seg[0],b=seg[seg.length-1];
     const o={n:n+1,s:c.s,e:c.e,len:c.len,gain:c.gain,avg:c.avg,max:c.max,top:c.top,e0:a.e,e1:b.e,a:[a.lat,a.lng],b:[b.lat,b.lng],meas};
@@ -63,7 +63,7 @@ function clOpen(rid,i,list){const r=load().find(x=>x.id===rid);if(!r)return;cons
   $('#clB').innerHTML=`<div class="clhd"><span class="clchip" style="background:${CL_C[c.k]}">${CL_N[c.k]}</span><small>Índice ${nf(c.I,1)} · ${c.meas?'tiempos medidos':'tiempos estimados con tu ritmo'}${terrGps(r)?terrOf(r.act.pts)?' · altura del terreno':' · altura del GPS, aproximada':''}</small></div>
     <div class="clmap" id="clMap"></div>
     <div class="ch rvch"><div class="chh"><b>Perfil</b><small></small></div><div class="fig2"><svg data-k="e" id="clPr"></svg></div></div>
-    <div class="kpis clk">${k2('Distancia',fmtKm(c.len))}${k2('Desnivel',Math.round(c.gain)+' m')}${k2('Pendiente media',nf(c.avg,1)+' %')}${k2('Pendiente máx.',Math.round(c.max)+' %','Máxima en tramos de 200–300 m')}${k2('Altura',Math.round(c.e0)+' → '+Math.round(c.e1)+' m')}
+    <div class="kpis clk">${k2('Distancia',fmtKm(c.len))}${k2('Desnivel',Math.round(c.gain)+' m')}${k2('Pendiente media',nf(c.avg,1)+' %')}${k2('Pendiente máx.',Math.round(c.max)+' %','La mayor medida en 300 m')}${k2('Altura',Math.round(c.e0)+' → '+Math.round(c.e1)+' m')}
       ${k2(c.est?'Tiempo (estimado)':'Tiempo',c.t?fmtDur(c.t):na,c.meas?'En movimiento: no cuenta las detenciones':'')}${k2('Vel. media',c.v?nf(c.v,1)+' km/h':na)}${k2('Vel. máxima',c.vmax?nf(c.vmax,1)+' km/h':na)}${k2(c.est?'VAM (estimada)':'VAM',c.vam?c.vam+' m/h':na,'Metros de desnivel por hora')}
       ${c.meas?k2('Pulso medio / máx.',c.hr?c.hr+' / '+c.hrm+' ppm'+(hrZone(c.hr)!=null?` <small style="color:${ZC[hrZone(c.hr)]}">Z${hrZone(c.hr)+1}</small>`:''):na)+k2('Cadencia media',c.cad?c.cad+' rpm':na)+k2('Potencia media',c.pw?c.pw+' W':na):''}</div>
     ${c.meas?['v','hr','cad','pw'].map(k=>`<div class="ch"><div class="chh"><b>${{v:'Velocidad',hr:'Pulso',cad:'Cadencia',pw:'Potencia'}[k]}</b><small></small></div><div class="fig2"><svg data-k="${k}"></svg></div></div>`).join(''):''}

@@ -6,4 +6,8 @@
 const {chromium}=require('playwright');
 const HOSTS=['overpass-api.de','overpass.kumi.systems','overpass.private.coffee','maps.mail.ru','api.open-meteo.com'];
 if(!chromium.__sinOverpass){chromium.__sinOverpass=true;const real=chromium.launch.bind(chromium);
-  chromium.launch=(o={})=>real({...o,args:[...(o.args||[]),'--host-resolver-rules='+HOSTS.map(h=>`MAP ${h} ~NOTFOUND`).join(',')]})}
+  /* detrás de un proxy el navegador no resuelve los nombres y la regla anterior no sirve (2027-01-02): se cortan también en cada contexto.
+     Las respuestas simuladas con page.route tienen prioridad sobre estas */
+  const cut=async c=>{await c.route(u=>HOSTS.includes(u.hostname),r=>r.abort());return c};
+  chromium.launch=async(o={})=>{const b=await real({...o,args:[...(o.args||[]),'--host-resolver-rules='+HOSTS.map(h=>`MAP ${h} ~NOTFOUND`).join(',')]}),nc=b.newContext.bind(b),np=b.newPage.bind(b);
+    b.newContext=async x=>cut(await nc(x));b.newPage=async x=>{const p=await np(x);await cut(p.context());return p};return b}}

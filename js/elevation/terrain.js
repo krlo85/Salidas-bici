@@ -8,7 +8,7 @@
      rideS las usa al armar la serie, así que perfil, pendientes, subidas y desnivel salen de la misma altura.
    · Sin internet se sigue mostrando la altura del GPS y se reintenta al volver a abrir la salida. */
 const TERR_STEP=30,/* un punto cada 30 m, como las rutas planificadas */
-  TERR_HW=150;/* suavizado ±150 m: el modelo viene en celdas de 90 m y metros enteros; con menos, los escalones parecen rampas */
+  TERR_HW=GR_HW;/* suavizado ±150 m: el modelo viene en celdas de 90 m y metros enteros; con menos, los escalones parecen rampas */
 let TERR={};const terrJob=new Map(),terrUpC=new WeakMap();
 const terrKey=P=>P&&P.length>2&&P[0][3]?P.length+':'+P[0][3]+':'+P[P.length-1][3]:null;
 const terrOf=P=>{const k=terrKey(P);return k&&TERR[k]||null};

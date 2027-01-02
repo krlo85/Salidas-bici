@@ -1,7 +1,7 @@
 /* BiciCleteam · perfil altimétrico avanzado (módulo 5)
    Script clásico: comparte el ámbito global con los demás archivos de js/ (orden en index.html). Ver docs/MODULES.md */
 /* ===== Perfil altimétrico avanzado (módulo 5) — docs/PERFIL.md =====
-   Piezas compartidas con el módulo 4: rideS/smoothE/despike (serie procesada), gradeAt (pendiente ±40 m),
+   Piezas compartidas con el módulo 4: rideS/smoothE/despike (serie procesada), gradeAtS y grMax (criterio único de pendientes, elevation/grade.js),
    gainOf (desnivel con umbral GAIN_TH), findClimbsIn (subidas, y bajadas recorriendo la ruta al revés), clForRide.
    Se trabaja sobre una serie remuestreada cada 25 m (independiente de los puntos originales, que no se tocan). */
 const AL_CL=[['Descenso','#3f8fd6'],['Plano o falso plano','#9aa3ae'],['Suave','#2f9e5b'],['Moderada','#d9a400'],['Exigente','#ef7d1a'],['Muy exigente','#d7263d']];
@@ -11,25 +11,23 @@ const alK=g=>g<-.5?0:g<2?1:g<5?2:g<8?3:g<12?4:5;
 const AL_STEP=25,alC=new Map();
 /* serie de una salida o ruta: medida (grabada) o de la ruta (alturas del modelo de terreno de BRouter/Open-Meteo) */
 function alSrc(r){if(r.done&&r.act&&r.act.pts&&r.act.pts.length>2)return {S:rideS(r.act.pts,r.act.dist),meas:true,name:r.name,id:r.id,raw:r.act.pts.length,miss:r.act.pts.filter(p=>p[2]==null).length};
-  const sm=r.samples||[];return {S:sm.map(p=>({d:p.d,e:p.e,lat:p.lat,lng:p.lng})),meas:false,name:r.name,id:r.id,raw:sm.length,miss:sm.filter(p=>p.e==null).length}}
+  const sm=r.samples||[];return {S:grSm(sm.map(p=>({d:p.d,e:p.e,lat:p.lat,lng:p.lng}))),meas:false,name:r.name,id:r.id,raw:sm.length,miss:sm.filter(p=>p.e==null).length}}
 /* remuestreo cada 25 m por interpolación; si no hay altura a menos de 150 m, queda sin altura (hueco, no se inventa) */
 function alRes(S){const P=S.filter(p=>p.lat!=null);if(P.length<2)return [];const D=P[P.length-1].d,R=[];let j=0;
   const E=P.filter(p=>p.e!=null);let k=0;
   for(let d=0;d<=D;d+=AL_STEP){while(j<P.length-2&&P[j+1].d<d)j++;const a=P[j],b=P[j+1]||a,f=b.d>a.d?Math.min(1,Math.max(0,(d-a.d)/(b.d-a.d))):0;
-    while(k<E.length-2&&E[k+1].d<d)k++;let e=null;const ea=E[k],eb=E[k+1];
-    if(ea&&eb&&ea.d<=d&&eb.d>=d&&eb.d-ea.d<=300)e=ea.e+(eb.e-ea.e)*((d-ea.d)/Math.max(1,eb.d-ea.d));else if(ea&&Math.abs(ea.d-d)<=150)e=ea.e;else if(eb&&Math.abs(eb.d-d)<=150)e=eb.e;
-    R.push({d,e,lat:a.lat+(b.lat-a.lat)*f,lng:a.lng+(b.lng-a.lng)*f,t:a.t&&b.t?a.t+(b.t-a.t)*f:null})}
+    while(k<E.length-2&&E[k+1].d<d)k++;let e=null,es=null;const ea=E[k],eb=E[k+1];
+    if(ea&&eb&&ea.d<=d&&eb.d>=d&&eb.d-ea.d<=300){const f=(d-ea.d)/Math.max(1,eb.d-ea.d);e=ea.e+(eb.e-ea.e)*f;es=grH(ea)+(grH(eb)-grH(ea))*f}else{const q=ea&&Math.abs(ea.d-d)<=150?ea:eb&&Math.abs(eb.d-d)<=150?eb:null;if(q){e=q.e;es=grH(q)}}
+    R.push({d,e,es,lat:a.lat+(b.lat-a.lat)*f,lng:a.lng+(b.lng-a.lng)*f,t:a.t&&b.t?a.t+(b.t-a.t)*f:null})}
   for(let i=0;i<R.length;i++)R[i].g=R[i].e==null?null:gradeAtS(R,i);return R}
-/* máxima pendiente en tramos de 200 m (positiva y negativa), con tope de ±35 % */
-function alMaxG(R){let mx=0,mn=0;for(let i=0,j=0;i<R.length;i++){while(j<i&&R[i].d-R[j].d>200)j++;if(R[i].d-R[j].d<150||R[i].e==null||R[j].e==null)continue;const g=(R[i].e-R[j].e)/(R[i].d-R[j].d)*100;if(g>mx)mx=g;if(g<mn)mn=g}return [Math.min(35,mx),Math.max(-35,mn)]}
 /* tramos: cada paso de 25 m se clasifica por su pendiente; los tramos de menos de 200 m se funden con el vecino más largo (así una variación chica o un error del GPS no crea un tramo) */
 function alSectors(R){let T=[];R.forEach((p,i)=>{if(i===0)return;const k=p.g==null?-1:alK(p.g),l=T[T.length-1];if(l&&l.k===k)l.j=i;else T.push({k,i:i-1,j:i})});
   const len=x=>R[x.j].d-R[x.i].d;for(let it=0;it<8;it++){let ch=false;for(let x=0;x<T.length;x++){if(T[x].k<0||len(T[x])>=200||T.length<2)continue;const a=T[x-1],b=T[x+1],to=!a?b:!b?a:(len(a)>=len(b)?a:b);if(!to||to.k<0)continue;
       if(to===a)a.j=T[x].j;else b.i=T[x].i;T.splice(x,1);x--;ch=true}
-    T.forEach(t=>{if(t.k<0)return;const a=R[t.i],b=R[t.j];if(a.e!=null&&b.e!=null&&b.d>a.d){const k=alK((b.e-a.e)/(b.d-a.d)*100);if(k!==t.k){t.k=k;ch=true}}});
+    T.forEach(t=>{if(t.k<0)return;const a=R[t.i],b=R[t.j];if(a.e!=null&&b.e!=null&&b.d>a.d){const k=alK((grH(b)-grH(a))/(b.d-a.d)*100);if(k!==t.k){t.k=k;ch=true}}});
     const M=[];T.forEach(t=>{const l=M[M.length-1];if(l&&l.k===t.k)l.j=t.j;else M.push(t)});T=M;if(!ch)break}
   return T.map(t=>{const a=R[t.i],b=R[t.j],L=b.d-a.d;let up=0,dn=0;for(let i=t.i+1;i<=t.j;i++){const x=R[i].e,y=R[i-1].e;if(x==null||y==null)continue;x>y?up+=x-y:dn+=y-x}
-    return {k:t.k,s:a.d,e:b.d,len:L,up,dn,avg:a.e!=null&&b.e!=null&&L>0?(b.e-a.e)/L*100:null,dur:a.t&&b.t&&b.t>a.t?b.t-a.t:null,i:t.i,j:t.j}})}
+    return {k:t.k,s:a.d,e:b.d,len:L,up,dn,avg:a.e!=null&&b.e!=null&&L>0?(grH(b)-grH(a))/L*100:null,dur:a.t&&b.t&&b.t>a.t?b.t-a.t:null,i:t.i,j:t.j}})}
 /* bajadas = subidas de la ruta recorrida al revés (mismo detector del módulo 4, sin duplicar el algoritmo) */
 function alDescents(R){const E=R.filter(p=>p.e!=null);if(E.length<3)return [];const D=R[R.length-1].d,M=E.slice().reverse().map(p=>({...p,d:D-p.d}));
   return findClimbsIn(M,{minLen:clCfg.minLen,minGain:clCfg.minGain}).map((c,n)=>{const s0=D-c.e,e0=D-c.s,a=R.find(p=>p.d>=s0),b=[...R].reverse().find(p=>p.d<=e0);
@@ -38,10 +36,10 @@ function alAnalyze(r){const sm=r.samples||[],key=r.id+':'+(r.act&&r.act.pts?r.ac
   const src=alSrc(r),R=alRes(src.S),E=R.filter(p=>p.e!=null);
   if(E.length<3){const o={src,R,none:true};alC.set(key,o);return o}
   /* totales de una salida hecha: motor único (BUG-003). Rutas planificadas: su propio cálculo, como antes */
-  const M=rideMetrics(r),g0=gainOf(R.map(p=>p.e),GAIN_TH),gl=M&&M.dn!=null?{up:M.up,dn:M.dn}:g0,es=E.map(p=>p.e),D=M?M.dist:R[R.length-1].d,[gmx,gmn]=alMaxG(R);
-  let asc=0,dsc=0,sumE=0;const byK=[0,0,0,0,0,0];for(let i=1;i<R.length;i++){const g=R[i].g;if(g==null)continue;byK[alK(g)]+=AL_STEP;if(g>.5)asc+=AL_STEP;else if(g<-.5)dsc+=AL_STEP}E.forEach(p=>sumE+=p.e);
+  const M=rideMetrics(r),g0=gainOf(R.map(p=>p.e),GAIN_TH),gl=M&&M.dn!=null?{up:M.up,dn:M.dn}:g0,es=E.map(p=>p.e),D=M?M.dist:R[R.length-1].d,[gmx,gmn]=grMax(R);
+  let asc=0,dsc=0,sumE=0,gA=0,gD=0;/* media: promedio de las pendientes en los puntos que suben (o bajan); mismo criterio que la máxima */const byK=[0,0,0,0,0,0];for(let i=1;i<R.length;i++){const g=R[i].g;if(g==null)continue;byK[alK(g)]+=AL_STEP;if(g>.5){asc+=AL_STEP;gA+=g*AL_STEP}else if(g<-.5){dsc+=AL_STEP;gD+=g*AL_STEP}}E.forEach(p=>sumE+=p.e);
   const gapD=R.filter(p=>p.e==null).length*AL_STEP;
-  const o={src,R,D,up:gl.up,dn:gl.dn,min:Math.min(...es),max:Math.max(...es),avgE:sumE/E.length,gUp:asc?gl.up/asc*100:0,gDn:dsc?-gl.dn/dsc*100:0,gmx,gmn,asc,dsc,byK,gapD,
+  const o={src,R,D,up:gl.up,dn:gl.dn,min:Math.min(...es),max:Math.max(...es),avgE:sumE/E.length,gUp:asc?gA/asc:0,gDn:dsc?gD/dsc:0,gmx,gmn,asc,dsc,byK,gapD,
     sect:alSectors(R),desc:alDescents(R),climbs:clForRide(r)};alC.set(key,o);if(alC.size>12)alC.delete(alC.keys().next().value);return o}
 /* ---- pantalla ---- */
 let alCur=null,alMap=null,alMk=null,alSelLy=null,alSel=null,alSelMode=false,alCmp=null,alNorm=false;
@@ -51,8 +49,8 @@ function alRender(){const {r,A}=alCur,b=$('#alB');
   if(A.none){b.innerHTML=`<div class="rvnone">⛰<p>${A.src.meas?'Esta salida':'Esta ruta'} no tiene datos de altura suficientes.<small>No se inventan alturas: el perfil y el análisis aparecen cuando la salida o la ruta traen altura.</small></p></div>`;return}
   const k2=(l,v,t)=>`<div${t?` title="${esc(t)}"`:''}><small>${l}</small><b>${v}</b></div>`,m=v=>Math.round(v).toLocaleString('es-CL')+' m',pc=v=>(v<0?'−':'')+nf(Math.abs(v),1)+' %',km=v=>nf(v/1000,1)+' km';
   const q=[];if(A.gapD>0)q.push(`${km(A.gapD)} sin datos de altura (huecos en el gráfico; no se rellenan)`);if(A.src.S.spikes)q.push(`${A.src.S.spikes} pico${A.src.S.spikes>1?'s':''} de altura descartado${A.src.S.spikes>1?'s':''}`);
-  b.innerHTML=`<p class="note almeas">${A.src.meas&&terrOf(r.act.pts)?'Alturas del modelo de terreno (el GPS del teléfono no mide bien la altura)':A.src.meas?'Alturas medidas por el GPS del teléfono o el equipo, suavizadas':'Alturas de la ruta (modelo de terreno); tiempos no disponibles'}${q.length?' · '+q.join(' · '):''}</p>
-    <div class="kpis alk">${k2('Desnivel +',m(A.up))}${k2('Desnivel −',m(A.dn))}${k2('Altura mín. / máx.',Math.round(A.min)+' / '+m(A.max))}${k2('Altura promedio',m(A.avgE))}${k2('Pendiente media',`<span class="alup">${pc(A.gUp)}</span> <span class="aldn">${pc(A.gDn)}</span>`,'Media de los km de subida y de los de bajada')}${k2('Pendiente máx.',`<span class="alup">${pc(A.gmx)}</span> <span class="aldn">${pc(A.gmn)}</span>`,'En tramos de 200 m')}${k2('Km subiendo',km(A.asc))}${k2('Km bajando',km(A.dsc))}</div>
+  b.innerHTML=`<p class="note almeas">${A.src.meas&&terrOf(r.act.pts)?'Alturas del modelo de terreno (el GPS del teléfono no mide bien la altura)':A.src.meas?'Alturas medidas por el GPS del teléfono o el equipo, suavizadas':'Alturas de la ruta (modelo de terreno); tiempos no disponibles'} · ${A.src.meas&&!terrOf(r.act.pts)?'pendientes medidas en 300 m':'pendientes aproximadas, en 300 m: el modelo no ve cortes, puentes ni túneles'}${q.length?' · '+q.join(' · '):''}</p>
+    <div class="kpis alk">${k2('Desnivel +',m(A.up))}${k2('Desnivel −',m(A.dn))}${k2('Altura mín. / máx.',Math.round(A.min)+' / '+m(A.max))}${k2('Altura promedio',m(A.avgE))}${k2('Pendiente media',`<span class="alup">${pc(A.gUp)}</span> <span class="aldn">${pc(A.gDn)}</span>`,'Media de los km de subida y de los de bajada')}${k2('Pendiente máx.',`<span class="alup">${pc(A.gmx)}</span> <span class="aldn">${pc(A.gmn)}</span>`,'La mayor medida en 300 m')}${k2('Km subiendo',km(A.asc))}${k2('Km bajando',km(A.dsc))}</div>
     <div class="card alc"><div class="alch"><b id="alRd">Desliza sobre el perfil</b><button id="alSelB" aria-pressed="${alSelMode}">${alSelMode?'Toca inicio y fin…':'Seleccionar tramo'}</button></div><div class="alfig" id="alFig"></div>
       <div class="alleg">${AL_CL.map((c,i)=>`<span><i style="background:${c[1]}"></i>${AL_RG[i]}</span>`).join('')}</div></div>
     <div id="alSelBox"></div>
@@ -100,7 +98,7 @@ function alMapInit(){const {A}=alCur,R=A.R;if(alMap){try{alMap.remove()}catch(_)
   alMap.invalidateSize();alMap.fitBounds(L.latLngBounds(R.map(p=>[p.lat,p.lng])),{padding:[20,20]});if(alSel&&alSel.length===2)alSelShow()}
 /* tramo elegido: cifras y resaltado en el mapa */
 function alSelShow(){const {A}=alCur,[a,b]=alSel,R=A.R.filter(p=>p.d>=a&&p.d<=b),E=R.filter(p=>p.e!=null);if(R.length<2)return;
-  const gl=gainOf(R.map(p=>p.e),GAIN_TH),L_=R[R.length-1].d-R[0].d,net=E.length>1?E[E.length-1].e-E[0].e:null,[mx,mn]=alMaxG(R),dur=R[0].t&&R[R.length-1].t?R[R.length-1].t-R[0].t:null,k2=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+  const gl=gainOf(R.map(p=>p.e),GAIN_TH),L_=R[R.length-1].d-R[0].d,net=E.length>1?E[E.length-1].e-E[0].e:null,[mx,mn]=grMax(A.R,A.R.indexOf(R[0]),A.R.indexOf(R[R.length-1])),dur=R[0].t&&R[R.length-1].t?R[R.length-1].t-R[0].t:null,k2=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
   $('#alSelBox').innerHTML=`<div class="card alselc"><div class="alch"><b>Tramo km ${nf(a/1000,1)}–${nf(b/1000,1)}</b><button id="alSelX">Quitar</button></div><div class="kpis">${k2('Distancia',fmtKm(L_))}${k2('Desnivel',`+${Math.round(gl.up)} / −${Math.round(gl.dn)} m`)}${k2('Pendiente media',net!=null?(net<0?'−':'')+nf(Math.abs(net/L_*100),1)+' %':'–')}${k2('Pendiente máx.',`${nf(mx,1)} / ${nf(mn,1)} %`)}${k2('Tiempo',dur?fmtDur(dur):alCur.A.src.meas?'–':'no disponible')}${k2('Vel. media',dur?nf(L_/dur*3.6,1)+' km/h':'–')}</div></div>`;
   if(alSelLy){alSelLy.clearLayers();L.polyline(R.map(p=>[p.lat,p.lng]),{color:'#fff',weight:6,opacity:.9}).addTo(alSelLy);L.polyline(R.map(p=>[p.lat,p.lng]),{color:'#f26b0f',weight:3}).addTo(alSelLy);alMap.fitBounds(L.latLngBounds(R.map(p=>[p.lat,p.lng])),{padding:[24,24]})}}
 /* comparación de perfiles */

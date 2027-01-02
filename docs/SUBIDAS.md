@@ -39,7 +39,7 @@ configurables. En una salida grabada trabaja sobre la serie limpia `rideS` (la m
 |---|---|
 | Distancia, desnivel, altura inicial y final | sobre la serie suavizada, entre el inicio y la cima |
 | Pendiente media | desnivel ÷ distancia × 100 |
-| Pendiente máxima | la mayor pendiente en tramos de 200–300 m (no punto a punto), con tope de 35 % para descartar errores de altura |
+| Pendiente máxima | la mayor medida en 300 m (`grMax`, criterio único de la app), con tope de 35 % para descartar errores de altura |
 | Tiempo | **en movimiento**: suma de tramos de ≤ 30 s a ≥ 0,5 m/s (las detenciones no cuentan) |
 | Velocidad media | distancia ÷ tiempo |
 | Velocidad máxima | la mayor velocidad de la serie (ventanas de ±15 s) dentro de la subida |
@@ -105,6 +105,6 @@ No hay un segundo perfil ni otro cálculo de pendiente: se usan las mismas pieza
 
 - Sin datos de altura (algunas importaciones o GPX) no se detectan subidas.
 - Salidas grabadas con el GPS del teléfono: se usa la altura del modelo de terreno (`js/elevation/terrain.js`); sin internet, la del GPS, aproximada.
-- La pendiente máxima se mide en tramos de 200–300 m: rampas más cortas se ven suavizadas.
+- La pendiente máxima se mide en 300 m: rampas más cortas se ven suavizadas.
 - La velocidad máxima de una subida usa ventanas de ±15 s y puede incluir unos segundos antes del inicio.
 - Las subidas no tienen nombre propio: se identifican por la salida y el km.

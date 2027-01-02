@@ -12,7 +12,7 @@ Pantalla de análisis del desnivel de una salida grabada o de una ruta planifica
 1. **Origen de los datos**: «alturas medidas por el GPS, suavizadas» (salida) o «alturas de la ruta
    (modelo de terreno); tiempos no disponibles» (ruta), más los km sin altura y los picos descartados.
 2. **Estadísticas**: desnivel + y −, altura mínima, máxima y promedio, pendiente media de los km de
-   subida y de bajada, pendiente máxima positiva y negativa (en tramos de 200 m), km subiendo y bajando.
+   subida y de bajada, pendiente máxima positiva y negativa (la mayor medida en 300 m), km subiendo y bajando.
 3. **Perfil interactivo**: distancia (km) en el eje horizontal y altura (m) en el vertical; el área se
    pinta por la categoría de pendiente de cada tramo. Al deslizar o tocar se lee km, altura, pendiente y
    su categoría, y el punto se marca en el mapa. **Seleccionar tramo**: tocar inicio y fin en el perfil
@@ -56,10 +56,15 @@ con ruido sale como «descenso» a pedazos.
 **Desniveles**: `gainOf` (el mismo de toda la app) suma solo cambios de **3 m o más** desde el último
 punto de referencia, así las fluctuaciones pequeñas no se suman como desnivel real.
 
-**Pendientes**: en cada punto, `gradeAt` (desnivel en ±40 m ÷ distancia, la misma pendiente del mapa y
-de los gráficos de toda la app). La **pendiente máxima** se mide en tramos de 200 m, con tope de ±35 %.
-**Pendiente media de subida** = desnivel + ÷ km con pendiente > 0,5 %; de bajada, igual con el
-desnivel − y los km bajo −0,5 %.
+**Pendientes: criterio único de toda la app** (`js/elevation/grade.js`, pedido del usuario 2027-01-02). Siempre sobre la altura suavizada
+(±150 m, en rutas y en salidas de cualquier largo):
+- **En un punto**: la de los **300 m** que lo rodean, ±150 m (`gradeAt`, `gradeAtS`). Grabando sin ruta, los últimos 300 m (`grLast`).
+- **Máxima**: la mayor de esas pendientes (`grMax`), con tope de ±35 %. Vale para perfil, subidas, bajadas, comparador, informe y vuelta a casa.
+- Con altura del modelo de terreno la app dice que son **aproximadas**: no es una medición. La más fiel es la de una salida con barómetro.
+- El desnivel, el perfil dibujado y las alturas siguen con su altura original.
+- También la usan los tiempos estimados, tu ritmo aprendido (`pace.js`) y el brevet (`brevet.js`).
+**Pendiente media de subida** = promedio de las pendientes de los puntos con más de 0,5 %; de bajada, de los que tienen menos de −0,5 %.
+Así la media nunca supera a la máxima.
 
 **Tramos**: cada paso de 25 m se clasifica por su pendiente; se juntan los pasos seguidos de la misma
 categoría; los tramos de menos de 200 m se funden con el vecino más largo; cada tramo se reclasifica por
@@ -113,6 +118,6 @@ se recalculan.
 ## Limitaciones
 
 - Las alturas de una salida dependen del GPS o barómetro del equipo; las de una ruta, del modelo de terreno.
-- Rampas de menos de 200 m no cambian la pendiente máxima ni crean un tramo propio.
+- Rampas de menos de 300 m salen suavizadas; las de menos de 200 m no crean un tramo propio.
 - Las categorías de este módulo (6, según el pedido) son distintas de los colores del mapa de
   Planificar y de la navegación (`GC`: < 3, 3–6, 6–9, > 9 %), que no se cambiaron.

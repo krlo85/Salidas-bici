@@ -4,7 +4,7 @@
 let climbs=[],nav=null,meM=null;
 const catOf=c=>c.score>=80000?'Puerto HC':c.score>=64000?'Puerto Cat 1':c.score>=32000?'Puerto Cat 2':c.score>=16000?'Puerto Cat 3':c.score>=8000?'Puerto Cat 4':'Subida';
 const vCat=c=>c.score>=80000?'un puerto fuera de categoría':c.score>=8000?'un puerto de categoría '+catOf(c).slice(-1):'una subida';
-function findClimbs(){const k=climbs.map(c=>Math.round(c.s)).join();climbs=findClimbsIn(samples);nameClimbs();if(climbs.map(c=>Math.round(c.s)).join()!==k)climbOpen=-1}
+function findClimbs(){const k=climbs.map(c=>Math.round(c.s)).join();climbs=findClimbsIn(grSm(samples));nameClimbs();if(climbs.map(c=>Math.round(c.s)).join()!==k)climbOpen=-1}
 function findClimbsIn(samples,o){
   const climbs=[],minL=o&&o.minLen||500,minG=o&&o.minGain||15;if(samples.length<3||samples.some(p=>p.e==null))return climbs;
   const d=samples.map(p=>p.d),e=samples.map((p,i)=>{const a=samples.slice(Math.max(0,i-2),i+3).filter(q=>q.sg===p.sg);return a.reduce((x,y)=>x+y.e,0)/a.length});
@@ -23,8 +23,8 @@ function findClimbsIn(samples,o){
     while(s<p){let j=s;while(j<p&&d[j]-d[s]<100)j++;if(gr(s,j)>=3)break;s++}
     while(p>s){let j=p;while(j>s&&d[p]-d[j]<100)j--;if(gr(j,p)>=3)break;p--}
     const L=d[p]-d[s],G=e[p]-e[s];if(L<minL)return;const g=G/L*100;if(g<3||G<minG)return;
-    let mx=0;for(let i=s+1,j=s;i<=p;i++){while(j<i-1&&d[i]-d[j]>300)j++;if(d[i]-d[j]<200||samples[i].sg!==samples[j].sg)continue;const gg=(e[i]-e[j])/Math.max(1,d[i]-d[j])*100;if(gg>mx)mx=gg}
-    climbs.push({s:d[s],e:d[p],len:L,gain:G,avg:g,max:Math.min(35,Math.max(mx,g)),top:e[p],score:L*g,lat:samples[p].lat,lng:samples[p].lng,si:s,pi:p,eRaw:d[p0]})};
+    const mx=grMax(samples,s,p)[0];
+    climbs.push({s:d[s],e:d[p],len:L,gain:G,avg:g,max:Math.min(GR_CAP,Math.max(mx,g)),top:e[p],score:L*g,lat:samples[p].lat,lng:samples[p].lng,si:s,pi:p,eRaw:d[p0]})};
   for(let i=1;i<e.length;i++){
     if(e[i]>=e[p]){p=i;continue}
     if(p===s){s=p=i;continue}
@@ -33,10 +33,10 @@ function findClimbsIn(samples,o){
   if(p>s)close(s,p);
   return climbs;
 }
-function eAtD(d){const n=samples.length;if(!n)return 0;const D=samples[n-1].d;if(d<=0)return samples[0].e;if(d>=D)return samples[n-1].e;
+/* H: otras alturas para los mismos puntos (las suavizadas de grade.js) */
+function eAtD(d,H){const n=samples.length;if(!n)return 0;const D=samples[n-1].d,h=i=>H?H[i]:samples[i].e;if(d<=0)return h(0);if(d>=D)return h(n-1);
   let i=Math.min(n-2,Math.floor(d/D*(n-1)));while(i>0&&samples[i].d>d)i--;while(i<n-2&&samples[i+1].d<d)i++;
-  const a=samples[i],b=samples[i+1];return a.e+(b.e-a.e)*(d-a.d)/Math.max(1,b.d-a.d)}
-const gradeAvg=(d,w)=>(eAtD(d+w)-eAtD(d-w))/(2*w)*100;
+  const a=samples[i],b=samples[i+1];return h(i)+(h(i+1)-h(i))*(d-a.d)/Math.max(1,b.d-a.d)}
 /* ---- 9 · récords por subida (como los segmentos de Strava): tu mejor tiempo en cada subida, buscado en tus salidas grabadas ---- */
 const climbRecC={};
 function climbRec(c){
@@ -79,7 +79,7 @@ function drawClimbIn(c,s,f,tip){
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
   f.onpointermove=e=>{const r=f.getBoundingClientRect(),d=c.s+Math.max(0,Math.min(1,(e.clientX-r.left-L0)/(W-L0-R0)))*(c.e-c.s),el=eAtD(d),g=s.querySelector('.cur');
     g.style.display='';g.querySelector('.cl').setAttribute('x1',x(d));g.querySelector('.cl').setAttribute('x2',x(d));g.querySelector('.cc').setAttribute('cx',x(d));g.querySelector('.cc').setAttribute('cy',y(el));
-    tip.innerHTML=`<b>${nf((d-c.s)/1000,2)} km</b> de subida · altura <b>${Math.round(el)} m</b> · pendiente <b>${nf(gradeAvg(d,50),1)} %</b> · faltan <b>${Math.max(0,Math.round(c.top-el))} m</b>`;
+    tip.innerHTML=`<b>${nf((d-c.s)/1000,2)} km</b> de subida · altura <b>${Math.round(el)} m</b> · pendiente <b>${nf(gradeAt(d),1)} %</b> · faltan <b>${Math.max(0,Math.round(c.top-el))} m</b>`;
     const p=trackAt(d);hov.setLatLng(p).addTo(map)};
   f.onpointerleave=()=>{const g=s.querySelector('.cur');if(g)g.style.display='none';hov.remove();tip.innerHTML=mapProfIdle()}}
 const climbSel=()=>climbOpen>=0&&climbs[climbOpen]?climbs[climbOpen]:null;

@@ -30,7 +30,7 @@ const r=await p.evaluate(()=>({labs:[...document.querySelectorAll('#rvSum span')
   orange:document.querySelectorAll('#rvChart path[stroke="var(--orange)"]').length,pill:/Subida \d/.test(document.querySelector('#rvChart').textContent),
   btn:[...document.querySelectorAll('#rvPan .rvpb button')].filter(b=>!b.hidden).map(b=>b.textContent.trim())}));
 console.log(JSON.stringify(r));
-ok(r.labs.join()==='Distancia,Tiempo,Desnivel,Pendiente prom.','4 datos con etiqueta: '+r.labs.join(', '));ok(r.t==='San Cristóbal 19/12','nombre de la salida en la hoja');
+ok(r.labs.join()==='Distancia,Tiempo,Desnivel,Pendiente media','4 datos con etiqueta: '+r.labs.join(', '));ok(r.t==='San Cristóbal 19/12','nombre de la salida en la hoja');
 const mp=await p.evaluate(()=>({w:[...document.querySelectorAll('#rvMap path.leaflet-interactive')].map(e=>+e.getAttribute('stroke-width')),pins:[...document.querySelectorAll('#rvMap .rvpin b')].map(e=>e.textContent),gray:!!document.querySelector('#rvMap .tgray')}));
 ok(mp.w.length&&Math.max(...mp.w)<=6,'trazo fino en el mapa (máx. '+Math.max(...mp.w)+' px)');ok(mp.pins.join()==='INICIO,FIN','rótulos '+mp.pins.join(', '));ok(!mp.gray,'mapa en colores (sin filtro gris, pedido del usuario)');
 ok(r.orange===2,'todas las subidas en naranjo, no solo la principal (pedido del usuario 2026-12-20): '+r.orange);

@@ -41,8 +41,8 @@ module.exports=[
    const antes=await p.evaluate(async()=>[JSON.stringify(__t.load()),JSON.stringify(await __t.IDB.get('rides'))]);
    await p.evaluate(async()=>{for(const r of __t.load()){__t.rideMetrics(r);__t.alAnalyze(r);__t.cmMetrics(r);__t.clForRide(r)}__t.perfActs();__t.viewRide(__t.load()[0].id);await new Promise(r=>setTimeout(r,600))});
    const desp=await p.evaluate(async()=>[JSON.stringify(__t.load()),JSON.stringify(await __t.IDB.get('rides'))]);t.ok(antes[0]===desp[0],'memoria idéntica');t.ok(antes[1]===desp[1],'IndexedDB idéntica')}},
- {name:'versiones de caché: CL_V 4, IMP_V 4 y MET_V en las claves (las subidas se recalculan con los km escalados)',run:async(p,t)=>{
-   t.eq(await p.evaluate(()=>[__t.CL_V,__t.IMP_V,__t.MET_V]),[4,4,1]);
+ {name:'versiones de caché: CL_V 5, IMP_V 4 y MET_V en las claves (las subidas se recalculan con los km escalados)',run:async(p,t)=>{
+   t.eq(await p.evaluate(()=>[__t.CL_V,__t.IMP_V,__t.MET_V]),[5,4,1]);
    await imp(p,'c.fit',makeFit({start:1797600000,n:2401,step:6,dt:1,grade:5,asc:700,desc:0}));const r=await p.evaluate(()=>{const r=__t.load()[0],C=__t.clForRide(r);return {d:r.act.dist,e:C.length?C[C.length-1].e:0,sc:__t.rideS(r.act.pts,r.act.dist).scale}});
    t.ok(r.e<=r.d+1&&r.e>r.d-200,'la última subida termina en la distancia de la salida: '+Math.round(r.e)+' / '+r.d);t.ok(Math.abs(r.sc-1)<=0.05,'escala ≤ 5 %: '+r.sc)}},
  {name:'las pantallas consumen el motor: al cambiar lo que entrega rideMetrics (tiempo, distancia, desnivel) cambian cabecera, panel del perfil, Rendimiento y Comparador',run:async(p,t)=>{

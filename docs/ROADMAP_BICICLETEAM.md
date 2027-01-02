@@ -190,6 +190,7 @@ aquí, con su motivo, sin borrar la anterior.**
 | (anterior) | La app Android no se actualiza sola: avisa y ofrece descargar el APK | Capacitor empaqueta la web dentro del APK |
 | 2026-12-12 | La altura del GPS se suaviza por distancia (`smoothE`, ventana ±60–150 m) antes de dibujar perfiles y calcular subida, pendiente y curvas | el ruido de unos metros inflaba la subida (p. ej. 382 m en una salida plana) |
 | 2026-12-12 | Subida = suma de tramos de **3 m o más** (`GAIN_TH`) sobre la altura suavizada; migración única `upv = 2` que conserva `upRaw` | coherencia y trazabilidad del dato antiguo |
+| 2027-01-02 | Pendientes con criterio único (`js/elevation/grade.js`): altura suavizada y 300 m (±150) en cada punto; la máxima es la mayor de esas. Reemplaza la fila siguiente | pedido del usuario: el mismo punto daba cifras distintas según la pantalla y el terreno inventaba rampas (17 % en el Pie Andino) |
 | 2026-12-12 | Pendiente en un punto = desnivel en ±40 m (`gradeAt`), la misma en el mapa y en los gráficos | evitar cifras distintas para el mismo punto |
 | 2026-12-12 | Colores de pendiente: verde < 3 %, amarillo 3–6 %, naranjo 6–9 %, rojo > 9 % (`GC`) | igual que la leyenda de Planificar |
 | 2026-12-12 | Vista de ruta/salida estilo Komoot (mapa arriba, hoja con datos, pestañas, pantalla completa con panel de gráficos); acciones secundarias en menús ⋮ | pedido del usuario |

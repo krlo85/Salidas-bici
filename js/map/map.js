@@ -244,9 +244,8 @@ function rmRestore(){const o=origRoute;if(!o)return;origRoute=null;$('#mRm').hid
   if(nav)nav.rerouting=true;drawMarkers();buildSamples(++run);rmCurUpd();saveDraft();toast('↩ Volviste a la ruta original');try{nav&&say&&say('Volviste a la ruta original')}catch(e){}}
 $('#rmOrig').onclick=rmRestore;$('#rmOrigP').onclick=rmRestore;rmCurUpd();
 /* ---- 🏠 volver a casa navegando: compara varias rutas y elige la de menos km sin grandes cuestas ---- */
-function rmMaxGrade(f){const C=f.geometry&&f.geometry.coordinates||[];if(C.length<3||C[0][2]==null)return 0;let mx=0,j=0,d=0;const dd=[0];
-  for(let i=1;i<C.length;i++){d+=hav([C[i-1][1],C[i-1][0]],[C[i][1],C[i][0]]);dd.push(d)}
-  for(let i=0;i<C.length;i++){while(j<C.length-1&&dd[j]-dd[i]<200)j++;const L=dd[j]-dd[i];if(L>=150){const g=(C[j][2]-C[i][2])/L*100;if(g>mx)mx=g}}return mx}
+function rmMaxGrade(f){const C=f.geometry&&f.geometry.coordinates||[];if(C.length<3||C[0][2]==null)return 0;let d=0;
+  return grMax(grSm(C.map((c,i)=>{if(i)d+=hav([C[i-1][1],C[i-1][0]],[c[1],c[0]]);return {d,e:c[2]}})))[0]}
 /* puntaje: 1 km equivale a ~30 m de subida; cada punto de pendiente sobre 8 % pesa como 1,5 km extra */
 const homeScore=r=>r.km+r.up/30+Math.max(0,r.maxG-8)*1.5;
 async function goHome(){

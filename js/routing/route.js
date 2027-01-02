@@ -178,8 +178,6 @@ function routeDragStart(ev){
     toast(moved?'Ruta desviada: recalculando…':'Parada agregada: arrástrala a otra calle')};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 }
-/* pendiente para colorear: promedio en 200 m (la altura del modelo de terreno viene en escalones y en tramos cortos da colores al azar) */
-function gradeAt(d){return gradeAvg(d,100)}
 function segColors(){
   if(cmode==='surf')return seg.length&&seg.length===track.length-1?seg.map(x=>SURF[x[0]].c):null;
   if(cmode==='wind')return wxRoute&&wxRoute.segCol.length===track.length-1?wxRoute.segCol:null;

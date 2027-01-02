@@ -22,7 +22,7 @@ App de ciclismo (web + Android con Capacitor). El usuario escribe en español: r
 | Ciclocomputador en pantalla, sensores | `cycling-computer/cc.js`, `sensors/ble.js` |
 | Mapa, rutas, ruta circular | `map/map.js`*, `routing/` (`route.js`, `loop.js`, `way-check.js`, `extras.js`) |
 | Puertos y subidas | `routing/ports.js`, `climbs/` (`route-climbs.js` = en la ruta, `climbs.js`* = análisis) |
-| Altimetría | `elevation/` |
+| Altimetría, pendientes | `elevation/` (`grade.js` = criterio único de pendientes, `profile.js`, `terrain.js`) |
 | Historial y ficha de la salida | `activities/` (`rides.js`*, `timeline.js`, `report.js`, `multichart.js`, `analysis.js`) |
 | Performance, récords, tramos, metas | `statistics/` (`performance.js`*, `metrics.js`, `records.js`, `segments.js`, `goals.js`) |
 | Zonas, carga, comparador | `heart-rate/zones.js`, `training/load.js`, `comparisons/compare.js` |
